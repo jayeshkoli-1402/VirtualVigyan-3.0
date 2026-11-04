@@ -18,7 +18,7 @@
 
 import React, { useState } from 'react';
 import type { VesselMixture, ChemicalAddition } from '../../engine/stoichiometrySolver';
-import { CHEMICAL_DATABASE } from '../../engine/chemicalDatabase';
+import { CHEMICAL_DATABASE, getChemicalSpecies } from '../../engine/chemicalDatabase';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 export interface VesselInspectionItem {
@@ -98,7 +98,7 @@ export const ChemicalInspectorModal: React.FC<ChemicalInspectorModalProps> = ({
   const dissolvedSpeciesList = Object.entries(activeMixture.moles)
     .filter(([, mol]) => mol > 1e-7)
     .map(([id, mol]) => {
-      const spec = CHEMICAL_DATABASE[id];
+      const spec = CHEMICAL_DATABASE[id] ?? getChemicalSpecies(id);
       const volumeL = Math.max(0.001, activeMixture.volumeMl / 1000);
       const concM = mol / volumeL;
       return {
@@ -117,7 +117,7 @@ export const ChemicalInspectorModal: React.FC<ChemicalInspectorModalProps> = ({
   const precipitateList = Object.entries(activeMixture.precipitateGrams)
     .filter(([, grams]) => grams > 0.001)
     .map(([id, grams]) => {
-      const spec = CHEMICAL_DATABASE[id];
+      const spec = CHEMICAL_DATABASE[id] ?? getChemicalSpecies(id);
       return {
         id,
         name: spec?.name ?? id,
@@ -126,6 +126,8 @@ export const ChemicalInspectorModal: React.FC<ChemicalInspectorModalProps> = ({
         baseColor: spec?.baseColor ?? '#e2e8f0',
       };
     });
+
+  const isDryOrEmpty = activeMixture.volumeMl <= 0.05 && dissolvedSpeciesList.length === 0 && precipitateList.length === 0;
 
   // pH color gradient
   const getPhColor = (ph: number) => {
@@ -348,21 +350,39 @@ export const ChemicalInspectorModal: React.FC<ChemicalInspectorModalProps> = ({
             {/* pH */}
             <div style={{ padding: '8px 12px', borderRadius: '10px', background: 'var(--bg-card, #fff)', border: '1px solid var(--border, #e2e8f0)' }}>
               <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary, #64748b)', fontWeight: 600 }}>{tDynamic('pH Value')}</div>
-              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: getPhColor(activeMixture.pH), display: 'flex', alignItems: 'center', gap: 6 }}>
-                {activeMixture.pH.toFixed(2)}
-                <span
-                  style={{
-                    fontSize: '0.68rem',
-                    padding: '1px 6px',
-                    borderRadius: 6,
-                    color: '#fff',
-                    backgroundColor: getPhColor(activeMixture.pH),
-                    fontWeight: 700,
-                  }}
-                >
-                  {activeMixture.pH < 6.5 ? tDynamic('Acidic') : activeMixture.pH > 7.5 ? tDynamic('Alkaline') : tDynamic('Neutral')}
-                </span>
-              </div>
+              {isDryOrEmpty ? (
+                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#94a3b8', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  —
+                  <span
+                    style={{
+                      fontSize: '0.68rem',
+                      padding: '1px 6px',
+                      borderRadius: 6,
+                      color: '#475569',
+                      backgroundColor: '#e2e8f0',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {tDynamic('Dry / Empty')}
+                  </span>
+                </div>
+              ) : (
+                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: getPhColor(activeMixture.pH), display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {activeMixture.pH.toFixed(2)}
+                  <span
+                    style={{
+                      fontSize: '0.68rem',
+                      padding: '1px 6px',
+                      borderRadius: 6,
+                      color: '#fff',
+                      backgroundColor: getPhColor(activeMixture.pH),
+                      fontWeight: 700,
+                    }}
+                  >
+                    {activeMixture.pH < 6.8 ? tDynamic('Acidic') : activeMixture.pH > 7.2 ? tDynamic('Alkaline') : tDynamic('Neutral')}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Precipitate Mass */}
@@ -609,7 +629,7 @@ export const ChemicalInspectorModal: React.FC<ChemicalInspectorModalProps> = ({
                 </h4>
                 {dissolvedSpeciesList.length === 0 ? (
                   <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-secondary, #94a3b8)', backgroundColor: 'var(--bg-secondary, #f8fafc)', borderRadius: '10px' }}>
-                    No dissolved chemical solutes in vessel.
+                    {isDryOrEmpty ? tDynamic('Empty vessel — no reagents or solution added.') : tDynamic('Pure distilled water (solvent only) — no dissolved chemical solutes.')}
                   </div>
                 ) : (
                   <div style={{ overflowX: 'auto', border: '1px solid var(--border, #e2e8f0)', borderRadius: '10px' }}>

@@ -969,25 +969,126 @@ export const CHEMICAL_DATABASE: Record<string, ChemicalSpecies> = {
     hazards: ['Highly Flammable'],
     description: 'Neutralized solvent for dissolving oil sample without contributing to titratable acidity.',
   },
+  citric_acid: {
+    id: 'citric_acid',
+    name: 'Citric Acid (Lemon Juice)',
+    formula: 'C₆H₈O₇',
+    molarMass: 192.12,
+    density: 1.03,
+    type: 'acid',
+    baseColor: 'rgba(254, 240, 138, 0.85)',
+    stateAtRoomTemp: 'aqueous',
+    pKa: 3.13,
+    hazards: ['Eye Irritant'],
+    commonConcentrationM: 0.3,
+    description: 'Natural triprotic organic acid found in lemon juice and citrus fruits; gives pH ≈ 2.2–2.5.',
+  },
+  cs2: {
+    id: 'cs2',
+    name: 'Carbon Disulphide',
+    formula: 'CS₂',
+    molarMass: 76.14,
+    density: 1.26,
+    type: 'organic',
+    baseColor: 'rgba(240, 249, 255, 0.40)',
+    stateAtRoomTemp: 'liquid',
+    solubilityLimit: 0.2,
+    hazards: ['Highly Flammable Liquid', 'Toxic Vapor', 'Reproductive Hazard'],
+    description: 'Volatile organic solvent capable of selectively dissolving yellow rhombic sulphur from iron-sulphur mixture.',
+  },
+  cao: {
+    id: 'cao',
+    name: 'Calcium Oxide (Quicklime)',
+    formula: 'CaO',
+    molarMass: 56.08,
+    density: 3.34,
+    type: 'oxide',
+    baseColor: 'rgba(254, 252, 232, 0.95)',
+    stateAtRoomTemp: 'solid',
+    hazards: ['Corrosive', 'Causes skin & eye burns', 'Vigorously exothermic with water'],
+    description: 'White basic anhydride that hisses and slakes violently with water to form calcium hydroxide.',
+  },
+  soap: {
+    id: 'soap',
+    name: 'Soap Solution (Sodium Stearate)',
+    formula: 'C₁₇H₃₅COONa',
+    molarMass: 306.46,
+    density: 1.01,
+    type: 'salt',
+    baseColor: 'rgba(241, 245, 249, 0.65)',
+    stateAtRoomTemp: 'aqueous',
+    hazards: ['Mild Eye Irritant'],
+    commonConcentrationM: 0.05,
+    description: 'Anionic surfactant producing lather with soft water and insoluble curdy scum with hard water Ca²⁺/Mg²⁺.',
+  },
 };
 
 /** Helper to retrieve a chemical species by ID or normalized name */
 export function getChemicalSpecies(idOrName: string): ChemicalSpecies | undefined {
+  if (!idOrName) return undefined;
   let norm = idOrName.toLowerCase().trim().replace(/[-\s]/g, '_');
   if (CHEMICAL_DATABASE[norm]) return CHEMICAL_DATABASE[norm];
 
-  // Common aliases in engineering chemistry experiments
-  if (norm.includes('thiosulphate') || norm.includes('thiosulfate')) return CHEMICAL_DATABASE['na2s2o3'];
-  if (norm.includes('water') || norm === 'h2o' || norm.includes('cond_water')) return CHEMICAL_DATABASE['h2o'];
-  if (norm.includes('sample') && (norm.includes('liquid') || norm.includes('visco'))) return CHEMICAL_DATABASE['liquid_sample_a'];
-  if (norm.includes('sample') && (norm.includes('hard') || norm.includes('water') || norm.includes('cacl2'))) return CHEMICAL_DATABASE['cacl2'];
-  if (norm.includes('sample') && norm.includes('oil')) return CHEMICAL_DATABASE['oil_sample'];
-  if (norm.includes('sample') && norm.includes('hcl')) return CHEMICAL_DATABASE['hcl'];
+  // Specific keyword / substring matchers for apparatus IDs and common reagent names
   if (norm.includes('chromic')) return CHEMICAL_DATABASE['chromic_acid'];
-  if (norm.includes('acetone')) return CHEMICAL_DATABASE['acetone'];
+  if (norm.includes('lemon') || norm.includes('citric')) return CHEMICAL_DATABASE['citric_acid'];
+  if (norm.includes('acetic') || norm.includes('ethanoic') || norm.includes('vinegar') || norm.includes('ch3cooh')) return CHEMICAL_DATABASE['ch3cooh'];
+  if (norm.includes('oxalic')) return CHEMICAL_DATABASE['oxalic_acid'];
+  if (norm.includes('hcl') || norm.includes('hydrochloric') || norm.includes('muriatic')) return CHEMICAL_DATABASE['hcl'];
+  if (norm.includes('h2so4') || norm.includes('sulfuric') || norm.includes('sulphuric')) return CHEMICAL_DATABASE['h2so4'];
+  if (norm.includes('hno3') || norm.includes('nitric')) return CHEMICAL_DATABASE['hno3'];
+
+  if (norm.includes('naoh') || norm.includes('caustic_soda') || norm.includes('caustic')) return CHEMICAL_DATABASE['naoh'];
+  if (norm.includes('koh') || norm.includes('potash')) return CHEMICAL_DATABASE['koh'];
+  if (norm.includes('limewater') || norm.includes('slaked_lime') || norm.includes('ca_oh2') || norm.includes('ca(oh)2')) return CHEMICAL_DATABASE['ca_oh2'];
+  if (norm.includes('nahco3') || norm.includes('bicarbonate') || norm.includes('baking_soda')) return CHEMICAL_DATABASE['nahco3'];
+  if (norm.includes('na2co3') || (norm.includes('sodium') && norm.includes('carbonate')) || norm.includes('washing_soda')) return CHEMICAL_DATABASE['na2co3'];
+  if (norm.includes('caco3') || norm.includes('marble') || norm.includes('chalk')) return CHEMICAL_DATABASE['caco3'];
+  if (norm.includes('cao') || norm.includes('quicklime')) return CHEMICAL_DATABASE['cao'];
+
+  if (norm.includes('bacl2') || norm.includes('barium')) return CHEMICAL_DATABASE['bacl2'];
+  if (norm.includes('na2so4') || (norm.includes('sodium') && norm.includes('sulfate')) || (norm.includes('sodium') && norm.includes('sulphate'))) return CHEMICAL_DATABASE['na2so4'];
+  if (norm.includes('cuso4') || norm.includes('copper_sulfate') || norm.includes('copper_sulphate') || norm.includes('blue_vitriol')) return CHEMICAL_DATABASE['cuso4'];
+  if (norm.includes('feso4') || norm.includes('iron_sulfate') || norm.includes('ferrous_sulphate') || norm.includes('green_vitriol')) return CHEMICAL_DATABASE['feso4'];
+  if (norm.includes('fecl3') || norm.includes('ferric')) return CHEMICAL_DATABASE['fecl3'];
+  if (norm.includes('znso4') || norm.includes('zinc_sulfate') || norm.includes('zinc_sulphate')) return CHEMICAL_DATABASE['znso4'];
+  if (norm.includes('zncl2')) return CHEMICAL_DATABASE['zncl2'];
+  if (norm.includes('al2so43') || norm.includes('also4') || norm.includes('aluminium_sulfate') || norm.includes('aluminium_sulphate')) return CHEMICAL_DATABASE['al2so43'];
+  if (norm.includes('alcl3')) return CHEMICAL_DATABASE['alcl3'];
+  if (norm.includes('cacl2') || norm.includes('hard_water') || norm.includes('hard_water_sample')) return CHEMICAL_DATABASE['cacl2'];
+  if (norm.includes('thiosulphate') || norm.includes('thiosulfate') || norm.includes('na2s2o3') || norm.includes('hypo')) return CHEMICAL_DATABASE['na2s2o3'];
+  if (norm.includes('agno3') || norm.includes('silver_nitrate')) return CHEMICAL_DATABASE['agno3'];
+  if (norm.includes('ki') || norm.includes('iodide')) return CHEMICAL_DATABASE['ki'];
+  if (norm.includes('pb_no3_2') || norm.includes('lead')) return CHEMICAL_DATABASE['pb_no3_2'];
+  if (norm.includes('kmno4') || norm.includes('permanganate')) return CHEMICAL_DATABASE['kmno4'];
+  if (norm.includes('k2cr2o7') || norm.includes('dichromate')) return CHEMICAL_DATABASE['k2cr2o7'];
+  if (norm.includes('k2cro4') || norm.includes('chromate')) return CHEMICAL_DATABASE['k2cro4'];
+  if (norm.includes('mnso4') || norm.includes('manganous')) return CHEMICAL_DATABASE['mnso4'];
+  if (norm.includes('edta')) return CHEMICAL_DATABASE['edta'];
+  if (norm.includes('nacl') || (norm.includes('salt') && !norm.includes('stand') && !norm.includes('sample'))) return CHEMICAL_DATABASE['nacl'];
+
+  if (norm.includes('buffer_4') || norm.includes('buffer4')) return CHEMICAL_DATABASE['buffer_4'];
+  if (norm.includes('buffer_9') || norm.includes('buffer9')) return CHEMICAL_DATABASE['buffer_9'];
+  if (norm.includes('buffer_ph10') || norm.includes('buffer_10') || norm.includes('buffer10') || (norm.includes('buffer') && !norm.includes('4') && !norm.includes('9'))) return CHEMICAL_DATABASE['buffer_ph10'];
+
+  if (norm.includes('soap')) return CHEMICAL_DATABASE['soap'];
+  if (norm.includes('cs2') || norm.includes('disulphide') || norm.includes('disulfide')) return CHEMICAL_DATABASE['cs2'];
+  if (norm.includes('oil')) return CHEMICAL_DATABASE['oil_sample'];
+  if (norm.includes('acetone') || norm.includes('rinse')) return CHEMICAL_DATABASE['acetone'];
+  if (norm.includes('alcohol') || norm.includes('ethanol')) return CHEMICAL_DATABASE['neutral_alcohol'];
+  if (norm.includes('sample') && (norm.includes('liquid') || norm.includes('visco'))) return CHEMICAL_DATABASE['liquid_sample_a'];
+  if (norm.includes('starch')) return CHEMICAL_DATABASE['starch'];
   if (norm.includes('ebt') || norm.includes('eriochrome')) return CHEMICAL_DATABASE['eriochrome_black_t'];
   if (norm.includes('phenolphthalein')) return CHEMICAL_DATABASE['phenolphthalein'];
-  if (norm.includes('methyl_orange')) return CHEMICAL_DATABASE['methyl_orange'];
+  if (norm.includes('methyl_orange') || norm.includes('methyl')) return CHEMICAL_DATABASE['methyl_orange'];
+
+  if (norm.includes('water') || norm === 'h2o' || norm.includes('distilled') || norm.includes('cond_water') || norm.includes('soft_water')) return CHEMICAL_DATABASE['h2o'];
+
+  if (norm.includes('zinc') || norm === 'zn') return CHEMICAL_DATABASE['zn'];
+  if (norm.includes('copper') || norm === 'cu') return CHEMICAL_DATABASE['cu'];
+  if (norm.includes('iron') || norm === 'fe') return CHEMICAL_DATABASE['fe'];
+  if (norm.includes('magnesium') || norm === 'mg') return CHEMICAL_DATABASE['mg'];
+  if (norm.includes('aluminium') || norm.includes('aluminum') || norm === 'al') return CHEMICAL_DATABASE['al'];
 
   // Try matching by name or formula
   for (const chem of Object.values(CHEMICAL_DATABASE)) {

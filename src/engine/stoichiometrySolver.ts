@@ -80,60 +80,114 @@ export function computeMixturePH(
   moles: Record<string, number>,
   volumeMl: number,
 ): number {
-  if (volumeMl <= 0.5) return 7.0;
-  const volumeL = volumeMl / 1000;
+  if (volumeMl <= 0.05) return 7.0;
+  const volumeL = Math.max(0.001, volumeMl / 1000);
 
-  // Strong acids (mol H+)
+  // 1. Fixed / Standard Calibration Buffers override
+  if ((moles['buffer_4'] ?? 0) > 1e-6) return 4.0;
+  if ((moles['buffer_9'] ?? 0) > 1e-6) return 9.2;
+  if ((moles['buffer_ph10'] ?? 0) > 1e-6) return 10.0;
+
+  // 2. Strong acids (mol H+)
   const hclMoles = moles['hcl'] ?? 0;
   const h2so4Moles = (moles['h2so4'] ?? 0) * 2;
   const hno3Moles = moles['hno3'] ?? 0;
-  const totalAcidMoles = hclMoles + h2so4Moles + hno3Moles;
+  // Chromic acid (H2CrO4, pKa1 = 0.74) acts as strong diprotic acid in bench solutions
+  const chromicMoles = (moles['chromic_acid'] ?? 0) * 1.05;
+  const totalAcidMoles = hclMoles + h2so4Moles + hno3Moles + chromicMoles;
 
-  // Strong bases (mol OH-)
+  // 3. Strong bases (mol OH-)
   const naohMoles = moles['naoh'] ?? 0;
   const kohMoles = moles['koh'] ?? 0;
   const caoh2Moles = (moles['ca_oh2'] ?? 0) * 2;
   const totalBaseMoles = naohMoles + kohMoles + caoh2Moles;
 
-  // Weak acid / salt buffers (Acetic acid / Acetate)
+  // 4. Strong acid - Strong base neutralization
+  const netAcid = totalAcidMoles - totalBaseMoles;
+
+  if (netAcid > 1e-6) {
+    const hConcentration = netAcid / volumeL;
+    const ph = -Math.log10(Math.max(1e-14, hConcentration));
+    return Math.max(0.1, Math.min(6.95, Math.round(ph * 100) / 100));
+  } else if (netAcid < -1e-6) {
+    const ohConcentration = Math.abs(netAcid) / volumeL;
+    const pOH = -Math.log10(Math.max(1e-14, ohConcentration));
+    const ph = 14.0 - pOH;
+    return Math.max(7.05, Math.min(13.9, Math.round(ph * 100) / 100));
+  }
+
+  // 5. Weak acids & buffers (when no excess strong acid/base)
   const haMoles = moles['ch3cooh'] ?? 0;
   const aMoles = moles['ch3coona'] ?? 0;
-  if (haMoles > 1e-6 && aMoles > 1e-6 && totalAcidMoles < 1e-6 && totalBaseMoles < 1e-6) {
+  if (haMoles > 1e-6 && aMoles > 1e-6) {
     // Henderson-Hasselbalch: pH = pKa + log([A-]/[HA])
     const pKa = 4.76;
     const ratio = Math.max(0.01, Math.min(100, aMoles / haMoles));
     return Math.round((pKa + Math.log10(ratio)) * 100) / 100;
   }
-
-  // Carbonate basicity
-  const na2co3Moles = moles['na2co3'] ?? 0;
-  const nahco3Moles = moles['nahco3'] ?? 0;
-
-  const netAcid = totalAcidMoles - totalBaseMoles;
-
-  if (netAcid > 1e-6) {
-    // Acidic solution
-    const hConcentration = netAcid / volumeL;
-    const ph = -Math.log10(hConcentration);
-    return Math.max(0.1, Math.min(6.95, Math.round(ph * 100) / 100));
-  } else if (netAcid < -1e-6) {
-    // Basic solution
-    const ohConcentration = Math.abs(netAcid) / volumeL;
-    const pOH = -Math.log10(ohConcentration);
-    const ph = 14.0 - pOH;
-    return Math.max(7.05, Math.min(13.9, Math.round(ph * 100) / 100));
-  } else if (na2co3Moles > 1e-6) {
-    // Hydrolysis of carbonate
-    return 11.2;
-  } else if (nahco3Moles > 1e-6) {
-    return 8.3;
-  } else if (haMoles > 1e-6) {
-    // Pure weak acid: [H+] = sqrt(Ka * C)
+  if (haMoles > 1e-6) {
+    // Pure acetic acid: [H+] = sqrt(Ka * C)
     const c = haMoles / volumeL;
     const ka = 1.75e-5;
     const h = Math.sqrt(ka * c);
-    return Math.max(2.0, Math.min(6.5, Math.round(-Math.log10(h) * 100) / 100));
+    return Math.max(2.0, Math.min(6.5, Math.round(-Math.log10(Math.max(1e-14, h)) * 100) / 100));
   }
+
+  // Oxalic acid (Ka1 = 0.056)
+  const oxalicMoles = moles['oxalic_acid'] ?? 0;
+  if (oxalicMoles > 1e-6) {
+    const c = oxalicMoles / volumeL;
+    const ka = 0.056;
+    const h = (-ka + Math.sqrt(ka * ka + 4 * ka * c)) / 2;
+    return Math.max(1.0, Math.min(6.5, Math.round(-Math.log10(Math.max(1e-14, h)) * 100) / 100));
+  }
+
+  // Citric acid / Lemon juice (Ka1 = 7.4e-4)
+  const citricMoles = moles['citric_acid'] ?? 0;
+  if (citricMoles > 1e-6) {
+    const c = citricMoles / volumeL;
+    const ka = 7.4e-4;
+    const h = Math.sqrt(ka * c);
+    return Math.max(1.8, Math.min(6.5, Math.round(-Math.log10(Math.max(1e-14, h)) * 100) / 100));
+  }
+
+  // Disodium EDTA solution is slightly acidic (pH ~ 4.8)
+  if ((moles['edta'] ?? 0) > 1e-6) return 4.8;
+
+  // Vegetable oil with free fatty acids
+  if ((moles['oil_sample'] ?? 0) > 1e-6) return 5.8;
+
+  // 6. Weak bases & basic salts
+  const na2co3Moles = moles['na2co3'] ?? 0;
+  if (na2co3Moles > 1e-6) return 11.2;
+
+  const nahco3Moles = moles['nahco3'] ?? 0;
+  if (nahco3Moles > 1e-6) return 8.34;
+
+  const nh4ohMoles = moles['nh4oh'] ?? 0;
+  if (nh4ohMoles > 1e-6) {
+    const c = nh4ohMoles / volumeL;
+    const kb = 1.8e-5;
+    const oh = Math.sqrt(kb * c);
+    const pOH = -Math.log10(Math.max(1e-14, oh));
+    return Math.max(7.5, Math.min(12.5, Math.round((14.0 - pOH) * 100) / 100));
+  }
+
+  const k2cro4Moles = moles['k2cro4'] ?? 0;
+  if (k2cro4Moles > 1e-6) return 8.8;
+
+  const soapMoles = moles['soap'] ?? 0;
+  if (soapMoles > 1e-6) return 8.5;
+
+  if (aMoles > 1e-6) return 8.88; // Sodium acetate hydrolysis
+
+  // 7. Metal salt cation hydrolysis (slightly acidic salts)
+  if ((moles['fecl3'] ?? 0) > 1e-6) return 2.2;
+  if ((moles['al2so43'] ?? 0) > 1e-6 || (moles['alcl3'] ?? 0) > 1e-6) return 3.4;
+  if ((moles['cuso4'] ?? 0) > 1e-6) return 4.2;
+  if ((moles['feso4'] ?? 0) > 1e-6 || (moles['fecl2'] ?? 0) > 1e-6) return 4.5;
+  if ((moles['znso4'] ?? 0) > 1e-6 || (moles['zncl2'] ?? 0) > 1e-6) return 5.2;
+  if ((moles['mnso4'] ?? 0) > 1e-6) return 5.5;
 
   return 7.0;
 }

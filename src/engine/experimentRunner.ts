@@ -16,15 +16,18 @@ import type {
   InteractionConfig,
   InteractionEffect,
   ConditionConfig,
+  ApparatusConfig,
 } from './experimentConfig';
 import { computeFormula } from './chemistryLib';
 import {
   mixChemicals,
   createEmptyMixture,
+  computeMixturePH,
+  computeMixtureAppearance,
   type VesselMixture,
   type ChemicalAddition,
 } from './stoichiometrySolver';
-import { CHEMICAL_DATABASE } from './chemicalDatabase';
+import { CHEMICAL_DATABASE, getChemicalSpecies } from './chemicalDatabase';
 
 // ── Chemical Reagent Detection Helpers ───────────────────────────
 
@@ -81,6 +84,9 @@ export function detectChemicalAddition(
   if (norm.includes('oxalic')) {
     return { substanceId: 'oxalic_acid', volumeMl: 10, molarity: 0.05 };
   }
+  if (norm.includes('lemon') || norm.includes('citric')) {
+    return { substanceId: 'citric_acid', volumeMl: 10, molarity: 0.3 };
+  }
 
   // Bases & Alkalis
   if (norm.includes('naoh') || norm.includes('caustic')) {
@@ -116,6 +122,12 @@ export function detectChemicalAddition(
   }
   if (norm.includes('feso4') || norm.includes('iron-sulfate')) {
     return { substanceId: 'feso4', volumeMl: 25, molarity: 0.1 };
+  }
+  if (norm.includes('znso4') || norm.includes('zinc-sulfate') || norm.includes('zinc-sulphate')) {
+    return { substanceId: 'znso4', volumeMl: 15, molarity: 0.1 };
+  }
+  if (norm.includes('also4') || norm.includes('al2so43') || norm.includes('aluminium-sulfate') || norm.includes('aluminium-sulphate')) {
+    return { substanceId: 'al2so43', volumeMl: 15, molarity: 0.05 };
   }
   if (norm.includes('fecl3') || norm.includes('ferric')) {
     return { substanceId: 'fecl3', volumeMl: 15, molarity: 0.1 };
@@ -173,8 +185,23 @@ export function detectChemicalAddition(
   if (norm.includes('k2cro4') || norm.includes('chromate')) {
     return { substanceId: 'k2cro4', volumeMl: 1.0, molarity: 0.05 };
   }
+  if (norm.includes('buffer-4') || norm.includes('buffer_4')) {
+    return { substanceId: 'buffer_4', volumeMl: 2.0, molarity: 0.05 };
+  }
+  if (norm.includes('buffer-9') || norm.includes('buffer_9')) {
+    return { substanceId: 'buffer_9', volumeMl: 2.0, molarity: 0.01 };
+  }
   if (norm.includes('buffer') || norm.includes('nh4cl')) {
     return { substanceId: 'buffer_ph10', volumeMl: 2.0, molarity: 1.0 };
+  }
+  if (norm.includes('soap')) {
+    return { substanceId: 'soap', volumeMl: 2.0, molarity: 0.05 };
+  }
+  if (norm.includes('cs2') || norm.includes('disulphide') || norm.includes('disulfide')) {
+    return { substanceId: 'cs2', volumeMl: 10 };
+  }
+  if (norm.includes('cao') || norm.includes('quicklime')) {
+    return { substanceId: 'cao', massGrams: 5.0 };
   }
   if (norm.includes('edta')) {
     return { substanceId: 'edta', volumeMl: 5.0, molarity: 0.01 };
@@ -191,7 +218,7 @@ export function detectChemicalAddition(
     return { substanceId: 'acetone', volumeMl: 15 };
   }
   if (norm.includes('chromic')) {
-    return { substanceId: 'chromic_acid', volumeMl: 15 };
+    return { substanceId: 'chromic_acid', volumeMl: 15, molarity: 0.5 };
   }
   if (norm.includes('mnso4') || norm.includes('manganous')) {
     return { substanceId: 'mnso4', volumeMl: 2, molarity: 0.2 };
@@ -635,13 +662,123 @@ function advanceToNextStep(
 }
 
 
-// ── Initial State Factory ────────────────────────────────────────
+// ── Initial Mixture & State Factory ─────────────────────────────
+
+/**
+ * Create an accurate initial VesselMixture for an apparatus based on its config,
+ * component type, and initial chemical contents.
+ */
+export function createInitialVesselMixture(
+  app: ApparatusConfig,
+  config?: ExperimentConfig,
+  stateVariables?: Record<string, unknown>,
+): VesselMixture {
+  const isReactionVessel = REACTION_VESSEL_COMPONENTS.includes(app.component);
+  const initLevel = (app.initialProps?.liquidLevel as number) ?? 0;
+  const explicitVol = (app.initialProps?.liquidVolume as number) ?? (app.initialProps?.volume as number);
+
+  // If it's a reaction vessel with 0 level and no explicit volume, start empty (unless it's a pre-filled tube like lime water or metal sulfate)
+  const isPrefilledVessel =
+    app.id.includes('limewater') ||
+    app.id.includes('also4') ||
+    app.id.includes('znso4') ||
+    app.id.includes('feso4') ||
+    app.id.includes('cuso4') ||
+    app.id.includes('beaker-cao') ||
+    app.id.includes('tube-acetic') ||
+    app.id.includes('tube-hcl') ||
+    app.id.includes('tube-naoh');
+
+  if (isReactionVessel && initLevel === 0 && !explicitVol && !isPrefilledVessel) {
+    return createEmptyMixture(app.id, 0);
+  }
+
+  // Detect chemical species
+  const addition = detectChemicalAddition(
+    app.id,
+    config,
+    stateVariables ? ({ variables: stateVariables } as unknown as ExperimentState) : undefined,
+  );
+  const detectedSubstanceId =
+    addition?.substanceId ??
+    getChemicalSpecies(app.id)?.id ??
+    getChemicalSpecies(app.label)?.id ??
+    (app.initialProps?.label ? getChemicalSpecies(String(app.initialProps.label))?.id : undefined);
+
+  if (!detectedSubstanceId) {
+    const initVol = explicitVol ?? (initLevel > 0 ? Math.round(initLevel * 100) : 0);
+    return createEmptyMixture(app.id, initVol);
+  }
+
+  const species = getChemicalSpecies(detectedSubstanceId);
+  if (!species) {
+    const initVol = explicitVol ?? (initLevel > 0 ? Math.round(initLevel * 100) : 0);
+    return createEmptyMixture(app.id, initVol);
+  }
+
+  // Determine volume
+  let volumeMl = explicitVol ?? addition?.volumeMl;
+  if (!volumeMl || volumeMl <= 0) {
+    if (app.component === 'ReagentBottle') {
+      volumeMl = 100;
+    } else if (app.component === 'WashBottle') {
+      volumeMl = 250;
+    } else if (app.component === 'Dropper') {
+      volumeMl = 25;
+    } else if (app.component === 'WatchGlass' || app.component === 'EvaporatingDish') {
+      volumeMl = 10;
+    } else if (isReactionVessel) {
+      volumeMl = initLevel > 0 ? Math.round(initLevel * (app.component === 'TestTube' ? 25 : 100)) : 10;
+    } else {
+      volumeMl = 50;
+    }
+  }
+
+  // Determine concentration
+  const conc = addition?.molarity ?? species.commonConcentrationM ?? 0.1;
+
+  // Build moles
+  const moles: Record<string, number> = {};
+  if (species.type === 'water') {
+    moles['h2o'] = (volumeMl * 1.0) / 18.015;
+  } else if (species.stateAtRoomTemp === 'liquid' && species.type === 'organic') {
+    // Pure liquid (acetone, neutral_alcohol, cs2, liquid_sample_a)
+    moles[species.id] = (volumeMl * species.density) / species.molarMass;
+  } else if (species.stateAtRoomTemp === 'solid' && (addition?.massGrams || (!app.initialProps?.liquidColor && !app.initialProps?.liquidLevel))) {
+    // Solid reagent (e.g. Zinc granules, Iron filings, CaCO3)
+    const mass = addition?.massGrams ?? 5.0;
+    moles[species.id] = mass / species.molarMass;
+  } else {
+    // Aqueous solution
+    const soluteMoles = (volumeMl / 1000) * conc;
+    moles[species.id] = soluteMoles;
+    moles['h2o'] = (volumeMl * 1.0) / 18.015;
+  }
+
+  const pH = computeMixturePH(moles, volumeMl);
+  const appearance = computeMixtureAppearance(moles, {}, pH, volumeMl);
+
+  return {
+    vesselId: app.id,
+    volumeMl,
+    temperatureC: 25.0,
+    pH,
+    moles,
+    precipitateGrams: {},
+    recentEvents: [],
+    dominantColor: (app.initialProps?.liquidColor as string) || appearance.color || species.baseColor,
+    opacity: appearance.opacity > 0 ? appearance.opacity : 0.75,
+    effervescenceRate: 0,
+    activeHazards: [...species.hazards],
+  };
+}
 
 /**
  * Create the initial state for an experiment from its config.
  */
 export function createInitialState(config: ExperimentConfig): ExperimentState {
   const generatedValues = config.generateInitialValues?.() ?? {};
+  const initialVariables = { ...config.initialVariables, ...generatedValues };
 
   const initialApparatusProps: Record<string, Record<string, unknown>> = {};
   const initialVesselMixtures: Record<string, VesselMixture> = {};
@@ -649,12 +786,14 @@ export function createInitialState(config: ExperimentConfig): ExperimentState {
     if (app.initialProps) {
       initialApparatusProps[app.id] = { ...app.initialProps };
     }
-    if (REACTION_VESSEL_COMPONENTS.includes(app.component)) {
-      const initLevel = (app.initialProps?.liquidLevel as number) ?? 0;
-      const initVol = initLevel > 0
-        ? ((app.initialProps?.liquidVolume as number) ?? (app.initialProps?.volume as number) ?? Math.round(initLevel * 100))
-        : ((app.initialProps?.liquidVolume as number) ?? 0);
-      initialVesselMixtures[app.id] = createEmptyMixture(app.id, initVol);
+    const canHoldMixture =
+      REACTION_VESSEL_COMPONENTS.includes(app.component) ||
+      ['ReagentBottle', 'WashBottle', 'Dropper'].includes(app.component) ||
+      Boolean(detectChemicalAddition(app.id, config)) ||
+      Boolean(getChemicalSpecies(app.id));
+
+    if (canHoldMixture) {
+      initialVesselMixtures[app.id] = createInitialVesselMixture(app, config, initialVariables);
     }
   }
 
@@ -663,7 +802,7 @@ export function createInitialState(config: ExperimentConfig): ExperimentState {
     currentStepId: config.steps[0]?.id ?? '',
     placedApparatus: {},
     completedActions: [],
-    variables: { ...config.initialVariables, ...generatedValues },
+    variables: initialVariables,
     flags: { ...config.initialFlags },
     animations: {},
     apparatusProps: initialApparatusProps,

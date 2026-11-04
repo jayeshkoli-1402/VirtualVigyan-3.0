@@ -9,7 +9,8 @@ import { useDroppable } from '@dnd-kit/core';
 import type { ExperimentConfig, ExperimentState, ExperimentAction, DropZoneConfig, ApparatusConfig } from '../../engine/experimentConfig';
 import { getApparatusComponent } from '../../apparatus';
 import { getSolutionColor } from '../../engine/chemistryLib';
-import { evaluateCondition } from '../../engine/experimentRunner';
+import { evaluateCondition, createInitialVesselMixture } from '../../engine/experimentRunner';
+import { getChemicalSpecies } from '../../engine/chemicalDatabase';
 import { FluidDynamicsLayer } from './FluidDynamicsLayer';
 import { ChemicalInspectorModal, type VesselInspectionItem } from './ChemicalInspectorModal';
 import { createEmptyMixture } from '../../engine/stoichiometrySolver';
@@ -256,7 +257,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
   const vesselsList: VesselInspectionItem[] = allVesselConfigs.map(a => {
     const isPlaced = Boolean(state.placedApparatus[a.id]);
-    const mixture = state.vesselMixtures?.[a.id] ?? createEmptyMixture(a.id, 0);
+    const mixture = state.vesselMixtures?.[a.id] ?? createInitialVesselMixture(a, config, state.variables);
     const dynamicProps = state.apparatusProps[a.id] ?? {};
     const label = (dynamicProps.label as string) || a.label;
 
@@ -318,11 +319,33 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         physicalState = 'Clean borosilicate glass.';
       }
     } else {
-      const speciesNames = Object.entries(mixture.moles)
-        .filter(([, m]) => m > 1e-6)
-        .map(([id]) => id);
-      chemicalSummary = speciesNames.length > 0 ? speciesNames.join(', ') : (mixture.volumeMl > 0 ? 'Aqueous solution' : 'Empty vessel');
-      physicalState = mixture.volumeMl > 0 ? `Liquid volume: ${mixture.volumeMl.toFixed(1)} mL, pH: ${mixture.pH.toFixed(1)}` : 'Empty';
+      const activeSolutes = Object.entries(mixture.moles)
+        .filter(([id, m]) => m > 1e-6 && id !== 'h2o');
+      if (activeSolutes.length > 0) {
+        const descriptions = activeSolutes.map(([id, m]) => {
+          const spec = getChemicalSpecies(id);
+          const name = spec?.name ?? id;
+          const formula = spec?.formula ? `(${spec.formula})` : '';
+          const concM = mixture.volumeMl > 0 ? (m / (mixture.volumeMl / 1000)).toFixed(2) + ' M' : '';
+          return `${name} ${formula} ${concM}`.trim();
+        });
+        chemicalSummary = descriptions.join(' + ');
+        if (mixture.volumeMl > 0) {
+          chemicalSummary += ` (${mixture.volumeMl.toFixed(0)} mL)`;
+        }
+      } else if (mixture.volumeMl > 0) {
+        chemicalSummary = `Distilled Water (H₂O, ${mixture.volumeMl.toFixed(0)} mL). Neutral solvent.`;
+      } else {
+        chemicalSummary = 'Clean, dry apparatus. Ready for reagents.';
+      }
+
+      if (mixture.volumeMl > 0) {
+        const ph = mixture.pH;
+        const phDesc = ph < 6.9 ? 'Acidic' : ph > 7.1 ? 'Alkaline' : 'Neutral';
+        physicalState = `Aqueous liquid phase (pH ${ph.toFixed(2)} ${phDesc}, ${mixture.temperatureC.toFixed(1)} °C)`;
+      } else {
+        physicalState = 'Empty / Dry';
+      }
     }
 
     return {
@@ -1760,8 +1783,8 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       {/* ── Real-Time Reaction & Stoichiometry Inspector Modal ── */}
       {state.activeVesselInspectionId && (() => {
         const vesselId = state.activeVesselInspectionId;
-        const mixture = state.vesselMixtures?.[vesselId] ?? createEmptyMixture(vesselId, 0);
         const appConfig = config.apparatus.find(a => a.id === vesselId);
+        const mixture = state.vesselMixtures?.[vesselId] ?? (appConfig ? createInitialVesselMixture(appConfig, config, state.variables) : createEmptyMixture(vesselId, 0));
         const vesselLabel = appConfig?.label ?? 'Reaction Vessel';
 
         return (

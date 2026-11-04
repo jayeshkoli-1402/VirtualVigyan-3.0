@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import type { PrivateLab } from '../../types/privateLab';
 import { LabLeaderboardView } from './LabLeaderboardView';
 
@@ -23,7 +24,7 @@ export const LabLeaderboardModal: React.FC<LabLeaderboardModalProps> = ({
 }) => {
   if (!isOpen || !lab) return null;
 
-  return (
+  return createPortal(
     <div
       style={{
         position: 'fixed',
@@ -63,6 +64,7 @@ export const LabLeaderboardModal: React.FC<LabLeaderboardModalProps> = ({
           onClose={onClose}
         />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

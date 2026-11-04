@@ -30,6 +30,7 @@ import ChemicalHazardWarningToast from './ChemicalHazardWarningToast';
 import type { HazardWarningData } from './ChemicalHazardWarningToast';
 import ConservationVRLab from './vr/ConservationVRLab';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useAuth } from '../../auth/AuthContext';
 
 import type { PrivateLabContext } from '../../types/privateLab';
 
@@ -44,8 +45,11 @@ const ConservationExperiment: React.FC<ConservationExperimentProps> = ({
   initialVRMode = false,
   privateLabContext,
 }) => {
+  const { user } = useAuth();
   const { t } = useLanguage();
-  const [isVRMode, setIsVRMode] = useState<boolean>(initialVRMode);
+  const isDevVR = Boolean(typeof window !== 'undefined' && import.meta.env.DEV && new URLSearchParams(window.location.search).has('vr'));
+  const isAdmin = user?.role === 'admin' || isDevVR;
+  const [isVRMode, setIsVRMode] = useState<boolean>(initialVRMode && isAdmin);
   const [state, dispatch] = useReducer(conservationReducer, conservationInitialState);
   const [mistakeMessage, setMistakeMessage] = useState<string | null>(null);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
@@ -232,7 +236,7 @@ const ConservationExperiment: React.FC<ConservationExperimentProps> = ({
     return labels[id] || { icon: '📦', label: id };
   };
 
-  if (isVRMode) {
+  if (isVRMode && isAdmin) {
     return <ConservationVRLab onBackToLab={() => setIsVRMode(false)} />;
   }
 
@@ -318,7 +322,7 @@ const ConservationExperiment: React.FC<ConservationExperimentProps> = ({
                 state={state}
                 dispatch={dispatch}
                 activeDropZone={activeDropZone}
-                onLaunchVR={() => setIsVRMode(true)}
+                onLaunchVR={isAdmin ? () => setIsVRMode(true) : undefined}
               />
             </div>
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { getAllExperiments } from '../../experiments';
 import type { UserRole, User } from '../../auth/types';
@@ -321,6 +322,180 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ onLaunchExperiment, onViewAsStu
       {/* TAB 1: SYSTEM OVERVIEW */}
       {activeTab === 'overview' && (
         <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 24, flexWrap: 'wrap' }}>
+          {/* Featured VirtualVigyan 3D VR Laboratory Preview */}
+          <div
+            className="clay-card"
+            style={{
+              gridColumn: '1 / -1',
+              padding: '24px 28px',
+              background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(99, 102, 241, 0.12))',
+              border: '1.5px solid rgba(14, 165, 233, 0.35)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 20,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 18, maxWidth: 720 }}>
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 16,
+                  background: 'linear-gradient(135deg, #0ea5e9, #6366f1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 28,
+                  boxShadow: '0 8px 20px rgba(14, 165, 233, 0.4)',
+                  flexShrink: 0,
+                }}
+              >
+                🥽
+              </div>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <h4 style={{ margin: 0, fontSize: '1.18rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    VirtualVigyan 3D VR Laboratory (Exclusive Admin Preview)
+                  </h4>
+                  <span
+                    className="clay-badge"
+                    style={{
+                      fontSize: '0.68rem',
+                      background: '#f59e0b',
+                      color: '#0f172a',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                    }}
+                  >
+                    ADMIN ONLY
+                  </span>
+                </div>
+                <p style={{ margin: '6px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  High-fidelity 3D virtual reality laboratory featuring a clinical science interior, first-person blue nitrile VR gloves, VigyanBot AI assistant guidance, WebXR 6-DOF, and Google Cardboard 360° phone VR.
+                </p>
+              </div>
+            </div>
+
+            <button
+              id="btn-launch-admin-3d-vr"
+              onClick={() => onLaunchExperiment('conservation-vr')}
+              className="clay-btn"
+              style={{
+                padding: '12px 24px',
+                borderRadius: 16,
+                background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                color: '#ffffff',
+                fontWeight: 800,
+                fontSize: '0.88rem',
+                boxShadow: '0 4px 18px rgba(14, 165, 233, 0.4)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <span>🚀</span>
+              <span>Launch 3D VR Lab</span>
+            </button>
+          </div>
+
+          {/* AnyConcept AI Chatbot (Admin Experimental Feature) */}
+          <div
+            className="clay-card"
+            style={{
+              padding: 26,
+              background: 'linear-gradient(135deg, var(--bg-card), rgba(124, 58, 237, 0.08))',
+              border: '1.5px solid rgba(124, 58, 237, 0.35)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 20,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 18, maxWidth: 680 }}>
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 16,
+                  background: 'linear-gradient(135deg, #7c3aed, #4f46e5)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 28,
+                  boxShadow: '0 8px 20px rgba(124, 58, 237, 0.4)',
+                  flexShrink: 0,
+                }}
+              >
+                🤖
+              </div>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <h4 style={{ margin: 0, fontSize: '1.18rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    AnyConcept AI Doubt Chatbot (Experimental)
+                  </h4>
+                  <span
+                    className="clay-badge"
+                    style={{
+                      fontSize: '0.68rem',
+                      background: '#7c3aed',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                    }}
+                  >
+                    ADMIN ONLY
+                  </span>
+                  <span
+                    className="clay-badge"
+                    style={{
+                      fontSize: '0.68rem',
+                      background: 'rgba(16, 185, 129, 0.15)',
+                      color: '#10b981',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                    }}
+                  >
+                    ACTIVE
+                  </span>
+                </div>
+                <p style={{ margin: '6px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Hosted AI student doubt resolution system on <strong>anyconcept.pages.dev</strong>. Automatically adapts subject, topic, and bot title as students navigate virtual science labs. Kept strictly accessible to administrators for experimental evaluation.
+                </p>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <a
+                href={import.meta.env.VITE_CHATBOT_PLATFORM_URL || 'https://anyconcept.pages.dev/#/login'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clay-btn"
+                style={{
+                  padding: '12px 20px',
+                  borderRadius: 16,
+                  background: 'linear-gradient(135deg, #7c3aed, #4f46e5)',
+                  color: '#ffffff',
+                  fontWeight: 800,
+                  fontSize: '0.88rem',
+                  boxShadow: '0 4px 18px rgba(124, 58, 237, 0.4)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  textDecoration: 'none',
+                }}
+              >
+                <span>🌐</span>
+                <span>Open AnyConcept Platform</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+
           <div className="clay-card" style={{ padding: 26 }}>
             <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.1rem', fontWeight: 800, margin: '0 0 16px', color: 'var(--text-primary)' }}>
               Platform Architecture Summary
@@ -647,6 +822,8 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ onLaunchExperiment, onViewAsStu
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(99, 102, 241, 0.08))',
+                border: '1.5px solid rgba(14, 165, 233, 0.3)',
               }}
             >
               <div>
@@ -657,29 +834,46 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ onLaunchExperiment, onViewAsStu
                     className="clay-badge"
                     style={{
                       fontSize: '0.64rem',
-                      background: 'rgba(5, 150, 105, 0.15)',
-                      color: '#059669',
+                      background: '#f59e0b',
+                      color: '#0f172a',
+                      fontWeight: 800,
                       padding: '2px 8px',
                     }}
                   >
-                    🥽 3D VR Ready
+                    🥽 3D VR Laboratory (Admin)
                   </span>
                 </div>
                 <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>
-                  Class 9 NCERT • BaCl₂ + Na₂SO₄
+                  Class 9 NCERT • BaCl₂ + Na₂SO₄ • 3D Hands & WebXR
                 </div>
               </div>
-              <button
-                onClick={() => onLaunchExperiment('conservation-of-mass')}
-                className="clay-btn clay-btn-emerald"
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: 14,
-                  fontSize: '0.78rem',
-                }}
-              >
-                Inspect
-              </button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  onClick={() => onLaunchExperiment('conservation-vr')}
+                  className="clay-btn"
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: 14,
+                    fontSize: '0.78rem',
+                    background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                  }}
+                >
+                  🥽 Launch 3D VR
+                </button>
+                <button
+                  onClick={() => onLaunchExperiment('conservation-of-mass')}
+                  className="clay-btn clay-btn-emerald"
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: 14,
+                    fontSize: '0.78rem',
+                  }}
+                >
+                  2D Lab
+                </button>
+              </div>
             </div>
 
             {/* Acid-Base Titration */}
@@ -753,7 +947,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ onLaunchExperiment, onViewAsStu
       )}
 
       {/* ── Permanent User Deletion Confirmation Modal ── */}
-      {userToDelete && (
+      {userToDelete && createPortal(
         <div
           style={{
             position: 'fixed',
@@ -967,7 +1161,8 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ onLaunchExperiment, onViewAsStu
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

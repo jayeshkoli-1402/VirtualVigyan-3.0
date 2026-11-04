@@ -54,6 +54,7 @@ import { getLocalizedExperimentTitle } from './i18n/experimentTranslations';
 import ExperimentSafetyModal from './components/common/ExperimentSafetyModal';
 import ExitConfirmationModal from './components/common/ExitConfirmationModal';
 import ResetConfirmationModal from './components/common/ResetConfirmationModal';
+import { ChatbotEmbed } from './components/common/ChatbotEmbed';
 
 type ActiveExperiment = 'select' | 'auth' | 'admin' | 'teacher' | 'titration' | 'conservation' | 'conservation-vr' | string;
 
@@ -63,10 +64,11 @@ const AppContent: React.FC = () => {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<'login' | 'register'>('login');
   const [authRole, setAuthRole] = useState<'student' | 'teacher'>('student');
-  // Always open directly on the landing page whenever anyone opens the platform
-  const [showLanding, setShowLanding] = useState(true);
+  const isDevVR = typeof window !== 'undefined' && import.meta.env.DEV && new URLSearchParams(window.location.search).has('vr');
+  const [showLanding, setShowLanding] = useState(() => (isDevVR ? false : true));
 
   const [activeExperiment, setActiveExperiment] = useState<ActiveExperiment>(() => {
+    if (isDevVR) return 'conservation-vr';
     const stored = sessionStorage.getItem('vv_activeExperiment');
     if (stored) return stored as ActiveExperiment;
     const cachedUser = localStorage.getItem('vv_active_user');
@@ -181,6 +183,11 @@ const AppContent: React.FC = () => {
       sessionStorage.setItem('vv_activeExperiment', 'select');
     }
     if (activeExperiment === 'teacher' && user?.role !== 'teacher' && user?.role !== 'admin') {
+      setActiveExperiment('select');
+      setActiveTab('experiments');
+      sessionStorage.setItem('vv_activeExperiment', 'select');
+    }
+    if (activeExperiment === 'conservation-vr' && user?.role !== 'admin' && !isDevVR) {
       setActiveExperiment('select');
       setActiveTab('experiments');
       sessionStorage.setItem('vv_activeExperiment', 'select');
@@ -946,7 +953,17 @@ const AppContent: React.FC = () => {
       </header>
 
       {/* Main Experiment Content */}
-      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, height: 'calc(100vh - 54px)', overflow: 'hidden' }}>
+      <main
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0,
+          height: 'calc(100vh - 54px)',
+          overflowY: (activeExperiment === 'teacher' || activeExperiment === 'admin' || activeExperiment === 'select') ? 'auto' : 'hidden',
+          overflowX: 'hidden',
+        }}
+      >
         {/* Admin Command Center (SECURITY: Guarded by user.role === 'admin') */}
         {activeExperiment === 'admin' && user?.role === 'admin' && (
           <AdminPanel
@@ -994,8 +1011,8 @@ const AppContent: React.FC = () => {
           />
         )}
 
-        {/* Conservation Experiment (3D VR Mode) */}
-        {activeExperiment === 'conservation-vr' && (
+        {/* Conservation Experiment (3D VR Mode) - STRICTLY ADMIN-ONLY (or dev with ?vr=1) */}
+        {activeExperiment === 'conservation-vr' && (user?.role === 'admin' || isDevVR) && (
           <ConservationExperiment
             key={`conservation-vr-${labResetNonce}`}
             initialVRMode={true}
@@ -1290,6 +1307,13 @@ const AppContent: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* AnyConcept AI Chatbot Integration (Experimental Admin-Only Feature) */}
+      <ChatbotEmbed
+        activeExperiment={activeExperiment}
+        theme={theme}
+        isAdmin={user?.role === 'admin'}
+      />
     </div>
   );
 };

@@ -292,6 +292,7 @@ interface ExperimentSelectorProps {
 export const ExperimentSelector: React.FC<ExperimentSelectorProps> = ({
   onSelectExperiment,
   onSelectEngineExperiment,
+  onSelectVR,
   onGoToNotes = () => {},
   onOpenHowItWorks = () => {},
   externalSearchQuery = '',
@@ -798,8 +799,27 @@ export const ExperimentSelector: React.FC<ExperimentSelectorProps> = ({
                           <span>🚧</span>
                           <span>Under Development</span>
                         </span>
-                      )}
-                    </div>
+                        )}
+                        {user?.role === 'admin' && item.id === 'conservation-of-mass' && (
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 800,
+                              padding: '2px 8px',
+                              borderRadius: 4,
+                              background: '#f59e0b',
+                              color: '#0f172a',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 4,
+                              boxShadow: '0 1px 4px rgba(245, 158, 11, 0.4)',
+                            }}
+                          >
+                            <span>🥽</span>
+                            <span>3D VR Laboratory (Admin)</span>
+                          </span>
+                        )}
+                      </div>
 
                     {/* Title */}
                     <h3
@@ -861,23 +881,52 @@ export const ExperimentSelector: React.FC<ExperimentSelectorProps> = ({
                       {item.categoryTag}
                     </span>
 
-                    {/* Action Arrow Icon Button */}
-                    <div
-                      style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: '50%',
-                        background: 'rgba(37, 99, 235, 0.08)',
-                        color: '#2563eb',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '0.85rem',
-                        fontWeight: 700,
-                        transition: 'all 0.15s ease',
-                      }}
-                    >
-                      →
+                    {/* Action Buttons */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      {user?.role === 'admin' && item.id === 'conservation-of-mass' && (
+                        <button
+                          id="btn-card-launch-3d-vr"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (onSelectVR) onSelectVR();
+                          }}
+                          title="Launch 3D Virtual Reality Lab (Admin Exclusive)"
+                          style={{
+                            padding: '4px 10px',
+                            borderRadius: 8,
+                            background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                            color: '#ffffff',
+                            border: 'none',
+                            fontSize: '0.68rem',
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 4,
+                            boxShadow: '0 2px 8px rgba(14, 165, 233, 0.4)',
+                          }}
+                        >
+                          <span>🥽</span>
+                          <span>3D VR</span>
+                        </button>
+                      )}
+                      <div
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: '50%',
+                          background: 'rgba(37, 99, 235, 0.08)',
+                          color: '#2563eb',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '0.85rem',
+                          fontWeight: 700,
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        →
+                      </div>
                     </div>
                   </div>
                 </div>

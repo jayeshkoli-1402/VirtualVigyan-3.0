@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { getAllExperiments } from '../../experiments';
 import {
@@ -580,7 +581,7 @@ export const PrivateLabManager: React.FC<PrivateLabManagerProps> = ({ onLaunchEx
       )}
 
       {/* ── CREATE PRIVATE LAB MODAL ── */}
-      {createModalOpen && (
+      {createModalOpen && createPortal(
         <div
           style={{
             position: 'fixed',
@@ -936,11 +937,12 @@ export const PrivateLabManager: React.FC<PrivateLabManagerProps> = ({ onLaunchEx
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ── DETAILS & GRADEBOOK MODAL ── */}
-      {detailsLab && (
+      {detailsLab && createPortal(
         <div
           style={{
             position: 'fixed',
@@ -1494,11 +1496,12 @@ export const PrivateLabManager: React.FC<PrivateLabManagerProps> = ({ onLaunchEx
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ── Student Diagnostic & Performance Drawer Modal ── */}
-      {selectedSubForInspect && detailsLab && (
+      {selectedSubForInspect && detailsLab && createPortal(
         <div
           style={{
             position: 'fixed',
@@ -1791,7 +1794,8 @@ export const PrivateLabManager: React.FC<PrivateLabManagerProps> = ({ onLaunchEx
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

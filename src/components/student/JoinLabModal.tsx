@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { joinPrivateLabAsync } from '../../services/privateLabService';
 import type { PrivateLab } from '../../types/privateLab';
@@ -74,7 +75,7 @@ export const JoinLabModal: React.FC<JoinLabModalProps> = ({
     setErrorMsg(null);
   };
 
-  return (
+  return createPortal(
     <div
       style={{
         position: 'fixed',
@@ -318,6 +319,7 @@ export const JoinLabModal: React.FC<JoinLabModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

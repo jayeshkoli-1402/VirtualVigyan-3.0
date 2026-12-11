@@ -31,8 +31,8 @@ export const phCommonSamples: ExperimentConfig = {
   themeColor: '#0284c7',
   icon: '🧪',
   estimatedMinutes: 20,
-  underDevelopment: true,
-  adminOnly: true,
+  underDevelopment: false,
+  adminOnly: false,
 
   // ── Apparatus ──
   apparatus: [
@@ -41,7 +41,7 @@ export const phCommonSamples: ExperimentConfig = {
       component: 'TestTubeStand',
       label: 'Test Tube Stand',
       icon: '🧪',
-      initialProps: { width: 300, height: 150, slots: 6 },
+      initialProps: { width: 195, height: 100, slots: 6 },
     },
     {
       id: 'tube-a',
@@ -49,7 +49,7 @@ export const phCommonSamples: ExperimentConfig = {
       label: 'Clean Test Tube A',
       icon: '🧪',
       showPlacedLabel: false,
-      initialProps: { width: 44, height: 165, liquidLevel: 0, label: 'A' },
+      initialProps: { width: 58, height: 170, liquidLevel: 0, label: 'A' },
     },
     {
       id: 'tube-b',
@@ -57,7 +57,7 @@ export const phCommonSamples: ExperimentConfig = {
       label: 'Clean Test Tube B',
       icon: '🧪',
       showPlacedLabel: false,
-      initialProps: { width: 44, height: 165, liquidLevel: 0, label: 'B' },
+      initialProps: { width: 58, height: 170, liquidLevel: 0, label: 'B' },
     },
     {
       id: 'tube-c',
@@ -65,7 +65,7 @@ export const phCommonSamples: ExperimentConfig = {
       label: 'Clean Test Tube C',
       icon: '🧪',
       showPlacedLabel: false,
-      initialProps: { width: 44, height: 165, liquidLevel: 0, label: 'C' },
+      initialProps: { width: 58, height: 170, liquidLevel: 0, label: 'C' },
     },
     {
       id: 'tube-d',
@@ -73,7 +73,7 @@ export const phCommonSamples: ExperimentConfig = {
       label: 'Clean Test Tube D',
       icon: '🧪',
       showPlacedLabel: false,
-      initialProps: { width: 44, height: 165, liquidLevel: 0, label: 'D' },
+      initialProps: { width: 58, height: 170, liquidLevel: 0, label: 'D' },
     },
     {
       id: 'tube-e',
@@ -81,7 +81,7 @@ export const phCommonSamples: ExperimentConfig = {
       label: 'Clean Test Tube E',
       icon: '🧪',
       showPlacedLabel: false,
-      initialProps: { width: 44, height: 165, liquidLevel: 0, label: 'E' },
+      initialProps: { width: 58, height: 170, liquidLevel: 0, label: 'E' },
     },
     {
       id: 'tube-f',
@@ -89,56 +89,56 @@ export const phCommonSamples: ExperimentConfig = {
       label: 'Clean Test Tube F',
       icon: '🧪',
       showPlacedLabel: false,
-      initialProps: { width: 44, height: 165, liquidLevel: 0, label: 'F' },
+      initialProps: { width: 58, height: 170, liquidLevel: 0, label: 'F' },
     },
     {
       id: 'bottle-hcl',
       component: 'ReagentBottle',
       label: 'Sample A: Dilute HCl',
       icon: '🧴',
-      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(238, 242, 255, 0.75)', label: 'dil. HCl' },
+      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(219, 234, 254, 0.85)', label: 'dil. HCl' },
     },
     {
       id: 'bottle-lemon',
       component: 'ReagentBottle',
       label: 'Sample B: Lemon Juice',
       icon: '🍋',
-      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(254, 240, 138, 0.85)', label: 'Lemon' },
+      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(254, 240, 138, 0.9)', label: 'Lemon' },
     },
     {
       id: 'bottle-ch3cooh',
       component: 'ReagentBottle',
       label: 'Sample C: Dil. Ethanoic Acid',
       icon: '🧴',
-      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(241, 245, 249, 0.75)', label: 'CH₃COOH' },
+      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(226, 232, 240, 0.85)', label: 'CH₃COOH' },
     },
     {
       id: 'bottle-water',
       component: 'ReagentBottle',
       label: 'Sample D: Distilled Water',
       icon: '💧',
-      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(224, 242, 254, 0.75)', label: 'Dist. H₂O' },
+      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(186, 230, 253, 0.85)', label: 'Dist. H₂O' },
     },
     {
       id: 'bottle-nahco3',
       component: 'ReagentBottle',
       label: 'Sample E: Dil. NaHCO₃ Soln',
       icon: '🧴',
-      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(240, 253, 250, 0.75)', label: 'NaHCO₃' },
+      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(204, 251, 241, 0.85)', label: 'NaHCO₃' },
     },
     {
       id: 'bottle-naoh',
       component: 'ReagentBottle',
       label: 'Sample F: Dilute NaOH',
       icon: '🧴',
-      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(245, 243, 255, 0.75)', label: 'dil. NaOH' },
+      initialProps: { width: 46, height: 80, liquidLevel: 0.8, liquidColor: 'rgba(237, 233, 254, 0.85)', label: 'dil. NaOH' },
     },
     {
       id: 'white-tile',
       component: 'WhiteTile',
       label: 'White Tile with pH Paper Strips',
       icon: '📄',
-      initialProps: { width: 280, height: 130, label: 'pH Paper Tile (Strips A–F)' },
+      initialProps: { width: 215, height: 110, label: 'pH Paper Tile (Strips A–F)' },
     },
     {
       id: 'glass-rod',
@@ -156,8 +156,8 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'stand-zone',
       label: 'Place Stand on Bench',
       accepts: ['test-tube-stand'],
-      position: { x: 28.0, y: 68 },
-      size: { width: 28, height: 26 },
+      position: { x: 21.0, y: 73 },
+      size: { width: 34, height: 24 },
       rejectMessage: 'Place the test tube stand on the left bench area.',
     },
 
@@ -166,7 +166,7 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'stand-slot-a',
       label: 'Stand Position A (HCl)',
       accepts: ['tube-a', 'bottle-hcl', 'glass-rod'],
-      position: { x: 17.2, y: 61.5 },
+      position: { x: 7.0, y: 63.5 },
       size: { width: 5.2, height: 28 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'test-tube-stand' },
       rejectMessage: 'Place Tube A into Stand Slot A.',
@@ -175,7 +175,7 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'stand-slot-b',
       label: 'Stand Position B (Lemon)',
       accepts: ['tube-b', 'bottle-lemon', 'glass-rod'],
-      position: { x: 21.5, y: 61.5 },
+      position: { x: 12.5, y: 63.5 },
       size: { width: 5.2, height: 28 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'test-tube-stand' },
       rejectMessage: 'Place Tube B into Stand Slot B.',
@@ -184,7 +184,7 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'stand-slot-c',
       label: 'Stand Position C (CH₃COOH)',
       accepts: ['tube-c', 'bottle-ch3cooh', 'glass-rod'],
-      position: { x: 25.8, y: 61.5 },
+      position: { x: 18.1, y: 63.5 },
       size: { width: 5.2, height: 28 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'test-tube-stand' },
       rejectMessage: 'Place Tube C into Stand Slot C.',
@@ -193,7 +193,7 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'stand-slot-d',
       label: 'Stand Position D (Water)',
       accepts: ['tube-d', 'bottle-water', 'glass-rod'],
-      position: { x: 30.2, y: 61.5 },
+      position: { x: 23.9, y: 63.5 },
       size: { width: 5.2, height: 28 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'test-tube-stand' },
       rejectMessage: 'Place Tube D into Stand Slot D.',
@@ -202,7 +202,7 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'stand-slot-e',
       label: 'Stand Position E (NaHCO₃)',
       accepts: ['tube-e', 'bottle-nahco3', 'glass-rod'],
-      position: { x: 34.5, y: 61.5 },
+      position: { x: 29.5, y: 63.5 },
       size: { width: 5.2, height: 28 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'test-tube-stand' },
       rejectMessage: 'Place Tube E into Stand Slot E.',
@@ -211,7 +211,7 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'stand-slot-f',
       label: 'Stand Position F (NaOH)',
       accepts: ['tube-f', 'bottle-naoh', 'glass-rod'],
-      position: { x: 38.8, y: 61.5 },
+      position: { x: 35.0, y: 63.5 },
       size: { width: 5.2, height: 28 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'test-tube-stand' },
       rejectMessage: 'Place Tube F into Stand Slot F.',
@@ -222,8 +222,8 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'tube-a-mouth',
       label: 'Into Tube A (Dil. HCl)',
       accepts: ['bottle-hcl', 'glass-rod', 'tube-a'],
-      position: { x: 17.2, y: 51.5 },
-      size: { width: 5.0, height: 22 },
+      position: { x: 7.0, y: 47.0 },
+      size: { width: 5.2, height: 20 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'tube-a' },
       rejectMessage: 'Pour Dilute HCl into Test Tube A.',
     },
@@ -231,8 +231,8 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'tube-b-mouth',
       label: 'Into Tube B (Lemon Juice)',
       accepts: ['bottle-lemon', 'glass-rod', 'tube-b'],
-      position: { x: 21.5, y: 51.5 },
-      size: { width: 5.0, height: 22 },
+      position: { x: 12.5, y: 47.0 },
+      size: { width: 5.2, height: 20 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'tube-b' },
       rejectMessage: 'Pour Lemon Juice into Test Tube B.',
     },
@@ -240,8 +240,8 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'tube-c-mouth',
       label: 'Into Tube C (CH₃COOH)',
       accepts: ['bottle-ch3cooh', 'glass-rod', 'tube-c'],
-      position: { x: 25.8, y: 51.5 },
-      size: { width: 5.0, height: 22 },
+      position: { x: 18.1, y: 47.0 },
+      size: { width: 5.2, height: 20 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'tube-c' },
       rejectMessage: 'Pour Dilute Ethanoic Acid into Test Tube C.',
     },
@@ -249,8 +249,8 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'tube-d-mouth',
       label: 'Into Tube D (Dist. Water)',
       accepts: ['bottle-water', 'glass-rod', 'tube-d'],
-      position: { x: 30.2, y: 51.5 },
-      size: { width: 5.0, height: 22 },
+      position: { x: 23.9, y: 47.0 },
+      size: { width: 5.2, height: 20 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'tube-d' },
       rejectMessage: 'Pour Distilled Water into Test Tube D.',
     },
@@ -258,8 +258,8 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'tube-e-mouth',
       label: 'Into Tube E (NaHCO₃)',
       accepts: ['bottle-nahco3', 'glass-rod', 'tube-e'],
-      position: { x: 34.5, y: 51.5 },
-      size: { width: 5.0, height: 22 },
+      position: { x: 29.5, y: 47.0 },
+      size: { width: 5.2, height: 20 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'tube-e' },
       rejectMessage: 'Pour Dilute NaHCO₃ Solution into Test Tube E.',
     },
@@ -267,8 +267,8 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'tube-f-mouth',
       label: 'Into Tube F (Dil. NaOH)',
       accepts: ['bottle-naoh', 'glass-rod', 'tube-f'],
-      position: { x: 38.8, y: 51.5 },
-      size: { width: 5.0, height: 22 },
+      position: { x: 35.0, y: 47.0 },
+      size: { width: 5.2, height: 20 },
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'tube-f' },
       rejectMessage: 'Pour Dilute NaOH into Test Tube F.',
     },
@@ -277,19 +277,20 @@ export const phCommonSamples: ExperimentConfig = {
     {
       id: 'tile-zone',
       label: 'Place White Tile on Bench',
-      accepts: [
-        'white-tile',
-        'glass-rod',
-        'tube-a',
-        'tube-b',
-        'tube-c',
-        'tube-d',
-        'tube-e',
-        'tube-f',
-      ],
-      position: { x: 74, y: 68 },
-      size: { width: 28, height: 26 },
-      rejectMessage: 'Place the white glazed tile with pH paper strips on the right bench area.',
+      accepts: ['white-tile', 'glass-rod'],
+      position: { x: 78.0, y: 72 },
+      size: { width: 26, height: 24 },
+      rejectMessage: 'Place the white glazed tile on the right bench area, then use the Glass Rod to transfer sample drops.',
+    },
+
+    // 5. Glass Rod Rinse Station (Clean Distilled Water Beaker)
+    {
+      id: 'rinse-station-zone',
+      label: 'Rinse Glass Rod in Clean Water',
+      accepts: ['glass-rod'],
+      position: { x: 49.0, y: 74 },
+      size: { width: 11, height: 22 },
+      rejectMessage: 'Use the Rinse Water beaker to clean the glass rod between samples.',
     },
   ],
 
@@ -297,8 +298,20 @@ export const phCommonSamples: ExperimentConfig = {
     backgroundElements: [
       {
         component: 'PHColorChart',
-        position: { x: 74, y: 22 },
-        scale: 0.95,
+        position: { x: 77, y: 22 },
+        scale: 0.85,
+      },
+      {
+        component: 'Beaker',
+        position: { x: 49.0, y: 74 },
+        scale: 0.72,
+        props: {
+          width: 68,
+          height: 84,
+          liquidLevel: 0.65,
+          liquidColor: 'rgba(186, 230, 253, 0.6)',
+          label: 'Rinse Water',
+        },
       },
     ],
   },
@@ -348,7 +361,7 @@ export const phCommonSamples: ExperimentConfig = {
       id: 'test-samples-ph',
       label: '4. Transfer Samples to pH Paper Strips A–F',
       instruction:
-        'Transfer 1–2 drops of each sample solution onto its corresponding pH paper strip on the white tile (Tube A → Strip A, Tube B → Strip B, Tube C → Strip C, Tube D → Strip D, Tube E → Strip E, Tube F → Strip F). Observe the instant color development.',
+        'Select or drag the Clean Glass Stirring Rod to collect a drop from a filled test tube (A–F), transfer it onto the White Glazed Tile to wet its corresponding strip, and rinse the glass rod in the Rinse Water beaker before testing the next sample.',
       requiredActions: [
         'test-a',
         'test-b',
@@ -357,6 +370,7 @@ export const phCommonSamples: ExperimentConfig = {
         'test-e',
         'test-f',
       ],
+      advanceMode: 'button',
       type: 'lab',
     },
     {
@@ -464,8 +478,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube A in the stand before adding Dilute HCl.',
       effects: [
         { type: 'setFlag', key: 'filledA', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-a', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-a', prop: 'liquidColor', value: 'rgba(238, 242, 255, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-a', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-a', prop: 'liquidColor', value: 'rgba(219, 234, 254, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-hcl', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-a',
@@ -478,8 +492,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube A in the stand before adding Dilute HCl.',
       effects: [
         { type: 'setFlag', key: 'filledA', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-a', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-a', prop: 'liquidColor', value: 'rgba(238, 242, 255, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-a', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-a', prop: 'liquidColor', value: 'rgba(219, 234, 254, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-hcl', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-a',
@@ -493,8 +507,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube B in the stand before adding Lemon Juice.',
       effects: [
         { type: 'setFlag', key: 'filledB', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-b', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-b', prop: 'liquidColor', value: 'rgba(254, 240, 138, 0.85)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-b', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-b', prop: 'liquidColor', value: 'rgba(254, 240, 138, 0.9)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-lemon', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-b',
@@ -507,8 +521,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube B in the stand before adding Lemon Juice.',
       effects: [
         { type: 'setFlag', key: 'filledB', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-b', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-b', prop: 'liquidColor', value: 'rgba(254, 240, 138, 0.85)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-b', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-b', prop: 'liquidColor', value: 'rgba(254, 240, 138, 0.9)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-lemon', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-b',
@@ -522,8 +536,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube C in the stand before adding Dilute Ethanoic Acid.',
       effects: [
         { type: 'setFlag', key: 'filledC', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-c', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-c', prop: 'liquidColor', value: 'rgba(241, 245, 249, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-c', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-c', prop: 'liquidColor', value: 'rgba(226, 232, 240, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-ch3cooh', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-c',
@@ -536,8 +550,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube C in the stand before adding Dilute Ethanoic Acid.',
       effects: [
         { type: 'setFlag', key: 'filledC', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-c', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-c', prop: 'liquidColor', value: 'rgba(241, 245, 249, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-c', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-c', prop: 'liquidColor', value: 'rgba(226, 232, 240, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-ch3cooh', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-c',
@@ -551,8 +565,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube D in the stand before adding Distilled Water.',
       effects: [
         { type: 'setFlag', key: 'filledD', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-d', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-d', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-d', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-d', prop: 'liquidColor', value: 'rgba(186, 230, 253, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-water', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-d',
@@ -565,8 +579,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube D in the stand before adding Distilled Water.',
       effects: [
         { type: 'setFlag', key: 'filledD', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-d', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-d', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-d', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-d', prop: 'liquidColor', value: 'rgba(186, 230, 253, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-water', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-d',
@@ -580,8 +594,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube E in the stand before adding Dilute NaHCO₃ Solution.',
       effects: [
         { type: 'setFlag', key: 'filledE', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-e', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-e', prop: 'liquidColor', value: 'rgba(240, 253, 250, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-e', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-e', prop: 'liquidColor', value: 'rgba(204, 251, 241, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-nahco3', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-e',
@@ -594,8 +608,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube E in the stand before adding Dilute NaHCO₃ Solution.',
       effects: [
         { type: 'setFlag', key: 'filledE', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-e', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-e', prop: 'liquidColor', value: 'rgba(240, 253, 250, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-e', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-e', prop: 'liquidColor', value: 'rgba(204, 251, 241, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-nahco3', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-e',
@@ -609,8 +623,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube F in the stand before adding Dilute NaOH.',
       effects: [
         { type: 'setFlag', key: 'filledF', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-f', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-f', prop: 'liquidColor', value: 'rgba(245, 243, 255, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-f', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-f', prop: 'liquidColor', value: 'rgba(237, 233, 254, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-naoh', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-f',
@@ -623,8 +637,8 @@ export const phCommonSamples: ExperimentConfig = {
       blockMessage: 'Position Test Tube F in the stand before adding Dilute NaOH.',
       effects: [
         { type: 'setFlag', key: 'filledF', value: true },
-        { type: 'setApparatusProp', apparatusId: 'tube-f', prop: 'liquidLevel', value: 0.4 },
-        { type: 'setApparatusProp', apparatusId: 'tube-f', prop: 'liquidColor', value: 'rgba(245, 243, 255, 0.75)' },
+        { type: 'setApparatusProp', apparatusId: 'tube-f', prop: 'liquidLevel', value: 0.55 },
+        { type: 'setApparatusProp', apparatusId: 'tube-f', prop: 'liquidColor', value: 'rgba(237, 233, 254, 0.85)' },
         { type: 'setApparatusProp', apparatusId: 'bottle-naoh', prop: 'liquidLevel', value: 0.5 },
       ],
       completesAction: 'fill-tube-f',
@@ -642,96 +656,183 @@ export const phCommonSamples: ExperimentConfig = {
       completesAction: 'place-tile',
     },
 
-    // Step 4: Transferring samples to pH paper strips on the white tile
+    // Step 4: Glass rod collection, sample transfer onto pH paper strips, and rinsing
+    // 4A. Collect 1 drop from a filled Test Tube mouth (or stand slot) onto the clean glass rod
+    ...(['a', 'b', 'c', 'd', 'e', 'f'] as const).flatMap((letter) => {
+      const upper = letter.toUpperCase();
+      const tubeFlag = `tube${upper}Placed`;
+      const filledFlag = `filled${upper}`;
+      const testedFlag = `tested${upper}`;
+      const rodFlag = `rodHas${upper}`;
+      const sampleNames: Record<typeof letter, string> = {
+        a: 'Dilute HCl',
+        b: 'Lemon Juice',
+        c: 'Dilute Ethanoic Acid',
+        d: 'Distilled Water',
+        e: 'Dilute NaHCO₃ Solution',
+        f: 'Dilute NaOH',
+      };
+      const otherRodFlags = (['A', 'B', 'C', 'D', 'E', 'F'] as const)
+        .filter((l) => l !== upper)
+        .map((l) => ({ type: 'flag' as const, key: `rodHas${l}`, equals: false }));
+
+      const makeCollect = (target: string, suffix: string) => ({
+        id: `act-collect-${letter}-${suffix}`,
+        trigger: { type: 'drop' as const, source: 'glass-rod', target },
+        conditions: [
+          { type: 'flag' as const, key: 'tilePlaced', equals: true },
+          { type: 'flag' as const, key: tubeFlag, equals: true },
+          { type: 'flag' as const, key: filledFlag, equals: true },
+          { type: 'flag' as const, key: testedFlag, equals: false },
+          { type: 'flag' as const, key: 'rodNeedsRinse', equals: false },
+          { type: 'flag' as const, key: rodFlag, equals: false },
+          ...otherRodFlags,
+        ],
+        blockMessage: `Ensure Tube ${upper} contains ${sampleNames[letter]}, the White Tile is placed, and the Glass Rod is clean and rinsed.`,
+        effects: [
+          { type: 'setFlag' as const, key: rodFlag, value: true },
+          { type: 'setFlag' as const, key: 'rodClean', value: false },
+        ],
+        animation: { type: 'collect' as const, durationMs: 950, animatingFlag: `isCollecting${upper}` },
+      });
+
+      return [
+        makeCollect(`tube-${letter}-mouth`, 'mouth'),
+        makeCollect(`stand-slot-${letter}`, 'slot'),
+      ];
+    }),
+
+    // 4B. Transfer collected drop from glass rod onto the corresponding pH strip on the White Glazed Tile
     {
       id: 'act-test-a',
-      trigger: { type: 'drop', source: 'tube-a', target: 'tile-zone' },
+      trigger: { type: 'drop', source: 'glass-rod', target: 'tile-zone' },
       conditions: [
         { type: 'flag', key: 'tilePlaced', equals: true },
-        { type: 'flag', key: 'filledA', equals: true },
+        { type: 'flag', key: 'rodHasA', equals: true },
+        { type: 'flag', key: 'rodNeedsRinse', equals: false },
+        { type: 'flag', key: 'testedA', equals: false },
       ],
-      blockMessage: 'Ensure Tube A contains Dilute HCl and the White Tile is on the bench.',
+      blockMessage: 'Dip the clean glass rod into a filled test tube (A–F) first to collect a drop of sample.',
       effects: [
         { type: 'setFlag', key: 'testedA', value: true },
         { type: 'setFlag', key: 'testedHCl', value: true },
+        { type: 'setFlag', key: 'rodHasA', value: false },
+        { type: 'setFlag', key: 'rodNeedsRinse', value: true },
       ],
       completesAction: 'test-a',
-      animation: { type: 'color-change', durationMs: 1200, animatingFlag: 'isTestingA' },
+      animation: { type: 'color-change', durationMs: 1100, animatingFlag: 'isTestingA' },
     },
     {
       id: 'act-test-b',
-      trigger: { type: 'drop', source: 'tube-b', target: 'tile-zone' },
+      trigger: { type: 'drop', source: 'glass-rod', target: 'tile-zone' },
       conditions: [
         { type: 'flag', key: 'tilePlaced', equals: true },
-        { type: 'flag', key: 'filledB', equals: true },
+        { type: 'flag', key: 'rodHasB', equals: true },
+        { type: 'flag', key: 'rodNeedsRinse', equals: false },
+        { type: 'flag', key: 'testedB', equals: false },
       ],
-      blockMessage: 'Ensure Tube B contains Lemon Juice and the White Tile is on the bench.',
+      blockMessage: 'Dip the clean glass rod into a filled test tube (A–F) first to collect a drop of sample.',
       effects: [
         { type: 'setFlag', key: 'testedB', value: true },
         { type: 'setFlag', key: 'testedLemon', value: true },
+        { type: 'setFlag', key: 'rodHasB', value: false },
+        { type: 'setFlag', key: 'rodNeedsRinse', value: true },
       ],
       completesAction: 'test-b',
-      animation: { type: 'color-change', durationMs: 1200, animatingFlag: 'isTestingB' },
+      animation: { type: 'color-change', durationMs: 1100, animatingFlag: 'isTestingB' },
     },
     {
       id: 'act-test-c',
-      trigger: { type: 'drop', source: 'tube-c', target: 'tile-zone' },
+      trigger: { type: 'drop', source: 'glass-rod', target: 'tile-zone' },
       conditions: [
         { type: 'flag', key: 'tilePlaced', equals: true },
-        { type: 'flag', key: 'filledC', equals: true },
+        { type: 'flag', key: 'rodHasC', equals: true },
+        { type: 'flag', key: 'rodNeedsRinse', equals: false },
+        { type: 'flag', key: 'testedC', equals: false },
       ],
-      blockMessage: 'Ensure Tube C contains Dilute Ethanoic Acid and the White Tile is on the bench.',
+      blockMessage: 'Dip the clean glass rod into a filled test tube (A–F) first to collect a drop of sample.',
       effects: [
         { type: 'setFlag', key: 'testedC', value: true },
         { type: 'setFlag', key: 'testedCH3COOH', value: true },
+        { type: 'setFlag', key: 'rodHasC', value: false },
+        { type: 'setFlag', key: 'rodNeedsRinse', value: true },
       ],
       completesAction: 'test-c',
-      animation: { type: 'color-change', durationMs: 1200, animatingFlag: 'isTestingC' },
+      animation: { type: 'color-change', durationMs: 1100, animatingFlag: 'isTestingC' },
     },
     {
       id: 'act-test-d',
-      trigger: { type: 'drop', source: 'tube-d', target: 'tile-zone' },
+      trigger: { type: 'drop', source: 'glass-rod', target: 'tile-zone' },
       conditions: [
         { type: 'flag', key: 'tilePlaced', equals: true },
-        { type: 'flag', key: 'filledD', equals: true },
+        { type: 'flag', key: 'rodHasD', equals: true },
+        { type: 'flag', key: 'rodNeedsRinse', equals: false },
+        { type: 'flag', key: 'testedD', equals: false },
       ],
-      blockMessage: 'Ensure Tube D contains Distilled Water and the White Tile is on the bench.',
+      blockMessage: 'Dip the clean glass rod into a filled test tube (A–F) first to collect a drop of sample.',
       effects: [
         { type: 'setFlag', key: 'testedD', value: true },
         { type: 'setFlag', key: 'testedWater', value: true },
+        { type: 'setFlag', key: 'rodHasD', value: false },
+        { type: 'setFlag', key: 'rodNeedsRinse', value: true },
       ],
       completesAction: 'test-d',
-      animation: { type: 'color-change', durationMs: 1200, animatingFlag: 'isTestingD' },
+      animation: { type: 'color-change', durationMs: 1100, animatingFlag: 'isTestingD' },
     },
     {
       id: 'act-test-e',
-      trigger: { type: 'drop', source: 'tube-e', target: 'tile-zone' },
+      trigger: { type: 'drop', source: 'glass-rod', target: 'tile-zone' },
       conditions: [
         { type: 'flag', key: 'tilePlaced', equals: true },
-        { type: 'flag', key: 'filledE', equals: true },
+        { type: 'flag', key: 'rodHasE', equals: true },
+        { type: 'flag', key: 'rodNeedsRinse', equals: false },
+        { type: 'flag', key: 'testedE', equals: false },
       ],
-      blockMessage: 'Ensure Tube E contains Dilute NaHCO₃ Solution and the White Tile is on the bench.',
+      blockMessage: 'Dip the clean glass rod into a filled test tube (A–F) first to collect a drop of sample.',
       effects: [
         { type: 'setFlag', key: 'testedE', value: true },
         { type: 'setFlag', key: 'testedNaHCO3', value: true },
+        { type: 'setFlag', key: 'rodHasE', value: false },
+        { type: 'setFlag', key: 'rodNeedsRinse', value: true },
       ],
       completesAction: 'test-e',
-      animation: { type: 'color-change', durationMs: 1200, animatingFlag: 'isTestingE' },
+      animation: { type: 'color-change', durationMs: 1100, animatingFlag: 'isTestingE' },
     },
     {
       id: 'act-test-f',
-      trigger: { type: 'drop', source: 'tube-f', target: 'tile-zone' },
+      trigger: { type: 'drop', source: 'glass-rod', target: 'tile-zone' },
       conditions: [
         { type: 'flag', key: 'tilePlaced', equals: true },
-        { type: 'flag', key: 'filledF', equals: true },
+        { type: 'flag', key: 'rodHasF', equals: true },
+        { type: 'flag', key: 'rodNeedsRinse', equals: false },
+        { type: 'flag', key: 'testedF', equals: false },
       ],
-      blockMessage: 'Ensure Tube F contains Dilute NaOH and the White Tile is on the bench.',
+      blockMessage: 'Dip the clean glass rod into a filled test tube (A–F) first to collect a drop of sample.',
       effects: [
         { type: 'setFlag', key: 'testedF', value: true },
         { type: 'setFlag', key: 'testedNaOH', value: true },
+        { type: 'setFlag', key: 'rodHasF', value: false },
+        { type: 'setFlag', key: 'rodNeedsRinse', value: true },
       ],
       completesAction: 'test-f',
-      animation: { type: 'color-change', durationMs: 1200, animatingFlag: 'isTestingF' },
+      animation: { type: 'color-change', durationMs: 1100, animatingFlag: 'isTestingF' },
+    },
+
+    // 4C. Clean / rinse the glass rod in the Rinse Water beaker
+    {
+      id: 'act-rinse-rod',
+      trigger: { type: 'drop', source: 'glass-rod', target: 'rinse-station-zone' },
+      effects: [
+        { type: 'setFlag', key: 'rodHasA', value: false },
+        { type: 'setFlag', key: 'rodHasB', value: false },
+        { type: 'setFlag', key: 'rodHasC', value: false },
+        { type: 'setFlag', key: 'rodHasD', value: false },
+        { type: 'setFlag', key: 'rodHasE', value: false },
+        { type: 'setFlag', key: 'rodHasF', value: false },
+        { type: 'setFlag', key: 'rodNeedsRinse', value: false },
+        { type: 'setFlag', key: 'rodClean', value: true },
+      ],
+      animation: { type: 'rinse', durationMs: 900, animatingFlag: 'isRinsingRod' },
     },
   ],
 
@@ -979,9 +1080,26 @@ export const phCommonSamples: ExperimentConfig = {
 
   // ── Validation Rules ──
   validation: [
+    // Step 1: Cannot place test tubes before stand is placed
+    ...(['a', 'b', 'c', 'd', 'e', 'f'] as const).map((letter) => ({
+      id: `place-tube-without-stand-${letter}`,
+      trigger: `drop:tube-${letter}→stand-slot-${letter}`,
+      condition: { type: 'flag' as const, key: 'standPlaced', equals: false },
+      message: 'Place the test tube stand on the bench first before placing test tubes.',
+      blocking: true,
+    })),
+
+    // Step 2: Cannot add sample before tube is placed (both mouth & stand-slot)
     {
       id: 'add-sample-without-tube-a',
       trigger: 'drop:bottle-hcl→tube-a-mouth',
+      condition: { type: 'flag', key: 'tubeAPlaced', equals: false },
+      message: 'Place Test Tube A in the stand before adding Dilute HCl.',
+      blocking: true,
+    },
+    {
+      id: 'add-sample-without-tube-a-slot',
+      trigger: 'drop:bottle-hcl→stand-slot-a',
       condition: { type: 'flag', key: 'tubeAPlaced', equals: false },
       message: 'Place Test Tube A in the stand before adding Dilute HCl.',
       blocking: true,
@@ -994,8 +1112,22 @@ export const phCommonSamples: ExperimentConfig = {
       blocking: true,
     },
     {
+      id: 'add-sample-without-tube-b-slot',
+      trigger: 'drop:bottle-lemon→stand-slot-b',
+      condition: { type: 'flag', key: 'tubeBPlaced', equals: false },
+      message: 'Place Test Tube B in the stand before adding Lemon Juice.',
+      blocking: true,
+    },
+    {
       id: 'add-sample-without-tube-c',
       trigger: 'drop:bottle-ch3cooh→tube-c-mouth',
+      condition: { type: 'flag', key: 'tubeCPlaced', equals: false },
+      message: 'Place Test Tube C in the stand before adding Dilute Ethanoic Acid.',
+      blocking: true,
+    },
+    {
+      id: 'add-sample-without-tube-c-slot',
+      trigger: 'drop:bottle-ch3cooh→stand-slot-c',
       condition: { type: 'flag', key: 'tubeCPlaced', equals: false },
       message: 'Place Test Tube C in the stand before adding Dilute Ethanoic Acid.',
       blocking: true,
@@ -1008,8 +1140,22 @@ export const phCommonSamples: ExperimentConfig = {
       blocking: true,
     },
     {
+      id: 'add-sample-without-tube-d-slot',
+      trigger: 'drop:bottle-water→stand-slot-d',
+      condition: { type: 'flag', key: 'tubeDPlaced', equals: false },
+      message: 'Place Test Tube D in the stand before adding Distilled Water.',
+      blocking: true,
+    },
+    {
       id: 'add-sample-without-tube-e',
       trigger: 'drop:bottle-nahco3→tube-e-mouth',
+      condition: { type: 'flag', key: 'tubeEPlaced', equals: false },
+      message: 'Place Test Tube E in the stand before adding Dilute NaHCO₃.',
+      blocking: true,
+    },
+    {
+      id: 'add-sample-without-tube-e-slot',
+      trigger: 'drop:bottle-nahco3→stand-slot-e',
       condition: { type: 'flag', key: 'tubeEPlaced', equals: false },
       message: 'Place Test Tube E in the stand before adding Dilute NaHCO₃.',
       blocking: true,
@@ -1022,53 +1168,107 @@ export const phCommonSamples: ExperimentConfig = {
       blocking: true,
     },
     {
-      id: 'test-without-tile',
-      trigger: 'drop:tube-a→tile-zone',
+      id: 'add-sample-without-tube-f-slot',
+      trigger: 'drop:bottle-naoh→stand-slot-f',
+      condition: { type: 'flag', key: 'tubeFPlaced', equals: false },
+      message: 'Place Test Tube F in the stand before adding Dilute NaOH.',
+      blocking: true,
+    },
+
+    // Step 4: Glass rod transfer & cross-contamination guards
+    {
+      id: 'test-tile-without-tile',
+      trigger: 'drop:glass-rod→tile-zone',
       condition: { type: 'flag', key: 'tilePlaced', equals: false },
-      message: 'Place the white glazed tile with pH paper strips on the bench first before testing samples.',
+      message: 'Place the White Glazed Tile with pH paper strips on the bench first (Step 3).',
       blocking: true,
     },
     {
-      id: 'test-without-filling-a',
-      trigger: 'drop:tube-a→tile-zone',
-      condition: { type: 'flag', key: 'filledA', equals: false },
-      message: 'Fill Test Tube A with Dilute HCl before testing on pH paper.',
+      id: 'test-tile-rod-needs-rinse',
+      trigger: 'drop:glass-rod→tile-zone',
+      condition: { type: 'flag', key: 'rodNeedsRinse', equals: true },
+      message: 'Rinse the glass rod in the Rinse Water beaker before testing another sample.',
       blocking: true,
     },
     {
-      id: 'test-without-filling-b',
-      trigger: 'drop:tube-b→tile-zone',
-      condition: { type: 'flag', key: 'filledB', equals: false },
-      message: 'Fill Test Tube B with Lemon Juice before testing on pH paper.',
+      id: 'test-tile-without-sample',
+      trigger: 'drop:glass-rod→tile-zone',
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'rodHasA', equals: false },
+          { type: 'flag', key: 'rodHasB', equals: false },
+          { type: 'flag', key: 'rodHasC', equals: false },
+          { type: 'flag', key: 'rodHasD', equals: false },
+          { type: 'flag', key: 'rodHasE', equals: false },
+          { type: 'flag', key: 'rodHasF', equals: false },
+        ],
+      },
+      message: 'Dip the clean glass rod into a filled test tube (A–F) first to collect a drop of sample.',
       blocking: true,
     },
-    {
-      id: 'test-without-filling-c',
-      trigger: 'drop:tube-c→tile-zone',
-      condition: { type: 'flag', key: 'filledC', equals: false },
-      message: 'Fill Test Tube C with Dilute Ethanoic Acid before testing on pH paper.',
-      blocking: true,
-    },
-    {
-      id: 'test-without-filling-d',
-      trigger: 'drop:tube-d→tile-zone',
-      condition: { type: 'flag', key: 'filledD', equals: false },
-      message: 'Fill Test Tube D with Distilled Water before testing on pH paper.',
-      blocking: true,
-    },
-    {
-      id: 'test-without-filling-e',
-      trigger: 'drop:tube-e→tile-zone',
-      condition: { type: 'flag', key: 'filledE', equals: false },
-      message: 'Fill Test Tube E with Dilute NaHCO₃ before testing on pH paper.',
-      blocking: true,
-    },
-    {
-      id: 'test-without-filling-f',
-      trigger: 'drop:tube-f→tile-zone',
-      condition: { type: 'flag', key: 'filledF', equals: false },
-      message: 'Fill Test Tube F with Dilute NaOH before testing on pH paper.',
-      blocking: true,
-    },
+
+    ...(['a', 'b', 'c', 'd', 'e', 'f'] as const).flatMap((letter) => {
+      const upper = letter.toUpperCase();
+      const sampleNames: Record<typeof letter, string> = {
+        a: 'Dilute HCl',
+        b: 'Lemon Juice',
+        c: 'Dilute Ethanoic Acid',
+        d: 'Distilled Water',
+        e: 'Dilute NaHCO₃ Solution',
+        f: 'Dilute NaOH',
+      };
+      const anyRodSample = {
+        type: 'or' as const,
+        conditions: (['A', 'B', 'C', 'D', 'E', 'F'] as const).map((l) => ({
+          type: 'flag' as const,
+          key: `rodHas${l}`,
+          equals: true,
+        })),
+      };
+
+      const rulesForTarget = (target: string, suffix: string) => [
+        {
+          id: `collect-empty-tube-${letter}-${suffix}`,
+          trigger: `drop:glass-rod→${target}`,
+          condition: { type: 'flag' as const, key: `filled${upper}`, equals: false },
+          message: `Test Tube ${upper} is empty. Add ${sampleNames[letter]} (Sample ${upper}) into Tube ${upper} first.`,
+          blocking: true,
+        },
+        {
+          id: `collect-before-tile-${letter}-${suffix}`,
+          trigger: `drop:glass-rod→${target}`,
+          condition: { type: 'flag' as const, key: 'tilePlaced', equals: false },
+          message: 'Prepare the White Glazed Tile with pH paper strips on the bench first (Step 3) before testing samples.',
+          blocking: true,
+        },
+        {
+          id: `collect-needs-rinse-${letter}-${suffix}`,
+          trigger: `drop:glass-rod→${target}`,
+          condition: { type: 'flag' as const, key: 'rodNeedsRinse', equals: true },
+          message: 'Cross-contamination risk! Rinse the glass rod in the Rinse Water beaker before collecting another sample.',
+          blocking: true,
+        },
+        {
+          id: `collect-already-carrying-${letter}-${suffix}`,
+          trigger: `drop:glass-rod→${target}`,
+          condition: anyRodSample,
+          message: 'Glass rod is already carrying a sample drop! Transfer it to the White Glazed Tile (or rinse the rod) first.',
+          blocking: true,
+        },
+        {
+          id: `collect-already-tested-${letter}-${suffix}`,
+          trigger: `drop:glass-rod→${target}`,
+          condition: { type: 'flag' as const, key: `tested${upper}`, equals: true },
+          message: `Sample ${upper} (${sampleNames[letter]}) has already been tested on Strip ${upper}. Choose another untested tube.`,
+          blocking: true,
+        },
+      ];
+
+      return [
+        ...rulesForTarget(`tube-${letter}-mouth`, 'mouth'),
+        ...rulesForTarget(`stand-slot-${letter}`, 'slot'),
+      ];
+    }),
   ],
 };

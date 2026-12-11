@@ -713,8 +713,257 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         );
       })()}
 
+      {/* ── 6. GLASS ROD SAMPLE COLLECTION (Dip into Tube Mouth + Pick Up Droplet) ── */}
+      {animType === 'collect' && (() => {
+        const rodScale = benchScale * 0.95;
+        const letterMatch = activeFlag.match(/isCollecting([A-F])$/)?.[1]
+          ?? targetZoneId?.match(/-(a|b|c|d|e|f)(?:-|$)/)?.[1]?.toUpperCase()
+          ?? 'A';
+        const tubeId = `tube-${letterMatch.toLowerCase()}`;
+        const sampleColor = (state.apparatusProps[tubeId]?.liquidColor as string | undefined)
+          || 'rgba(56, 189, 248, 0.85)';
+        const dipY = targetZoneId?.includes('stand-slot') ? targetY - 9 : targetY - 2;
+
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `${targetX}%`,
+              top: `${dipY}%`,
+              transform: 'translate(-50%, -50%)',
+              width: 0,
+              height: 0,
+              overflow: 'visible',
+              zIndex: 36,
+              pointerEvents: 'none',
+            }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                left: -18 * rodScale,
+                top: -128 * rodScale,
+                transformOrigin: '50% 120px',
+                animation: 'rodCollectDip 0.95s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.25))',
+              }}
+            >
+              <svg width={36 * rodScale} height={144 * rodScale} viewBox="0 0 36 144" fill="none" style={{ overflow: 'visible' }}>
+                <rect x="15" y="6" width="6" height="124" rx="3" fill="rgba(224,242,254,0.45)" stroke="#94a3b8" strokeWidth="1.2" />
+                <line x1="17" y1="10" x2="17" y2="126" stroke="rgba(255,255,255,0.9)" strokeWidth="1" strokeLinecap="round" />
+                <circle cx="18" cy="8" r="2.8" fill="#e2e8f0" stroke="#cbd5e1" strokeWidth="0.8" />
+                <circle cx="18" cy="128" r="3.2" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
+                {/* Clinging sample droplet on glass rod tip */}
+                <ellipse cx="18" cy="133" rx="3.4" ry="4.4" fill={sampleColor} stroke="rgba(255,255,255,0.7)" strokeWidth="0.7">
+                  <animate attributeName="opacity" values="0;0;0.95;1" keyTimes="0;0.42;0.6;1" dur="0.95s" fill="freeze" />
+                  <animate attributeName="ry" values="1;1;4.4;4.2" keyTimes="0;0.42;0.65;1" dur="0.95s" fill="freeze" />
+                </ellipse>
+              </svg>
+            </div>
+
+            {/* Subtle liquid meniscus ripple at tube surface */}
+            <svg
+              width={80 * benchScale}
+              height={40 * benchScale}
+              viewBox="0 0 80 40"
+              style={{
+                position: 'absolute',
+                left: -40 * benchScale,
+                top: 10 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              <ellipse cx="40" cy="20" rx="5" ry="2" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="1.2">
+                <animate attributeName="rx" values="3;14;18" keyTimes="0;0.5;1" dur="0.95s" fill="freeze" />
+                <animate attributeName="opacity" values="0;0.9;0" keyTimes="0;0.45;1" dur="0.95s" fill="freeze" />
+              </ellipse>
+            </svg>
+          </div>
+        );
+      })()}
+
+      {/* ── 7. GLASS ROD DROP TRANSFER & pH STRIP COLOR DEVELOPMENT ── */}
+      {animType === 'color-change' && activeFlag !== 'isTitrating' && (() => {
+        const rodScale = benchScale * 0.92;
+        const letter = activeFlag.match(/isTesting([A-F])$/)?.[1] ?? 'A';
+        const stripIndex = Math.max(0, Math.min(5, letter.charCodeAt(0) - 65));
+        const stripColors = ['#dc2626', '#ea580c', '#f97316', '#22c55e', '#06b6d4', '#7c3aed'];
+        const developedColor = stripColors[stripIndex] ?? '#22c55e';
+        const sampleColor = (state.apparatusProps[`tube-${letter.toLowerCase()}`]?.liquidColor as string | undefined)
+          || 'rgba(56, 189, 248, 0.85)';
+
+        // Align directly over Strip A–F inside WhiteTile using configured tile dimensions
+        const tileApp = config.apparatus.find((a) => a.id === 'white-tile');
+        const tileWidth = (tileApp?.initialProps?.width as number | undefined) ?? 280;
+        const tileHeight = (tileApp?.initialProps?.height as number | undefined) ?? 130;
+        const stripSvgCenterX = 39 + stripIndex * 44;
+        const offsetX = (stripSvgCenterX - 150) * (tileWidth / 300) * benchScale;
+        const offsetY = (68 - 70) * (tileHeight / 140) * benchScale;
+
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `${targetX}%`,
+              top: `${targetY}%`,
+              transform: `translate(${offsetX}px, ${offsetY}px)`,
+              width: 0,
+              height: 0,
+              overflow: 'visible',
+              zIndex: 36,
+              pointerEvents: 'none',
+            }}
+          >
+            {/* Slanted Glass Rod releasing a drop onto Strip X */}
+            <div
+              style={{
+                position: 'absolute',
+                left: -18 * rodScale,
+                top: -135 * rodScale,
+                transformOrigin: '50% 125px',
+                animation: 'rodTransferDrop 1.1s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.25))',
+              }}
+            >
+              <svg width={36 * rodScale} height={140 * rodScale} viewBox="0 0 36 140" fill="none" style={{ overflow: 'visible' }}>
+                <rect x="15" y="6" width="6" height="122" rx="3" fill="rgba(224,242,254,0.45)" stroke="#94a3b8" strokeWidth="1.2" />
+                <line x1="17" y1="10" x2="17" y2="124" stroke="rgba(255,255,255,0.9)" strokeWidth="1" strokeLinecap="round" />
+                <circle cx="18" cy="8" r="2.8" fill="#e2e8f0" stroke="#cbd5e1" strokeWidth="0.8" />
+                <circle cx="18" cy="128" r="3.2" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
+              </svg>
+            </div>
+
+            {/* Falling sample droplet + wetting color bloom on strip */}
+            <svg
+              width={90 * benchScale}
+              height={110 * benchScale}
+              viewBox="0 0 90 110"
+              style={{
+                position: 'absolute',
+                left: -45 * benchScale,
+                top: -75 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              {/* Falling drop from rod tip (y=36) to strip surface (y=75) */}
+              <ellipse cx="45" cy="38" rx="3.2" ry="4.5" fill={sampleColor} stroke="rgba(255,255,255,0.8)" strokeWidth="0.6">
+                <animate attributeName="cy" values="38;38;75" keyTimes="0;0.2;0.58" dur="1.1s" fill="freeze" />
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.56;0.6" dur="1.1s" fill="freeze" />
+              </ellipse>
+
+              {/* Wetting splash & instant indicator color bloom on strip */}
+              <circle cx="45" cy="75" r="2" fill={developedColor} opacity="0">
+                <animate attributeName="r" values="2;12;16" keyTimes="0.56;0.82;1" dur="1.1s" fill="freeze" />
+                <animate attributeName="opacity" values="0;0;0.75;0" keyTimes="0;0.55;0.65;1" dur="1.1s" fill="freeze" />
+              </circle>
+              <circle cx="45" cy="75" r="2" fill="none" stroke={developedColor} strokeWidth="1.6" opacity="0">
+                <animate attributeName="r" values="2;15;21" keyTimes="0.56;0.85;1" dur="1.1s" fill="freeze" />
+                <animate attributeName="opacity" values="0;0;0.95;0" keyTimes="0;0.55;0.65;1" dur="1.1s" fill="freeze" />
+              </circle>
+            </svg>
+          </div>
+        );
+      })()}
+
+      {/* ── 8. GLASS ROD RINSE IN CLEAN WATER BEAKER ── */}
+      {animType === 'rinse' && (() => {
+        const rodScale = benchScale * 0.9;
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `${targetX}%`,
+              top: `${targetY}%`,
+              transform: 'translate(-50%, -60%)',
+              width: 0,
+              height: 0,
+              overflow: 'visible',
+              zIndex: 36,
+              pointerEvents: 'none',
+            }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                left: -18 * rodScale,
+                top: -120 * rodScale,
+                transformOrigin: '50% 115px',
+                animation: 'stirDipOrbit 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.22))',
+              }}
+            >
+              <svg width={36 * rodScale} height={135 * rodScale} viewBox="0 0 36 135" fill="none" style={{ overflow: 'visible' }}>
+                <rect x="15" y="6" width="6" height="120" rx="3" fill="rgba(224,242,254,0.5)" stroke="#38bdf8" strokeWidth="1.2" />
+                <line x1="17" y1="10" x2="17" y2="122" stroke="rgba(255,255,255,0.95)" strokeWidth="1" strokeLinecap="round" />
+                <circle cx="18" cy="8" r="2.8" fill="#e0f2fe" stroke="#7dd3fc" strokeWidth="0.8" />
+                <circle cx="18" cy="124" r="3.2" fill="#bae6fd" stroke="#38bdf8" strokeWidth="1" />
+              </svg>
+            </div>
+            <svg
+              width={100 * benchScale}
+              height={60 * benchScale}
+              viewBox="0 0 100 60"
+              style={{
+                position: 'absolute',
+                left: -50 * benchScale,
+                top: -5 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              <ellipse cx="50" cy="30" rx="6" ry="2.2" fill="none" stroke="rgba(56, 189, 248, 0.9)" strokeWidth="1.4">
+                <animate attributeName="rx" values="5;20" dur="0.45s" repeatCount="2" />
+                <animate attributeName="ry" values="2;7" dur="0.45s" repeatCount="2" />
+                <animate attributeName="opacity" values="0.95;0" dur="0.45s" repeatCount="2" />
+              </ellipse>
+            </svg>
+          </div>
+        );
+      })()}
+
       {/* Embedded keyframe styles for smooth physics */}
       <style>{`
+        @keyframes rodCollectDip {
+          0% {
+            transform: translate(0px, -45px) rotate(12deg);
+            opacity: 0;
+          }
+          25% {
+            transform: translate(0px, 16px) rotate(8deg);
+            opacity: 1;
+          }
+          55% {
+            transform: translate(0px, 22px) rotate(6deg);
+            opacity: 1;
+          }
+          85% {
+            transform: translate(0px, -22px) rotate(10deg);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(0px, -45px) rotate(10deg);
+            opacity: 0;
+          }
+        }
+
+        @keyframes rodTransferDrop {
+          0% {
+            transform: translate(12px, -30px) rotate(22deg);
+            opacity: 0;
+          }
+          20% {
+            transform: translate(6px, -6px) rotate(18deg);
+            opacity: 1;
+          }
+          65% {
+            transform: translate(4px, 0px) rotate(16deg);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(14px, -32px) rotate(22deg);
+            opacity: 0;
+          }
+        }
+
         @keyframes stirDipOrbit {
           0% {
             transform: translate(-10px, -70px) rotate(22deg);

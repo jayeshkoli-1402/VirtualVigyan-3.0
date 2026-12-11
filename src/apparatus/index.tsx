@@ -9016,6 +9016,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'A',
       name: 'dil. HCl',
       tested: testedA,
+      wetting: Boolean(flags?.isTestingA),
       color: '#dc2626',
       ph: 'pH ≈ 1',
       desc: 'Acidic (Red)',
@@ -9024,6 +9025,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'B',
       name: 'Lemon Juice',
       tested: testedB,
+      wetting: Boolean(flags?.isTestingB),
       color: '#ea580c',
       ph: 'pH ≈ 2.5',
       desc: 'Acidic (Orange-Red)',
@@ -9032,7 +9034,8 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'C',
       name: 'CH₃COOH',
       tested: testedC,
-      color: '#f59e0b',
+      wetting: Boolean(flags?.isTestingC),
+      color: '#f97316',
       ph: 'pH ≈ 3.5',
       desc: 'Acidic (Orange)',
     },
@@ -9040,6 +9043,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'D',
       name: 'Dist. Water',
       tested: testedD,
+      wetting: Boolean(flags?.isTestingD),
       color: '#22c55e',
       ph: 'pH ≈ 7',
       desc: 'Neutral (Green)',
@@ -9048,6 +9052,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'E',
       name: 'dil. NaHCO₃',
       tested: testedE,
+      wetting: Boolean(flags?.isTestingE),
       color: '#06b6d4',
       ph: 'pH ≈ 8.5',
       desc: 'Basic (Blue-Green)',
@@ -9056,6 +9061,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'F',
       name: 'dil. NaOH',
       tested: testedF,
+      wetting: Boolean(flags?.isTestingF),
       color: '#7c3aed',
       ph: 'pH ≈ 13',
       desc: 'Basic (Dark Violet)',
@@ -9163,36 +9169,41 @@ const WhiteTile: React.FC<ApparatusProps> = ({
               rx="2"
               fill={s.tested ? s.color : 'url(#cleanPHPaperGrad)'}
               stroke={s.tested ? '#00000033' : '#ca8a04'}
-              strokeWidth="0.8"
-              style={{ transition: 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)' }}
+              strokeWidth={s.wetting ? '1.4' : '0.8'}
+              style={{ transition: 'fill 0.9s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.6s ease' }}
             />
 
             {/* Reaction Spot / Wet Droplet when tested */}
             {s.tested ? (
               <g>
-                {/* Wet liquid diffusion spot */}
+                {/* Expanding wet capillary diffusion ring */}
                 <circle
                   cx={stripX + stripW / 2}
-                  cy={stripY + 28}
-                  r="6.5"
-                  fill="rgba(255,255,255,0.25)"
-                />
+                  cy={stripY + 32}
+                  r="8.5"
+                  fill="rgba(255,255,255,0.22)"
+                >
+                  <animate attributeName="r" from="2" to="8.5" dur="0.85s" fill="freeze" />
+                  <animate attributeName="opacity" values="0.9;0.26" dur="0.85s" fill="freeze" />
+                </circle>
                 <circle
                   cx={stripX + stripW / 2}
-                  cy={stripY + 28}
-                  r="3.5"
-                  fill="rgba(255,255,255,0.45)"
-                />
-                {/* Result Tag */}
+                  cy={stripY + 32}
+                  r="4.2"
+                  fill="rgba(255,255,255,0.42)"
+                >
+                  <animate attributeName="r" from="0.5" to="4.2" dur="0.45s" fill="freeze" />
+                </circle>
+                {/* Tested badge */}
                 <text
                   x={stripX + stripW / 2}
                   y={stripY + stripH - 3}
                   textAnchor="middle"
-                  fontSize="5.5"
+                  fontSize="5.4"
                   fontWeight="700"
                   fill={s.color}
                 >
-                  {s.ph}
+                  Tested ✓
                 </text>
               </g>
             ) : (
@@ -9200,9 +9211,9 @@ const WhiteTile: React.FC<ApparatusProps> = ({
                 {/* Clean strip subtle texture line */}
                 <line
                   x1={stripX + 8}
-                  y1={stripY + 28}
+                  y1={stripY + 32}
                   x2={stripX + stripW - 8}
-                  y2={stripY + 28}
+                  y2={stripY + 32}
                   stroke="#eab308"
                   strokeWidth="0.5"
                   strokeDasharray="1,1"

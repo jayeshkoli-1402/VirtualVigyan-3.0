@@ -42,6 +42,8 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
   const [state, dispatch] = useReducer(reducer, initialState);
 
   const [mistakeMessage, setMistakeMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [activeDropZone, setActiveDropZone] = useState<string | null>(null);
 
@@ -113,13 +115,20 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     return () => clearInterval(interval);
   }, [config.continuousUpdates, config.id]);
 
-  // Clear mistake messages after delay
+  // Clear mistake and status messages after delay
   useEffect(() => {
     if (mistakeMessage) {
       const timer = setTimeout(() => setMistakeMessage(null), 5000);
       return () => clearTimeout(timer);
     }
   }, [mistakeMessage]);
+
+  useEffect(() => {
+    if (statusMessage) {
+      const timer = setTimeout(() => setStatusMessage(null), 4500);
+      return () => clearTimeout(timer);
+    }
+  }, [statusMessage]);
 
   // Animation timers: when an animation starts, schedule its completion
   useEffect(() => {
@@ -143,6 +152,95 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     }
   }, [state.animations, state.activeAnimationInteractionId, config.interactions, dispatch]);
 
+  const handleSelectTool = useCallback((toolId: string) => {
+    setSelectedToolId((prev) => (prev === toolId ? null : toolId));
+    setMistakeMessage(null);
+  }, []);
+
+  const attemptDrop = useCallback(
+    (itemId: string, zoneId: string) => {
+      setMistakeMessage(null);
+
+      // Validate the drop
+      const validation = validateDrop(config, state, itemId, zoneId);
+      if (validation && !validation.allowed) {
+        setStatusMessage(null);
+        setMistakeMessage(validation.message);
+        return;
+      }
+      if (validation?.message) {
+        setMistakeMessage(validation.message);
+      }
+
+      // Compute clear step/action success feedback for ph-common-samples
+      if (config.id === 'ph-common-samples') {
+        const sampleNames: Record<string, string> = {
+          A: 'Dilute HCl',
+          B: 'Lemon Juice',
+          C: 'Dilute Ethanoic Acid',
+          D: 'Distilled Water',
+          E: 'Dilute NaHCO₃',
+          F: 'Dilute NaOH',
+        };
+        if (itemId === 'test-tube-stand' && zoneId === 'stand-zone') {
+          setStatusMessage('Test Tube Stand placed. Now place Clean Test Tubes A–F into slots A–F.');
+        } else if (itemId.startsWith('tube-') && zoneId.startsWith('stand-slot-')) {
+          const letter = itemId.slice(-1).toUpperCase();
+          const placedCount = (['A', 'B', 'C', 'D', 'E', 'F'] as const).filter(
+            (l) => l === letter || Boolean(state.flags[`tube${l}Placed`])
+          ).length;
+          setStatusMessage(
+            placedCount === 6
+              ? 'Step 1 complete! All 6 test tubes placed. Now add 2 mL of each sample solution.'
+              : `Placed Test Tube ${letter} in slot ${letter} (${placedCount}/6).`
+          );
+        } else if (itemId.startsWith('bottle-')) {
+          const letter = zoneId.match(/-(a|b|c|d|e|f)(?:-|$)/)?.[1]?.toUpperCase();
+          if (letter) {
+            const filledCount = (['A', 'B', 'C', 'D', 'E', 'F'] as const).filter(
+              (l) => l === letter || Boolean(state.flags[`filled${l}`])
+            ).length;
+            setStatusMessage(
+              filledCount === 6
+                ? 'Step 2 complete! All 6 samples added. Place the White Glazed Tile on the bench.'
+                : `Added ${sampleNames[letter]} to Test Tube ${letter} (${filledCount}/6).`
+            );
+          }
+        } else if (itemId === 'white-tile' && zoneId === 'tile-zone') {
+          setStatusMessage('Step 3 complete! White Glazed Tile prepared. Use the Glass Rod to test Samples A–F.');
+        } else if (itemId === 'glass-rod' && zoneId === 'rinse-station-zone') {
+          setStatusMessage('Glass rod rinsed in clean water and ready for the next sample.');
+        } else if (itemId === 'glass-rod' && zoneId === 'tile-zone') {
+          const activeLetter = (['A', 'B', 'C', 'D', 'E', 'F'] as const).find(
+            (l) => Boolean(state.flags[`rodHas${l}`])
+          );
+          if (activeLetter) {
+            const testedCount = (['A', 'B', 'C', 'D', 'E', 'F'] as const).filter(
+              (l) => l === activeLetter || Boolean(state.flags[`tested${l}`])
+            ).length;
+            setStatusMessage(
+              testedCount === 6
+                ? 'All 6 pH strips tested! Compare colors with the Standard pH Chart, then click Proceed to Calculation.'
+                : `Sample ${activeLetter} (${sampleNames[activeLetter]}) tested on Strip ${activeLetter} (${testedCount}/6). Rinse glass rod before next sample.`
+            );
+          }
+        } else if (itemId === 'glass-rod') {
+          const letter = zoneId.match(/-(a|b|c|d|e|f)(?:-|$)/)?.[1]?.toUpperCase();
+          if (letter) {
+            setStatusMessage(`Collected drop of Sample ${letter} (${sampleNames[letter]}) on glass rod. Transfer it to the White Glazed Tile.`);
+          }
+        }
+      }
+
+      // Dispatch to the generic reducer
+      dispatch({
+        type: 'DROP_ITEM',
+        payload: { itemId, zoneId },
+      });
+    },
+    [config, state],
+  );
+
   // ── Drag handlers ──
   const handleDragStart = useCallback((event: DragStartEvent) => {
     setActiveDragId(event.active.id as string);
@@ -163,24 +261,9 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
 
       const itemId = active.id as string;
       const zoneId = over.id as string;
-
-      // Validate the drop
-      const validation = validateDrop(config, state, itemId, zoneId);
-      if (validation && !validation.allowed) {
-        setMistakeMessage(validation.message);
-        return;
-      }
-      if (validation?.message) {
-        setMistakeMessage(validation.message);
-      }
-
-      // Dispatch to the generic reducer
-      dispatch({
-        type: 'DROP_ITEM',
-        payload: { itemId, zoneId },
-      });
+      attemptDrop(itemId, zoneId);
     },
-    [config, state],
+    [attemptDrop],
   );
 
   const handleDragCancel = useCallback(() => {
@@ -370,8 +453,11 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               gridTemplateColumns: isMobile
                 ? '1fr'
                 : `${leftCollapsed ? '48px' : '210px'} 1fr ${rightCollapsed ? '48px' : '260px'}`,
+              gridTemplateRows: isMobile ? undefined : 'minmax(0, 1fr)',
               gap: 0,
+              height: '100%',
               minHeight: 0,
+              overflow: isMobile ? 'auto' : 'hidden',
               transition: 'grid-template-columns 0.2s ease',
             }}
           >
@@ -383,6 +469,12 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 borderBottom: isMobile ? '1px solid var(--border)' : 'none',
                 background: 'var(--bg-card)',
                 order: isMobile ? 1 : 0,
+                display: 'flex',
+                flexDirection: 'column',
+                height: isMobile ? 'auto' : '100%',
+                maxHeight: isMobile ? '42vh' : '100%',
+                minHeight: 0,
+                overflow: 'hidden',
               }}
             >
               <GenericToolbox
@@ -390,6 +482,8 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 state={state}
                 isCollapsed={leftCollapsed}
                 onToggleCollapse={() => setLeftCollapsed(!leftCollapsed)}
+                selectedToolId={selectedToolId}
+                onSelectTool={handleSelectTool}
               />
             </div>
 
@@ -409,6 +503,9 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 dispatch={dispatch}
                 activeDropZone={activeDropZone}
                 activeDragId={activeDragId}
+                selectedToolId={selectedToolId}
+                onSelectTool={handleSelectTool}
+                onBenchDropAttempt={attemptDrop}
               />
             </div>
 
@@ -427,6 +524,7 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 state={state}
                 dispatch={dispatch}
                 mistakeMessage={mistakeMessage}
+                statusMessage={statusMessage}
                 isCollapsed={rightCollapsed}
                 onToggleCollapse={() => setRightCollapsed(!rightCollapsed)}
                 hideProcedure={privateLabContext?.lab.restrictions.hideProcedure}

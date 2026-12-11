@@ -15,6 +15,7 @@ import type { PrivateLabContext } from '../../types/privateLab';
 import { buildReportData } from '../../services/reportService';
 import { LabReportModal } from '../report/LabReportModal';
 import { LabResultsLeaderboardCard } from '../leaderboard/LabResultsLeaderboardCard';
+import { PhCommonSamplesResults } from './PhCommonSamplesResults';
 
 type GenericResultsProps = {
   config: ExperimentConfig;
@@ -113,6 +114,33 @@ const GenericResults: React.FC<GenericResultsProps> = ({
   }, [scoreResult.totalScore]);
 
   if (!scoreResult) return null;
+
+  if (config.id === 'ph-common-samples') {
+    return (
+      <>
+        <PhCommonSamplesResults
+          config={config}
+          state={state}
+          scoreResult={scoreResult}
+          animatedScore={animatedScore}
+          hasReport={Boolean(reportData)}
+          onOpenReport={() => setShowReportModal(true)}
+          onRepeat={() => dispatch({ type: 'RESET' })}
+          onBackToSelector={onBackToSelector}
+          privateLabContext={privateLabContext}
+          userEmail={user?.email}
+          userRole={user?.role}
+        />
+        {reportData && (
+          <LabReportModal
+            isOpen={showReportModal}
+            onClose={() => setShowReportModal(false)}
+            reportData={reportData}
+          />
+        )}
+      </>
+    );
+  }
 
   const gradeColors: Record<string, string> = {
     'Excellent': '#059669',

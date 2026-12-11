@@ -17,6 +17,7 @@ type GenericInstructionsProps = {
   state: ExperimentState;
   dispatch: React.Dispatch<ExperimentAction>;
   mistakeMessage: string | null;
+  statusMessage?: string | null;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   hideProcedure?: boolean;
@@ -27,6 +28,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
   state,
   dispatch,
   mistakeMessage,
+  statusMessage = null,
   isCollapsed,
   onToggleCollapse,
   hideProcedure = false,
@@ -300,6 +302,26 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
             })}
         </div>
       </div>
+
+      {/* Success / status message toast */}
+      {statusMessage && (
+        <div
+          id="generic-status-toast"
+          style={{
+            padding: '8px 12px',
+            borderRadius: 'var(--radius-md)',
+            background: '#ecfdf5',
+            border: '1px solid #a7f3d0',
+            color: '#047857',
+            fontSize: '0.75rem',
+            lineHeight: 1.4,
+            fontWeight: 600,
+            animation: 'slideInUp 0.2s ease-out',
+          }}
+        >
+          ✓ {tDynamic(statusMessage)}
+        </div>
+      )}
 
       {/* Mistake message toast */}
       {mistakeMessage && (

@@ -22,6 +22,9 @@ type GenericBenchProps = {
   dispatch: React.Dispatch<ExperimentAction>;
   activeDropZone: string | null;
   activeDragId?: string | null;
+  selectedToolId?: string | null;
+  onSelectTool?: (id: string) => void;
+  onBenchDropAttempt?: (itemId: string, zoneId: string) => void;
 };
 
 const GenericBench: React.FC<GenericBenchProps> = ({
@@ -30,6 +33,9 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   dispatch,
   activeDropZone,
   activeDragId = null,
+  selectedToolId = null,
+  onSelectTool,
+  onBenchDropAttempt,
 }) => {
   const { t, tDynamic } = useLanguage();
   const [isSwirling, setIsSwirling] = React.useState(false);
@@ -214,7 +220,20 @@ const GenericBench: React.FC<GenericBenchProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const benchScale = windowWidth < 768 ? 1.15 : windowWidth < 1200 ? 1.45 : 1.7;
+  const benchScale =
+    config.id === 'ph-common-samples'
+      ? windowWidth < 768
+        ? 0.68
+        : windowWidth < 1050
+          ? 1.1
+          : windowWidth < 1280
+            ? 1.45
+            : 1.7
+      : windowWidth < 768
+        ? 1.15
+        : windowWidth < 1200
+          ? 1.45
+          : 1.7;
 
 
 
@@ -1251,6 +1270,11 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             config={config}
             solutionColor={solutionColor}
             benchScale={benchScale}
+            onZoneClick={
+              selectedToolId === 'glass-rod' && onBenchDropAttempt && zone.accepts?.includes('glass-rod')
+                ? () => onBenchDropAttempt('glass-rod', zone.id)
+                : undefined
+            }
           />
         );
       })}
@@ -1295,6 +1319,15 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             key={`placed-${apparatusId}`}
             onMouseEnter={() => setHoveredApparatusId(apparatusId)}
             onMouseLeave={() => setHoveredApparatusId(null)}
+            onClick={() => {
+              if (selectedToolId === 'glass-rod' && onBenchDropAttempt) {
+                if (apparatusId === 'white-tile') {
+                  onBenchDropAttempt('glass-rod', 'tile-zone');
+                } else if (apparatusId.startsWith('tube-')) {
+                  onBenchDropAttempt('glass-rod', `${apparatusId}-mouth`);
+                }
+              }
+            }}
             style={{
               position: 'absolute',
               left: `${zone.position.x}%`,
@@ -1345,7 +1378,13 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                   },
                 }}
                 {...dynamicProps}
-                label=""
+                label={
+                  apparatusConfig.component === 'TestTube' &&
+                  typeof dynamicProps.label === 'string' &&
+                  dynamicProps.label.length <= 3
+                    ? dynamicProps.label
+                    : ''
+                }
               />
             </div>
 
@@ -1694,6 +1733,87 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       </div>
       )}
 
+      {/* Glass Rod Status & Selection HUD for pH of Common Samples */}
+      {config.id === 'ph-common-samples' && currentStep?.id === 'test-samples-ph' && (() => {
+        const activeSampleLetter = (['A', 'B', 'C', 'D', 'E', 'F'] as const).find(
+          (l) => state.flags[`rodHas${l}`]
+        );
+        const needsRinse = Boolean(state.flags['rodNeedsRinse']);
+        const sampleNames: Record<string, string> = {
+          A: 'dil. HCl',
+          B: 'Lemon Juice',
+          C: 'CH₃COOH',
+          D: 'Dist. Water',
+          E: 'dil. NaHCO₃',
+          F: 'dil. NaOH',
+        };
+        const isRodSelected = selectedToolId === 'glass-rod';
+        const testedCount = (['A', 'B', 'C', 'D', 'E', 'F'] as const).filter(
+          (l) => Boolean(state.flags[`tested${l}`])
+        ).length;
+
+        const statusText = needsRinse
+          ? 'Used — Rinse in Rinse Water Beaker'
+          : activeSampleLetter
+          ? `Carrying Sample ${activeSampleLetter} (${sampleNames[activeSampleLetter]}) → Drop on White Tile`
+          : testedCount === 6
+          ? 'All 6 samples tested! Compare with pH Chart'
+          : 'Clean & Ready — Dip in a filled tube (A–F)';
+
+        return (
+          <div
+            id="ph-glass-rod-hud"
+            style={{
+              position: 'absolute',
+              top: 12,
+              left: 12,
+              zIndex: 25,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              flexWrap: 'wrap',
+              maxWidth: '46%',
+              padding: '6px 10px',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--bg-card)',
+              border: `1.5px solid ${needsRinse ? '#f59e0b' : activeSampleLetter ? '#0284c7' : isRodSelected ? 'var(--accent)' : 'var(--border)'}`,
+              boxShadow: 'var(--shadow-sm)',
+              fontSize: '0.72rem',
+            }}
+          >
+            <button
+              type="button"
+              id="btn-select-glass-rod"
+              onClick={() => onSelectTool?.('glass-rod')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                padding: '3px 8px',
+                borderRadius: 6,
+                border: `1px solid ${isRodSelected ? 'var(--accent)' : 'var(--border)'}`,
+                background: isRodSelected ? 'var(--accent)' : 'var(--bg-secondary)',
+                color: isRodSelected ? '#ffffff' : 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.7rem',
+                cursor: 'pointer',
+              }}
+            >
+              <span>🥢</span>
+              <span>{isRodSelected ? 'Glass Rod Selected' : 'Select Glass Rod'}</span>
+            </button>
+            <span
+              style={{
+                fontWeight: 600,
+                color: needsRinse ? '#d97706' : activeSampleLetter ? '#0284c7' : testedCount === 6 ? '#059669' : 'var(--text-secondary)',
+              }}
+            >
+              {statusText}
+            </span>
+          </div>
+        );
+      })()}
+
       {/* Quick Workbench Table Surface Corner Toggle */}
       <button
         type="button"
@@ -1816,6 +1936,7 @@ type DropZoneProps = {
   config: ExperimentConfig;
   solutionColor: string;
   benchScale?: number;
+  onZoneClick?: () => void;
 };
 
 const DropZone: React.FC<DropZoneProps> = ({
@@ -1825,6 +1946,7 @@ const DropZone: React.FC<DropZoneProps> = ({
   activeDragId = null,
   state,
   config,
+  onZoneClick,
 }) => {
   const { tDynamic } = useLanguage();
 
@@ -1975,12 +2097,22 @@ const DropZone: React.FC<DropZoneProps> = ({
     disabled: Boolean(hasItem && isBenchPlacementZone && !acceptsAnyReagents),
   });
 
-  const isTargetOfCurrentDrag = Boolean(activeDragId && zone.accepts?.includes(activeDragId) && !hasItem);
+  const isDraggingAcceptedTool = Boolean(
+    activeDragId &&
+    zone.accepts?.includes(activeDragId) &&
+    acceptedApparatuses.some(app => app.id === activeDragId && isReagentOrConsumable(app))
+  );
+
+  const isTargetOfCurrentDrag = Boolean(
+    activeDragId &&
+    zone.accepts?.includes(activeDragId) &&
+    (!hasItem || isDraggingAcceptedTool)
+  );
 
   // When an apparatus or chemical has already been placed in its place, the indication border is hidden!
   // When idle (not dragging), chemical zones never show indication borders; only unplaced bench equipment zones show faint placement guides.
   const isZoneVisible =
-    !hasItem &&
+    (!hasItem || isDraggingAcceptedTool) &&
     (
       isOver ||
       isActive ||
@@ -1992,9 +2124,11 @@ const DropZone: React.FC<DropZoneProps> = ({
     <div
       ref={setNodeRef}
       id={`dropzone-${zone.id}`}
+      onClick={onZoneClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
+        cursor: onZoneClick ? 'pointer' : undefined,
         position: 'absolute',
         left: `${zone.position.x - zone.size.width / 2}%`,
         top: `${zone.position.y - zone.size.height / 2}%`,
@@ -2033,7 +2167,7 @@ const DropZone: React.FC<DropZoneProps> = ({
       }}
     >
       {/* Drop Zone Label: Dedicated opaque pill pinned above the zone, visible ONLY on hover or when dragging over */}
-      {!hasItem && isZoneVisible && (isHovered || isOver || isActive) && (
+      {(!hasItem || isDraggingAcceptedTool) && isZoneVisible && (isHovered || isOver || isActive) && (
         <div
           style={{
             position: 'absolute',

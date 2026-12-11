@@ -209,8 +209,8 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     difficulty: 'Easy',
     thumbnailType: 'ph-metric-titration',
     order: 18,
-    underDevelopment: true,
-    adminOnly: true,
+    underDevelopment: false,
+    adminOnly: false,
   },
   {
     id: 'properties-acids-bases',

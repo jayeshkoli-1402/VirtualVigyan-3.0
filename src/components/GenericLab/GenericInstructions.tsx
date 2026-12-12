@@ -11,6 +11,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { EXPERIMENT_TRANSLATIONS } from '../../i18n/experimentTranslations';
 import { getStepWhyExplanation } from '../../data/experimentWhyData';
 import ContextualWhyModal from '../common/ContextualWhyModal';
+import LabCompletionConfirmModal from '../common/LabCompletionConfirmModal';
 
 type GenericInstructionsProps = {
   config: ExperimentConfig;
@@ -35,6 +36,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
 }) => {
   const { t, language, tDynamic } = useLanguage();
   const [whyModalOpen, setWhyModalOpen] = useState<boolean>(false);
+  const [completionModalOpen, setCompletionModalOpen] = useState<boolean>(false);
   const currentStep = config.steps[state.currentStepIndex];
 
   // Get dynamic instruction text
@@ -56,15 +58,70 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
     a => state.completedActions.includes(a)
   ) ?? true;
 
+  const isPropertiesActionStep =
+    config.id === 'properties-acids-bases' &&
+    currentStep?.advanceMode === 'button' &&
+    hasActions;
+
+  const propertiesStepVerified = (() => {
+    if (!isPropertiesActionStep) return true;
+    if (!stepActionsCompleted) return false;
+    if (Object.values(state.animations).some(Boolean)) return false;
+    if (currentStep.id === 'test-litmus') {
+      return (
+        Boolean(state.flags['litmusTestedHCl']) &&
+        Boolean(state.flags['litmusTestedNaOH']) &&
+        !state.animations['isLitmusHCl'] &&
+        !state.animations['isLitmusNaOH']
+      );
+    }
+    if (currentStep.id === 'test-zinc') {
+      return (
+        Boolean(state.flags['zincInHCl']) &&
+        Boolean(state.flags['splinterTestedHCl']) &&
+        Boolean(state.flags['zincInNaOH']) &&
+        Boolean(state.flags['naohWarmed']) &&
+        Boolean(state.flags['splinterTestedNaOH']) &&
+        !state.animations['isWarmingNaOH']
+      );
+    }
+    if (currentStep.id === 'test-carbonate') {
+      return (
+        Boolean(state.flags['na2co3InHCl']) &&
+        Boolean(state.flags['co2PassedToLimewater']) &&
+        Boolean(state.flags['limewaterMilky']) &&
+        Boolean(state.flags['na2co3InNaOH'])
+      );
+    }
+    return true;
+  })();
+
   // Button is shown only if step is button-advance and all required actions are done
-  const showAdvanceButton = currentStep?.advanceMode === 'button' && (!hasActions || stepActionsCompleted);
+  // (for properties-acids-bases lab steps, keep the button visibly disabled until all required tests complete)
+  const showAdvanceButton =
+    isPropertiesActionStep ||
+    (currentStep?.advanceMode === 'button' && (!hasActions || stepActionsCompleted));
+  const isAdvanceDisabled = isPropertiesActionStep && !propertiesStepVerified;
 
 
-  const handleAdvance = () => {
+  const confirmAndAdvance = () => {
+    setCompletionModalOpen(false);
     // Notify element click for any registered interaction triggers
     dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'advance-step' } });
     // Advance to next experiment step
     dispatch({ type: 'ADVANCE_STEP' });
+  };
+
+  const handleAdvance = () => {
+    const nextStep = config.steps[state.currentStepIndex + 1];
+    if (config.id === 'properties-acids-bases' && nextStep?.type === 'calculation') {
+      if (isAdvanceDisabled || !stepActionsCompleted || !propertiesStepVerified) {
+        return;
+      }
+      setCompletionModalOpen(true);
+      return;
+    }
+    confirmAndAdvance();
   };
 
   if (isCollapsed) {
@@ -234,14 +291,26 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
         <button
           id="btn-instructions-advance"
           className="btn-primary animate-fade-in"
+          disabled={isAdvanceDisabled}
+          title={
+            isAdvanceDisabled
+              ? tDynamic('Complete all required practical tests in this step to continue.')
+              : undefined
+          }
           onClick={handleAdvance}
           style={{
             fontSize: '0.85rem',
             fontWeight: 700,
             width: '100%',
             padding: '10px 16px',
-            background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
-            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
+            background: isAdvanceDisabled
+              ? 'var(--bg-secondary)'
+              : 'linear-gradient(135deg, #2563eb, #1d4ed8)',
+            color: isAdvanceDisabled ? 'var(--text-muted)' : '#ffffff',
+            border: isAdvanceDisabled ? '1px solid var(--border)' : undefined,
+            boxShadow: isAdvanceDisabled ? 'none' : '0 4px 14px rgba(37, 99, 235, 0.35)',
+            opacity: isAdvanceDisabled ? 0.65 : 1,
+            cursor: isAdvanceDisabled ? 'not-allowed' : 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -383,13 +452,20 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
         const stepTitle = localized?.title || (currentStep?.label ? tDynamic(currentStep.label) : t('common.step', 'Step'));
 
         return (
-          <ContextualWhyModal
-            isOpen={whyModalOpen}
-            onClose={() => setWhyModalOpen(false)}
-            stepTitle={stepTitle}
-            conceptTitle={whyExplanation?.conceptTitle}
-            explanation={whyExplanation?.explanation || ''}
-          />
+          <>
+            <ContextualWhyModal
+              isOpen={whyModalOpen}
+              onClose={() => setWhyModalOpen(false)}
+              stepTitle={stepTitle}
+              conceptTitle={whyExplanation?.conceptTitle}
+              explanation={whyExplanation?.explanation || ''}
+            />
+            <LabCompletionConfirmModal
+              isOpen={completionModalOpen}
+              onContinue={confirmAndAdvance}
+              onStayInLab={() => setCompletionModalOpen(false)}
+            />
+          </>
         );
       })()}
     </div>

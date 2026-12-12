@@ -89,6 +89,9 @@ export type ExperimentConfig = {
   /** Calculation form shown after experiment actions are complete */
   calculation?: CalculationConfig;
 
+  /** Scientific conclusion summary shown in results and generated reports */
+  conclusion?: string;
+
   /** Viva questions for post-lab testing */
   viva?: {
     title?: string;
@@ -745,6 +748,7 @@ export type ExperimentAction =
   | { type: 'TICK_FLOW'; payload: { deltaMs: number } }
   | { type: 'TICK'; payload: { deltaMs: number } }
   | { type: 'ADVANCE_STEP' }
+  | { type: 'RETURN_TO_LAB' }
   | { type: 'SUBMIT_CALCULATION'; payload: { answers: Record<string, number> } }
   | { type: 'ANIMATION_COMPLETE'; payload: { animationFlag: string; interactionId: string } }
   | { type: 'ADD_MISTAKE'; payload: { message: string } }

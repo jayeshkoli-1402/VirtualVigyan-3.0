@@ -194,8 +194,9 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
       {(animType === 'pour' || animType === 'dispense') && (() => {
         const isBurette = targetZoneId?.includes('burette');
         const isBeaker = targetZoneId?.includes('beaker');
+        const isPropertiesTubeMouth = config.id === 'properties-acids-bases' && Boolean(targetZoneId?.endsWith('-mouth'));
         const isTubeOpening = targetZoneId?.includes('visco') || targetZoneId?.includes('limb') || targetZoneId?.includes('tube');
-        const streamEndY = isBurette ? 115 : isTubeOpening ? 130 : isBeaker ? 155 : 180;
+        const streamEndY = isBurette ? 115 : isPropertiesTubeMouth ? 148 : isTubeOpening ? 130 : isBeaker ? 155 : 180;
         const streamControlX = isTubeOpening ? 114 : 110;
         const streamControlY = isTubeOpening ? 108 : isBeaker ? 120 : 130;
         // Bottle mouth is at SVG (25, 20) in a 50×90 viewBox, scaled by benchScale*0.92
@@ -234,7 +235,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                   filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.32))',
                 }}
               >
-                <div style={{ transform: `scale(${benchScale * 0.92})` }}>
+                <div style={{ transform: `scale(${benchScale * 0.92})`, transformOrigin: '0 0' }}>
                   <SourceComponent
                     id={`pouring-${sourceApparatusId ?? 'reagent'}`}
                     label={(sourceProps.label as string | undefined) ?? (sourceApparatus?.initialProps?.label as string | undefined) ?? sourceApparatus?.label ?? sourceApparatusId?.replace(/-/g, ' ').toUpperCase()}
@@ -599,8 +600,156 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         );
       })()}
 
-      {/* ── 4. HEATING & CONVECTION STEAM VAPORS ── */}
-      {animType === 'heat' && (
+      {/* ── 4. HEATING & BURNING SPLINTER APPROACH / POP ANIMATION ── */}
+      {animType === 'heat' && sourceApparatusId === 'burning-splinter' && (
+        <div
+          style={{
+            position: 'absolute',
+            left: `${targetX}%`,
+            top: `${targetY}%`,
+            transform: 'translate(-50%, -100%)',
+            width: 0,
+            height: 0,
+            overflow: 'visible',
+          }}
+        >
+          {/* Burning splinter approaching and dipping to test tube mouth */}
+          {SourceComponent && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 16 * benchScale,
+                top: -86 * benchScale,
+                transformOrigin: '10% 18%',
+                animation: 'splinterApproach 1.4s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                filter: 'drop-shadow(0 8px 12px rgba(0,0,0,0.28))',
+              }}
+            >
+              <div style={{ transform: `scale(${benchScale * 0.85})`, transformOrigin: '0 0' }}>
+                <SourceComponent
+                  id={`splinter-${activeFlag}`}
+                  isLit
+                  width={24}
+                  height={96}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Brief POP! flame burst visual effect at the mouth of the tube */}
+          <svg
+            width={160 * benchScale}
+            height={140 * benchScale}
+            viewBox="0 0 160 140"
+            style={{
+              position: 'absolute',
+              left: -80 * benchScale,
+              top: -72 * benchScale,
+              overflow: 'visible',
+            }}
+          >
+            <g transform="translate(80, 68)" opacity="0">
+              <animate
+                attributeName="opacity"
+                values="0;0;1;1;0"
+                keyTimes="0;0.34;0.42;0.82;1"
+                dur="1.4s"
+                fill="freeze"
+              />
+              <polygon
+                points="0,-24 7,-11 21,-15 13,-3 24,6 10,8 5,20 -4,11 -18,16 -11,4 -23,-4 -9,-9"
+                fill="#fbbf24"
+                stroke="#f59e0b"
+                strokeWidth="1.5"
+              >
+                <animateTransform
+                  attributeName="transform"
+                  type="scale"
+                  values="0.4;1.25;0.95"
+                  begin="0.48s"
+                  dur="0.55s"
+                  fill="freeze"
+                />
+              </polygon>
+              <polygon
+                points="0,-15 5,-7 13,-9 8,-2 15,4 6,5 3,12 -2,7 -11,10 -7,2 -14,-2 -6,-5"
+                fill="#ef4444"
+              />
+              <g transform="translate(20, -28)">
+                <rect x="0" y="0" width="46" height="22" rx="6" fill="#ffffff" stroke="#ef4444" strokeWidth="1.5" />
+                <text x="23" y="15" textAnchor="middle" fontSize="11" fontWeight="800" fill="#dc2626" fontFamily="var(--font-sans)">
+                  POP!
+                </text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      )}
+
+      {animType === 'heat' && sourceApparatusId === 'bunsen-burner' && (
+        <div
+          style={{
+            position: 'absolute',
+            left: `${targetX}%`,
+            top: `${targetY + 22}%`,
+            transform: 'translate(-50%, -50%)',
+            width: 0,
+            height: 0,
+            overflow: 'visible',
+          }}
+        >
+          {/* Approaching lit Bunsen Burner warming the lower half of Tube D */}
+          {SourceComponent && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 14 * benchScale,
+                top: -26 * benchScale,
+                animation: 'burnerApproach 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                filter: 'drop-shadow(0 10px 16px rgba(234, 88, 12, 0.25))',
+              }}
+            >
+              <div style={{ transform: `scale(${benchScale * 0.78})`, transformOrigin: '50% 0%' }}>
+                <SourceComponent
+                  id={`heating-burner-${activeFlag}`}
+                  isLit
+                  flags={{ ...state.flags, isLit: true, burnerLit: true }}
+                  extraProps={{ isLit: true, burnerLit: true }}
+                  width={75}
+                  height={125}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Warm amber glow & convection wisps around Tube D */}
+          <svg
+            width={110 * benchScale}
+            height={140 * benchScale}
+            viewBox="0 0 110 140"
+            style={{
+              position: 'absolute',
+              left: -55 * benchScale,
+              top: -95 * benchScale,
+              overflow: 'visible',
+            }}
+          >
+            <ellipse cx="55" cy="96" rx="22" ry="12" fill="rgba(251, 146, 60, 0.35)">
+              <animate attributeName="opacity" values="0;0.85;0.55;0" keyTimes="0;0.35;0.78;1" dur="2.2s" fill="freeze" />
+            </ellipse>
+            <path d="M 42 75 Q 32 45 47 22 Q 55 8 44 -4" stroke="rgba(255,255,255,0.65)" strokeWidth="2.4" strokeDasharray="4 4" fill="none">
+              <animate attributeName="stroke-dashoffset" values="16;0" dur="0.9s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.15;0.85;0" dur="1.2s" repeatCount="indefinite" />
+            </path>
+            <path d="M 66 75 Q 76 45 62 22 Q 54 8 66 -4" stroke="rgba(255,255,255,0.65)" strokeWidth="2.4" strokeDasharray="4 4" fill="none">
+              <animate attributeName="stroke-dashoffset" values="16;0" dur="0.8s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.2;0.85;0" dur="1.1s" repeatCount="indefinite" />
+            </path>
+          </svg>
+        </div>
+      )}
+
+      {animType === 'heat' && sourceApparatusId !== 'burning-splinter' && sourceApparatusId !== 'bunsen-burner' && (
         <div
           style={{
             position: 'absolute',
@@ -626,6 +775,126 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           </svg>
         </div>
       )}
+
+      {/* ── 4B. SOLID REAGENT ADDITION (Zinc Granules / Solid Powder Settling into Tube) ── */}
+      {animType === 'settle' && (() => {
+        const solidVariant =
+          (sourceProps.solidVariant as 'granules' | 'powder' | undefined) ??
+          (sourceApparatusId?.includes('zinc') ? 'granules' : 'powder');
+        const isGranules = solidVariant === 'granules';
+        const mouthPixelX = 23;
+        const mouthPixelY = 18.4;
+        const startX = 110;
+        const startY = 86;
+        const jarLeft = ((startX - 120) - mouthPixelX) * benchScale;
+        const jarTop = ((startY - 130) - mouthPixelY) * benchScale;
+
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `${targetX}%`,
+              top: `${targetY}%`,
+              transform: 'translate(-50%, -100%)',
+              width: 0,
+              height: 0,
+              overflow: 'visible',
+            }}
+          >
+            {SourceComponent && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: jarLeft,
+                  top: jarTop,
+                  transformOrigin: `${mouthPixelX * benchScale}px ${mouthPixelY * benchScale}px`,
+                  animation: 'pourTilt 1.3s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                  filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.3))',
+                }}
+              >
+                <div style={{ transform: `scale(${benchScale * 0.9})`, transformOrigin: '0 0' }}>
+                  <SourceComponent
+                    id={`solid-pour-${sourceApparatusId ?? 'solid'}`}
+                    label={(sourceProps.label as string | undefined) ?? sourceApparatus?.label}
+                    solidVariant={solidVariant}
+                    {...sourceProps}
+                  />
+                </div>
+              </div>
+            )}
+
+            <svg
+              width={240 * benchScale}
+              height={260 * benchScale}
+              viewBox="0 0 240 260"
+              style={{
+                position: 'absolute',
+                left: -120 * benchScale,
+                top: -130 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              {isGranules ? (
+                <g>
+                  {[
+                    { cx: 117, begin: '0.15s', dur: '0.68s', fill: '#94a3b8' },
+                    { cx: 121, begin: '0.3s', dur: '0.66s', fill: '#cbd5e1' },
+                    { cx: 119, begin: '0.45s', dur: '0.65s', fill: '#64748b' },
+                    { cx: 122, begin: '0.6s', dur: '0.62s', fill: '#94a3b8' },
+                  ].map((g, idx) => (
+                    <polygon
+                      key={idx}
+                      points={`${g.cx - 3},88 ${g.cx + 1},85 ${g.cx + 4},89 ${g.cx + 1},93 ${g.cx - 3},92`}
+                      fill={g.fill}
+                      stroke="#1e293b"
+                      strokeWidth="0.9"
+                    >
+                      <animateTransform
+                        attributeName="transform"
+                        type="translate"
+                        values="0,0; 0,88"
+                        begin={g.begin}
+                        dur={g.dur}
+                        fill="freeze"
+                      />
+                      <animate
+                        attributeName="opacity"
+                        values="0;1;1;0.4"
+                        keyTimes="0;0.15;0.85;1"
+                        begin={g.begin}
+                        dur={g.dur}
+                        fill="freeze"
+                      />
+                    </polygon>
+                  ))}
+                </g>
+              ) : (
+                <g>
+                  {[
+                    { cx: 118, begin: '0.12s', r: 2.2 },
+                    { cx: 121, begin: '0.22s', r: 2.5 },
+                    { cx: 116, begin: '0.32s', r: 1.9 },
+                    { cx: 122, begin: '0.42s', r: 2.3 },
+                    { cx: 119, begin: '0.52s', r: 2.1 },
+                    { cx: 120, begin: '0.62s', r: 2.4 },
+                  ].map((p, idx) => (
+                    <circle key={idx} cx={p.cx} cy="88" r={p.r} fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.6">
+                      <animate attributeName="cy" values="88;172" begin={p.begin} dur="0.58s" fill="freeze" />
+                      <animate attributeName="opacity" values="0;0.98;0.95;0.2" keyTimes="0;0.15;0.85;1" begin={p.begin} dur="0.58s" fill="freeze" />
+                    </circle>
+                  ))}
+                </g>
+              )}
+
+              {/* Meniscus ripple where solid enters solution */}
+              <ellipse cx="120" cy="152" rx="4" ry="1.5" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="1.2">
+                <animate attributeName="rx" values="4;15;18" begin="0.45s" dur="0.65s" fill="freeze" />
+                <animate attributeName="opacity" values="0;0.9;0" begin="0.45s" dur="0.65s" fill="freeze" />
+              </ellipse>
+            </svg>
+          </div>
+        );
+      })()}
 
       {/* ── 5. GLASS STIRRING ROD DYNAMIC STIRRING ANIMATION ── */}
       {animType === 'stir' && (() => {
@@ -782,8 +1051,8 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         );
       })()}
 
-      {/* ── 7. GLASS ROD DROP TRANSFER & pH STRIP COLOR DEVELOPMENT ── */}
-      {animType === 'color-change' && activeFlag !== 'isTitrating' && (() => {
+      {/* ── 7. GLASS ROD DROP TRANSFER & pH STRIP COLOR DEVELOPMENT (pH Common Samples only) ── */}
+      {config.id === 'ph-common-samples' && animType === 'color-change' && activeFlag !== 'isTitrating' && (() => {
         const rodScale = benchScale * 0.92;
         const letter = activeFlag.match(/isTesting([A-F])$/)?.[1] ?? 'A';
         const stripIndex = Math.max(0, Math.min(5, letter.charCodeAt(0) - 65));
@@ -1101,6 +1370,44 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           }
           100% {
             transform: scale(1);
+            opacity: 0;
+          }
+        }
+
+        @keyframes splinterApproach {
+          0% {
+            transform: translate(34px, -24px) rotate(12deg);
+            opacity: 0;
+          }
+          28% {
+            transform: translate(-12px, 14px) rotate(-32deg);
+            opacity: 1;
+          }
+          75% {
+            transform: translate(-14px, 16px) rotate(-34deg);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(28px, -18px) rotate(10deg);
+            opacity: 0;
+          }
+        }
+
+        @keyframes burnerApproach {
+          0% {
+            transform: translate(42px, 28px);
+            opacity: 0;
+          }
+          22% {
+            transform: translate(-26px, 0px);
+            opacity: 1;
+          }
+          80% {
+            transform: translate(-26px, 0px);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(36px, 24px);
             opacity: 0;
           }
         }

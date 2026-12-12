@@ -321,7 +321,14 @@ const Beaker: React.FC<ApparatusProps> = ({
   const effRate = typeof effervescenceRate === 'number'
     ? effervescenceRate
     : (typeof extraProps?.effervescenceRate === 'number' ? (extraProps.effervescenceRate as number) : 0);
-  const isEvolvingGas = Boolean(flags?.gasEvolving || flags?.reactionStarted || effRate > 0 || flags?.waterBoiled || flags?.isReacting);
+  const isEvolvingGas = Boolean(
+    flags?.gasEvolving ||
+    flags?.reactionStarted ||
+    effRate > 0 ||
+    flags?.waterBoiled ||
+    flags?.isReacting ||
+    (id === 'tube-limewater' && flags?.isPassingCO2)
+  );
   const effectiveLevel = Math.min(1, Math.max(0, liquidLevel));
   // Total fillable height in beaker aligns with 100 mL graduation mark (y=32 to y=108 => 76px)
   const fillHeight = 76 * effectiveLevel;
@@ -472,9 +479,39 @@ const Beaker: React.FC<ApparatusProps> = ({
         </clipPath>
 
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.75" />
-          <stop offset="40%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.88" />
-          <stop offset="100%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.98" />
+          <stop offset="0%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.75">
+            {id === 'tube-limewater' && Boolean(flags?.isPassingCO2) && (
+              <animate
+                attributeName="stop-color"
+                values="rgba(224, 242, 254, 0.72);rgba(224, 242, 254, 0.78);rgba(241, 245, 249, 0.90);rgba(248, 250, 252, 0.96)"
+                keyTimes="0;0.3;0.68;1"
+                dur="2.4s"
+                fill="freeze"
+              />
+            )}
+          </stop>
+          <stop offset="40%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.88">
+            {id === 'tube-limewater' && Boolean(flags?.isPassingCO2) && (
+              <animate
+                attributeName="stop-color"
+                values="rgba(224, 242, 254, 0.72);rgba(224, 242, 254, 0.78);rgba(241, 245, 249, 0.90);rgba(248, 250, 252, 0.96)"
+                keyTimes="0;0.3;0.68;1"
+                dur="2.4s"
+                fill="freeze"
+              />
+            )}
+          </stop>
+          <stop offset="100%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.98">
+            {id === 'tube-limewater' && Boolean(flags?.isPassingCO2) && (
+              <animate
+                attributeName="stop-color"
+                values="rgba(224, 242, 254, 0.72);rgba(224, 242, 254, 0.78);rgba(241, 245, 249, 0.90);rgba(248, 250, 252, 0.96)"
+                keyTimes="0;0.3;0.68;1"
+                dur="2.4s"
+                fill="freeze"
+              />
+            )}
+          </stop>
         </linearGradient>
 
         <linearGradient id={`mudGradient-${id || 'def'}`} x1="0" y1="0" x2="0" y2="1">
@@ -1020,8 +1057,25 @@ const Beaker: React.FC<ApparatusProps> = ({
       {/* Glass right specular edge */}
       <line x1="78" y1="24" x2="78" y2="100" stroke="rgba(255,255,255,0.25)" strokeWidth="1" strokeLinecap="round" />
 
-      {/* Beaker Rim */}
-      <line x1="18" y1="16" x2="82" y2="16" stroke="#64748b" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Open Elliptical Beaker Rim & Spout */}
+      <ellipse
+        cx="50"
+        cy="16"
+        rx="32"
+        ry="3.6"
+        fill="rgba(241, 245, 249, 0.25)"
+        stroke={highlighted ? '#2563eb' : '#64748b'}
+        strokeWidth="2"
+      />
+      <ellipse
+        cx="50"
+        cy="16"
+        rx="28"
+        ry="2.2"
+        fill="none"
+        stroke="rgba(255, 255, 255, 0.55)"
+        strokeWidth="0.9"
+      />
 
       {/* Volume Graduations */}
       {[25, 50, 75, 100].map((ml, i) => {
@@ -1039,17 +1093,29 @@ const Beaker: React.FC<ApparatusProps> = ({
 
       {/* Label */}
       {label && (
-        <text
-          x="50"
-          y="118"
-          textAnchor="middle"
-          fontSize="9"
-          fontWeight="600"
-          fill="var(--text-secondary, #475569)"
-          fontFamily="var(--font-sans)"
-        >
-          {label}
-        </text>
+        <g>
+          <rect
+            x={50 - Math.min(44, Math.max(24, label.length * 3.1))}
+            y="111.5"
+            width={Math.min(88, Math.max(48, label.length * 6.2))}
+            height="14"
+            rx="4"
+            fill="rgba(255, 255, 255, 0.94)"
+            stroke="#475569"
+            strokeWidth="0.7"
+          />
+          <text
+            x="50"
+            y="121"
+            textAnchor="middle"
+            fontSize="8.2"
+            fontWeight="700"
+            fill="#0f172a"
+            fontFamily="var(--font-sans)"
+          >
+            {label}
+          </text>
+        </g>
       )}
     </svg>
   );
@@ -1593,10 +1659,39 @@ const TestTube: React.FC<ApparatusProps> = ({
 
         {/* Liquid depth gradient with progressive color shift */}
         <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }} stopOpacity="0.85" />
-          <stop offset="35%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }} stopOpacity="0.92" />
-          <stop offset="85%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }} stopOpacity="0.96" />
-          <stop offset="100%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }} stopOpacity="1" />
+          {[0, 0.35, 0.85, 1].map((off, idx) => {
+            const opacities = ['0.85', '0.92', '0.96', '1'];
+            const isLitmusHClAnim = id === 'tube-a-hcl' && Boolean(flags?.isLitmusHCl);
+            const isLitmusNaOHAnim = id === 'tube-b-naoh' && Boolean(flags?.isLitmusNaOH);
+            return (
+              <stop
+                key={idx}
+                offset={`${Math.round(off * 100)}%`}
+                stopColor={liquidColor}
+                style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }}
+                stopOpacity={opacities[idx]}
+              >
+                {isLitmusHClAnim && (
+                  <animate
+                    attributeName="stop-color"
+                    values="rgba(224, 242, 254, 0.72);#2563eb;#9333ea;rgba(239, 68, 68, 0.85)"
+                    keyTimes="0;0.28;0.62;1"
+                    dur="2.2s"
+                    fill="freeze"
+                  />
+                )}
+                {isLitmusNaOHAnim && (
+                  <animate
+                    attributeName="stop-color"
+                    values="rgba(241, 245, 249, 0.76);#dc2626;#9333ea;rgba(37, 99, 235, 0.85)"
+                    keyTimes="0;0.28;0.62;1"
+                    dur="2.2s"
+                    fill="freeze"
+                  />
+                )}
+              </stop>
+            );
+          })}
         </linearGradient>
 
         {/* Zinc metallic gradient */}
@@ -1701,6 +1796,24 @@ const TestTube: React.FC<ApparatusProps> = ({
             style={{ transition: 'y1 0.8s cubic-bezier(0.25, 1, 0.5, 1), y2 0.8s cubic-bezier(0.25, 1, 0.5, 1)' }}
             strokeWidth="1"
           />
+        </g>
+      )}
+
+      {/* ── Solid Powder / Salt Settled in Filled Tube (e.g. Na₂CO₃ in Step 4) ── */}
+      {hasPowder && effectiveLevel > 0 && !isFeSTest && (
+        <g id="submerged-solid-powder">
+          <path
+            d="M 24 202 Q 38 197 52 202 Q 52 213 38 213 Q 24 213 24 202 Z"
+            fill={(p.powderColor as string | undefined) || '#f8fafc'}
+            stroke="#cbd5e1"
+            strokeWidth="0.7"
+            opacity="0.92"
+          />
+          <circle cx="31" cy="204" r="1.2" fill="#ffffff" />
+          <circle cx="38" cy="202" r="1.4" fill="#ffffff" />
+          <circle cx="44" cy="205" r="1.2" fill="#e2e8f0" />
+          <circle cx="35" cy="208" r="1.1" fill="#f1f5f9" />
+          <circle cx="41" cy="209" r="1.1" fill="#ffffff" />
         </g>
       )}
 
@@ -2107,17 +2220,29 @@ const TestTube: React.FC<ApparatusProps> = ({
               </text>
             </g>
           ) : (
-            <text
-              x="38"
-              y="226"
-              textAnchor="middle"
-              fontSize="9"
-              fontWeight="600"
-              fill="var(--text-secondary)"
-              fontFamily="var(--font-sans)"
-            >
-              {label}
-            </text>
+            <g>
+              <rect
+                x={38 - Math.min(34, Math.max(20, label.length * 2.9))}
+                y="217"
+                width={Math.min(68, Math.max(40, label.length * 5.8))}
+                height="13"
+                rx="4"
+                fill="rgba(255, 255, 255, 0.94)"
+                stroke="#475569"
+                strokeWidth="0.7"
+              />
+              <text
+                x="38"
+                y="226"
+                textAnchor="middle"
+                fontSize="8"
+                fontWeight="700"
+                fill="#0f172a"
+                fontFamily="var(--font-sans)"
+              >
+                {label}
+              </text>
+            </g>
           )}
         </g>
       )}
@@ -3243,7 +3368,9 @@ const ReagentBottle: React.FC<ApparatusProps> = ({
   highlighted = false,
   width = 50,
   height = 90,
+  ...rest
 }) => {
+  const solidVariant = (rest as Record<string, unknown>).solidVariant as 'granules' | 'powder' | undefined;
   const effectiveLevel = Math.min(1, Math.max(0, liquidLevel));
   const fillHeight = 40 * effectiveLevel;
   const fillY = 73 - fillHeight;
@@ -3257,6 +3384,16 @@ const ReagentBottle: React.FC<ApparatusProps> = ({
           <stop offset="50%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.88" />
           <stop offset="100%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.98" />
         </linearGradient>
+        <linearGradient id={`solidZnGrad-${id || 'def'}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#cbd5e1" />
+          <stop offset="50%" stopColor="#64748b" />
+          <stop offset="100%" stopColor="#334155" />
+        </linearGradient>
+        <linearGradient id={`solidPowderGrad-${id || 'def'}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="55%" stopColor="#f1f5f9" />
+          <stop offset="100%" stopColor="#cbd5e1" />
+        </linearGradient>
       </defs>
 
       {/* Body Back Wall */}
@@ -3264,32 +3401,82 @@ const ReagentBottle: React.FC<ApparatusProps> = ({
         stroke={highlighted ? '#2563eb' : '#94a3b8'} strokeWidth="1.5"
         fill="rgba(241,245,249,0.2)" />
 
-      {/* Liquid with Meniscus */}
-      {effectiveLevel > 0 && (
-        <g id="reagent-liquid">
-          <rect x="9.5" y={fillY} width="31" height={fillHeight}
-            rx="4" fill={`url(#${gradId})`}
-            style={{ transition: 'height 0.3s ease' }} />
-          <ellipse cx="25" cy={fillY} rx="15" ry="2.2" fill="rgba(255,255,255,0.3)" stroke={liquidColor} strokeWidth="0.6" />
+      {/* Solid Reagent Contents (Metallic Granules or White Powder Mound) vs Liquid Fill */}
+      {solidVariant === 'granules' ? (
+        <g id="reagent-solid-granules">
+          {/* Separated irregular solid metallic zinc granules inside reagent jar */}
+          <polygon points="10.5,72 13,65 18.5,66.5 17,73 11.5,73.5" fill={`url(#solidZnGrad-${id || 'def'})`} stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="20.5,73 22.5,64 28.5,65.5 27,73.5" fill="#94a3b8" stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="30.5,73 32.5,65 39,67.5 37.5,73.5" fill={`url(#solidZnGrad-${id || 'def'})`} stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="12.5,62.5 16,56 21.5,58 19.5,63.5 14,63.5" fill="#cbd5e1" stroke="#334155" strokeWidth="0.85" />
+          <polygon points="24,62 27.5,55.5 34.5,57.5 32,63.5 25.5,63.5" fill="#64748b" stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="18,54 22.5,48 28.5,50.5 26,55.5 19.5,55.5" fill={`url(#solidZnGrad-${id || 'def'})`} stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="32,54.5 35.5,49.5 39,53 36.5,57" fill="#cbd5e1" stroke="#334155" strokeWidth="0.8" />
+          {/* Distinct metallic facet edges & glints */}
+          <line x1="15.5" y1="58" x2="19.5" y2="59" stroke="#ffffff" strokeWidth="1" strokeLinecap="round" />
+          <line x1="22" y1="50" x2="25.5" y2="51.5" stroke="#ffffff" strokeWidth="1" strokeLinecap="round" />
+          <line x1="23.5" y1="66" x2="26.5" y2="66.5" stroke="#f8fafc" strokeWidth="0.9" strokeLinecap="round" />
+          <line x1="33" y1="67" x2="36.5" y2="68.5" stroke="#f8fafc" strokeWidth="0.9" strokeLinecap="round" />
+          <circle cx="14.5" cy="68.5" r="0.9" fill="#f8fafc" />
         </g>
+      ) : solidVariant === 'powder' ? (
+        <g id="reagent-solid-powder">
+          {/* Heaped fine white crystalline powder mound */}
+          <path
+            d="M 10 73 L 10 62 Q 16 55 25 49 Q 34 55 40 62 L 40 73 Q 25 75 10 73 Z"
+            fill={`url(#solidPowderGrad-${id || 'def'})`}
+            stroke="#cbd5e1"
+            strokeWidth="0.8"
+          />
+          <path d="M 13 64 Q 25 56 37 64" stroke="#ffffff" strokeWidth="1" fill="none" opacity="0.9" />
+          {/* Fine powder crystal specks */}
+          <circle cx="25" cy="53" r="0.9" fill="#ffffff" />
+          <circle cx="20" cy="58" r="0.8" fill="#e2e8f0" />
+          <circle cx="30" cy="58" r="0.8" fill="#ffffff" />
+          <circle cx="16" cy="65" r="0.9" fill="#cbd5e1" />
+          <circle cx="24" cy="67" r="0.8" fill="#ffffff" />
+          <circle cx="33" cy="66" r="0.9" fill="#cbd5e1" />
+          <circle cx="28" cy="70" r="0.8" fill="#e2e8f0" />
+        </g>
+      ) : (
+        effectiveLevel > 0 && (
+          <g id="reagent-liquid">
+            <rect x="9.5" y={fillY} width="31" height={fillHeight}
+              rx="4" fill={`url(#${gradId})`}
+              style={{ transition: 'height 0.3s ease' }} />
+            <ellipse cx="25" cy={fillY} rx="15" ry="2.2" fill="rgba(255,255,255,0.3)" stroke={liquidColor} strokeWidth="0.6" />
+          </g>
+        )
       )}
 
       {/* Front Glass Highlights */}
       <line x1="11" y1="34" x2="11" y2="70" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeLinecap="round" />
       <line x1="39" y1="34" x2="39" y2="70" stroke="rgba(255,255,255,0.2)" strokeWidth="0.8" strokeLinecap="round" />
 
-      {/* Neck */}
-      <rect x="18" y="20" width="14" height="12" rx="2"
-        stroke="#94a3b8" strokeWidth="1.5" fill="rgba(241,245,249,0.2)" />
+      {/* Neck (wider mouth for solid reagent jars) */}
+      {solidVariant ? (
+        <rect x="14" y="20" width="22" height="11" rx="2"
+          stroke="#94a3b8" strokeWidth="1.5" fill="rgba(241,245,249,0.22)" />
+      ) : (
+        <rect x="18" y="20" width="14" height="12" rx="2"
+          stroke="#94a3b8" strokeWidth="1.5" fill="rgba(241,245,249,0.2)" />
+      )}
 
       {/* Stopper / Cap (removed when unstoppered/pouring) */}
       {!id?.startsWith('pouring-') ? (
-        <g id="bottle-stopper">
-          <rect x="16" y="14" width="18" height="8" rx="2.5" fill="#475569" stroke="#334155" strokeWidth="1" />
-          <rect x="19" y="16" width="12" height="4" rx="1.5" fill="#64748b" />
-        </g>
+        solidVariant ? (
+          <g id="bottle-stopper">
+            <rect x="12" y="13" width="26" height="8" rx="2.5" fill="#334155" stroke="#1e293b" strokeWidth="1" />
+            <rect x="15" y="15" width="20" height="4" rx="1.5" fill="#475569" />
+          </g>
+        ) : (
+          <g id="bottle-stopper">
+            <rect x="16" y="14" width="18" height="8" rx="2.5" fill="#475569" stroke="#334155" strokeWidth="1" />
+            <rect x="19" y="16" width="12" height="4" rx="1.5" fill="#64748b" />
+          </g>
+        )
       ) : (
-        <ellipse cx="25" cy="20" rx="6.5" ry="2" fill="rgba(241,245,249,0.35)" stroke="#94a3b8" strokeWidth="1.2" />
+        <ellipse cx="25" cy="20" rx={solidVariant ? 9 : 6.5} ry="2" fill="rgba(241,245,249,0.35)" stroke="#94a3b8" strokeWidth="1.2" />
       )}
 
       {/* Label Plaque */}

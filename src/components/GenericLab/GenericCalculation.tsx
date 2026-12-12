@@ -14,6 +14,15 @@ type GenericCalculationProps = {
   state: ExperimentState;
   dispatch: React.Dispatch<ExperimentAction>;
   hideFormulas?: boolean;
+  onBackToLab?: () => void;
+  persistedAnswers?: Record<string, string>;
+  onPersistedAnswersChange?: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+  persistedVivaAnswers?: Record<string, number>;
+  onPersistedVivaAnswersChange?: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+  persistedResults?: ReturnType<typeof validateCalculation> | null;
+  onPersistedResultsChange?: React.Dispatch<React.SetStateAction<ReturnType<typeof validateCalculation> | null>>;
+  persistedSubmitted?: boolean;
+  onPersistedSubmittedChange?: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const GenericCalculation: React.FC<GenericCalculationProps> = ({
@@ -21,12 +30,31 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
   state,
   dispatch,
   hideFormulas = false,
+  onBackToLab,
+  persistedAnswers,
+  onPersistedAnswersChange,
+  persistedVivaAnswers,
+  onPersistedVivaAnswersChange,
+  persistedResults,
+  onPersistedResultsChange,
+  persistedSubmitted,
+  onPersistedSubmittedChange,
 }) => {
   const { t, tDynamic } = useLanguage();
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [vivaAnswers, setVivaAnswers] = useState<Record<string, number>>({});
-  const [results, setResults] = useState<ReturnType<typeof validateCalculation> | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [localAnswers, setLocalAnswers] = useState<Record<string, string>>({});
+  const [localVivaAnswers, setLocalVivaAnswers] = useState<Record<string, number>>({});
+  const [localResults, setLocalResults] = useState<ReturnType<typeof validateCalculation> | null>(null);
+  const [localSubmitted, setLocalSubmitted] = useState(false);
+
+  const answers = persistedAnswers ?? localAnswers;
+  const setAnswers = onPersistedAnswersChange ?? setLocalAnswers;
+  const vivaAnswers = persistedVivaAnswers ?? localVivaAnswers;
+  const setVivaAnswers = onPersistedVivaAnswersChange ?? setLocalVivaAnswers;
+  const results = persistedResults !== undefined ? persistedResults : localResults;
+  const setResults = onPersistedResultsChange ?? setLocalResults;
+  const submitted = persistedSubmitted ?? localSubmitted;
+  const setSubmitted = onPersistedSubmittedChange ?? setLocalSubmitted;
+
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const calcConfig = config.calculation;
@@ -81,6 +109,45 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
       padding: '16px 12px 100px 12px',
       animation: 'fadeIn 0.3s ease-out',
     }}>
+      {onBackToLab && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <button
+            type="button"
+            id="btn-back-to-lab"
+            onClick={onBackToLab}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '8px 14px',
+              borderRadius: 'var(--radius-md)',
+              border: '1.5px solid var(--border)',
+              background: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              fontSize: '0.82rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              boxShadow: 'var(--shadow-xs)',
+              transition: 'all 0.15s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'var(--accent)';
+              e.currentTarget.style.color = 'var(--accent)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border)';
+              e.currentTarget.style.color = 'var(--text-primary)';
+            }}
+          >
+            <span>←</span>
+            <span>{t('lab.backToLab', 'Back to Lab')}</span>
+          </button>
+          <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+            {t('lab.progressPreservedHint', 'Your lab observations & progress are preserved')}
+          </span>
+        </div>
+      )}
+
       {/* Title */}
       <div className="glass-card" style={{ padding: '20px 24px', marginBottom: 16 }}>
         <h2 style={{
@@ -340,6 +407,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                     {field.options.map((opt, optIdx) => {
                       const optVal = (optIdx + 1).toString();
                       const isSelected = answers[field.id] === optVal;
+                      const isLeftAlignedOptions = config.id === 'properties-acids-bases';
                       return (
                         <button
                           key={optIdx}
@@ -352,8 +420,8 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                           style={{
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 8,
+                            justifyContent: isLeftAlignedOptions ? 'flex-start' : 'center',
+                            gap: isLeftAlignedOptions ? 10 : 8,
                             padding: '10px 14px',
                             borderRadius: 'var(--radius-md)',
                             border: `1.5px solid ${
@@ -361,7 +429,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                             }`,
                             background: isSelected ? 'rgba(37, 99, 235, 0.12)' : 'var(--bg-card)',
                             color: isSelected ? '#1d4ed8' : 'var(--text-primary)',
-                            textAlign: 'center',
+                            textAlign: isLeftAlignedOptions ? 'left' : 'center',
                             fontSize: '0.8rem',
                             fontWeight: isSelected ? 700 : 500,
                             cursor: submitted ? 'default' : 'pointer',

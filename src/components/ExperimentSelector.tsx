@@ -222,8 +222,8 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     difficulty: 'Easy',
     thumbnailType: 'water-acidity',
     order: 19,
-    underDevelopment: true,
-    adminOnly: true,
+    underDevelopment: false,
+    adminOnly: false,
   },
   {
     id: 'types-of-reactions',

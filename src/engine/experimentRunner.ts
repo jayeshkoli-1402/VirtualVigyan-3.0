@@ -101,6 +101,10 @@ export function detectChemicalAddition(
 
   // Carbonates & Bicarbonates
   if (norm.includes('na2co3') || (norm.includes('sodium') && norm.includes('carbonate')) || norm.includes('washing-soda')) {
+    if (config?.id === 'properties-acids-bases' || norm.includes('powder') || config?.chemistry?.constants?.carbonateMass !== undefined) {
+      const massGrams = (config?.chemistry?.constants?.carbonateMass as number | undefined) ?? 0.5;
+      return { substanceId: 'na2co3', massGrams };
+    }
     return { substanceId: 'na2co3', volumeMl: 10, molarity: 0.05 };
   }
   if (norm.includes('nahco3') || norm.includes('bicarbonate') || norm.includes('baking-soda')) {
@@ -652,12 +656,16 @@ function advanceToNextStep(
   }
 
   const nextStep = config.steps[nextIndex];
+  const prevStepId = config.steps[state.currentStepIndex].id;
+  const stepAction = `_step_${prevStepId}`;
   return {
     ...state,
     currentStepIndex: nextIndex,
     currentStepId: nextStep.id,
     variables: { ...state.variables, stopcockOpen: 0 },
-    completedActions: [...state.completedActions, `_step_${config.steps[state.currentStepIndex].id}`],
+    completedActions: state.completedActions.includes(stepAction)
+      ? state.completedActions
+      : [...state.completedActions, stepAction],
   };
 }
 
@@ -1055,8 +1063,10 @@ export function createExperimentReducer(
         const emptiesVessel = interaction.effects?.some(
           e => e.type === 'setApparatusProp' && e.apparatusId === targetVessel && e.prop === 'liquidLevel' && e.value === 0
         );
+        const deferChemForProperties =
+          config.id === 'properties-acids-bases' && Boolean(interaction.animation?.effectsAfterAnimation);
 
-        if (!emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
+        if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
           const mixtures = { ...(newState.vesselMixtures ?? {}) };
           const currentMix = mixtures[targetVessel] ?? createEmptyMixture(targetVessel, 0);
           const updatedMix = mixChemicals(currentMix, chemAddition);
@@ -1092,6 +1102,15 @@ export function createExperimentReducer(
                 effervescenceRate: updatedMix.effervescenceRate,
               },
             },
+          };
+        } else if (!deferChemForProperties && config.id === 'properties-acids-bases' && interaction.id === 'act-pass-co2-limewater') {
+          const mixtures = { ...(newState.vesselMixtures ?? {}) };
+          const currentLime = mixtures['tube-limewater'] ?? createEmptyMixture('tube-limewater', 20);
+          const updatedLime = mixChemicals(currentLime, { substanceId: 'co2', volumeMl: 10, molarity: 0.05 });
+          mixtures['tube-limewater'] = updatedLime;
+          newState = {
+            ...newState,
+            vesselMixtures: mixtures,
           };
         }
 
@@ -1766,7 +1785,51 @@ export function createExperimentReducer(
             if (interaction.trigger.type === 'drop') {
               const chemAddition = detectChemicalAddition(interaction.trigger.source, config, newState);
               const targetVessel = findTargetVesselId(interaction.trigger.target, config, newState);
-              if (chemAddition && targetVessel) {
+              if (config.id === 'properties-acids-bases' && interaction.id === 'act-warm-zinc-naoh') {
+                const mixtures = { ...(newState.vesselMixtures ?? {}) };
+                const curTubeD = mixtures['tube-d-naoh'] ?? createEmptyMixture('tube-d-naoh', 10);
+                const naohRem = Math.max(0, (curTubeD.moles['naoh'] ?? 0.01) - 0.005);
+                const znRem = Math.max(0, (curTubeD.moles['zn'] ?? 0.0076) - 0.0025);
+                mixtures['tube-d-naoh'] = {
+                  ...curTubeD,
+                  temperatureC: 65,
+                  effervescenceRate: 0.7,
+                  effervescenceGas: 'Hydrogen Gas',
+                  moles: {
+                    ...curTubeD.moles,
+                    naoh: naohRem,
+                    zn: znRem,
+                    na2zno2: (curTubeD.moles['na2zno2'] ?? 0) + 0.0025,
+                  },
+                  recentEvents: [
+                    {
+                      id: `zn-naoh-warm-${Date.now()}`,
+                      timestamp: Date.now(),
+                      reactionName: 'Zinc with Warm Sodium Hydroxide',
+                      equation: 'Zn(s) + 2NaOH(aq) → Na₂ZnO₂(aq) + H₂(g)↑',
+                      limitingReagent: 'Sodium Hydroxide',
+                      limitingMoles: 0.0025,
+                      excessReagents: znRem > 1e-6 ? [{ name: 'Zinc Granules', remainingMoles: znRem }] : [],
+                      productsFormed: [
+                        { name: 'Sodium Zincate (Na₂ZnO₂)', moles: 0.0025 },
+                        { name: 'Hydrogen Gas (H₂)', moles: 0.0025 },
+                      ],
+                      deltaT: 40,
+                      gasEvolvedMl: 0.0025 * 24450,
+                      gasName: 'Hydrogen Gas',
+                      explanation: 'On gentle warming, amphoteric zinc dissolves in aqueous NaOH to form sodium zincate and hydrogen gas bubbles.',
+                    },
+                    ...curTubeD.recentEvents,
+                  ].slice(0, 10),
+                };
+                newState = { ...newState, vesselMixtures: mixtures };
+              } else if (config.id === 'properties-acids-bases' && interaction.id === 'act-pass-co2-limewater') {
+                const mixtures = { ...(newState.vesselMixtures ?? {}) };
+                const currentLime = mixtures['tube-limewater'] ?? createEmptyMixture('tube-limewater', 20);
+                const updatedLime = mixChemicals(currentLime, { substanceId: 'co2', volumeMl: 10, molarity: 0.05 });
+                mixtures['tube-limewater'] = updatedLime;
+                newState = { ...newState, vesselMixtures: mixtures };
+              } else if (chemAddition && targetVessel) {
                 const mixtures = { ...(newState.vesselMixtures ?? {}) };
                 const currentMix = mixtures[targetVessel] ?? createEmptyMixture(targetVessel, 0);
                 const updatedMix = mixChemicals(currentMix, chemAddition);
@@ -1820,7 +1883,7 @@ export function createExperimentReducer(
         return newState;
       }
 
-      // ── Manual Step Advance ──
+      // ── Manual Step Advance & Return to Lab ──
       case 'ADVANCE_STEP': {
         const currentStep = config.steps[state.currentStepIndex];
         if (currentStep && currentStep.requiredActions.length > 0) {
@@ -1840,12 +1903,32 @@ export function createExperimentReducer(
         return advanceToNextStep(config, state);
       }
 
+      case 'RETURN_TO_LAB': {
+        const lastLabIndex = [...config.steps]
+          .reverse()
+          .findIndex(s => s.type !== 'calculation' && s.type !== 'results');
+        if (lastLabIndex === -1) return state;
+        const targetIndex = config.steps.length - 1 - lastLabIndex;
+        const targetStep = config.steps[targetIndex];
+        if (!targetStep) return state;
+        return {
+          ...state,
+          currentStepIndex: targetIndex,
+          currentStepId: targetStep.id,
+          finished: false,
+          activeVesselInspectionId: null,
+        };
+      }
+
       // ── Calculation Submission ──
       case 'SUBMIT_CALCULATION': {
+        const nextCompleted = state.completedActions.includes('calculation-submitted')
+          ? state.completedActions
+          : [...state.completedActions, 'calculation-submitted'];
         return {
           ...state,
           studentAnswers: { ...state.studentAnswers, ...action.payload.answers },
-          completedActions: [...state.completedActions, 'calculation-submitted'],
+          completedActions: nextCompleted,
         };
       }
 

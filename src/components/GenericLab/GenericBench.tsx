@@ -10,6 +10,7 @@ import type { ExperimentConfig, ExperimentState, ExperimentAction, DropZoneConfi
 import { getApparatusComponent } from '../../apparatus';
 import { getSolutionColor } from '../../engine/chemistryLib';
 import { evaluateCondition, createInitialVesselMixture } from '../../engine/experimentRunner';
+import { validateDrop } from '../../engine/validationEngine';
 import { getChemicalSpecies } from '../../engine/chemicalDatabase';
 import { FluidDynamicsLayer } from './FluidDynamicsLayer';
 import { ChemicalInspectorModal, type VesselInspectionItem } from './ChemicalInspectorModal';
@@ -211,6 +212,8 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   }, [stopcockOpen, dispatch, config.interactions, state, hasBurette, isBuretteFilled]);
 
   // Responsive scale factor for desktop & tablet
+  const benchContainerRef = React.useRef<HTMLDivElement | null>(null);
+  const [benchWidth, setBenchWidth] = React.useState(0);
   const [windowWidth, setWindowWidth] = React.useState(
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
@@ -220,20 +223,38 @@ const GenericBench: React.FC<GenericBenchProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  React.useEffect(() => {
+    const el = benchContainerRef.current;
+    if (!el) return;
+    const updateWidth = () => {
+      if (el.clientWidth > 0) setBenchWidth(el.clientWidth);
+    };
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => updateWidth());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const fallbackBenchWidth = Math.max(360, windowWidth < 900 ? windowWidth - 24 : windowWidth - 486);
+  const effectiveBenchWidth = benchWidth > 0 ? benchWidth : fallbackBenchWidth;
+
   const benchScale =
-    config.id === 'ph-common-samples'
-      ? windowWidth < 768
-        ? 0.68
-        : windowWidth < 1050
-          ? 1.1
-          : windowWidth < 1280
+    config.id === 'properties-acids-bases'
+      ? Math.max(0.45, Math.min(2.2, effectiveBenchWidth / 640))
+      : config.id === 'ph-common-samples'
+        ? windowWidth < 768
+          ? 0.68
+          : windowWidth < 1050
+            ? 1.1
+            : windowWidth < 1280
+              ? 1.45
+              : 1.7
+        : windowWidth < 768
+          ? 1.15
+          : windowWidth < 1200
             ? 1.45
-            : 1.7
-      : windowWidth < 768
-        ? 1.15
-        : windowWidth < 1200
-          ? 1.45
-          : 1.7;
+            : 1.7;
 
 
 
@@ -392,6 +413,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
   return (
     <div
+      ref={benchContainerRef}
       style={{
         flex: 1,
         position: 'relative',
@@ -1257,7 +1279,28 @@ const GenericBench: React.FC<GenericBenchProps> = ({
           return null;
         }
 
-        const isDragCompatible = Boolean(activeDragId && zone.accepts?.includes(activeDragId));
+        let isDragCompatible = Boolean(activeDragId && zone.accepts?.includes(activeDragId));
+
+        if (isDragCompatible && activeDragId && config.id === 'properties-acids-bases') {
+          const dropValidation = validateDrop(config, state, activeDragId, zone.id);
+          if (dropValidation && !dropValidation.allowed) {
+            isDragCompatible = false;
+          } else {
+            const matchingInteractions = config.interactions.filter(
+              inter => inter.trigger.type === 'drop' && inter.trigger.source === activeDragId && inter.trigger.target === zone.id
+            );
+            if (matchingInteractions.length > 0) {
+              const hasRunnableInteraction = matchingInteractions.some(inter => {
+                const condOk = !inter.conditions || inter.conditions.every(c => evaluateCondition(c, state));
+                const guardBlocked = inter.guard ? evaluateCondition(inter.guard.condition, state) : false;
+                return condOk && !guardBlocked;
+              });
+              if (!hasRunnableInteraction) {
+                isDragCompatible = false;
+              }
+            }
+          }
+        }
 
         return (
           <DropZone
@@ -1333,7 +1376,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
               left: `${zone.position.x}%`,
               top: `${zone.position.y}%`,
               transform: `translate(-50%, -50%) scale(${benchScale})`,
-              animation: 'fadeIn 0.3s ease-out',
+              animation: config.id === 'properties-acids-bases' ? 'apparatusDropIn 0.32s cubic-bezier(0.22, 1, 0.36, 1)' : 'fadeIn 0.3s ease-out',
               filter: isVessel
                 ? 'drop-shadow(0 14px 18px rgba(0,0,0,0.30)) drop-shadow(0 2px 8px rgba(59,130,246,0.18))'
                 : 'drop-shadow(0 14px 14px rgba(0,0,0,0.25))',
@@ -1379,11 +1422,13 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                 }}
                 {...dynamicProps}
                 label={
-                  apparatusConfig.component === 'TestTube' &&
-                  typeof dynamicProps.label === 'string' &&
-                  dynamicProps.label.length <= 3
-                    ? dynamicProps.label
-                    : ''
+                  typeof dynamicProps.shortLabel === 'string' && dynamicProps.shortLabel.length > 0
+                    ? dynamicProps.shortLabel
+                    : apparatusConfig.component === 'TestTube' &&
+                        typeof dynamicProps.label === 'string' &&
+                        dynamicProps.label.length <= 3
+                      ? dynamicProps.label
+                      : ''
                 }
               />
             </div>
@@ -1432,6 +1477,82 @@ const GenericBench: React.FC<GenericBenchProps> = ({
           </div>
         );
       })}
+
+      {/* ── CO₂ Gas Delivery Tube Bridge (Tube E → Lime Water Beaker in Properties of Acids & Bases) ── */}
+      {config.id === 'properties-acids-bases' && Boolean(state.flags['co2PassedToLimewater'] || state.animations['isPassingCO2']) && (
+        <svg
+          width="100%"
+          height="100%"
+          viewBox="0 0 1000 600"
+          preserveAspectRatio="none"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            zIndex: 22,
+            animation: 'fadeIn 0.25s ease-out',
+          }}
+        >
+          {/* Rubber cork on Tube E */}
+          <rect x="484" y="264" width="22" height="12" rx="3" fill="#475569" stroke="#1e293b" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Bent glass delivery tube outer wall from Tube E (49.48%) into Lime Water Beaker (76%) */}
+          <path
+            d="M 495 270 L 495 165 Q 495 150 510 150 L 745 150 Q 760 150 760 165 L 760 412"
+            fill="none"
+            stroke="rgba(148, 163, 184, 0.85)"
+            strokeWidth="7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d="M 495 270 L 495 165 Q 495 150 510 150 L 745 150 Q 760 150 760 165 L 760 412"
+            fill="none"
+            stroke="rgba(224, 242, 254, 0.72)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          {/* Travelling CO₂ gas bubbles along the delivery tube while CO₂ is bubbling into lime water */}
+          {Boolean(state.animations['isPassingCO2']) && (
+            <g>
+              {[0, 0.32, 0.64, 0.96, 1.28].map((delay, idx) => (
+                <circle key={idx} r="4.2" fill="rgba(255, 255, 255, 0.95)" stroke="#38bdf8" strokeWidth="1.2">
+                  <animateMotion
+                    dur="1.5s"
+                    begin={`${delay}s`}
+                    repeatCount="indefinite"
+                    path="M 495 270 L 495 165 Q 495 150 510 150 L 745 150 Q 760 150 760 165 L 760 412"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values="0;1;1;0.2"
+                    keyTimes="0;0.1;0.88;1"
+                    dur="1.5s"
+                    begin={`${delay}s`}
+                    repeatCount="indefinite"
+                  />
+                </circle>
+              ))}
+            </g>
+          )}
+        </svg>
+      )}
+      {config.id === 'properties-acids-bases' && (
+        <style>{`
+          @keyframes apparatusDropIn {
+            0% {
+              opacity: 0;
+              transform: translate(-50%, calc(-50% - 18px)) scale(${benchScale * 0.94});
+            }
+            100% {
+              opacity: 1;
+              transform: translate(-50%, -50%) scale(${benchScale});
+            }
+          }
+        `}</style>
+      )}
 
       {/* ── Fluid Dynamics & Pouring Physics Simulation Layer ── */}
       <FluidDynamicsLayer
@@ -1953,6 +2074,9 @@ const DropZone: React.FC<DropZoneProps> = ({
   // Helper to determine if an apparatus is a reagent, tool, or consumable rather than stationary bench equipment
   const isReagentOrConsumable = (app: ApparatusConfig) => {
     const comp = app.component;
+    if (['TestTube', 'Beaker'].includes(comp)) {
+      return false;
+    }
     if (
       [
         'ReagentBottle',
@@ -2105,7 +2229,7 @@ const DropZone: React.FC<DropZoneProps> = ({
 
   const isTargetOfCurrentDrag = Boolean(
     activeDragId &&
-    zone.accepts?.includes(activeDragId) &&
+    (config?.id === 'properties-acids-bases' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
     (!hasItem || isDraggingAcceptedTool)
   );
 

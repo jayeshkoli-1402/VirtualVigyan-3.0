@@ -1522,8 +1522,304 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         </div>
       )}
 
-      {/* ── 8. GLASS ROD RINSE IN CLEAN WATER BEAKER ── */}
-      {animType === 'rinse' && (() => {
+      {/* ── 7C. REACTIVITY OF METALS: SANDPAPER CLEANING & METAL IMMERSION / DISPLACEMENT ANIMATIONS ── */}
+      {config.id === 'reactivity-of-metals' && animType === 'mix' && (() => {
+        const SandpaperComp = getApparatusComponent('Sandpaper');
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `${targetX}%`,
+              top: `${targetY}%`,
+              transform: 'translate(-50%, -40%)',
+              width: 0,
+              height: 0,
+              overflow: 'visible',
+              zIndex: 36,
+              pointerEvents: 'none',
+            }}
+          >
+            {SandpaperComp && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: -36 * benchScale,
+                  top: -28 * benchScale,
+                  animation: 'sandpaperScrub 1.4s ease-in-out forwards',
+                  filter: 'drop-shadow(0 8px 14px rgba(0,0,0,0.28))',
+                }}
+              >
+                <SandpaperComp id="anim-sandpaper" width={74 * benchScale} height={56 * benchScale} label="" />
+              </div>
+            )}
+            <svg
+              width={130 * benchScale}
+              height={46 * benchScale}
+              viewBox="0 0 130 46"
+              style={{
+                position: 'absolute',
+                left: -65 * benchScale,
+                top: -46 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              {/* Metallic polish gleams (no bubbles) */}
+              <path d="M 42 32 L 44 26 L 46 32 L 51 34 L 46 36 L 44 42 L 42 36 L 37 34 Z" fill="#fef08a">
+                <animate attributeName="opacity" values="0;1;0.3;1;0" dur="1.4s" fill="freeze" />
+              </path>
+              <path d="M 84 30 L 86 25 L 88 30 L 92 32 L 88 34 L 86 39 L 84 34 L 80 32 Z" fill="#ffffff">
+                <animate attributeName="opacity" values="0;0.9;0.2;1;0" dur="1.4s" begin="0.2s" fill="freeze" />
+              </path>
+              <g transform="translate(8, 2)">
+                <rect x="0" y="0" width="114" height="19" rx="6" fill="#fffbeb" stroke="#d97706" strokeWidth="1" />
+                <text x="57" y="12.5" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#92400e" fontFamily="var(--font-sans)">
+                  Polishing Oxide Film (Al₂O₃)...
+                </text>
+              </g>
+            </svg>
+          </div>
+        );
+      })()}
+
+      {config.id === 'reactivity-of-metals' && animType === 'color-change' && (() => {
+        const metalKind: 'al' | 'zn' | 'fe' | 'cu' =
+          sourceApparatusId?.includes('zn') ? 'zn' :
+          sourceApparatusId?.includes('fe') ? 'fe' :
+          sourceApparatusId?.includes('cu') ? 'cu' : 'al';
+        const tubeKey = targetZoneId?.replace('tube-', '').replace('-mouth', '') ?? 'a';
+
+        const metaMap: Record<string, { displaced: boolean; label: string; colorEnd: string }> = {
+          'al:a': { displaced: true, label: 'Al + ZnSO₄ (Idealized: Zn deposit)', colorEnd: 'rgba(226, 232, 240, 0.72)' },
+          'al:b': { displaced: true, label: '2Al + 3FeSO₄ → Al₂(SO₄)₃ + 3Fe', colorEnd: 'rgba(226, 232, 240, 0.65)' },
+          'al:c': { displaced: true, label: '2Al + 3CuSO₄ → Al₂(SO₄)₃ + 3Cu', colorEnd: 'rgba(226, 232, 240, 0.65)' },
+          'zn:b': { displaced: true, label: 'Zn + FeSO₄ → ZnSO₄ + Fe', colorEnd: 'rgba(226, 232, 240, 0.65)' },
+          'zn:c': { displaced: true, label: 'Zn + CuSO₄ → ZnSO₄ + Cu', colorEnd: 'rgba(226, 232, 240, 0.65)' },
+          'fe:c': { displaced: true, label: 'Fe + CuSO₄ → FeSO₄ + Cu', colorEnd: 'rgba(134, 239, 172, 0.78)' },
+        };
+        const info = metaMap[`${metalKind}:${tubeKey}`] ?? {
+          displaced: false,
+          label: 'No Displacement Reaction',
+          colorEnd: 'transparent',
+        };
+        const StripComp = getApparatusComponent('MetalStrip');
+        const durationSec = (animDurationMs / 1000).toFixed(2);
+
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `${targetX}%`,
+              top: `${targetY}%`,
+              transform: 'translate(-50%, -20%)',
+              width: 0,
+              height: 0,
+              overflow: 'visible',
+              zIndex: 35,
+              pointerEvents: 'none',
+            }}
+          >
+            {StripComp && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: -17 * benchScale,
+                  top: -26 * benchScale,
+                  animation: `metalImmerseDip ${durationSec}s cubic-bezier(0.25, 1, 0.5, 1) forwards`,
+                  filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.22))',
+                }}
+              >
+                <StripComp
+                  id={`immersing-${metalKind}-${tubeKey}`}
+                  metal={metalKind}
+                  oxidized={false}
+                  flags={state.flags}
+                  width={34 * benchScale}
+                  height={66 * benchScale}
+                  label=""
+                />
+              </div>
+            )}
+            <svg
+              width={168 * benchScale}
+              height={46 * benchScale}
+              viewBox="0 0 168 46"
+              style={{
+                position: 'absolute',
+                left: -84 * benchScale,
+                top: -54 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              {info.displaced && (
+                <ellipse cx="84" cy="42" rx="14" ry="5" fill={info.colorEnd} stroke="#f59e0b" strokeWidth="1" opacity="0">
+                  <animate attributeName="opacity" values="0;0.7;0.15" dur={`${durationSec}s`} fill="freeze" />
+                </ellipse>
+              )}
+              <g transform="translate(4, 2)">
+                <rect
+                  x="0"
+                  y="0"
+                  width="160"
+                  height="20"
+                  rx="6"
+                  fill={info.displaced ? '#ecfdf5' : '#f8fafc'}
+                  stroke={info.displaced ? '#059669' : '#64748b'}
+                  strokeWidth="1.1"
+                />
+                <text
+                  x="80"
+                  y="13"
+                  textAnchor="middle"
+                  fontSize="7.6"
+                  fontWeight="800"
+                  fill={info.displaced ? '#065f46' : '#334155'}
+                  fontFamily="var(--font-sans)"
+                >
+                  {info.label}
+                </text>
+              </g>
+            </svg>
+          </div>
+        );
+      })()}
+
+      {/* ── 8. RINSE ANIMATIONS (COORDINATED 4-TUBE RINSE FOR REACTIVITY OF METALS, GLASS ROD OTHERWISE) ── */}
+      {animType === 'rinse' && config.id === 'reactivity-of-metals' && (() => {
+        const WashComp = getApparatusComponent('WashBottle');
+        const rinseSec = (animDurationMs / 1000).toFixed(2);
+        const tubeMouthZones = ['tube-a-mouth', 'tube-b-mouth', 'tube-c-mouth', 'tube-d-mouth']
+          .map((id) => config.dropZones.find((z) => z.id === id))
+          .filter((z): z is NonNullable<typeof z> => Boolean(z));
+
+        const fallbackPositions = [
+          { x: 51.5, y: 23 },
+          { x: 59.8, y: 23 },
+          { x: 68.2, y: 23 },
+          { x: 76.5, y: 23 },
+        ];
+        const targets = tubeMouthZones.length === 4
+          ? tubeMouthZones.map((z) => z.position)
+          : fallbackPositions;
+        const centerX = targets.reduce((s, p) => s + p.x, 0) / targets.length;
+        const topY = targets[0]?.y ?? 23;
+
+        return (
+          <>
+            {/* Coordinated water jet + swirl flush for each of the 4 tubes */}
+            {targets.map((pos, idx) => {
+              const delaySec = (idx * 0.14).toFixed(2);
+              return (
+                <div
+                  key={`rinse-tube-${idx}`}
+                  style={{
+                    position: 'absolute',
+                    left: `${pos.x}%`,
+                    top: `${pos.y}%`,
+                    transform: 'translate(-50%, -20%)',
+                    width: 0,
+                    height: 0,
+                    overflow: 'visible',
+                    zIndex: 36,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <svg
+                    width={90 * benchScale}
+                    height={145 * benchScale}
+                    viewBox="0 0 90 145"
+                    style={{
+                      position: 'absolute',
+                      left: -45 * benchScale,
+                      top: -22 * benchScale,
+                      overflow: 'visible',
+                    }}
+                  >
+                    {/* Entering distilled water stream */}
+                    <path
+                      d="M 42 4 Q 45 26 45 88"
+                      stroke="rgba(56, 189, 248, 0.9)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      fill="none"
+                    >
+                      <animate
+                        attributeName="opacity"
+                        values="0;0.95;0.95;0"
+                        keyTimes="0;0.15;0.72;1"
+                        begin={`${delaySec}s`}
+                        dur="1.15s"
+                        fill="freeze"
+                      />
+                    </path>
+                    {/* Rinse water droplets inside tube */}
+                    <circle cx="45" cy="24" r="2.2" fill="#7dd3fc" opacity="0">
+                      <animate attributeName="cy" values="18;76;98" begin={`${delaySec}s`} dur="0.65s" repeatCount="2" />
+                      <animate attributeName="opacity" values="0;0.95;0" begin={`${delaySec}s`} dur="0.65s" repeatCount="2" />
+                    </circle>
+                    {/* Swirling rinse ring */}
+                    <ellipse cx="45" cy="96" rx="6" ry="2.4" fill="none" stroke="#0284c7" strokeWidth="1.4" opacity="0">
+                      <animate attributeName="rx" values="5;16" begin={`${delaySec}s`} dur="0.55s" repeatCount="2" />
+                      <animate attributeName="opacity" values="0;0.9;0" begin={`${delaySec}s`} dur="0.55s" repeatCount="2" />
+                    </ellipse>
+                    {/* Draining clear rinse cascade downward */}
+                    <path d="M 38 112 Q 45 124 52 112" stroke="rgba(186, 230, 253, 0.85)" strokeWidth="2.5" fill="none" opacity="0">
+                      <animate attributeName="opacity" values="0;0.85;0" begin={`${(idx * 0.14 + 0.35).toFixed(2)}s`} dur="0.9s" fill="freeze" />
+                    </path>
+                  </svg>
+                </div>
+              );
+            })}
+
+            {/* Sweeping Wash Bottle & status pill centered above all 4 tubes */}
+            <div
+              style={{
+                position: 'absolute',
+                left: `${centerX}%`,
+                top: `${topY}%`,
+                transform: 'translate(-50%, -65%)',
+                width: 0,
+                height: 0,
+                overflow: 'visible',
+                zIndex: 37,
+                pointerEvents: 'none',
+              }}
+            >
+              {WashComp && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: -26 * benchScale,
+                    top: -66 * benchScale,
+                    transformOrigin: '60% 35%',
+                    animation: `washSweepAll ${rinseSec}s ease-in-out forwards`,
+                    filter: 'drop-shadow(0 8px 14px rgba(0,0,0,0.25))',
+                  }}
+                >
+                  <WashComp id="anim-wash-bottle-all" width={48 * benchScale} height={84 * benchScale} label="" />
+                </div>
+              )}
+              <svg
+                width={190 * benchScale}
+                height={30 * benchScale}
+                viewBox="0 0 190 30"
+                style={{
+                  position: 'absolute',
+                  left: -95 * benchScale,
+                  top: -92 * benchScale,
+                  overflow: 'visible',
+                }}
+              >
+                <rect x="4" y="2" width="182" height="22" rx="7" fill="#f0f9ff" stroke="#0284c7" strokeWidth="1.2" />
+                <text x="95" y="16" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#0369a1" fontFamily="var(--font-sans)">
+                  Rinsing &amp; Emptying All 4 Tubes...
+                </text>
+              </svg>
+            </div>
+          </>
+        );
+      })()}
+
+      {animType === 'rinse' && config.id !== 'reactivity-of-metals' && (() => {
         const rodScale = benchScale * 0.9;
         return (
           <div
@@ -1823,6 +2119,87 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           }
           100% {
             transform: translate(36px, 24px);
+            opacity: 0;
+          }
+        }
+
+        @keyframes sandpaperScrub {
+          0% {
+            transform: translate(-18px, -16px) rotate(-8deg);
+            opacity: 0;
+          }
+          15% {
+            transform: translate(0px, 0px) rotate(4deg);
+            opacity: 1;
+          }
+          32% {
+            transform: translate(16px, -2px) rotate(-6deg);
+            opacity: 1;
+          }
+          50% {
+            transform: translate(-14px, 2px) rotate(6deg);
+            opacity: 1;
+          }
+          68% {
+            transform: translate(16px, -2px) rotate(-6deg);
+            opacity: 1;
+          }
+          84% {
+            transform: translate(-8px, 0px) rotate(3deg);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(14px, -18px) rotate(8deg);
+            opacity: 0;
+          }
+        }
+
+        @keyframes metalImmerseDip {
+          0% {
+            transform: translateY(-28px) scale(0.95);
+            opacity: 0;
+          }
+          20% {
+            transform: translateY(-8px) scale(1);
+            opacity: 1;
+          }
+          62% {
+            transform: translateY(34px) scale(0.96);
+            opacity: 1;
+          }
+          88% {
+            transform: translateY(38px) scale(0.94);
+            opacity: 0.75;
+          }
+          100% {
+            transform: translateY(40px) scale(0.92);
+            opacity: 0;
+          }
+        }
+
+        @keyframes washSweepAll {
+          0% {
+            transform: translateX(-68px) rotate(12deg);
+            opacity: 0;
+          }
+          15% {
+            transform: translateX(-62px) rotate(32deg);
+            opacity: 1;
+          }
+          42% {
+            transform: translateX(-18px) rotate(36deg);
+            opacity: 1;
+          }
+          68% {
+            transform: translateX(26px) rotate(36deg);
+            opacity: 1;
+          }
+          88% {
+            transform: translateX(64px) rotate(28deg);
+            opacity: 0.95;
+          }
+          100% {
+            transform: translateX(74px) rotate(10deg);
             opacity: 0;
           }
         }

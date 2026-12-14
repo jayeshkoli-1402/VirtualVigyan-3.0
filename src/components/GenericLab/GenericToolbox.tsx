@@ -7,6 +7,7 @@
 import React from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import type { ExperimentConfig, ExperimentState } from '../../engine/experimentConfig';
+import { getApparatusComponent } from '../../apparatus';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 type GenericToolboxProps = {
@@ -91,6 +92,19 @@ const GenericToolbox: React.FC<GenericToolboxProps> = ({
 
                 const isSelectableTool = config.id === 'ph-common-samples' && apparatus.id === 'glass-rod' && !isPlaced && Boolean(onSelectTool);
                 const solidVariant = apparatus.initialProps?.solidVariant as 'granules' | 'powder' | undefined;
+                const useCustomSvgPreview = ['MetalStrip', 'Sandpaper', 'WashBottle'].includes(apparatus.component);
+                const PreviewComponent = useCustomSvgPreview ? getApparatusComponent(apparatus.component) : undefined;
+                const previewNode = PreviewComponent ? (
+                  <PreviewComponent
+                    id={`tb-${apparatus.id}`}
+                    {...(apparatus.initialProps ?? {})}
+                    {...(state.apparatusProps[apparatus.id] ?? {})}
+                    flags={state.flags}
+                    width={apparatus.component === 'Sandpaper' ? 28 : 22}
+                    height={apparatus.component === 'Sandpaper' ? 22 : 30}
+                    label=""
+                  />
+                ) : undefined;
 
                 return (
                   <DraggableCard
@@ -98,6 +112,7 @@ const GenericToolbox: React.FC<GenericToolboxProps> = ({
                     id={apparatus.id}
                     icon={apparatus.icon}
                     solidVariant={solidVariant}
+                    previewNode={previewNode}
                     label={tDynamic(apparatus.label)}
                     disabled={isPlaced}
                     dimmed={!isActiveStep}
@@ -143,6 +158,7 @@ type DraggableCardProps = {
   id: string;
   icon: string;
   solidVariant?: 'granules' | 'powder';
+  previewNode?: React.ReactNode;
   label: string;
   disabled: boolean;
   dimmed: boolean;
@@ -152,7 +168,7 @@ type DraggableCardProps = {
 };
 
 const DraggableCard: React.FC<DraggableCardProps> = ({
-  id, icon, solidVariant, label, disabled, dimmed, compact = false, selected = false, onSelect,
+  id, icon, solidVariant, previewNode, label, disabled, dimmed, compact = false, selected = false, onSelect,
 }) => {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id,
@@ -186,7 +202,11 @@ const DraggableCard: React.FC<DraggableCardProps> = ({
         touchAction: 'none',
       }}
     >
-      {solidVariant ? (
+      {previewNode ? (
+        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} aria-hidden="true">
+          {previewNode}
+        </span>
+      ) : solidVariant ? (
         <SolidReagentBadge variant={solidVariant} size={28} />
       ) : id === 'delivery-tube' ? (
         <svg width="24" height="22" viewBox="0 0 28 24" fill="none" style={{ flexShrink: 0 }} aria-hidden="true">

@@ -355,8 +355,8 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
         </div>
       </div>
 
-      {/* Observation & Inference Matrix (when configured on the experiment) */}
-      {calcConfig.observationMatrix && calcConfig.observationMatrix.length > 0 && (
+      {/* Observation & Inference Matrix (when configured on the experiment; omitted on reactivity-of-metals Calculation page) */}
+      {config.id !== 'reactivity-of-metals' && calcConfig.observationMatrix && calcConfig.observationMatrix.length > 0 && (
         <div className="glass-card" style={{ padding: '16px 20px', marginBottom: 16 }}>
           <div style={{
             fontSize: '0.7rem',
@@ -500,7 +500,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                     {field.options.map((opt, optIdx) => {
                       const optVal = (optIdx + 1).toString();
                       const isSelected = answers[field.id] === optVal;
-                      const isLeftAlignedOptions = config.id === 'properties-acids-bases' || config.id === 'types-of-reactions';
+                      const isLeftAlignedOptions = config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals';
                       return (
                         <button
                           key={optIdx}
@@ -823,7 +823,11 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                             fontSize: '0.78rem',
                             display: 'flex',
                             alignItems: 'center',
+                            justifyContent: 'flex-start',
+                            textAlign: 'left',
                             gap: 8,
+                            boxSizing: 'border-box',
+                            width: '100%',
                             transition: 'all 0.15s ease',
                           }}
                         >

@@ -194,6 +194,20 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevReactionFlagsRef.current = { ...f };
   }, [config.id, state.flags]);
 
+  // Emit completion feedback for reactivity-of-metals round rinses
+  const prevMetalsRinseRef = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    if (config.id !== 'reactivity-of-metals') return;
+    const prev = prevMetalsRinseRef.current;
+    const f = state.flags;
+    for (const key of ['round2Rinsed', 'round3Rinsed', 'round4Rinsed']) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage('All four test tubes (A–D) rinsed and emptied cleanly! Pour fresh salt solutions before testing the next metal.');
+      }
+    }
+    prevMetalsRinseRef.current = { ...f };
+  }, [config.id, state.flags]);
+
   // Animation timers: when an animation starts, schedule its completion
   useEffect(() => {
     const activeAnims = Object.entries(state.animations).filter(([, v]) => v);
@@ -236,6 +250,24 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
       }
       if (validation?.message) {
         setMistakeMessage(validation.message);
+      }
+
+      // Block concurrent animations and emit clear step/action feedback for reactivity-of-metals
+      if (config.id === 'reactivity-of-metals') {
+        if (Object.values(state.animations).some(Boolean)) {
+          setMistakeMessage('Please wait for the current laboratory action animation to complete.');
+          return;
+        }
+        if (itemId === 'sandpaper' && zoneId === 'prep-surface-mouth') {
+          setStatusMessage('Rubbing metal strips with Abrasive Sandpaper to remove surface Al₂O₃ oxide...');
+        } else if (itemId === 'wash-bottle') {
+          setStatusMessage('Rinsing and emptying spent mixture with Distilled Water to prevent cross-contamination...');
+        } else if (itemId.startsWith('bottle-')) {
+          setStatusMessage(`Pouring fresh ${itemId.replace('bottle-', '').toUpperCase()} solution into ${zoneId.replace('-mouth', '').toUpperCase()}...`);
+        } else if (itemId.startsWith('reagent-') && zoneId.endsWith('-mouth') && zoneId !== 'prep-surface-mouth') {
+          const metalUpper = itemId.replace('reagent-', '').toUpperCase();
+          setStatusMessage(`Immersing cleaned ${metalUpper} strip into ${zoneId.replace('-mouth', '').toUpperCase()}...`);
+        }
       }
 
       // Compute clear step/action success feedback for properties-acids-bases
@@ -687,11 +719,12 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                     <path d="M 6 20 L 6 8 Q 6 5 9 5 L 19 5 Q 22 5 22 8 L 22 20" stroke="#e0f2fe" strokeWidth="1.6" strokeLinecap="round" fill="none" />
                     <rect x="3.5" y="16" width="5" height="4" rx="1" fill="#334155" />
                   </svg>
-                ) : PreviewComponent && config.id === 'properties-acids-bases' ? (
+                ) : PreviewComponent && (config.id === 'properties-acids-bases' || (config.id === 'reactivity-of-metals' && ['MetalStrip', 'Sandpaper', 'WashBottle', 'ReagentBottle', 'TestTube', 'WatchGlass'].includes(apparatus?.component ?? ''))) ? (
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <PreviewComponent
                       id={`drag-preview-${activeDragId}`}
                       {...mergedProps}
+                      flags={state.flags}
                       width={previewSize.width}
                       height={previewSize.height}
                       label={

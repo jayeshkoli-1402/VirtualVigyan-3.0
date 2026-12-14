@@ -248,8 +248,8 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     difficulty: 'Medium',
     thumbnailType: 'conductometric-titration',
     order: 21,
-    underDevelopment: true,
-    adminOnly: true,
+    underDevelopment: false,
+    adminOnly: false,
   },
   {
     id: 'properties-acetic-acid',

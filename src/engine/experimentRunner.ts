@@ -159,20 +159,20 @@ export function detectChemicalAddition(
   }
 
   // Metals
-  if (norm.includes('zinc') || norm === 'zn') {
+  if (norm.includes('zinc') || norm === 'zn' || norm === 'reagent-zn') {
     const massGrams = (config?.chemistry?.constants?.zincMass as number | undefined) ?? 2.0;
     return { substanceId: 'zn', massGrams };
   }
-  if (norm.includes('copper-turnings') || norm === 'cu' || norm.includes('copper-metal')) {
+  if (norm.includes('copper-turnings') || norm === 'cu' || norm === 'reagent-cu' || norm.includes('copper-metal')) {
     return { substanceId: 'cu', massGrams: 2.0 };
   }
-  if (norm.includes('iron-nail') || norm.includes('iron-filings') || norm === 'fe') {
+  if (norm.includes('iron-nail') || norm.includes('iron-filings') || norm === 'fe' || norm === 'reagent-fe') {
     return { substanceId: 'fe', massGrams: 2.5 };
   }
   if (norm.includes('magnesium') || norm === 'mg') {
     return { substanceId: 'mg', massGrams: 0.5 };
   }
-  if (norm.includes('aluminium') || norm.includes('aluminum') || norm === 'al') {
+  if (norm.includes('aluminium') || norm.includes('aluminum') || norm === 'al' || norm === 'reagent-al') {
     return { substanceId: 'al', massGrams: 1.0 };
   }
 
@@ -1071,7 +1071,7 @@ export function createExperimentReducer(
           e => e.type === 'setApparatusProp' && e.apparatusId === targetVessel && e.prop === 'liquidLevel' && e.value === 0
         );
         const deferChemForProperties =
-          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions') &&
+          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals') &&
           Boolean(interaction.animation?.effectsAfterAnimation);
 
         if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {

@@ -302,11 +302,11 @@ export function computeMixtureAppearance(
       baseB = 172; // Pale green
       baseA = 0.60;
     } else {
-      // 2b. Universal check for any chemical with distinct baseColor in CHEMICAL_DATABASE
+      // 2b. Universal check for dissolved/liquid chemicals with distinct baseColor in CHEMICAL_DATABASE
       for (const [chemId, amt] of Object.entries(moles)) {
         if (amt > 1e-6 && chemId !== 'h2o' && chemId !== 'nacl') {
           const species = getChemicalSpecies(chemId);
-          if (species?.baseColor) {
+          if (species?.baseColor && species.stateAtRoomTemp !== 'solid') {
             const match = species.baseColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
             if (match) {
               baseR = parseInt(match[1], 10);
@@ -321,8 +321,11 @@ export function computeMixtureAppearance(
     }
   }
 
-  // 3. Precipitate contributions to turbidity & opacity
-  const totalPptGrams = Object.values(precipitateGrams).reduce((a, b) => a + b, 0);
+  // 3. Precipitate contributions to turbidity & opacity (skip elemental metallic coatings which deposit on metal surfaces)
+  const nonMetalPptEntries = Object.entries(precipitateGrams).filter(
+    ([id, g]) => g > 0.01 && !['cu', 'fe', 'zn', 'al', 'ag'].includes(id)
+  );
+  const totalPptGrams = nonMetalPptEntries.reduce((sum, [, g]) => sum + g, 0);
   if (totalPptGrams > 0.01) {
     // Determine dominant precipitate color
     if ((precipitateGrams['pbi2'] ?? 0) > 0.01) {

@@ -1245,6 +1245,10 @@ const TestTube: React.FC<ApparatusProps> = ({
     (flags?.nailDipped && !isDisplacing)
   );
 
+  // Scoped immersed metal strip + surface deposit props (reactivity-of-metals)
+  const immersedMetal = (p.immersedMetal ?? extraProps?.immersedMetal ?? null) as 'al' | 'zn' | 'fe' | 'cu' | null;
+  const depositMetal = (p.depositMetal ?? extraProps?.depositMetal ?? null) as 'zn' | 'fe' | 'cu' | null;
+
   const gradId = `ttLiquidGrad-${id || 'def'}`;
 
   // ── Heating Station: Compact Support Stand & Angled Boiling Tube ──
@@ -2323,6 +2327,91 @@ const TestTube: React.FC<ApparatusProps> = ({
           )}
         </g>
       )}
+
+      {/* ── Immersed Metallic Strip & Metallic Surface Coating (Reactivity of Metals, no bubbles) ── */}
+      {immersedMetal && (() => {
+        const metalColors: Record<'al' | 'zn' | 'fe' | 'cu', { fill: string; stroke: string; sheen: string }> = {
+          al: { fill: '#e2e8f0', stroke: '#475569', sheen: '#ffffff' },
+          zn: { fill: '#94a3b8', stroke: '#334155', sheen: '#e0f2fe' },
+          fe: { fill: '#475569', stroke: '#0f172a', sheen: '#cbd5e1' },
+          cu: { fill: '#c2410c', stroke: '#431407', sheen: '#fed7aa' },
+        };
+        const depositColors: Record<'zn' | 'fe' | 'cu', { base: string; grain: string; stroke: string }> = {
+          cu: { base: '#c2410c', grain: '#ea580c', stroke: '#5c1d0a' },
+          fe: { base: '#334155', grain: '#1e293b', stroke: '#020617' },
+          zn: { base: '#64748b', grain: '#475569', stroke: '#1e293b' },
+        };
+        const mc = metalColors[immersedMetal];
+        const dc = depositMetal ? depositColors[depositMetal] : null;
+        const stripTopY = 74;
+        const splitY = effectiveLevel > 0 ? Math.max(stripTopY + 8, Math.min(198, liquidTopY)) : 198;
+        const slopeX = (y: number) => 44 - (y - stripTopY) * 0.1;
+
+        const topL = slopeX(stripTopY) - 3.2;
+        const topR = slopeX(stripTopY) + 3.2;
+        const midL = slopeX(splitY) - 3.2;
+        const midR = slopeX(splitY) + 3.2;
+        const botL = slopeX(204) - 3.2;
+        const botR = slopeX(204) + 3.2;
+
+        return (
+          <g id={`immersed-metal-strip-${id}-${immersedMetal}`}>
+            {/* Upper strip segment above solution meniscus */}
+            <polygon
+              points={`${topL},${stripTopY} ${topR},${stripTopY} ${midR},${splitY} ${midL},${splitY}`}
+              fill={mc.fill}
+              stroke={mc.stroke}
+              strokeWidth="0.7"
+            />
+            <line
+              x1={slopeX(stripTopY) - 1.4}
+              y1={stripTopY + 2}
+              x2={slopeX(splitY) - 1.4}
+              y2={splitY}
+              stroke={mc.sheen}
+              strokeWidth="1.0"
+              opacity="0.85"
+            />
+            <circle cx={slopeX(stripTopY + 4)} cy={stripTopY + 4} r="1.2" fill="#f8fafc" stroke={mc.stroke} strokeWidth="0.5" />
+
+            {/* Lower strip segment immersed in aqueous salt solution */}
+            <polygon
+              points={`${midL},${splitY} ${midR},${splitY} ${botR},204 ${botL},204`}
+              fill={mc.fill}
+              stroke={mc.stroke}
+              strokeWidth="0.7"
+            />
+
+            {/* Displaced metallic surface coating (only on displacement reactions) */}
+            {dc && (
+              <g id={`metallic-deposit-${depositMetal}`}>
+                <polygon
+                  points={`${midL - 0.5},${splitY} ${midR + 0.5},${splitY} ${botR + 0.6},204.5 ${botL - 0.6},204.5`}
+                  fill={dc.base}
+                  stroke={dc.stroke}
+                  strokeWidth="0.7"
+                  opacity="0.94"
+                />
+                {[0.18, 0.36, 0.54, 0.72, 0.88].map((t, idx) => {
+                  const cy = splitY + (204 - splitY) * t;
+                  const cx = slopeX(cy) + (idx % 2 === 0 ? -1.4 : 1.5);
+                  return (
+                    <circle
+                      key={idx}
+                      cx={cx}
+                      cy={cy}
+                      r={1.45}
+                      fill={dc.grain}
+                      stroke={dc.stroke}
+                      strokeWidth="0.45"
+                    />
+                  );
+                })}
+              </g>
+            )}
+          </g>
+        );
+      })()}
 
       {/* ── Effervescence / Hydrogen Bubbles (when reacting) ── */}
       {isEvolvingGas && (
@@ -6471,6 +6560,88 @@ const WatchGlass: React.FC<ApparatusProps> = ({
         </g>
       )}
 
+      {/* ── Reactivity of Metals: Placed Metal Strips on Preparation Dish ── */}
+      {(flags?.alInspected || flags?.znInspected || flags?.feInspected || flags?.cuInspected) && (
+        <g id={`wg-metal-strips-${id || 'def'}`}>
+          {flags?.alInspected && (
+            <g transform="translate(21, 13.5) rotate(-5)">
+              <rect
+                x="-8"
+                y="-0.5"
+                width="17"
+                height="7"
+                rx="1.2"
+                fill={flags?.alCleaned ? '#f1f5f9' : '#9ca3af'}
+                stroke={flags?.alCleaned ? '#475569' : '#44403c'}
+                strokeWidth="0.7"
+              />
+              {flags?.alCleaned ? (
+                <line x1="-5" y1="1.5" x2="7" y2="1.5" stroke="#ffffff" strokeWidth="1.2" />
+              ) : (
+                <text x="0.5" y="4.5" textAnchor="middle" fontSize="3.8" fontWeight="800" fill="#292524">
+                  Al₂O₃
+                </text>
+              )}
+              <text x="0.5" y="-2.5" textAnchor="middle" fontSize="4.8" fontWeight="800" fill="#334155">
+                Al
+              </text>
+            </g>
+          )}
+          {flags?.znInspected && (
+            <g transform="translate(41, 15.5) rotate(2)">
+              <rect x="-8" y="-0.5" width="17" height="7" rx="1.2" fill="#94a3b8" stroke="#334155" strokeWidth="0.7" />
+              <line x1="-5" y1="1.5" x2="7" y2="1.5" stroke="#e0f2fe" strokeWidth="1.1" />
+              <text x="0.5" y="-2.5" textAnchor="middle" fontSize="4.8" fontWeight="800" fill="#334155">
+                Zn
+              </text>
+            </g>
+          )}
+          {flags?.feInspected && (
+            <g transform="translate(60, 15.5) rotate(-2)">
+              <rect x="-8" y="-0.5" width="17" height="7" rx="1.2" fill="#475569" stroke="#0f172a" strokeWidth="0.7" />
+              <line x1="-5" y1="1.5" x2="7" y2="1.5" stroke="#cbd5e1" strokeWidth="1.0" />
+              <text x="0.5" y="-2.5" textAnchor="middle" fontSize="4.8" fontWeight="800" fill="#1e293b">
+                Fe
+              </text>
+            </g>
+          )}
+          {flags?.cuInspected && (
+            <g transform="translate(79, 13.5) rotate(5)">
+              <rect x="-8" y="-0.5" width="17" height="7" rx="1.2" fill="#c2410c" stroke="#431407" strokeWidth="0.7" />
+              <line x1="-5" y1="1.5" x2="7" y2="1.5" stroke="#fed7aa" strokeWidth="1.1" />
+              <text x="0.5" y="-2.5" textAnchor="middle" fontSize="4.8" fontWeight="800" fill="#7c2d12">
+                Cu
+              </text>
+            </g>
+          )}
+
+          {/* Status badge clarifying Al₂O₃ oxide passivation vs polished surface */}
+          <g transform="translate(50, -10.5)">
+            <rect
+              x="-42"
+              y="0"
+              width="84"
+              height="11"
+              rx="3"
+              fill={flags?.alCleaned ? 'rgba(236, 253, 245, 0.96)' : 'rgba(254, 243, 199, 0.96)'}
+              stroke={flags?.alCleaned ? '#059669' : '#d97706'}
+              strokeWidth="0.7"
+            />
+            <text
+              x="0"
+              y="7.4"
+              textAnchor="middle"
+              fontSize="4.7"
+              fontWeight="800"
+              fill={flags?.alCleaned ? '#065f46' : '#92400e'}
+              fontFamily="var(--font-sans)"
+            >
+              {flags?.alCleaned ? 'Polished (Al₂O₃ removed)' : 'Dull Al₂O₃ coating — sand strips'}
+            </text>
+          </g>
+        </g>
+      )}
+
       {/* ── Glass Front Specular Rim & Gleam (Perspective Elliptical Aperture) ── */}
       <ellipse
         cx="50"
@@ -9438,6 +9609,303 @@ const FilterPaper: React.FC<ApparatusProps> = ({
 );
 
 
+// ── Metallic Reagent Strips (Copper, Zinc, Iron, Aluminium) ───────
+
+type MetalStripKind = 'al' | 'zn' | 'fe' | 'cu';
+
+function inferMetalKind(id?: string, label?: string, propMetal?: unknown): MetalStripKind {
+  if (propMetal === 'al' || propMetal === 'zn' || propMetal === 'fe' || propMetal === 'cu') {
+    return propMetal;
+  }
+  const src = `${id ?? ''} ${label ?? ''}`.toLowerCase();
+  if (src.includes('cu') || src.includes('copper')) return 'cu';
+  if (src.includes('zn') || src.includes('zinc')) return 'zn';
+  if (src.includes('fe') || src.includes('iron')) return 'fe';
+  return 'al';
+}
+
+const MetalStrip: React.FC<ApparatusProps> = ({
+  id = 'metal-strip',
+  highlighted = false,
+  width = 48,
+  height = 104,
+  label,
+  flags = {},
+  extraProps = {},
+  ...props
+}) => {
+  const p = props as Record<string, unknown>;
+  const metalKind = inferMetalKind(id, label, p.metal ?? extraProps?.metal);
+  const isOxidizedAl =
+    metalKind === 'al' &&
+    !Boolean(flags?.alCleaned) &&
+    p.oxidized !== false &&
+    extraProps?.oxidized !== false;
+
+  const paletteMap: Record<
+    MetalStripKind,
+    {
+      symbol: string;
+      stops: [string, string, string, string];
+      stroke: string;
+      badgeBg: string;
+      badgeText: string;
+      sheen: string;
+    }
+  > = {
+    cu: {
+      symbol: 'Cu',
+      stops: ['#7c2d12', '#c2410c', '#ea580c', '#9a3412'],
+      stroke: '#431407',
+      badgeBg: '#ffedd5',
+      badgeText: '#9a3412',
+      sheen: 'rgba(254, 215, 170, 0.72)',
+    },
+    zn: {
+      symbol: 'Zn',
+      stops: ['#64748b', '#94a3b8', '#c7d9ea', '#475569'],
+      stroke: '#334155',
+      badgeBg: '#e0f2fe',
+      badgeText: '#1e3a8a',
+      sheen: 'rgba(224, 242, 254, 0.78)',
+    },
+    fe: {
+      symbol: 'Fe',
+      stops: ['#1e293b', '#334155', '#64748b', '#0f172a'],
+      stroke: '#020617',
+      badgeBg: '#e2e8f0',
+      badgeText: '#1e293b',
+      sheen: 'rgba(203, 213, 225, 0.55)',
+    },
+    al: isOxidizedAl
+      ? {
+          symbol: 'Al',
+          stops: ['#6b7280', '#9ca3af', '#78716c', '#57534e'],
+          stroke: '#44403c',
+          badgeBg: '#f3f4f6',
+          badgeText: '#4b5563',
+          sheen: 'rgba(229, 231, 235, 0.25)',
+        }
+      : {
+          symbol: 'Al',
+          stops: ['#94a3b8', '#e2e8f0', '#ffffff', '#cbd5e1'],
+          stroke: '#475569',
+          badgeBg: '#f8fafc',
+          badgeText: '#0f172a',
+          sheen: 'rgba(255, 255, 255, 0.92)',
+        },
+  };
+
+  const pal = paletteMap[metalKind];
+  const gradId = `metalStripGrad-${id}-${metalKind}-${isOxidizedAl ? 'ox' : 'clean'}`;
+
+  return (
+    <svg width={width} height={height} viewBox="0 0 60 112" fill="none" style={{ overflow: 'visible' }}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0.3">
+          <stop offset="0%" stopColor={pal.stops[0]} />
+          <stop offset="32%" stopColor={pal.stops[1]} />
+          <stop offset="68%" stopColor={pal.stops[2]} />
+          <stop offset="100%" stopColor={pal.stops[3]} />
+        </linearGradient>
+      </defs>
+
+      {highlighted && (
+        <rect x="14" y="4" width="32" height="94" rx="6" stroke="#3b82f6" strokeWidth="3.5" opacity="0.55" filter="blur(2px)" />
+      )}
+
+      {/* Metallic drop shadow */}
+      <rect x="20" y="10" width="22" height="84" rx="2.5" fill="rgba(15, 23, 42, 0.16)" />
+
+      {/* Main machined metal strip */}
+      <rect
+        x="18"
+        y="8"
+        width="22"
+        height="84"
+        rx="2.5"
+        fill={`url(#${gradId})`}
+        stroke={pal.stroke}
+        strokeWidth="1.2"
+      />
+
+      {/* Bevel side rim */}
+      <line x1="38.5" y1="9" x2="38.5" y2="91" stroke="rgba(0,0,0,0.22)" strokeWidth="1.1" />
+
+      {/* Specular sheen streak */}
+      <line x1="22.5" y1="12" x2="22.5" y2="87" stroke={pal.sheen} strokeWidth="2.2" strokeLinecap="round" />
+
+      {/* Dull Al₂O₃ mottled oxide patina when oxidized */}
+      {isOxidizedAl && (
+        <g id="al-oxide-patina" opacity="0.65">
+          <rect x="19" y="12" width="20" height="76" rx="1.5" fill="rgba(120, 113, 108, 0.35)" />
+          <circle cx="25" cy="28" r="2.2" fill="#78716c" opacity="0.5" />
+          <circle cx="33" cy="44" r="2.6" fill="#a8a29e" opacity="0.55" />
+          <circle cx="24" cy="64" r="2.0" fill="#78716c" opacity="0.45" />
+          <circle cx="34" cy="76" r="2.4" fill="#a8a29e" opacity="0.5" />
+          <text x="29" y="54" textAnchor="middle" fontSize="5.5" fontWeight="800" fill="#292524">
+            Al₂O₃
+          </text>
+        </g>
+      )}
+
+      {/* Clean silver sparkle highlight on cleaned Al */}
+      {metalKind === 'al' && !isOxidizedAl && (
+        <g opacity="0.9">
+          <path d="M 33 24 L 34.2 21 L 35.4 24 L 38 25 L 35.4 26 L 34.2 29 L 33 26 L 30.4 25 Z" fill="#ffffff" />
+          <path d="M 24 68 L 24.8 66 L 25.6 68 L 27.5 68.8 L 25.6 69.6 L 24.8 71.6 L 24 69.6 L 22.1 68.8 Z" fill="#ffffff" />
+        </g>
+      )}
+
+      {/* Punch hole at top of strip for suspension/handling */}
+      <circle cx="29" cy="14" r="2.4" fill="#f8fafc" stroke={pal.stroke} strokeWidth="0.9" />
+
+      {/* Stamped chemical identity badge */}
+      <rect x="20.5" y="29" width="17" height="12" rx="2" fill={pal.badgeBg} stroke={pal.stroke} strokeWidth="0.7" opacity="0.94" />
+      <text x="29" y="37.5" textAnchor="middle" fontSize="7.8" fontWeight="800" fill={pal.badgeText} fontFamily="var(--font-sans)">
+        {pal.symbol}
+      </text>
+
+      {label && (
+        <text x="29" y="106" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#475569" fontFamily="var(--font-sans)">
+          {label}
+        </text>
+      )}
+    </svg>
+  );
+};
+
+
+// ── Abrasive Sandpaper (Silicon Carbide / Emery Sheet) ───────────
+
+const Sandpaper: React.FC<ApparatusProps> = ({
+  id = 'sandpaper',
+  highlighted = false,
+  width = 86,
+  height = 68,
+  label,
+}) => {
+  const gradId = `sandpaperGritGrad-${id}`;
+  const gritDots: Array<[number, number, number, string]> = [
+    [16, 16, 1.1, '#d6d3d1'], [25, 19, 1.3, '#292524'], [34, 15, 1.0, '#a8a29e'], [44, 21, 1.4, '#292524'],
+    [54, 16, 1.2, '#e7e5e4'], [64, 20, 1.1, '#292524'], [72, 17, 1.2, '#a8a29e'],
+    [19, 27, 1.2, '#292524'], [29, 29, 1.1, '#d6d3d1'], [39, 26, 1.4, '#44403c'], [49, 31, 1.0, '#e7e5e4'],
+    [59, 28, 1.3, '#292524'], [69, 30, 1.1, '#a8a29e'], [75, 25, 1.0, '#292524'],
+    [15, 38, 1.3, '#a8a29e'], [24, 41, 1.1, '#292524'], [35, 37, 1.2, '#e7e5e4'], [46, 42, 1.3, '#292524'],
+    [56, 39, 1.0, '#d6d3d1'], [65, 43, 1.2, '#44403c'], [74, 38, 1.3, '#a8a29e'],
+    [18, 49, 1.0, '#292524'], [28, 51, 1.3, '#d6d3d1'], [38, 48, 1.1, '#292524'], [48, 52, 1.2, '#a8a29e'],
+    [58, 49, 1.4, '#292524'], [68, 51, 1.0, '#e7e5e4'], [73, 47, 1.2, '#292524'],
+  ];
+
+  return (
+    <svg width={width} height={height} viewBox="0 0 90 70" fill="none" style={{ overflow: 'visible' }}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#78350f" />
+          <stop offset="45%" stopColor="#5c4033" />
+          <stop offset="100%" stopColor="#451a03" />
+        </linearGradient>
+      </defs>
+
+      {highlighted && (
+        <rect x="6" y="6" width="78" height="54" rx="5" stroke="#3b82f6" strokeWidth="3.5" opacity="0.6" filter="blur(2px)" />
+      )}
+
+      {/* Kraft paper backing shadow & curled corner */}
+      <polygon points="10,12 80,10 83,56 12,58" fill="#d97706" stroke="#78350f" strokeWidth="1" />
+      <polygon points="73,56 83,56 82,47" fill="#fef3c7" stroke="#92400e" strokeWidth="0.7" />
+
+      {/* Main silicon-carbide/garnet abrasive surface */}
+      <rect x="9" y="10" width="71" height="46" rx="2" fill={`url(#${gradId})`} stroke="#292524" strokeWidth="1.2" />
+
+      {/* Abrasive grit texture grains */}
+      {gritDots.map(([cx, cy, r, fill], idx) => (
+        <circle key={idx} cx={cx} cy={cy} r={r} fill={fill} opacity="0.88" />
+      ))}
+
+      {/* Subtle abrasion diagonal striations */}
+      <line x1="14" y1="22" x2="74" y2="20" stroke="rgba(255,255,255,0.12)" strokeWidth="0.8" />
+      <line x1="13" y1="34" x2="75" y2="33" stroke="rgba(0,0,0,0.22)" strokeWidth="0.9" />
+      <line x1="14" y1="45" x2="73" y2="44" stroke="rgba(255,255,255,0.10)" strokeWidth="0.8" />
+
+      {/* Grit stamp label */}
+      <rect x="23" y="26" width="43" height="14" rx="2.5" fill="rgba(254, 243, 199, 0.92)" stroke="#78350f" strokeWidth="0.8" />
+      <text x="44.5" y="35.5" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#451a03" fontFamily="var(--font-sans)">
+        EMERY P120
+      </text>
+
+      {label && (
+        <text x="45" y="67" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#57534e" fontFamily="var(--font-sans)">
+          {label}
+        </text>
+      )}
+    </svg>
+  );
+};
+
+
+// ── Distilled Water Wash Bottle (Squirt Rinse Bottle) ────────────
+
+const WashBottle: React.FC<ApparatusProps> = ({
+  id = 'wash-bottle',
+  highlighted = false,
+  width = 58,
+  height = 104,
+  label,
+}) => {
+  const gradId = `washWaterGrad-${id}`;
+  return (
+    <svg width={width} height={height} viewBox="0 0 60 110" fill="none" style={{ overflow: 'visible' }}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="rgba(56, 189, 248, 0.55)" />
+          <stop offset="50%" stopColor="rgba(186, 230, 253, 0.72)" />
+          <stop offset="100%" stopColor="rgba(14, 165, 233, 0.5)" />
+        </linearGradient>
+      </defs>
+
+      {highlighted && (
+        <rect x="10" y="28" width="38" height="72" rx="8" stroke="#3b82f6" strokeWidth="3.5" opacity="0.6" filter="blur(2px)" />
+      )}
+
+      {/* Angled swan-neck squirt nozzle */}
+      <path d="M 29 28 L 29 14 Q 29 7 37 7 L 48 11" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M 29 28 L 29 14 Q 29 7 37 7 L 48 11" stroke="#e0f2fe" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+
+      {/* Screw cap */}
+      <rect x="21" y="27" width="16" height="8" rx="2" fill="#0284c7" stroke="#0369a1" strokeWidth="1" />
+
+      {/* Translucent squeeze bottle body */}
+      <path
+        d="M 22 35 L 15 44 L 15 94 Q 15 99 20 99 L 38 99 Q 43 99 43 94 L 43 44 L 36 35 Z"
+        fill="rgba(241, 245, 249, 0.85)"
+        stroke="#64748b"
+        strokeWidth="1.3"
+      />
+
+      {/* Distilled water level inside */}
+      <rect x="16" y="54" width="26" height="43" rx="3" fill={`url(#${gradId})`} />
+      <ellipse cx="29" cy="54" rx="13" ry="2.2" fill="rgba(224, 242, 254, 0.8)" />
+
+      {/* Internal dip tube */}
+      <line x1="29" y1="35" x2="29" y2="95" stroke="rgba(255,255,255,0.85)" strokeWidth="1.5" />
+
+      {/* Safety label */}
+      <rect x="18" y="64" width="22" height="14" rx="2" fill="#ffffff" stroke="#0284c7" strokeWidth="0.8" />
+      <text x="29" y="73.5" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#0369a1" fontFamily="var(--font-sans)">
+        H₂O
+      </text>
+
+      {label && (
+        <text x="29" y="108" textAnchor="middle" fontSize="5.8" fontWeight="600" fill="#475569" fontFamily="var(--font-sans)">
+          {label}
+        </text>
+      )}
+    </svg>
+  );
+};
+
+
 
 // ── White Glazed Tile with pH Paper Strips ───────────────────────
 
@@ -9864,8 +10332,10 @@ export const APPARATUS_REGISTRY: Record<string, React.FC<ApparatusProps>> = {
   Pipette: PipetteSVG,
   Dropper: DropperBottle,
   ReagentBottle,
+  WashBottle,
   GlassRod,
   IronNail,
+  MetalStrip,
   MagnesiumRibbon,
   MgRibbon: MagnesiumRibbon,
   Matchstick,
@@ -9875,6 +10345,7 @@ export const APPARATUS_REGISTRY: Record<string, React.FC<ApparatusProps>> = {
   FilterFunnel,
   Funnel: FilterFunnel,
   FilterPaper,
+  Sandpaper,
   OstwaldViscometer,
 
   // Magnetic & Physical Testing

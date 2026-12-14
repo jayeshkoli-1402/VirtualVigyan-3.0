@@ -170,7 +170,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
         const stepTitle = localized?.title || (currentStep?.label ? tDynamic(currentStep.label) : t('common.step', 'Step'));
         const dynamicMatch = currentStep?.dynamicInstructions?.find((di) => evaluateCondition(di.condition, state));
         const stepInstruction =
-          config.id === 'types-of-reactions' && dynamicMatch
+          (config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals') && dynamicMatch
             ? tDynamic(dynamicMatch.instruction)
             : (localized?.instruction || tDynamic(getInstruction()));
         const whyExplanation = currentStep ? getStepWhyExplanation(config.id, currentStep.id, language) : null;
@@ -259,6 +259,99 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
                 fontWeight: 450,
               }}>
                 {stepInstruction}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Metal-Specific Observation / What to Observe Callout (shown only after testing actions complete) */}
+      {config.id === 'reactivity-of-metals' && !hideProcedure && !Object.values(state.animations).some(Boolean) && (() => {
+        type ObsGuide = { lead: string; items: Array<{ tube: string; detail: string }>; note?: string };
+        const guideMap: Record<string, { ready: boolean; guide: ObsGuide }> = {
+          'test-aluminium': {
+            ready: Boolean(state.flags.alInZnSO4 && state.flags.alInFeSO4 && state.flags.alInCuSO4 && state.flags.alInAlSO4),
+            guide: {
+              lead: 'Inspect Tubes A–D carefully for solution colour changes and any metallic deposit formed on the aluminium strip:',
+              items: [
+                { tube: 'Tube A (Al + ZnSO₄)', detail: 'Look for a dark-grey zinc deposit on the strip while the solution stays colourless.' },
+                { tube: 'Tube B (Al + FeSO₄)', detail: 'Observe the pale-green solution fading toward colourless with a dark-grey iron deposit.' },
+                { tube: 'Tube C (Al + CuSO₄)', detail: 'Observe the fading blue colour and reddish-brown copper deposit on the strip.' },
+                { tube: 'Tube D (Al + Al₂(SO₄)₃)', detail: 'Same-metal control — observe that there is no significant visible change in the solution or strip.' },
+              ],
+              note: 'Idealized expected observations: Aluminium’s protective Al₂O₃ oxide film can reform in water and delay or hinder visible reactions in ordinary aqueous conditions.',
+            },
+          },
+          'test-zinc': {
+            ready: Boolean(state.flags.znInZnSO4 && state.flags.znInFeSO4 && state.flags.znInCuSO4 && state.flags.znInAlSO4),
+            guide: {
+              lead: 'Compare all four tubes (A–D) to see where displacement took place:',
+              items: [
+                { tube: 'Tube A (Zn + ZnSO₄)', detail: 'Same-metal control — observe that there is no significant visible change in the solution or zinc strip.' },
+                { tube: 'Tube B (Zn + FeSO₄)', detail: 'Observe the pale-green solution fading toward colourless and dark-grey iron deposition on zinc.' },
+                { tube: 'Tube C (Zn + CuSO₄)', detail: 'Observe the fading blue colour and reddish-brown copper deposit on the zinc strip.' },
+                { tube: 'Tube D (Zn + Al₂(SO₄)₃)', detail: 'Observe no significant visible change in the colourless solution or zinc strip.' },
+              ],
+            },
+          },
+          'test-iron': {
+            ready: Boolean(state.flags.feInZnSO4 && state.flags.feInFeSO4 && state.flags.feInCuSO4 && state.flags.feInAlSO4),
+            guide: {
+              lead: 'Examine Tubes A–D carefully for solution colour shifts or surface deposits on iron:',
+              items: [
+                { tube: 'Tube A (Fe + ZnSO₄)', detail: 'Observe that there is no significant visible change in the colourless solution or iron strip.' },
+                { tube: 'Tube B (Fe + FeSO₄)', detail: 'Same-metal control — observe that the pale-green solution and iron surface remain unchanged.' },
+                { tube: 'Tube C (Fe + CuSO₄)', detail: 'Observe the blue solution changing towards pale green and the reddish-brown copper deposit on iron.' },
+                { tube: 'Tube D (Fe + Al₂(SO₄)₃)', detail: 'Observe no significant visible change in the colourless solution or iron strip.' },
+              ],
+            },
+          },
+          'test-copper': {
+            ready: Boolean(state.flags.cuInZnSO4 && state.flags.cuInFeSO4 && state.flags.cuInCuSO4 && state.flags.cuInAlSO4),
+            guide: {
+              lead: 'Inspect all four tubes (A–D) carefully and check whether any displacement occurred:',
+              items: [
+                { tube: 'Tube A (Cu + ZnSO₄)', detail: 'Observe no significant visible change in the colourless solution or copper strip.' },
+                { tube: 'Tube B (Cu + FeSO₄)', detail: 'Observe that the pale-green solution and copper surface remain unchanged.' },
+                { tube: 'Tube C (Cu + CuSO₄)', detail: 'Same-metal control — observe that the blue solution and copper strip remain unchanged.' },
+                { tube: 'Tube D (Cu + Al₂(SO₄)₃)', detail: 'Observe no significant visible change in the colourless solution or copper strip.' },
+              ],
+            },
+          },
+        };
+
+        const entry = currentStep ? guideMap[currentStep.id] : undefined;
+        if (!entry || !entry.ready) return null;
+
+        return (
+          <div
+            id={`observation-guide-${currentStep.id}`}
+            style={{
+              padding: '12px 14px',
+              borderRadius: 'var(--radius-md)',
+              background: 'rgba(245, 158, 11, 0.08)',
+              border: '1.5px solid rgba(217, 119, 6, 0.35)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b45309', letterSpacing: '0.02em' }}>
+              👁️ {tDynamic('Observation / What to Observe')}
+            </div>
+            <div style={{ fontSize: '0.77rem', lineHeight: 1.45, color: 'var(--text-primary)', fontWeight: 500 }}>
+              {tDynamic(entry.guide.lead)}
+            </div>
+            <ul style={{ margin: '2px 0 0 0', paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.74rem', lineHeight: 1.4, color: 'var(--text-secondary)' }}>
+              {entry.guide.items.map((item) => (
+                <li key={item.tube}>
+                  <strong style={{ color: 'var(--text-primary)' }}>{tDynamic(item.tube)}:</strong> {tDynamic(item.detail)}
+                </li>
+              ))}
+            </ul>
+            {entry.guide.note && (
+              <div style={{ fontSize: '0.71rem', lineHeight: 1.4, color: '#92400e', background: 'rgba(254, 243, 199, 0.65)', padding: '6px 8px', borderRadius: 6, marginTop: 2 }}>
+                {tDynamic(entry.guide.note)}
               </div>
             )}
           </div>

@@ -242,6 +242,8 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   const benchScale =
     config.id === 'properties-acids-bases'
       ? Math.max(0.45, Math.min(2.2, effectiveBenchWidth / 640))
+      : config.id === 'reactivity-of-metals'
+        ? Math.max(0.55, Math.min(1.65, effectiveBenchWidth / 640))
       : config.id === 'ph-common-samples'
         ? windowWidth < 768
           ? 0.68
@@ -358,6 +360,40 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         chemicalSummary = 'Empty vessel.';
         physicalState = 'Clean borosilicate glass.';
       }
+    } else if (config.id === 'reactivity-of-metals' && a.component === 'TestTube') {
+      const immersed = dynamicProps.immersedMetal as 'al' | 'zn' | 'fe' | 'cu' | undefined;
+      const deposited = dynamicProps.depositMetal as 'zn' | 'fe' | 'cu' | undefined;
+      const latestEvent = mixture.recentEvents?.[0];
+      const liqLevel = Number(dynamicProps.liquidLevel ?? 0);
+
+      if (liqLevel <= 0 || mixture.volumeMl <= 0.1) {
+        chemicalSummary = 'Clean, rinsed empty test tube.';
+        physicalState = 'Ready for fresh salt solution.';
+      } else {
+        const aqueousIds = Object.entries(mixture.moles)
+          .filter(([id, m]) => m > 1e-6 && id !== 'h2o' && !['al', 'zn', 'fe', 'cu'].includes(id))
+          .map(([id]) => getChemicalSpecies(id)?.formula ?? id);
+        const stripLabelMap: Record<string, string> = {
+          al: 'Aluminium strip (Al)',
+          zn: 'Zinc strip (Zn)',
+          fe: 'Iron strip/nail (Fe)',
+          cu: 'Copper strip (Cu)',
+        };
+        const depositLabelMap: Record<string, string> = {
+          cu: 'reddish-brown Copper (Cu) metallic deposit',
+          fe: 'dark-grey Iron (Fe) metallic deposit',
+          zn: 'dark-grey Zinc (Zn) metallic deposit',
+        };
+        const aqText = aqueousIds.length > 0 ? aqueousIds.join(' + ') : label;
+        const metalText = immersed ? ` + immersed ${stripLabelMap[immersed]}` : '';
+        const depositText = deposited ? ` with ${depositLabelMap[deposited]}` : '';
+        chemicalSummary = `${aqText} (${mixture.volumeMl.toFixed(0)} mL)${metalText}${depositText}.`;
+        physicalState = latestEvent
+          ? `Displacement completed (${latestEvent.equation}); no gas bubbles.`
+          : immersed
+            ? 'No displacement reaction observed; solution and metal surface unchanged.'
+            : `Fresh aqueous salt solution (${mixture.volumeMl.toFixed(0)} mL), ready for metal testing.`;
+      }
     } else {
       const activeSolutes = Object.entries(mixture.moles)
         .filter(([id, m]) => m > 1e-6 && id !== 'h2o');
@@ -456,7 +492,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         background: 'radial-gradient(ellipse at 50% 30%, var(--bg-card) 0%, var(--bg-inset) 60%, var(--bg-secondary) 100%)',
         border: '1px solid var(--border)',
         overflow: 'hidden',
-        minHeight: 520,
+        minHeight: config.id === 'reactivity-of-metals' && windowWidth < 768 ? 380 : 520,
       }}
     >
       {/* ── Realistic Lab Workbench Table Surface ── */}
@@ -1888,6 +1924,60 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         </button>
       </div>
       )}
+
+      {/* Single-Click Rinse-All Button (reactivity-of-metals between metal rounds) */}
+      {config.id === 'reactivity-of-metals' && (() => {
+        const stepId = currentStep?.id;
+        const needsRinse =
+          (stepId === 'test-zinc' && !state.flags['round2Rinsed']) ||
+          (stepId === 'test-iron' && !state.flags['round3Rinsed']) ||
+          (stepId === 'test-copper' && !state.flags['round4Rinsed']);
+        if (!needsRinse) return null;
+        const isAnimatingNow = Object.values(state.animations).some(Boolean);
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              top: '7%',
+              left: '64%',
+              transform: 'translate(-50%, 0)',
+              zIndex: 28,
+            }}
+          >
+            <button
+              type="button"
+              id="btn-rinse-all-tubes"
+              disabled={isAnimatingNow}
+              onClick={() => {
+                if (isAnimatingNow) return;
+                dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'rinse-all-tubes' } });
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '9px 18px',
+                borderRadius: 999,
+                border: '1.5px solid #0284c7',
+                background: isAnimatingNow
+                  ? 'linear-gradient(135deg, #0369a1, #075985)'
+                  : 'linear-gradient(135deg, #0284c7, #0369a1)',
+                color: '#ffffff',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: isAnimatingNow ? 'not-allowed' : 'pointer',
+                opacity: isAnimatingNow ? 0.78 : 1,
+                boxShadow: '0 6px 18px rgba(2, 132, 199, 0.38)',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span>🚿</span>
+              <span>{tDynamic(isAnimatingNow ? 'Rinsing All Four Test Tubes...' : 'Rinse All Four Test Tubes')}</span>
+            </button>
+          </div>
+        );
+      })()}
 
       {/* Glass Rod Status & Selection HUD for pH of Common Samples */}
       {config.id === 'ph-common-samples' && currentStep?.id === 'test-samples-ph' && (() => {

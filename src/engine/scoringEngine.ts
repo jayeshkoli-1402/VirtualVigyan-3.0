@@ -458,6 +458,7 @@ export function validateCalculation(
   expectedValue: number;
   workedFormula: string;
   explanation?: string;
+  incorrectExplanation?: string;
 }> {
   if (!config.calculation) return [];
 
@@ -525,6 +526,7 @@ export function validateCalculation(
       expectedValue,
       workedFormula,
       explanation: field.explanation,
+      incorrectExplanation: field.incorrectExplanation,
     };
   });
 }

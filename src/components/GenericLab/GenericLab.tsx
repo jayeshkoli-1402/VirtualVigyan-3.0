@@ -166,6 +166,34 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevFlagsRef.current = { ...f };
   }, [config.id, state.flags]);
 
+  // Emit clear observation messages for types-of-reactions
+  const prevReactionFlagsRef = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    if (config.id !== 'types-of-reactions') return;
+    const prev = prevReactionFlagsRef.current;
+    const f = state.flags;
+
+    const flagMessages: Array<[string, string]> = [
+      ['hasCaO', 'Quicklime (CaO) lumps placed in the beaker. Pour Distilled Water onto CaO to observe the combination reaction.'],
+      ['slakedLimeFormed', 'Reaction 1 (Combination, Exothermic): Vigorous hissing and heat released! Slaked lime Ca(OH)₂ formed.'],
+      ['boilingTubePlaced', 'Hard glass boiling tube clamped securely above the Bunsen burner. Now add FeSO₄·7H₂O crystals.'],
+      ['hasFeSO4Crystals', 'Pale-green FeSO₄·7H₂O crystals added. Ignite the Bunsen burner to begin heating.'],
+      ['feso4Dehydrated', 'Gentle heating complete: Green crystals turned white (anhydrous FeSO₄) with water droplets condensed on the cooler upper walls.'],
+      ['feso4Decomposed', 'Thermal decomposition complete: Reddish-brown Fe₂O₃ residue formed with visual SO₂/SO₃ gas wisps. Turn off the Bunsen burner.'],
+      ['hasCuSO4', 'Blue CuSO₄(aq) solution added. Immerse the Clean Iron Nail into the test tube.'],
+      ['ironDisplacedCu', 'Reaction 3 (Displacement): Blue CuSO₄ shifted to pale green FeSO₄ and reddish-brown Cu deposited on the iron nail.'],
+      ['hasNa2SO4', 'Clear Na₂SO₄(aq) solution added. Pour BaCl₂(aq) solution into the precipitation tube.'],
+      ['baSO4Precipitated', 'Reaction 4 (Double Displacement): Dense white BaSO₄(s)↓ precipitate settled beneath clearer NaCl(aq) supernatant.'],
+    ];
+
+    for (const [key, msg] of flagMessages) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevReactionFlagsRef.current = { ...f };
+  }, [config.id, state.flags]);
+
   // Animation timers: when an animation starts, schedule its completion
   useEffect(() => {
     const activeAnims = Object.entries(state.animations).filter(([, v]) => v);
@@ -401,7 +429,7 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               <span><strong>Under Development:</strong> This experiment is visible strictly to administrators for testing.</span>
             </div>
             <span style={{ fontSize: '0.72rem', background: 'rgba(0,0,0,0.2)', padding: '2px 8px', borderRadius: 4 }}>
-              CBSE Class 9 Beta
+              {typeof config.class === 'number' ? `CBSE Class ${config.class} Beta` : `${config.class} Beta`}
             </span>
           </div>
         )}
@@ -490,7 +518,7 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               dispatch={dispatch}
               hideFormulas={privateLabContext?.lab.restrictions.hideFormulas}
               onBackToLab={
-                config.id === 'properties-acids-bases'
+                config.id === 'properties-acids-bases' || config.id === 'types-of-reactions'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }

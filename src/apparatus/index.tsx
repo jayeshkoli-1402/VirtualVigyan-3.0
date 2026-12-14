@@ -780,6 +780,48 @@ const Beaker: React.FC<ApparatusProps> = ({
           </g>
         )}
 
+        {/* ── Quicklime (CaO) Solid Lumps & Exothermic Slaking Visuals (Combination Reaction) ── */}
+        {id === 'beaker-cao' && Boolean(flags?.hasCaO) && !flags?.slakedLimeFormed && (
+          <g id="beaker-cao-lumps" clipPath={`url(#beakerInnerClip-${id || 'def'})`}>
+            <polygon points="32,109 36,101 44,102 47,109" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.8" />
+            <polygon points="44,109 49,99 58,101 60,109" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="0.8" />
+            <polygon points="56,109 61,102 68,103 70,109" fill="#fefce8" stroke="#cbd5e1" strokeWidth="0.8" />
+            <circle cx="40" cy="106" r="1.4" fill="#ffffff" />
+            <circle cx="52" cy="105" r="1.6" fill="#ffffff" />
+            <circle cx="63" cy="106" r="1.3" fill="#ffffff" />
+          </g>
+        )}
+
+        {id === 'beaker-cao' && Boolean(flags?.slakedLimeFormed) && (
+          <g id="beaker-slaked-lime-state">
+            {/* Settled white Ca(OH)2 suspension layer at bottom */}
+            <g clipPath={`url(#beakerInnerClip-${id || 'def'})`}>
+              <path
+                d="M 18 96 Q 34 93 50 95 T 82 95 L 82 110 L 18 110 Z"
+                fill="rgba(255, 255, 255, 0.94)"
+                stroke="#cbd5e1"
+                strokeWidth="0.7"
+              />
+              <ellipse cx="50" cy="95" rx="31" ry="2.6" fill="rgba(248, 250, 252, 0.9)" />
+            </g>
+            {/* Subtle steam wisps & exothermic temperature indicator */}
+            <path d="M 38 16 Q 32 6 42 -2" stroke="rgba(255,255,255,0.65)" strokeWidth="2" strokeDasharray="3 3" fill="none">
+              <animate attributeName="stroke-dashoffset" values="6;0" dur="1.1s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.25;0.75;0.25" dur="1.5s" repeatCount="indefinite" />
+            </path>
+            <path d="M 60 16 Q 66 5 56 -3" stroke="rgba(255,255,255,0.65)" strokeWidth="2" strokeDasharray="3 3" fill="none">
+              <animate attributeName="stroke-dashoffset" values="6;0" dur="1.3s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.25;0.75;0.25" dur="1.7s" repeatCount="indefinite" />
+            </path>
+            <g transform="translate(14, -18)">
+              <rect x="0" y="0" width="72" height="15" rx="5" fill="#fff7ed" stroke="#ea580c" strokeWidth="0.9" />
+              <text x="36" y="10.2" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#c2410c" fontFamily="var(--font-sans)">
+                🔥 Hot (~52 °C)
+              </text>
+            </g>
+          </g>
+        )}
+
         {/* ── Solid Salt Crystals (NaCl) at bottom before dissolution ── */}
         {isSaltVisible && (
           <g id={`beaker-salt-crystals-${id || 'def'}`} clipPath={`url(#beakerInnerClip-${id || 'def'})`}>
@@ -1212,11 +1254,17 @@ const TestTube: React.FC<ApparatusProps> = ({
     const fillH = 75 * effLevel;
     const liqTopY = 128 - fillH;
 
-    // Optional powder solid support for Fe+S heating
+    // Optional powder solid support for Fe+S heating & FeSO4 thermal decomposition
     const powderType = (p.powderType as string | undefined) ?? (extraProps?.powderType as string | undefined);
     const hasPowder = Boolean(p.hasPowder || extraProps?.['hasPowder'] || powderType);
     const isFeS = powderType === 'fes' || powderType === 'compound';
     const isGlowing = powderType === 'glowing' || powderType === 'hot' || Boolean(flags?.reactionGlowing || flags?.isGlowing);
+
+    const isFeSO4Tube =
+      id === 'boiling-tube' &&
+      (Boolean(flags?.hasFeSO4Crystals) || Boolean(flags?.feso4Dehydrated) || Boolean(flags?.feso4Decomposed));
+    const isFeSO4Dehydrated = isFeSO4Tube && Boolean(flags?.feso4Dehydrated) && !flags?.feso4Decomposed;
+    const isFeSO4Decomposed = isFeSO4Tube && Boolean(flags?.feso4Decomposed);
 
     return (
       <svg
@@ -1342,6 +1390,61 @@ const TestTube: React.FC<ApparatusProps> = ({
                   <circle cx="21" cy="113" r="1.2" fill="#3f3f46" />
                   <circle cx="11" cy="126" r="1.3" fill="#27272a" />
                   <circle cx="18" cy="108" r="1.1" fill="#71717a" />
+                </g>
+              )}
+            </g>
+          )}
+
+          {/* FeSO4·7H2O Thermal Decomposition Progression (Green Crystals → White Anhydrous + Condensation → Reddish-Brown Fe2O3 + SO2/SO3 Wisps) */}
+          {isFeSO4Tube && (
+            <g id="feso4-thermal-decomposition">
+              {/* Solid bed at bottom of boiling tube */}
+              <path
+                d="M 1.5 104 Q 14 98 26.5 104 L 26.5 125 Q 26.5 133.5 14 133.5 Q 1.5 133.5 1.5 125 Z"
+                fill={isFeSO4Decomposed ? '#7c2d12' : isFeSO4Dehydrated ? '#e2e8f0' : '#4ade80'}
+                stroke={isFeSO4Decomposed ? '#431407' : isFeSO4Dehydrated ? '#94a3b8' : '#16a34a'}
+                strokeWidth="1.1"
+                style={{ transition: 'fill 1.0s ease, stroke 1.0s ease' }}
+              />
+              <ellipse
+                cx="14"
+                cy={104}
+                rx="12.5"
+                ry="3.2"
+                fill={isFeSO4Decomposed ? '#9a3412' : isFeSO4Dehydrated ? '#f8fafc' : '#86efac'}
+                stroke={isFeSO4Decomposed ? '#7c2d12' : isFeSO4Dehydrated ? '#cbd5e1' : '#15803d'}
+                strokeWidth="0.8"
+                style={{ transition: 'fill 1.0s ease' }}
+              />
+              {/* Crystal/oxide texture */}
+              <circle cx="8" cy="114" r="1.5" fill={isFeSO4Decomposed ? '#b45309' : isFeSO4Dehydrated ? '#ffffff' : '#22c55e'} />
+              <circle cx="15" cy="120" r="1.8" fill={isFeSO4Decomposed ? '#431407' : isFeSO4Dehydrated ? '#cbd5e1' : '#bbf7d0'} />
+              <circle cx="20" cy="112" r="1.4" fill={isFeSO4Decomposed ? '#c2410c' : isFeSO4Dehydrated ? '#f1f5f9' : '#16a34a'} />
+              <circle cx="11" cy="126" r="1.4" fill={isFeSO4Decomposed ? '#7c2d12' : isFeSO4Dehydrated ? '#ffffff' : '#4ade80'} />
+
+              {/* Water condensation droplets on cooler upper inner wall (after dehydration) */}
+              {(isFeSO4Dehydrated || isFeSO4Decomposed) && (
+                <g id="feso4-water-condensation" opacity={isFeSO4Decomposed ? 0.55 : 0.95}>
+                  <ellipse cx="4.5" cy="24" rx="1.6" ry="2.4" fill="rgba(186, 230, 253, 0.9)" stroke="#38bdf8" strokeWidth="0.5" />
+                  <ellipse cx="22.5" cy="30" rx="1.8" ry="2.8" fill="rgba(224, 242, 254, 0.92)" stroke="#38bdf8" strokeWidth="0.5" />
+                  <ellipse cx="6.5" cy="40" rx="1.5" ry="2.2" fill="rgba(186, 230, 253, 0.88)" stroke="#0284c7" strokeWidth="0.5" />
+                  <ellipse cx="20.5" cy="48" rx="1.4" ry="2.0" fill="rgba(224, 242, 254, 0.88)" stroke="#38bdf8" strokeWidth="0.5" />
+                  <circle cx="11.5" cy="28" r="1.2" fill="rgba(224, 242, 254, 0.85)" />
+                  <circle cx="17.5" cy="37" r="1.1" fill="rgba(186, 230, 253, 0.85)" />
+                </g>
+              )}
+
+              {/* Controlled SO2/SO3 gas wisps during/after decomposition */}
+              {isFeSO4Decomposed && (
+                <g id="feso4-sox-wisps">
+                  <path d="M 10 2 Q 6 -12 14 -24" stroke="rgba(226, 232, 240, 0.85)" strokeWidth="2.0" strokeDasharray="3 3" fill="none">
+                    <animate attributeName="stroke-dashoffset" values="6;0" dur="0.9s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.2;0.75;0.2" dur="1.4s" repeatCount="indefinite" />
+                  </path>
+                  <path d="M 18 2 Q 24 -10 15 -26" stroke="rgba(203, 213, 225, 0.8)" strokeWidth="1.8" strokeDasharray="3 3" fill="none">
+                    <animate attributeName="stroke-dashoffset" values="6;0" dur="1.1s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.25;0.7;0.2" dur="1.6s" repeatCount="indefinite" />
+                  </path>
                 </g>
               )}
             </g>
@@ -1593,6 +1696,133 @@ const TestTube: React.FC<ApparatusProps> = ({
             >
               <span>⏳</span>
               <span>Allow to Cool</span>
+            </button>
+          </foreignObject>
+        )}
+
+        {/* ── Interactive Action Pills for FeSO4 Thermal Decomposition (types-of-reactions) ── */}
+        {isFeSO4Tube && !flags?.burnerLit && !flags?.feso4Decomposed && (
+          <foreignObject x="28" y="146" width="150" height="36" style={{ overflow: 'visible' }}>
+            <button
+              type="button"
+              id="btn-feso4-ignite"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'SET_FLAG', payload: { flag: 'burnerLit', value: true } });
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'ignite-burner' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#ea580c',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(234, 88, 12, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🔥</span>
+              <span>Ignite Burner</span>
+            </button>
+          </foreignObject>
+        )}
+
+        {isFeSO4Tube && flags?.burnerLit && !flags?.feso4Dehydrated && !flags?.isDehydratingFeSO4 && (
+          <foreignObject x="16" y="146" width="175" height="36" style={{ overflow: 'visible' }}>
+            <button
+              type="button"
+              id="btn-feso4-dehydrate"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'heat-dehydrate-feso4-btn' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#0284c7',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(2, 132, 199, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🌡️</span>
+              <span>Heat Gently (Dehydrate)</span>
+            </button>
+          </foreignObject>
+        )}
+
+        {isFeSO4Tube && flags?.burnerLit && flags?.feso4Dehydrated && !flags?.feso4Decomposed && !flags?.isDecomposingFeSO4 && (
+          <foreignObject x="14" y="146" width="180" height="36" style={{ overflow: 'visible' }}>
+            <button
+              type="button"
+              id="btn-feso4-decompose"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'heat-decompose-feso4-btn' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#dc2626',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(220, 38, 38, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🔥</span>
+              <span>Heat Strongly (Decompose)</span>
+            </button>
+          </foreignObject>
+        )}
+
+        {isFeSO4Tube && flags?.burnerLit && flags?.feso4Decomposed && (
+          <foreignObject x="32" y="146" width="140" height="36" style={{ overflow: 'visible' }}>
+            <button
+              type="button"
+              id="btn-feso4-stop-burner"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'SET_FLAG', payload: { flag: 'burnerLit', value: false } });
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'stop-burner' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#334155',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(51, 65, 85, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🛑</span>
+              <span>Stop Burner</span>
             </button>
           </foreignObject>
         )}
@@ -1885,6 +2115,33 @@ const TestTube: React.FC<ApparatusProps> = ({
           <circle cx="30" cy="196" r="0.6" fill="#94a3b8" />
           <circle cx="42" cy="200" r="0.6" fill="#94a3b8" />
           <circle cx="36" cy="208" r="0.5" fill="#94a3b8" />
+        </g>
+      )}
+
+      {/* ── Settled Chalky-White BaSO₄ Precipitate Bed (Double Displacement) ── */}
+      {(Boolean(p.hasWhitePrecipitate) || Boolean(extraProps?.hasWhitePrecipitate) || (id === 'tube-double-disp' && Boolean(flags?.baSO4Precipitated))) && (
+        <g id={`white-baso4-precipitate-${id || 'def'}`}>
+          <path
+            d="M 23 186 Q 38 183 53 186 L 53 192 Q 53 213 38 213 Q 23 213 23 192 Z"
+            fill="#ffffff"
+            stroke="#cbd5e1"
+            strokeWidth="0.8"
+          />
+          <ellipse cx="38" cy="186" rx="14.8" ry="3.2" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.7" />
+          <circle cx="30" cy="193" r="1.4" fill="#e2e8f0" />
+          <circle cx="38" cy="196" r="1.6" fill="#f1f5f9" />
+          <circle cx="45" cy="192" r="1.3" fill="#e2e8f0" />
+          <circle cx="34" cy="203" r="1.5" fill="#f1f5f9" />
+          <circle cx="42" cy="205" r="1.4" fill="#cbd5e1" />
+          {/* Slowly settling micro-particles in clearer supernatant */}
+          <circle cx="31" cy="160" r="1.1" fill="#ffffff" opacity="0.75">
+            <animate attributeName="cy" values="145;184" dur="2.2s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.85;0.15" dur="2.2s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="44" cy="152" r="1.0" fill="#ffffff" opacity="0.7">
+            <animate attributeName="cy" values="138;184" dur="2.6s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.8;0.1" dur="2.6s" repeatCount="indefinite" />
+          </circle>
         </g>
       )}
 

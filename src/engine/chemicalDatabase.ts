@@ -756,6 +756,54 @@ export const CHEMICAL_DATABASE: Record<string, ChemicalSpecies> = {
     hazards: ['Pungent suffocating odor of burning match', 'Toxic respiratory irritant'],
     description: 'Colorless choking gas evolved during thiosulfate decomposition or sulfide oxidation.',
   },
+  so3: {
+    id: 'so3',
+    name: 'Sulfur Trioxide Gas',
+    formula: 'SO₃(g)',
+    molarMass: 80.06,
+    density: 0.0033,
+    type: 'gas',
+    baseColor: 'rgba(241, 245, 249, 0.25)',
+    stateAtRoomTemp: 'gas',
+    hazards: ['Corrosive acidic fumes', 'Respiratory irritant'],
+    description: 'Acidic vapour evolved alongside SO₂ during strong thermal decomposition of anhydrous FeSO₄.',
+  },
+  feso4_7h2o: {
+    id: 'feso4_7h2o',
+    name: 'Ferrous Sulphate Heptahydrate Crystals',
+    formula: 'FeSO₄·7H₂O(s)',
+    molarMass: 278.01,
+    density: 1.898,
+    type: 'salt',
+    baseColor: 'rgba(134, 239, 172, 0.90)',
+    stateAtRoomTemp: 'solid',
+    hazards: ['Harmful if swallowed', 'Mild eye irritant'],
+    description: 'Pale-green crystalline hydrated iron(II) sulphate; loses water of crystallization on heating before decomposing.',
+  },
+  feso4_anhydrous: {
+    id: 'feso4_anhydrous',
+    name: 'Anhydrous Ferrous Sulphate',
+    formula: 'FeSO₄(s)',
+    molarMass: 151.91,
+    density: 3.65,
+    type: 'salt',
+    baseColor: 'rgba(241, 245, 249, 0.92)',
+    stateAtRoomTemp: 'solid',
+    hazards: ['Harmful if swallowed'],
+    description: 'White/dirty-white anhydrous solid formed after FeSO₄·7H₂O loses its seven molecules of water of crystallization.',
+  },
+  fe2o3: {
+    id: 'fe2o3',
+    name: 'Ferric Oxide Residue',
+    formula: 'Fe₂O₃(s)',
+    molarMass: 159.69,
+    density: 5.24,
+    type: 'oxide',
+    baseColor: 'rgba(120, 53, 15, 0.96)',
+    stateAtRoomTemp: 'solid',
+    hazards: [],
+    description: 'Reddish-brown solid iron(III) oxide residue formed upon strong thermal decomposition of ferrous sulphate.',
+  },
 
   // ── Indicators & Specialized Analytical Agents ──
   phenolphthalein: {
@@ -1049,6 +1097,10 @@ export function getChemicalSpecies(idOrName: string): ChemicalSpecies | undefine
   if (norm.includes('bacl2') || norm.includes('barium')) return CHEMICAL_DATABASE['bacl2'];
   if (norm.includes('na2so4') || (norm.includes('sodium') && norm.includes('sulfate')) || (norm.includes('sodium') && norm.includes('sulphate'))) return CHEMICAL_DATABASE['na2so4'];
   if (norm.includes('cuso4') || norm.includes('copper_sulfate') || norm.includes('copper_sulphate') || norm.includes('blue_vitriol')) return CHEMICAL_DATABASE['cuso4'];
+  if (norm.includes('feso4_7h2o') || norm.includes('feso4_crystal')) return CHEMICAL_DATABASE['feso4_7h2o'];
+  if (norm.includes('feso4_anhydrous')) return CHEMICAL_DATABASE['feso4_anhydrous'];
+  if (norm.includes('fe2o3') || norm.includes('ferric_oxide')) return CHEMICAL_DATABASE['fe2o3'];
+  if (norm.includes('so3') || norm.includes('sulfur_trioxide') || norm.includes('sulphur_trioxide')) return CHEMICAL_DATABASE['so3'];
   if (norm.includes('feso4') || norm.includes('iron_sulfate') || norm.includes('ferrous_sulphate') || norm.includes('green_vitriol')) return CHEMICAL_DATABASE['feso4'];
   if (norm.includes('fecl3') || norm.includes('ferric')) return CHEMICAL_DATABASE['fecl3'];
   if (norm.includes('znso4') || norm.includes('zinc_sulfate') || norm.includes('zinc_sulphate')) return CHEMICAL_DATABASE['znso4'];

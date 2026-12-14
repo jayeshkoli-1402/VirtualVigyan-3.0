@@ -361,16 +361,44 @@ const GenericBench: React.FC<GenericBenchProps> = ({
     } else {
       const activeSolutes = Object.entries(mixture.moles)
         .filter(([id, m]) => m > 1e-6 && id !== 'h2o');
-      if (activeSolutes.length > 0) {
-        const descriptions = activeSolutes.map(([id, m]) => {
-          const spec = getChemicalSpecies(id);
-          const name = spec?.name ?? id;
-          const formula = spec?.formula ? `(${spec.formula})` : '';
-          const concM = mixture.volumeMl > 0 ? (m / (mixture.volumeMl / 1000)).toFixed(2) + ' M' : '';
-          return `${name} ${formula} ${concM}`.trim();
-        });
+      const activePrecipitates = Object.entries(mixture.precipitateGrams || {})
+        .filter(([, g]) => g > 0.001);
+      const hasLiquidWater = (mixture.moles['h2o'] ?? 0) > 0.001;
+      const allNonGasSolid = activeSolutes.length > 0 && activeSolutes.every(([id]) => {
+        const s = getChemicalSpecies(id);
+        return s?.stateAtRoomTemp === 'solid' || s?.stateAtRoomTemp === 'gas';
+      });
+
+      if (activeSolutes.length > 0 || activePrecipitates.length > 0) {
+        const descriptions = activeSolutes
+          .filter(([id]) => {
+            const s = getChemicalSpecies(id);
+            return !(s?.stateAtRoomTemp === 'solid' && mixture.precipitateGrams?.[id]);
+          })
+          .map(([id, m]) => {
+            const spec = getChemicalSpecies(id);
+            const name = spec?.name ?? id;
+            const formula = spec?.formula ? `(${spec.formula})` : '';
+            if (spec?.stateAtRoomTemp === 'solid' && !hasLiquidWater) {
+              const grams = (m * spec.molarMass).toFixed(2);
+              return `${name} ${formula} ${grams} g`.trim();
+            }
+            if (spec?.stateAtRoomTemp === 'gas') {
+              return `${name} ${formula} (evolved gas)`.trim();
+            }
+            const concM = mixture.volumeMl > 0 ? (m / (mixture.volumeMl / 1000)).toFixed(2) + ' M' : '';
+            return `${name} ${formula} ${concM}`.trim();
+          });
+
+        for (const [pptId, pptGrams] of activePrecipitates) {
+          const pptSpec = getChemicalSpecies(pptId);
+          const pptName = pptSpec?.name ?? pptId;
+          const pptFormula = pptSpec?.formula ? `(${pptSpec.formula})` : '';
+          descriptions.push(`${pptName} ${pptFormula} ${pptGrams.toFixed(2)} g↓`.trim());
+        }
+
         chemicalSummary = descriptions.join(' + ');
-        if (mixture.volumeMl > 0) {
+        if (mixture.volumeMl > 0 && hasLiquidWater) {
           chemicalSummary += ` (${mixture.volumeMl.toFixed(0)} mL)`;
         }
       } else if (mixture.volumeMl > 0) {
@@ -379,7 +407,14 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         chemicalSummary = 'Clean, dry apparatus. Ready for reagents.';
       }
 
-      if (mixture.volumeMl > 0) {
+      if (hasLiquidWater && mixture.volumeMl > 0) {
+        const ph = mixture.pH;
+        const phDesc = ph < 6.9 ? 'Acidic' : ph > 7.1 ? 'Alkaline' : 'Neutral';
+        const pptDesc = activePrecipitates.length > 0 ? ', solid precipitate present' : '';
+        physicalState = `Aqueous liquid phase (pH ${ph.toFixed(2)} ${phDesc}, ${mixture.temperatureC.toFixed(1)} °C${pptDesc})`;
+      } else if (allNonGasSolid || activePrecipitates.length > 0) {
+        physicalState = `Solid crystalline/powder phase (Dry, ${mixture.temperatureC.toFixed(1)} °C)`;
+      } else if (mixture.volumeMl > 0) {
         const ph = mixture.pH;
         const phDesc = ph < 6.9 ? 'Acidic' : ph > 7.1 ? 'Alkaline' : 'Neutral';
         physicalState = `Aqueous liquid phase (pH ${ph.toFixed(2)} ${phDesc}, ${mixture.temperatureC.toFixed(1)} °C)`;

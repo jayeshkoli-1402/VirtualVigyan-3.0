@@ -612,6 +612,631 @@ const DYNAMIC_MESSAGES: Record<string, Record<Exclude<Language, 'en'>, string>> 
     hi: 'NH₄Cl का उर्ध्वपातन! ठोस ⇌ वाष्प अवस्था परिवर्तन (भौतिक परिवर्तन)',
     mr: 'NH₄Cl चे संप्लवन! स्थायू ⇌ बाष्प अवस्था बदल (भौतिक बदल)',
   },
+
+  // ── Types of Chemical Reactions (CBSE Class 10) ──
+  'Types of Chemical Reactions': {
+    hi: 'रासायनिक अभिक्रियाओं के प्रकार',
+    mr: 'रासायनिक अभिक्रियांचे प्रकार',
+  },
+  'Combination, Decomposition, Displacement & Double Displacement': {
+    hi: 'संयोजन, अपघटन, विस्थापन और द्वि-विस्थापन अभिक्रियाएं',
+    mr: 'संयोग, अपघटन, विस्थापन आणि दुहेरी विस्थापन अभिक्रिया',
+  },
+  'Combination, Thermal Decomposition, Displacement & Double Displacement': {
+    hi: 'संयोजन, ऊष्मीय वियोजन, विस्थापन और द्वि-विस्थापन',
+    mr: 'संयोग, औष्णिक अपघटन, विस्थापन आणि दुहेरी विस्थापन',
+  },
+  'Chemical Reactions and Equations': {
+    hi: 'रासायनिक अभिक्रियाएं एवं समीकरण',
+    mr: 'रासायनिक अभिक्रिया व समीकरणे',
+  },
+  'Perform four classic chemical transformations: slaking of quicklime, thermal breakdown of ferrous sulphate, displacement of copper by iron, and precipitation of barium sulphate. Classify each reaction type.': {
+    hi: 'चार प्रमुख रासायनिक परिवर्तनों का प्रयोग करें: बिना बुझा चूना बुझाना, फेरस सल्फेट का ऊष्मीय अपघटन, लोहे द्वारा तांबे का विस्थापन, तथा बेरियम सल्फेट का अवक्षेपण। प्रत्येक अभिक्रिया को वर्गीकृत करें।',
+    mr: 'चार प्रमुख रासायनिक अभिक्रिया करून पहा: कळीचा चुना निवळणे, फेरस सल्फेटचे औष्णिक अपघटन, लोखंडाने तांब्याचे विस्थापन, आणि बेरियम सल्फेटचे अवक्षेपण. प्रत्येक अभिक्रियेचे वर्गीकरण करा.',
+  },
+
+  // Apparatus, Reagents & Drop Zones
+  'Reaction Beaker (Combination)': {
+    hi: 'अभिक्रिया बीकर (संयोजन)',
+    mr: 'अभिक्रिया बीकर (संयोग)',
+  },
+  'Beaker (CaO)': {
+    hi: 'बीकर (CaO)',
+    mr: 'बीकर (CaO)',
+  },
+  'Bunsen Burner': {
+    hi: 'बंसन बर्नर',
+    mr: 'बुन्सेन बर्नर',
+  },
+  'Test Tube (Displacement)': {
+    hi: 'परखनली (विस्थापन)',
+    mr: 'चाचणी नळी (विस्थापन)',
+  },
+  'Tube (Fe+CuSO₄)': {
+    hi: 'नली (Fe+CuSO₄)',
+    mr: 'नळी (Fe+CuSO₄)',
+  },
+  'Test Tube (Double Displacement)': {
+    hi: 'परखनली (द्वि-विस्थापन)',
+    mr: 'चाचणी नळी (दुहेरी विस्थापन)',
+  },
+  'Tube (BaSO₄↓)': {
+    hi: 'नली (BaSO₄↓)',
+    mr: 'नळी (BaSO₄↓)',
+  },
+  'Hard Glass Boiling Tube (with Clamp)': {
+    hi: 'कठोर कांच की क्वथन नली (क्लैंप सहित)',
+    mr: 'कठीण काचेची उकळण नळी (क्लॅम्पसह)',
+  },
+  'Hard Glass Boiling Tube': {
+    hi: 'कठोर कांच की क्वथन नली',
+    mr: 'कठीण काचेची उकळण नळी',
+  },
+  'Quicklime Lumps (CaO)': {
+    hi: 'बिना बुझा चूना (CaO)',
+    mr: 'कळीचा चुना (CaO)',
+  },
+  'CaO (Quicklime)': {
+    hi: 'CaO (बिना बुझा चूना)',
+    mr: 'CaO (कळीचा चुना)',
+  },
+  'Distilled Water (H₂O)': {
+    hi: 'आसुत जल (H₂O)',
+    mr: 'शुद्ध पाणी (H₂O)',
+  },
+  'Distilled H₂O': {
+    hi: 'आसुत जल',
+    mr: 'शुद्ध पाणी',
+  },
+  'Ferrous Sulphate (FeSO₄·7H₂O Crystals)': {
+    hi: 'फेरस सल्फेट (FeSO₄·7H₂O क्रिस्टल)',
+    mr: 'फेरस सल्फेट (FeSO₄·7H₂O स्फटिक)',
+  },
+  'FeSO₄·7H₂O Crystals (Green)': {
+    hi: 'FeSO₄·7H₂O क्रिस्टल (हरा)',
+    mr: 'FeSO₄·7H₂O स्फटिक (हिरवे)',
+  },
+  '5% Copper Sulphate Solution (CuSO₄)': {
+    hi: '5% कॉपर सल्फेट विलयन (CuSO₄)',
+    mr: '५% कॉपर सल्फेट द्रावण (CuSO₄)',
+  },
+  'CuSO₄ Sol (Blue)': {
+    hi: 'CuSO₄ विलयन (नीला)',
+    mr: 'CuSO₄ द्रावण (निळे)',
+  },
+  'Clean Iron Nail (Fe)': {
+    hi: 'साफ लोहे की कील (Fe)',
+    mr: 'स्वच्छ लोखंडी खिळा (Fe)',
+  },
+  'Clean Fe Nail': {
+    hi: 'साफ लोहे की कील',
+    mr: 'स्वच्छ लोखंडी खिळा',
+  },
+  'Sodium Sulphate Sol. (Na₂SO₄)': {
+    hi: 'सोडियम सल्फेट विलयन (Na₂SO₄)',
+    mr: 'सोडियम सल्फेट द्रावण (Na₂SO₄)',
+  },
+  'Na₂SO₄ Sol': {
+    hi: 'Na₂SO₄ विलयन',
+    mr: 'Na₂SO₄ द्रावण',
+  },
+  'Barium Chloride Sol. (BaCl₂)': {
+    hi: 'बेरियम क्लोराइड विलयन (BaCl₂)',
+    mr: 'बेरियम क्लोराइड द्रावण (BaCl₂)',
+  },
+  'BaCl₂ Sol': {
+    hi: 'BaCl₂ विलयन',
+    mr: 'BaCl₂ द्रावण',
+  },
+  'Beaker Station (Combination)': {
+    hi: 'बीकर स्थान (संयोजन)',
+    mr: 'बीकर जागा (संयोग)',
+  },
+  'Bunsen Burner Heating Station': {
+    hi: 'बंसन बर्नर तापन केंद्र',
+    mr: 'बुन्सेन बर्नर उष्णता केंद्र',
+  },
+  'Clamp Boiling Tube over Burner': {
+    hi: 'बर्नर के ऊपर क्वथन नली क्लैंप करें',
+    mr: 'बर्नरवर उकळण नळी क्लॅम्प करा',
+  },
+  'Displacement Tube (Rack Slot 1)': {
+    hi: 'विस्थापन परखनली (रैक स्लॉट 1)',
+    mr: 'विस्थापन नळी (रॅक स्लॉट १)',
+  },
+  'Precipitation Tube (Rack Slot 4)': {
+    hi: 'अवक्षेपण परखनली (रैक स्लॉट 4)',
+    mr: 'अवक्षेपण नळी (रॅक स्लॉट ४)',
+  },
+
+  // Dynamic Instructions & Vessel Labels
+  '✓ Combination complete: CaO(s) + H₂O(l) → Ca(OH)₂(aq) + Heat. The beaker warmed noticeably (~52 °C). Click Continue to proceed to Reaction 2.': {
+    hi: '✓ संयोजन पूर्ण: CaO(s) + H₂O(l) → Ca(OH)₂(aq) + ऊष्मा। बीकर काफी गर्म (~52 °C) हो गया। अभिक्रिया 2 के लिए आगे बढ़ें पर क्लिक करें।',
+    mr: '✓ संयोग पूर्ण: CaO(s) + H₂O(l) → Ca(OH)₂(aq) + उष्णता. बीकर लक्षणीयरीत्या गरम (~52 °C) झाला. अभिक्रिया २ साठी पुढे जा वर क्लिक करा.',
+  },
+  'Quicklime lumps (CaO) are in the beaker. Now pour Distilled Water onto CaO and observe the exothermic reaction.': {
+    hi: 'बीकर में बिना बुझे चूने (CaO) के टुकड़े हैं। अब इस पर आसुत जल डालें और ऊष्माक्षेपी अभिक्रिया देखें।',
+    mr: 'बीकरमध्ये कळीच्या चुन्याचे (CaO) खडे आहेत. आता त्यावर शुद्ध पाणी ओता आणि उष्मादायी अभिक्रिया पहा.',
+  },
+  '✓ Thermal decomposition complete & burner turned off: 2FeSO₄·7H₂O(s) → Fe₂O₃(s) + SO₂(g)↑ + SO₃(g)↑ + 14H₂O(g)↑. Click Continue for Reaction 3.': {
+    hi: '✓ ऊष्मीय वियोजन पूर्ण और बर्नर बंद: 2FeSO₄·7H₂O(s) → Fe₂O₃(s) + SO₂(g)↑ + SO₃(g)↑ + 14H₂O(g)↑। अभिक्रिया 3 के लिए आगे बढ़ें।',
+    mr: '✓ औष्णिक अपघटन पूर्ण व बर्नर बंद: 2FeSO₄·7H₂O(s) → Fe₂O₃(s) + SO₂(g)↑ + SO₃(g)↑ + 14H₂O(g)↑. अभिक्रिया ३ साठी पुढे जा.',
+  },
+  'Reddish-brown ferric oxide (Fe₂O₃) residue formed with SO₂/SO₃ gas wisps escaping visually. Click "Stop Burner" (or the burner) to turn off the flame safely.': {
+    hi: 'लाल-भूरा फेरिक ऑक्साइड (Fe₂O₃) अवशेष बना तथा SO₂/SO₃ गैसें निकलती दिख रही हैं। लौ को सुरक्षित बंद करने के लिए "बर्नर बंद करें" (या बर्नर) पर क्लिक करें।',
+    mr: 'लालसर-तपकिरी फेरिक ऑक्साईड (Fe₂O₃) अवशेष तयार झाला आणि SO₂/SO₃ वायूच्या रेषा बाहेर पडताना दिसत आहेत. बर्नर सुरक्षितपणे बंद करण्यासाठी "Stop Burner" (किंवा बर्नर) वर क्लिक करा.',
+  },
+  'Green crystals dehydrated to white anhydrous FeSO₄(s) with water droplets condensed on the cooler upper walls. Click "🔥 Heat Strongly (Decompose)" to decompose into Fe₂O₃.': {
+    hi: 'हरे क्रिस्टल निर्जल होकर सफेद FeSO₄(s) बन गए और ऊपरी ठंडी दीवार पर पानी की बूंदें जमीं। Fe₂O₃ में वियोजित करने के लिए "🔥 Heat Strongly (Decompose)" पर क्लिक करें।',
+    mr: 'हिरवे स्फटिक पांढऱ्या निर्जल FeSO₄(s) मध्ये बदलले व नळीच्या वरच्या थंड भागावर पाण्याचे थेंब जमले. Fe₂O₃ मध्ये अपघटन करण्यासाठी "🔥 Heat Strongly (Decompose)" वर क्लिक करा.',
+  },
+  'Burner is lit! Click "🌡️ Heat Gently (Dehydrate)" below the boiling tube to drive off water of crystallization first.': {
+    hi: 'बर्नर जल रहा है! पहले क्रिस्टलन जल निकालने के लिए क्वथन नली के नीचे "🌡️ Heat Gently (Dehydrate)" पर क्लिक करें।',
+    mr: 'बर्नर पेटला आहे! प्रथम स्फटिकजल बाहेर काढण्यासाठी उकळण नळीखालील "🌡️ Heat Gently (Dehydrate)" वर क्लिक करा.',
+  },
+  'Green FeSO₄·7H₂O crystals are inside the clamped tube. Click the Bunsen Burner (or "🔥 Ignite Burner") to start heating.': {
+    hi: 'क्लैंप की गई नली में हरे FeSO₄·7H₂O क्रिस्टल हैं। गर्म करना शुरू करने के लिए बंसन बर्नर (या "🔥 Ignite Burner") पर क्लिक करें।',
+    mr: 'क्लॅम्प केलेल्या नळीत हिरवे FeSO₄·7H₂O स्फटिक आहेत. गरम करण्यास सुरुवात करण्यासाठी बुन्सेन बर्नरवर (किंवा "🔥 Ignite Burner" वर) क्लिक करा.',
+  },
+  'Boiling tube securely clamped over the burner. Now drag Ferrous Sulphate (FeSO₄·7H₂O Crystals) into the boiling tube.': {
+    hi: 'क्वथन नली बर्नर के ऊपर सुरक्षित क्लैंप हो गई है। अब फेरस सल्फेट (FeSO₄·7H₂O क्रिस्टल) को नली में खींचें।',
+    mr: 'उकळण नळी बर्नरवर सुरक्षित क्लॅम्प केली आहे. आता फेरस सल्फेट (FeSO₄·7H₂O स्फटिक) उकळण नळीत टाका.',
+  },
+  '✓ Displacement complete: Fe(s) + CuSO₄(aq) → FeSO₄(aq) + Cu(s)↓. Copper deposited on the nail and the solution turned pale green. Click Continue for Reaction 4.': {
+    hi: '✓ विस्थापन पूर्ण: Fe(s) + CuSO₄(aq) → FeSO₄(aq) + Cu(s)↓। कील पर तांबा जम गया और विलयन हल्का हरा हो गया। अभिक्रिया 4 के लिए आगे बढ़ें।',
+    mr: '✓ विस्थापन पूर्ण: Fe(s) + CuSO₄(aq) → FeSO₄(aq) + Cu(s)↓. खिळ्यावर तांबे साचले आणि द्रावण फिकट हिरवे झाले. अभिक्रिया ४ साठी पुढे जा.',
+  },
+  'Blue CuSO₄ solution is ready in the test tube. Now drag the Clean Iron Nail into the displacement tube.': {
+    hi: 'परखनली में नीला CuSO₄ विलयन तैयार है। अब साफ लोहे की कील को विस्थापन परखनली में खींचें।',
+    mr: 'चाचणी नळीत निळे CuSO₄ द्रावण तयार आहे. आता स्वच्छ लोखंडी खिळा विस्थापन नळीत सोडा.',
+  },
+  '✓ Double displacement complete: Na₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s)↓ + 2NaCl(aq). White BaSO₄ settled at the bottom. Proceed to Classification.': {
+    hi: '✓ द्वि-विस्थापन पूर्ण: Na₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s)↓ + 2NaCl(aq)। सफेद BaSO₄ तली में बैठ गया। अब वर्गीकरण पर जाएं।',
+    mr: '✓ दुहेरी विस्थापन पूर्ण: Na₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s)↓ + 2NaCl(aq). पांढरा BaSO₄ तळाशी साचला. वर्गीकरणाकडे पुढे जा.',
+  },
+  'Clear Na₂SO₄ solution is in the precipitation tube. Now pour Barium Chloride (BaCl₂) solution into it.': {
+    hi: 'अवक्षेपण परखनली में स्वच्छ Na₂SO₄ विलयन है। अब इसमें बेरियम क्लोराइड (BaCl₂) विलयन डालें।',
+    mr: 'अवक्षेपण नळीत स्वच्छ Na₂SO₄ द्रावण आहे. आता त्यात बेरियम क्लोराइड (BaCl₂) द्रावण ओता.',
+  },
+
+  // Status Toasts (GenericLab.tsx)
+  'Quicklime (CaO) lumps placed in the beaker. Pour Distilled Water onto CaO to observe the combination reaction.': {
+    hi: 'बीकर में बिना बुझे चूने (CaO) के टुकड़े डाले गए। संयोजन अभिक्रिया देखने के लिए आसुत जल डालें।',
+    mr: 'बीकरमध्ये कळीचा चुना (CaO) टाकला. संयोग अभिक्रिया पाहण्यासाठी शुद्ध पाणी ओता.',
+  },
+  'Reaction 1 (Combination, Exothermic): Vigorous hissing and heat released! Slaked lime Ca(OH)₂ formed.': {
+    hi: 'अभिक्रिया 1 (संयोजन, ऊष्माक्षेपी): तीव्र सनसनाहट और ऊष्मा मुक्त हुई! बुझा चूना Ca(OH)₂ बना।',
+    mr: 'अभिक्रिया १ (संयोग, उष्मादायी): तीव्र फसफसणे व उष्णता बाहेर पडली! निवळलेला चुना Ca(OH)₂ तयार झाला.',
+  },
+  'Hard glass boiling tube clamped securely above the Bunsen burner. Now add FeSO₄·7H₂O crystals.': {
+    hi: 'कठोर कांच की क्वथन नली बंसन बर्नर के ऊपर सुरक्षित क्लैंप हो गई। अब FeSO₄·7H₂O क्रिस्टल डालें।',
+    mr: 'कठीण काचेची उकळण नळी बुन्सेन बर्नरवर घट्ट बसवली. आता FeSO₄·7H₂O स्फटिक घाला.',
+  },
+  'Pale-green FeSO₄·7H₂O crystals added. Ignite the Bunsen burner to begin heating.': {
+    hi: 'हल्के हरे FeSO₄·7H₂O क्रिस्टल डाल दिए गए। गर्म करने के लिए बंसन बर्नर जलाएं।',
+    mr: 'फिकट हिरवे FeSO₄·7H₂O स्फटिक टाकले. गरम करण्यासाठी बुन्सेन बर्नर पेटवा.',
+  },
+  'Gentle heating complete: Green crystals turned white (anhydrous FeSO₄) with water droplets condensed on the cooler upper walls.': {
+    hi: 'हल्का तापन पूर्ण: हरे क्रिस्टल सफेद (निर्जल FeSO₄) हो गए और ऊपरी ठंडी दीवार पर पानी की बूंदें जमीं।',
+    mr: 'मंद उष्णता पूर्ण: हिरवे स्फटिक पांढरे (निर्जल FeSO₄) झाले व वरच्या थंड बाजूवर पाण्याचे थेंब जमले.',
+  },
+  'Thermal decomposition complete: Reddish-brown Fe₂O₃ residue formed with visual SO₂/SO₃ gas wisps. Turn off the Bunsen burner.': {
+    hi: 'ऊष्मीय वियोजन पूर्ण: लाल-भूरा Fe₂O₃ अवशेष बना और SO₂/SO₃ गैसें निकलती दिखीं। अब बंसन बर्नर बंद करें।',
+    mr: 'औष्णिक अपघटन पूर्ण: लालसर-तपकिरी Fe₂O₃ अवशेष तयार झाला आणि SO₂/SO₃ वायू दिसले. आता बुन्सेन बर्नर बंद करा.',
+  },
+  'Blue CuSO₄(aq) solution added. Immerse the Clean Iron Nail into the test tube.': {
+    hi: 'नीला CuSO₄(aq) विलयन डाला गया। परखनली में साफ लोहे की कील डुबोएं।',
+    mr: 'निळे CuSO₄(aq) द्रावण टाकले. चाचणी नळीत स्वच्छ लोखंडी खिळा बुडवा.',
+  },
+  'Reaction 3 (Displacement): Blue CuSO₄ shifted to pale green FeSO₄ and reddish-brown Cu deposited on the iron nail.': {
+    hi: 'अभिक्रिया 3 (विस्थापन): नीला CuSO₄ हल्के हरे FeSO₄ में बदला और लोहे की कील पर लाल-भूरा तांबा जम गया।',
+    mr: 'अभिक्रिया ३ (विस्थापन): निळे CuSO₄ फिकट हिरव्या FeSO₄ मध्ये बदलले आणि खिळ्यावर लालसर-तपकिरी तांबे जमा झाले.',
+  },
+  'Clear Na₂SO₄(aq) solution added. Pour BaCl₂(aq) solution into the precipitation tube.': {
+    hi: 'स्वच्छ Na₂SO₄(aq) विलयन डाला गया। अब अवक्षेपण परखनली में BaCl₂(aq) विलयन डालें।',
+    mr: 'स्वच्छ Na₂SO₄(aq) द्रावण टाकले. आता अवक्षेपण नळीत BaCl₂(aq) द्रावण ओता.',
+  },
+  'Reaction 4 (Double Displacement): Dense white BaSO₄(s)↓ precipitate settled beneath clearer NaCl(aq) supernatant.': {
+    hi: 'अभिक्रिया 4 (द्वि-विस्थापन): घना सफेद BaSO₄(s)↓ अवक्षेप नीचे बैठ गया और ऊपर स्वच्छ NaCl(aq) विलयन बचा।',
+    mr: 'अभिक्रिया ४ (दुहेरी विस्थापन): दाट पांढरा BaSO₄(s)↓ अवक्षेप तळाशी साचला व वर स्वच्छ NaCl(aq) द्रावण राहिले.',
+  },
+
+  // Dynamic apparatus statuses
+  'Quicklime (CaO) Lumps': { hi: 'बिना बुझा चूना (CaO) के टुकड़े', mr: 'कळीचा चुना (CaO) खडे' },
+  'Ca(OH)₂ Slaked Lime + Heat': { hi: 'Ca(OH)₂ बुझा चूना + ऊष्मा', mr: 'Ca(OH)₂ निवळलेला चुना + उष्णता' },
+  'FeSO₄·7H₂O(s) Green Crystals': { hi: 'FeSO₄·7H₂O(s) हरे क्रिस्टल', mr: 'FeSO₄·7H₂O(s) हिरवे स्फटिक' },
+  'White Anhydrous FeSO₄(s) + H₂O Condensation': { hi: 'सफेद निर्जल FeSO₄(s) + जल-बूंदें', mr: 'पांढरे निर्जल FeSO₄(s) + पाण्याचे थेंब' },
+  'Fe₂O₃(s) Red-Brown Residue + SO₂/SO₃ Wisps': { hi: 'Fe₂O₃(s) लाल-भूरा अवशेष + SO₂/SO₃ गैस', mr: 'Fe₂O₃(s) लालसर-तपकिरी अवशेष + SO₂/SO₃ वायू' },
+  'FeSO₄ (Pale Green) + Reddish-Brown Cu on Nail': { hi: 'FeSO₄ (हल्का हरा) + कील पर तांबे की परत', mr: 'FeSO₄ (फिकट हिरवे) + खिळ्यावर तांब्याचा थर' },
+  'Na₂SO₄(aq) Solution (Clear)': { hi: 'Na₂SO₄(aq) विलयन (स्वच्छ)', mr: 'Na₂SO₄(aq) द्रावण (स्वच्छ)' },
+  'BaSO₄(s)↓ White Ppt + Clearer NaCl(aq) Supernatant': { hi: 'BaSO₄(s)↓ सफेद अवक्षेप + स्वच्छ NaCl(aq)', mr: 'BaSO₄(s)↓ पांढरा अवक्षेप + स्वच्छ NaCl(aq)' },
+
+  // Guard, Block & Validation messages
+  'Reaction beaker is already placed on the bench.': {
+    hi: 'अभिक्रिया बीकर पहले से ही बेंच पर रखा हुआ है।',
+    mr: 'अभिक्रिया बीकर आधीपासूनच बेंचवर ठेवलेले आहे.',
+  },
+  'Bunsen burner is already placed at the heating station.': {
+    hi: 'बंसन बर्नर पहले से ही तापन स्थान पर रखा हुआ है।',
+    mr: 'बुन्सेन बर्नर आधीपासूनच उष्णता जागेवर ठेवलेला आहे.',
+  },
+  'Displacement test tube is already placed in the rack.': {
+    hi: 'विस्थापन परखनली पहले से ही रैक में रखी है।',
+    mr: 'विस्थापन चाचणी नळी आधीपासूनच रॅकमध्ये ठेवली आहे.',
+  },
+  'Precipitation test tube is already placed in the rack.': {
+    hi: 'अवक्षेपण परखनली पहले से ही रैक में रखी है।',
+    mr: 'अवक्षेपण चाचणी नळी आधीपासूनच रॅकमध्ये ठेवली आहे.',
+  },
+  'Place the Reaction Beaker on the left bench station and advance to Reaction 1 first.': {
+    hi: 'पहले बाएं बेंच स्थान पर अभिक्रिया बीकर रखें और अभिक्रिया 1 पर आगे बढ़ें।',
+    mr: 'प्रथम डाव्या बेंचवर अभिक्रिया बीकर ठेवा आणि अभिक्रिया १ कडे पुढे जा.',
+  },
+  'Quicklime (CaO) lumps have already been added to the beaker.': {
+    hi: 'बीकर में बिना बुझे चूने (CaO) के टुकड़े पहले ही डाले जा चुके हैं।',
+    mr: 'बीकरमध्ये कळीचा चुना (CaO) आधीच टाकला आहे.',
+  },
+  'Add quicklime lumps (CaO) into the beaker first before pouring water.': {
+    hi: 'पानी डालने से पहले बीकर में बिना बुझे चूने (CaO) के टुकड़े डालें।',
+    mr: 'पाणी ओतण्यापूर्वी बीकरमध्ये कळीचा चुना (CaO) टाका.',
+  },
+  'Slaked lime Ca(OH)₂ has already formed in the beaker.': {
+    hi: 'बीकर में बुझा चूना Ca(OH)₂ पहले ही बन चुका है।',
+    mr: 'बीकरमध्ये निवळलेला चुना Ca(OH)₂ आधीच तयार झाला आहे.',
+  },
+  'Complete Reaction 1 and place the Bunsen burner before clamping the boiling tube.': {
+    hi: 'क्वथन नली क्लैंप करने से पहले अभिक्रिया 1 पूरी करें और बंसन बर्नर रखें।',
+    mr: 'उकळण नळी क्लॅम्प करण्यापूर्वी अभिक्रिया १ पूर्ण करा आणि बुन्सेन बर्नर ठेवा.',
+  },
+  'The hard glass boiling tube is already clamped over the burner.': {
+    hi: 'कठोर कांच की क्वथन नली पहले से बर्नर के ऊपर क्लैंप है।',
+    mr: 'कठीण काचेची उकळण नळी आधीपासून बर्नरवर क्लॅम्प केलेली आहे.',
+  },
+  'Clamp the Hard Glass Boiling Tube above the burner first before adding FeSO₄·7H₂O crystals.': {
+    hi: 'FeSO₄·7H₂O क्रिस्टल डालने से पहले बर्नर के ऊपर कठोर कांच की क्वथन नली क्लैंप करें।',
+    mr: 'FeSO₄·7H₂O स्फटिक घालण्यापूर्वी बर्नरवर कठीण काचेची उकळण नळी क्लॅम्प करा.',
+  },
+  'FeSO₄·7H₂O crystals have already been placed inside the boiling tube.': {
+    hi: 'FeSO₄·7H₂O क्रिस्टल पहले से ही क्वथन नली में डाले जा चुके हैं।',
+    mr: 'FeSO₄·7H₂O स्फटिक आधीच उकळण नळीत टाकले आहेत.',
+  },
+  'Wait until thermal decomposition completes before turning off the burner.': {
+    hi: 'बर्नर बंद करने से पहले ऊष्मीय वियोजन पूरा होने की प्रतीक्षा करें।',
+    mr: 'बर्नर बंद करण्यापूर्वी औष्णिक अपघटन पूर्ण होईपर्यंत थांबा.',
+  },
+  'Add FeSO₄·7H₂O crystals and ignite the Bunsen burner first.': {
+    hi: 'पहले FeSO₄·7H₂O क्रिस्टल डालें और बंसन बर्नर जलाएं।',
+    mr: 'प्रथम FeSO₄·7H₂O स्फटिक टाका आणि बुन्सेन बर्नर पेटवा.',
+  },
+  'Crystals are already dehydrated to white anhydrous FeSO₄.': {
+    hi: 'क्रिस्टल पहले ही सफेद निर्जल FeSO₄ में निर्जलित हो चुके हैं।',
+    mr: 'स्फटिक आधीच पांढऱ्या निर्जल FeSO₄ मध्ये बदलले आहेत.',
+  },
+  'Dehydrate the crystals gently with the burner lit before strong thermal decomposition.': {
+    hi: 'तीव्र ऊष्मीय वियोजन से पहले बर्नर जलाकर क्रिस्टलों को धीरे-धीरे निर्जलित करें।',
+    mr: 'तीव्र औष्णिक अपघटनापूर्वी पेटत्या बर्नरवर स्फटिक हळूहळू निर्जल करा.',
+  },
+  'Thermal decomposition of FeSO₄ is already complete.': {
+    hi: 'FeSO₄ का ऊष्मीय वियोजन पहले ही पूरा हो चुका है।',
+    mr: 'FeSO₄ चे औष्णिक अपघटन आधीच पूर्ण झाले आहे.',
+  },
+  'Advance to Reaction 3 and ensure the displacement test tube is in Rack Slot 1.': {
+    hi: 'अभिक्रिया 3 पर आगे बढ़ें और सुनिश्चित करें कि विस्थापन परखनली रैक स्लॉट 1 में हो।',
+    mr: 'अभिक्रिया ३ कडे पुढे जा आणि विस्थापन नळी रॅक स्लॉट १ मध्ये असल्याची खात्री करा.',
+  },
+  'CuSO₄ solution has already been added to the displacement tube.': {
+    hi: 'विस्थापन परखनली में CuSO₄ विलयन पहले ही डाला जा चुका है।',
+    mr: 'विस्थापन नळीत CuSO₄ द्रावण आधीच टाकले आहे.',
+  },
+  'Add CuSO₄ solution into the displacement test tube first.': {
+    hi: 'पहले विस्थापन परखनली में CuSO₄ विलयन डालें।',
+    mr: 'प्रथम विस्थापन चाचणी नळीत CuSO₄ द्रावण टाका.',
+  },
+  'The clean iron nail is already immersed in the CuSO₄ solution.': {
+    hi: 'साफ लोहे की कील पहले से ही CuSO₄ विलयन में डूबी हुई है।',
+    mr: 'स्वच्छ लोखंडी खिळा आधीपासून CuSO₄ द्रावणात बुडवला आहे.',
+  },
+  'Advance to Reaction 4 and ensure the precipitation test tube is in Rack Slot 4.': {
+    hi: 'अभिक्रिया 4 पर आगे बढ़ें और सुनिश्चित करें कि अवक्षेपण परखनली रैक स्लॉट 4 में हो।',
+    mr: 'अभिक्रिया ४ कडे पुढे जा आणि अवक्षेपण नळी रॅक स्लॉट ४ मध्ये असल्याची खात्री करा.',
+  },
+  'Na₂SO₄ solution has already been added to the precipitation tube.': {
+    hi: 'अवक्षेपण परखनली में Na₂SO₄ विलयन पहले ही डाला जा चुका है।',
+    mr: 'अवक्षेपण नळीत Na₂SO₄ द्रावण आधीच टाकले आहे.',
+  },
+  'Add Na₂SO₄ solution into the precipitation tube first.': {
+    hi: 'पहले अवक्षेपण परखनली में Na₂SO₄ विलयन डालें।',
+    mr: 'प्रथम अवक्षेपण नळीत Na₂SO₄ द्रावण टाका.',
+  },
+  'BaCl₂ has already been added and BaSO₄ white precipitate has settled.': {
+    hi: 'BaCl₂ पहले ही डाला जा चुका है और सफेद BaSO₄ अवक्षेप नीचे बैठ गया है।',
+    mr: 'BaCl₂ आधीच टाकले आहे आणि पांढरा BaSO₄ अवक्षेप तळाशी साचला आहे.',
+  },
+  'Place quicklime (CaO) lumps into the beaker first before adding water.': {
+    hi: 'पानी डालने से पहले बीकर में बिना बुझे चूने (CaO) के टुकड़े रखें।',
+    mr: 'पाणी टाकण्यापूर्वी बीकरमध्ये कळीचा चुना (CaO) खडे टाका.',
+  },
+  'Clamp the Hard Glass Boiling Tube above the burner before adding FeSO₄·7H₂O crystals.': {
+    hi: 'FeSO₄·7H₂O क्रिस्टल डालने से पहले बर्नर के ऊपर कठोर कांच की क्वथन नली क्लैंप करें।',
+    mr: 'FeSO₄·7H₂O स्फटिक घालण्यापूर्वी बर्नरवर कठीण काचेची उकळण नळी क्लॅम्प करा.',
+  },
+  'Pour CuSO₄(aq) solution into the displacement test tube before immersing the iron nail.': {
+    hi: 'लोहे की कील डुबोने से पहले विस्थापन परखनली में CuSO₄(aq) विलयन डालें।',
+    mr: 'लोखंडी खिळा बुडवण्यापूर्वी विस्थापन नळीत CuSO₄(aq) द्रावण ओता.',
+  },
+  'Pour Na₂SO₄(aq) solution into the precipitation test tube first before adding BaCl₂(aq).': {
+    hi: 'BaCl₂(aq) मिलाने से पहले अवक्षेपण परखनली में Na₂SO₄(aq) विलयन डालें।',
+    mr: 'BaCl₂(aq) टाकण्यापूर्वी अवक्षेपण नळीत Na₂SO₄(aq) द्रावण ओता.',
+  },
+
+  // Calculation, Observation Matrix & Feedback
+  'Reaction Classification & Observation Matrix': {
+    hi: 'अभिक्रिया वर्गीकरण एवं अवलोकन सारणी',
+    mr: 'अभिक्रिया वर्गीकरण आणि निरीक्षण तक्ता',
+  },
+  'OBSERVATIONS RECORDED': {
+    hi: 'दर्ज किए गए अवलोकन',
+    mr: 'नोंदवलेली निरीक्षणे',
+  },
+  'CLASSIFY EACH REACTION': {
+    hi: 'प्रत्येक अभिक्रिया को वर्गीकृत करें',
+    mr: 'प्रत्येक अभिक्रियेचे वर्गीकरण करा',
+  },
+  'Review your four bench observations below and select the correct chemical reaction type for each reaction.': {
+    hi: 'नीचे अपने चारों प्रयोग अवलोकनों की समीक्षा करें और प्रत्येक अभिक्रिया का सही प्रकार चुनें।',
+    mr: 'खालील चार प्रयोगांची निरीक्षणे पहा आणि प्रत्येक अभिक्रियेचा योग्य प्रकार निवडा.',
+  },
+  'Reaction 1: CaO(s) + H₂O(l)': { hi: 'अभिक्रिया 1: CaO(s) + H₂O(l)', mr: 'अभिक्रिया १: CaO(s) + H₂O(l)' },
+  'Vigorous hissing, heat released (~52 °C), milky slaked lime Ca(OH)₂ formed': {
+    hi: 'तीव्र सनसनाहट, ऊष्मा उत्सर्जन (~52 °C), दूधिया बुझा चूना Ca(OH)₂ बना',
+    mr: 'तीव्र फसफसणे, उष्णता बाहेर पडली (~52 °C), दुधाळ निवळलेला चुना Ca(OH)₂ तयार झाला',
+  },
+  'Reaction 2: Heating FeSO₄·7H₂O(s)': { hi: 'अभिक्रिया 2: FeSO₄·7H₂O(s) को गर्म करना', mr: 'अभिक्रिया २: FeSO₄·7H₂O(s) गरम करणे' },
+  'Green → white anhydrous + H₂O droplets → reddish-brown Fe₂O₃ + SO₂/SO₃ wisps': {
+    hi: 'हरा → सफेद निर्जल + H₂O बूंदें → लाल-भूरा Fe₂O₃ + SO₂/SO₃ गैसें',
+    mr: 'हिरवे → पांढरे निर्जल + H₂O थेंब → लालसर-तपकिरी Fe₂O₃ + SO₂/SO₃ वायू',
+  },
+  'Reaction 3: Fe(s) + CuSO₄(aq)': { hi: 'अभिक्रिया 3: Fe(s) + CuSO₄(aq)', mr: 'अभिक्रिया ३: Fe(s) + CuSO₄(aq)' },
+  'Blue CuSO₄ turned pale green (FeSO₄); reddish-brown Cu coated iron nail': {
+    hi: 'नीला CuSO₄ हल्का हरा (FeSO₄) हुआ; कील पर लाल-भूरा तांबा जमा',
+    mr: 'निळे CuSO₄ फिकट हिरवे (FeSO₄) झाले; खिळ्यावर लालसर-तपकिरी तांबे साचले',
+  },
+  'Reaction 4: Na₂SO₄(aq) + BaCl₂(aq)': { hi: 'अभिक्रिया 4: Na₂SO₄(aq) + BaCl₂(aq)', mr: 'अभिक्रिया ४: Na₂SO₄(aq) + BaCl₂(aq)' },
+  'White BaSO₄(s)↓ precipitate settled beneath clearer NaCl(aq) supernatant': {
+    hi: 'सफेद BaSO₄(s)↓ अवक्षेप नीचे बैठा और ऊपर स्वच्छ NaCl(aq) विलयन रहा',
+    mr: 'पांढरा BaSO₄(s)↓ अवक्षेप तळाशी साचला व वर स्वच्छ NaCl(aq) राहिले',
+  },
+
+  // Matrix Headers & Cells
+  'Reaction #': { hi: 'अभिक्रिया सं.', mr: 'अभिक्रिया क्र.' },
+  'Chemicals Used': { hi: 'प्रयुक्त रसायन', mr: 'वापरलेली रसायने' },
+  'Initial Appearance': { hi: 'प्रारंभिक रूप', mr: 'सुरुवातीचे स्वरूप' },
+  'Experimental Observation': { hi: 'प्रायोगिक अवलोकन', mr: 'प्रायोगिक निरीक्षण' },
+  'Final Appearance': { hi: 'अंतिम रूप', mr: 'अंतिम स्वरूप' },
+  'Chemical Equation': { hi: 'रासायनिक समीकरण', mr: 'रासायनिक समीकरण' },
+  'Inference': { hi: 'निष्कर्ष / तर्क', mr: 'निष्कर्ष' },
+  'Reaction Classification': { hi: 'अभिक्रिया वर्ग', mr: 'अभिक्रिया प्रकार' },
+  'Identify below first': { hi: 'नीचे पहले पहचानें', mr: 'आधी खाली ओळखा' },
+  'Marks': { hi: 'अंक', mr: 'गुण' },
+  'No answer': { hi: 'कोई उत्तर नहीं', mr: 'उत्तर दिलेले नाही' },
+  'Expected': { hi: 'अपेक्षित', mr: 'अपेक्षित' },
+  'Unanswered!': { hi: 'अनुत्तरित!', mr: 'अनुत्तरित!' },
+  'Reaction 1': { hi: 'अभिक्रिया 1', mr: 'अभिक्रिया १' },
+  'Reaction 2': { hi: 'अभिक्रिया 2', mr: 'अभिक्रिया २' },
+  'Reaction 3': { hi: 'अभिक्रिया 3', mr: 'अभिक्रिया ३' },
+  'Reaction 4': { hi: 'अभिक्रिया 4', mr: 'अभिक्रिया ४' },
+  'Quicklime CaO(s) + Distilled H₂O(l)': {
+    hi: 'बिना बुझा चूना CaO(s) + आसुत जल H₂O(l)',
+    mr: 'कळीचा चुना CaO(s) + शुद्ध पाणी H₂O(l)',
+  },
+  'White solid quicklime lumps in a dry beaker': {
+    hi: 'सूखे बीकर में सफेद ठोस बिना बुझा चूना',
+    mr: 'कोरड्या बीकरमध्ये पांढरा स्थायू कळीचा चुना',
+  },
+  'Vigorous hissing, steam evolution, and exothermic temperature rise (~52 °C)': {
+    hi: 'तीव्र सनसनाहट, भाप निकलना और ऊष्माक्षेपी तापमान वृद्धि (~52 °C)',
+    mr: 'तीव्र फसफसणे, वाफ निघणे आणि उष्मादायी तापमान वाढ (~52 °C)',
+  },
+  'Milky white suspension of slaked lime Ca(OH)₂': {
+    hi: 'बुझे चूने Ca(OH)₂ का दूधिया सफेद निलंबन',
+    mr: 'निवळलेल्या चुन्याचे Ca(OH)₂ दुधाळ द्रावण',
+  },
+  'Two reactants combine directly into one compound while releasing heat energy': {
+    hi: 'दो अभिकारक सीधे जुड़कर ऊष्मा के साथ एकल उत्पाद बनाते हैं',
+    mr: 'दोन अभिकारक एकत्र येऊन उष्णतेसह एकच संयुग तयार करतात',
+  },
+  'Ferrous sulphate crystals FeSO₄·7H₂O(s) + Heat': {
+    hi: 'फेरस सल्फेट क्रिस्टल FeSO₄·7H₂O(s) + ऊष्मा',
+    mr: 'फेरस सल्फेट स्फटिक FeSO₄·7H₂O(s) + उष्णता',
+  },
+  'Pale-green crystalline solid in a dry clamped boiling tube': {
+    hi: 'सूखी क्लैंप की गई क्वथन नली में हल्का हरा क्रिस्टलीय ठोस',
+    mr: 'कोरड्या क्लॅम्प केलेल्या उकळण नळीतील फिकट हिरवा स्फटिक स्थायू',
+  },
+  'Green crystals dehydrate to white anhydrous FeSO₄ with upper-wall water droplets, then release pungent SO₂ & SO₃ gas wisps': {
+    hi: 'हरे क्रिस्टल सफेद निर्जल FeSO₄ बनकर ऊपरी दीवार पर जल-बूंदें बनाते हैं, फिर तीखी SO₂ व SO₃ गैसें निकलती हैं',
+    mr: 'हिरवे स्फटिक पांढरे निर्जल FeSO₄ होऊन नळीच्या वर पाण्याचे थेंब जमतात, व उग्र SO₂ व SO₃ वायू बाहेर पडतात',
+  },
+  'Reddish-brown ferric oxide (Fe₂O₃) solid residue': {
+    hi: 'लाल-भूरा फेरिक ऑक्साइड (Fe₂O₃) ठोस अवशेष',
+    mr: 'लालसर-तपकिरी फेरिक ऑक्साईड (Fe₂O₃) स्थायू अवशेष',
+  },
+  'A single reactant breaks down under strong heating into a simpler solid oxide and gases': {
+    hi: 'एकल अभिकारक तीव्र ताप पर टूटकर सरल ठोस ऑक्साइड और गैसों में बदल जाता है',
+    mr: 'एकच अभिकारक तीव्र उष्णतेमुळे सोप्या स्थायू ऑक्साईड आणि वायूंमध्ये विभागला जातो',
+  },
+  'Clean iron nail Fe(s) + Copper sulphate CuSO₄(aq)': {
+    hi: 'साफ लोहे की कील Fe(s) + कॉपर सल्फेट CuSO₄(aq)',
+    mr: 'स्वच्छ लोखंडी खिळा Fe(s) + कॉपर सल्फेट CuSO₄(aq)',
+  },
+  'Bright blue CuSO₄ solution with a clean grey iron nail': {
+    hi: 'चमकदार नीला CuSO₄ विलयन और साफ धूसर लोहे की कील',
+    mr: 'गडद निळे CuSO₄ द्रावण आणि स्वच्छ राखाडी लोखंडी खिळा',
+  },
+  'Reddish-brown copper gradually coats the nail while the blue solution turns pale green': {
+    hi: 'कील पर धीरे-धीरे लाल-भूरा तांबा जमता है और नीला विलयन हल्का हरा हो जाता है',
+    mr: 'खिळ्यावर हळूहळू लालसर-तपकिरी तांबे साचते आणि निळे द्रावण फिकट हिरवे होते',
+  },
+  'Pale-green FeSO₄(aq) solution and copper-coated nail': {
+    hi: 'हल्का हरा FeSO₄(aq) विलयन और तांबे की परत वाली कील',
+    mr: 'फिकट हिरवे FeSO₄(aq) द्रावण आणि तांब्याचा थर चढलेला खिळा',
+  },
+  'More reactive iron displaces less reactive copper from copper sulphate solution': {
+    hi: 'अधिक अभिक्रियाशील लोहा, कॉपर सल्फेट विलयन से कम अभिक्रियाशील तांबे को विस्थापित करता है',
+    mr: 'अधिक अभिक्रियाशील लोखंड, कॉपर सल्फेट द्रावणातून कमी अभिक्रियाशील तांब्याला विस्थापित करते',
+  },
+  'Sodium sulphate Na₂SO₄(aq) + Barium chloride BaCl₂(aq)': {
+    hi: 'सोडियम सल्फेट Na₂SO₄(aq) + बेरियम क्लोराइड BaCl₂(aq)',
+    mr: 'सोडियम सल्फेट Na₂SO₄(aq) + बेरियम क्लोराइड BaCl₂(aq)',
+  },
+  'Two clear, colourless aqueous solutions': {
+    hi: 'दो स्वच्छ, रंगहीन जलीय विलयन',
+    mr: 'दोन स्वच्छ, रंगहीन जलीय द्रावणे',
+  },
+  'Dense white insoluble particles form immediately and settle to the bottom': {
+    hi: 'तुरंत घने सफेद अविलेय कण बनते हैं और तली में बैठ जाते हैं',
+    mr: 'लगेच दाट पांढरे अविद्राव्य कण तयार होऊन तळाशी साचतात',
+  },
+  'Settled white BaSO₄(s)↓ precipitate beneath clearer NaCl(aq) supernatant': {
+    hi: 'ऊपर स्वच्छ NaCl(aq) के नीचे बैठा सफेद BaSO₄(s)↓ अवक्षेप',
+    mr: 'वरच्या स्वच्छ NaCl(aq) खाली साचलेला पांढरा BaSO₄(s)↓ अवक्षेप',
+  },
+  'Exchange of Ba²⁺ and SO₄²⁻ ions forms an insoluble white barium sulphate precipitate': {
+    hi: 'Ba²⁺ और SO₄²⁻ आयनों के विनिमय से अविलेय सफेद बेरियम सल्फेट अवक्षेप बनता है',
+    mr: 'Ba²⁺ व SO₄²⁻ आयनांच्या अदलाबदलीतून अविद्राव्य पांढरा बेरियम सल्फेट अवक्षेप तयार होतो',
+  },
+
+  // Classification options, question labels, explanations
+  'Combination & Exothermic Reaction': { hi: 'संयोजन एवं ऊष्माक्षेपी अभिक्रिया', mr: 'संयोग आणि उष्मादायी अभिक्रिया' },
+  'Thermal Decomposition Reaction': { hi: 'ऊष्मीय वियोजन (अपघटन) अभिक्रिया', mr: 'औष्णिक अपघटन अभिक्रिया' },
+  'Displacement Reaction': { hi: 'विस्थापन अभिक्रिया', mr: 'विस्थापन अभिक्रिया' },
+  'Double Displacement & Precipitation Reaction': { hi: 'द्वि-विस्थापन एवं अवक्षेपण अभिक्रिया', mr: 'दुहेरी विस्थापन व अवक्षेपण अभिक्रिया' },
+  'Reaction (a) CaO(s) + H₂O(l) → Ca(OH)₂(aq) + Heat': {
+    hi: 'अभिक्रिया (a) CaO(s) + H₂O(l) → Ca(OH)₂(aq) + ऊष्मा',
+    mr: 'अभिक्रिया (a) CaO(s) + H₂O(l) → Ca(OH)₂(aq) + उष्णता',
+  },
+  'Reaction (b) 2FeSO₄·7H₂O(s) → Fe₂O₃(s) + SO₂(g)↑ + SO₃(g)↑ + 14H₂O(g)↑': {
+    hi: 'अभिक्रिया (b) 2FeSO₄·7H₂O(s) → Fe₂O₃(s) + SO₂(g)↑ + SO₃(g)↑ + 14H₂O(g)↑',
+    mr: 'अभिक्रिया (b) 2FeSO₄·7H₂O(s) → Fe₂O₃(s) + SO₂(g)↑ + SO₃(g)↑ + 14H₂O(g)↑',
+  },
+  'Reaction (c) Fe(s) + CuSO₄(aq) → FeSO₄(aq) + Cu(s)↓': {
+    hi: 'अभिक्रिया (c) Fe(s) + CuSO₄(aq) → FeSO₄(aq) + Cu(s)↓',
+    mr: 'अभिक्रिया (c) Fe(s) + CuSO₄(aq) → FeSO₄(aq) + Cu(s)↓',
+  },
+  'Reaction (d) Na₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s)↓ + 2NaCl(aq)': {
+    hi: 'अभिक्रिया (d) Na₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s)↓ + 2NaCl(aq)',
+    mr: 'अभिक्रिया (d) Na₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s)↓ + 2NaCl(aq)',
+  },
+  'Calcium oxide and water combine directly to form a single product, slaked lime Ca(OH)₂, while liberating heat (~52 °C), making this a combination and exothermic reaction.': {
+    hi: 'कैल्शियम ऑक्साइड और जल सीधे जुड़कर एकल उत्पाद बुझा चूना Ca(OH)₂ बनाते हैं और ऊष्मा (~52 °C) मुक्त करते हैं, अतः यह संयोजन एवं ऊष्माक्षेपी अभिक्रिया है।',
+    mr: 'कॅल्शियम ऑक्साईड आणि पाणी थेट एकत्र येऊन निवळलेला चुना Ca(OH)₂ हा एकच पदार्थ तयार करतात व उष्णता (~52 °C) बाहेर पडते; म्हणून ही संयोग आणि उष्मादायी अभिक्रिया आहे.',
+  },
+  'Look closely at the reactants and energy change: two substances (CaO + H₂O) unite into one single product Ca(OH)₂ while warming the beaker (~52 °C). That makes it a Combination & Exothermic Reaction, not breakdown or ion exchange.': {
+    hi: 'ध्यान दें: दो पदार्थ (CaO + H₂O) जुड़कर एक ही उत्पाद Ca(OH)₂ बना रहे हैं और बीकर गर्म हो रहा है (~52 °C)। अतः यह संयोजन एवं ऊष्माक्षेपी अभिक्रिया है।',
+    mr: 'नीट पहा: दोन पदार्थ (CaO + H₂O) एकत्र येऊन Ca(OH)₂ हा एकच पदार्थ बनतो आणि बीकर गरम होतो (~52 °C). त्यामुळे ही संयोग आणि उष्मादायी अभिक्रिया आहे.',
+  },
+  'One reactant (FeSO₄·7H₂O) absorbs heat from the Bunsen flame to break down via white anhydrous FeSO₄ into simpler products: reddish-brown Fe₂O₃ residue, H₂O vapour, SO₂, and SO₃ gases.': {
+    hi: 'एकल अभिकारक (FeSO₄·7H₂O) बर्नर की ऊष्मा लेकर सफेद निर्जल FeSO₄ के माध्यम से लाल-भूरे Fe₂O₃ अवशेष, जल वाष्प, SO₂ और SO₃ गैसों में टूट जाता है।',
+    mr: 'एकच अभिकारक (FeSO₄·7H₂O) बर्नरच्या उष्णतेमुळे पांढऱ्या निर्जल FeSO₄ मधून लालसर-तपकिरी Fe₂O₃ अवशेष, पाण्याची वाफ, SO₂ व SO₃ वायूंमध्ये विभागतो.',
+  },
+  'Notice there is only a single starting substance (FeSO₄·7H₂O) being broken apart by heat from the Bunsen burner into Fe₂O₃, SO₂, SO₃, and H₂O — a hallmark of Thermal Decomposition.': {
+    hi: 'यहां केवल एक प्रारंभिक पदार्थ (FeSO₄·7H₂O) ऊष्मा द्वारा Fe₂O₃, SO₂, SO₃ और H₂O में टूट रहा है — यह ऊष्मीय वियोजन की मुख्य पहचान है।',
+    mr: 'येथे फक्त एकच सुरुवातीचा पदार्थ (FeSO₄·7H₂O) उष्णतेमुळे Fe₂O₃, SO₂, SO₃ आणि H₂O मध्ये मोडला जात आहे — ही औष्णिक अपघटनाची स्पष्ट ओळख आहे.',
+  },
+  'Because iron is higher than copper in the reactivity series, Fe displaces Cu²⁺ from blue CuSO₄(aq), forming pale-green FeSO₄(aq) and depositing reddish-brown copper on the nail.': {
+    hi: 'सक्रियता श्रेणी में लोहा तांबे से ऊपर होने के कारण Fe, नीले CuSO₄(aq) से Cu²⁺ को विस्थापित करता है, जिससे हल्का हरा FeSO₄ बनता है और कील पर लाल-भूरा तांबा जमता है।',
+    mr: 'अभिक्रियाशीलता श्रेणीत लोखंड तांब्यापेक्षा वर असल्याने Fe निळ्या CuSO₄(aq) मधून Cu²⁺ ला विस्थापित करते, त्यामुळे फिकट हिरवे FeSO₄ बनते आणि खिळ्यावर तांबे जमा होते.',
+  },
+  'Observe that a single element (iron nail) replaces copper inside the CuSO₄ compound, turning the solution pale green (FeSO₄) and plating reddish-brown Cu on the nail — this is single Displacement, not double ion exchange.': {
+    hi: 'देखें कि एक एकल तत्व (लोहा) CuSO₄ यौगिक से तांबे को हटा रहा है — यह एकल विस्थापन है, द्वि-आयन विनिमय नहीं।',
+    mr: 'येथे एकच मूलद्रव्य (लोखंडी खिळा) CuSO₄ मधील तांब्याची जागा घेत आहे — हे एकल विस्थापन आहे, दुहेरी आयन अदलाबदल नाही.',
+  },
+  'Aqueous Na₂SO₄ and BaCl₂ exchange Ba²⁺ and SO₄²⁻ ions upon mixing to form an insoluble white precipitate of BaSO₄(s)↓ settling under clearer NaCl(aq) supernatant.': {
+    hi: 'जलीय Na₂SO₄ और BaCl₂ मिलाने पर Ba²⁺ व SO₄²⁻ आयनों का विनिमय होता है, जिससे ऊपर स्वच्छ NaCl(aq) के नीचे अविलेय सफेद BaSO₄(s)↓ अवक्षेप बैठता है।',
+    mr: 'Na₂SO₄ व BaCl₂ मिसळल्यावर Ba²⁺ आणि SO₄²⁻ आयनांची अदलाबदल होऊन वर स्वच्छ NaCl(aq) खाली अविद्राव्य पांढरा BaSO₄(s)↓ अवक्षेप तयार होतो.',
+  },
+  'Two ionic compounds in solution (Na₂SO₄ and BaCl₂) swap ions mutually to produce an insoluble white solid (BaSO₄↓) + NaCl(aq). This mutual ion-exchange with solid formation is Double Displacement & Precipitation.': {
+    hi: 'विलयन में दो आयनिक यौगिक (Na₂SO₄ और BaCl₂) आपस में आयन बदलकर अविलेय सफेद ठोस (BaSO₄↓) + NaCl(aq) बनाते हैं — यही द्वि-विस्थापन एवं अवक्षेपण अभिक्रिया है।',
+    mr: 'द्रावणातील दोन आयनिक संयुगे (Na₂SO₄ आणि BaCl₂) परस्परांत आयनांची अदलाबदल करून अविद्राव्य पांढरा स्थायू (BaSO₄↓) + NaCl(aq) तयार करतात — हीच दुहेरी विस्थापन व अवक्षेपण अभिक्रिया आहे.',
+  },
+
+  // Conclusion
+  'Four core reaction classes were verified experimentally: CaO + H₂O is an exothermic combination reaction forming Ca(OH)₂; strong heating of FeSO₄·7H₂O causes thermal decomposition to Fe₂O₃, SO₂, SO₃, and H₂O vapour; iron displaces copper from CuSO₄(aq) to form pale-green FeSO₄(aq) and reddish-brown Cu(s); and Na₂SO₄(aq) + BaCl₂(aq) undergoes double displacement to precipitate insoluble white BaSO₄(s)↓.': {
+    hi: 'चार मुख्य अभिक्रिया वर्गों का प्रायोगिक सत्यापन हुआ: CaO + H₂O से Ca(OH)₂ बनना ऊष्माक्षेपी संयोजन है; FeSO₄·7H₂O को गर्म करने पर ऊष्मीय वियोजन से Fe₂O₃, SO₂, SO₃ व H₂O वाष्प बनती है; लोहा CuSO₄(aq) से तांबे को विस्थापित कर हल्का हरा FeSO₄(aq) और लाल-भूरा Cu(s) बनाता है; तथा Na₂SO₄(aq) + BaCl₂(aq) के द्वि-विस्थापन से अविलेय सफेद BaSO₄(s)↓ अवक्षेप प्राप्त होता है।',
+    mr: 'चार मुख्य रासायनिक अभिक्रियांचे प्रात्यक्षिक सिद्ध झाले: CaO + H₂O मधून Ca(OH)₂ तयार होणे ही उष्मादायी संयोग अभिक्रिया आहे; FeSO₄·7H₂O गरम केल्यावर औष्णिक अपघटनातून Fe₂O₃, SO₂, SO₃ व पाण्याची वाफ तयार होते; लोखंड CuSO₄(aq) मधून तांबे विस्थापित करून फिकट हिरवे FeSO₄(aq) व लालसर-तपकिरी Cu(s) बनवते; आणि Na₂SO₄(aq) + BaCl₂(aq) च्या दुहेरी विस्थापनातून पांढरा BaSO₄(s)↓ अवक्षेप मिळतो.',
+  },
+
+  // Viva Questions, Options & Explanations
+  'What fundamental type of chemical reaction is represented by CaO(s) + H₂O(l) → Ca(OH)₂(aq) + Heat?': {
+    hi: 'CaO(s) + H₂O(l) → Ca(OH)₂(aq) + ऊष्मा किस प्रकार की रासायनिक अभिक्रिया को दर्शाती है?',
+    mr: 'CaO(s) + H₂O(l) → Ca(OH)₂(aq) + उष्णता ही कोणत्या प्रकारची रासायनिक अभिक्रिया आहे?',
+  },
+  'Decomposition reaction': { hi: 'अपघटन (वियोजन) अभिक्रिया', mr: 'अपघटन अभिक्रिया' },
+  'Combination and exothermic reaction': { hi: 'संयोजन एवं ऊष्माक्षेपी अभिक्रिया', mr: 'संयोग आणि उष्मादायी अभिक्रिया' },
+  'Double displacement reaction': { hi: 'द्वि-विस्थापन अभिक्रिया', mr: 'दुहेरी विस्थापन अभिक्रिया' },
+  'Two reactants (quicklime CaO and water H₂O) combine to form a single product (slaked lime Ca(OH)₂), releasing significant thermal energy (exothermic).': {
+    hi: 'दो अभिकारक (बिना बुझा चूना CaO और जल H₂O) मिलकर एक एकल उत्पाद (बुझा चूना Ca(OH)₂) बनाते हैं और अधिक ऊष्मा मुक्त करते हैं।',
+    mr: 'दोन अभिकारक (कळीचा चुना CaO व पाणी H₂O) एकत्र येऊन निवळलेला चुना Ca(OH)₂ हा एकच पदार्थ तयार करतात आणि भरपूर उष्णता बाहेर टाकतात.',
+  },
+  'What is the characteristic color of the solid ferric oxide (Fe₂O₃) residue left after strong heating of ferrous sulphate crystals?': {
+    hi: 'फेरस सल्फेट क्रिस्टल को तीव्र गर्म करने के बाद शेष ठोस फेरिक ऑक्साइड (Fe₂O₃) का रंग कैसा होता है?',
+    mr: 'फेरस सल्फेट स्फटिक तीव्र गरम केल्यानंतर उरणाऱ्या घन फेरिक ऑक्साईड (Fe₂O₃) अवशेषाचा रंग कसा असतो?',
+  },
+  'Pure snow white': { hi: 'शुद्ध बर्फ जैसा सफेद', mr: 'शुद्ध पांढरा' },
+  'Deep Prussian blue': { hi: 'गहरा नीला', mr: 'गडद निळा' },
+  'Reddish-brown': { hi: 'लाल-भूरा', mr: 'लालसर-तपकिरी' },
+  'Jet black': { hi: 'गहरा काला', mr: 'गडद काळा' },
+  'Heating pale-green FeSO₄·7H₂O first yields white anhydrous FeSO₄ and water droplets; further strong heating decomposes it into reddish-brown Fe₂O₃ residue with SO₂ and SO₃ gases.': {
+    hi: 'हल्के हरे FeSO₄·7H₂O को गर्म करने पर पहले सफेद निर्जल FeSO₄ और जल-बूंदें बनती हैं; अधिक गर्म करने पर यह लाल-भूरे Fe₂O₃ अवशेष तथा SO₂ और SO₃ गैसों में विघटित होता है।',
+    mr: 'फिकट हिरवे FeSO₄·7H₂O गरम केल्यावर प्रथम पांढरे निर्जल FeSO₄ आणि पाण्याचे थेंब तयार होतात; अधिक उष्णतेमुळे लालसर-तपकिरी Fe₂O₃ अवशेष व SO₂, SO₃ वायू तयार होतात.',
+  },
+  'Why does the characteristic blue color of CuSO₄ solution fade to pale green when an iron nail is immersed in it?': {
+    hi: 'लोहे की कील डुबोने पर CuSO₄ विलयन का नीला रंग हल्के हरे में क्यों बदल जाता है?',
+    mr: 'लोखंडी खिळा बुडवल्यावर CuSO₄ द्रावणाचा निळा रंग फिकट हिरवा का होतो?',
+  },
+  'Iron reacts chemically with water solvent': { hi: 'लोहा विलायक जल से रासायनिक अभिक्रिया करता है', mr: 'लोखंड पाण्यासोबत रासायनिक अभिक्रिया करते' },
+  'Iron displaces Cu²⁺ ions to form pale-green Fe²⁺ (FeSO₄) while copper deposits on the nail': {
+    hi: 'लोहा Cu²⁺ आयनों को विस्थापित कर हल्का हरा Fe²⁺ (FeSO₄) बनाता है तथा तांबा कील पर जमता है',
+    mr: 'लोखंड Cu²⁺ आयनांना विस्थापित करून फिकट हिरवे Fe²⁺ (FeSO₄) बनवते आणि तांबे खिळ्यावर जमा होते',
+  },
+  'Copper metal evaporates into the surrounding air': { hi: 'तांबा धातु हवा में वाष्पित हो जाती है', mr: 'तांबे धातू हवेत बाष्पीभवन पावतो' },
+  'The solution becomes physically diluted': { hi: 'विलयन भौतिक रूप से तनु हो जाता है', mr: 'द्रावण भौतिकदृष्ट्या पातळ होते' },
+  'Iron is more reactive than copper in the reactivity series, so it displaces Cu²⁺ to deposit reddish-brown Cu on the nail and form pale-green FeSO₄(aq).': {
+    hi: 'सक्रियता श्रेणी में लोहा तांबे से अधिक अभिक्रियाशील है, इसलिए यह Cu²⁺ को विस्थापित करके कील पर लाल-भूरा तांबा जमाता है और हल्का हरा FeSO₄(aq) बनाता है।',
+    mr: 'अभिक्रियाशीलता श्रेणीत लोखंड तांब्यापेक्षा अधिक क्रियाशील असल्याने ते Cu²⁺ ला विस्थापित करून खिळ्यावर तांबे साचवते व फिकट हिरवे FeSO₄(aq) बनवते.',
+  },
+  'The instantaneous reaction between aqueous sodium sulphate and barium chloride is classified as:': {
+    hi: 'जलीय सोडियम सल्फेट और बेरियम क्लोराइड के बीच की त्वरित अभिक्रिया को किस प्रकार वर्गीकृत किया जाता है:',
+    mr: 'जलीय सोडियम सल्फेट आणि बेरियम क्लोराइड यांमधील तात्काळ होणाऱ्या अभिक्रियेचे वर्गीकरण कसे केले जाते:',
+  },
+  'Double displacement and precipitation reaction': {
+    hi: 'द्वि-विस्थापन एवं अवक्षेपण अभिक्रिया',
+    mr: 'दुहेरी विस्थापन व अवक्षेपण अभिक्रिया',
+  },
+  'Exothermic combination reaction': { hi: 'ऊष्माक्षेपी संयोजन अभिक्रिया', mr: 'उष्मादायी संयोग अभिक्रिया' },
+  'Single metal displacement reaction': { hi: 'एकल धातु विस्थापन अभिक्रिया', mr: 'एकल धातू विस्थापन अभिक्रिया' },
+  'Ba²⁺ and SO₄²⁻ ions exchange partners to precipitate insoluble white barium sulphate (BaSO₄↓), leaving aqueous sodium chloride (NaCl) in the supernatant.': {
+    hi: 'Ba²⁺ और SO₄²⁻ आयनों के आदान-प्रदान से अविलेय सफेद बेरियम सल्फेट (BaSO₄↓) अवक्षेपित होता है और ऊपर सोडियम क्लोराइड (NaCl) विलयन रहता है।',
+    mr: 'Ba²⁺ व SO₄²⁻ आयनांच्या अदलाबदलीमुळे अविद्राव्य पांढरे बेरियम सल्फेट (BaSO₄↓) अवक्षेपित होते आणि वर जलीय सोडियम क्लोराइड (NaCl) राहते.',
+  },
+
+  // Scoring Rubric Labels
+  'Apparatus & Workstation Setup': { hi: 'उपकरण एवं कार्यक्षेत्र व्यवस्था', mr: 'उपकरणे व कार्यक्षेत्र मांडणी' },
+  'Beaker positioned on left bench': { hi: 'बाएं बेंच पर बीकर रखा गया', mr: 'डाव्या बेंचवर बीकर ठेवले' },
+  'Bunsen burner placed at heating station': { hi: 'तापन केंद्र पर बंसन बर्नर रखा गया', mr: 'उष्णता केंद्रावर बुन्सेन बर्नर ठेवला' },
+  'Displacement test tube placed in stand': { hi: 'स्टैंड में विस्थापन परखनली रखी गई', mr: 'स्टँडमध्ये विस्थापन नळी ठेवली' },
+  'Precipitation test tube placed in stand': { hi: 'स्टैंड में अवक्षेपण परखनली रखी गई', mr: 'स्टँडमध्ये अवक्षेपण नळी ठेवली' },
+  'Performing All Four Reactions Safely': { hi: 'सभी चार अभिक्रियाओं का सुरक्षित निष्पादन', mr: 'चारही अभिक्रिया सुरक्षितपणे पूर्ण करणे' },
+  'Slaking of quicklime (CaO + H₂O) observed': { hi: 'बिना बुझे चूने का बुझना (CaO + H₂O) देखा गया', mr: 'कळीचा चुना निवळणे (CaO + H₂O) निरीक्षण केले' },
+  'Thermal decomposition of FeSO₄ observed': { hi: 'FeSO₄ का ऊष्मीय वियोजन देखा गया', mr: 'FeSO₄ चे औष्णिक अपघटन निरीक्षण केले' },
+  'Displacement of copper by iron nail observed': { hi: 'लोहे द्वारा तांबे का विस्थापन देखा गया', mr: 'लोखंडाने तांब्याचे विस्थापन निरीक्षण केले' },
+  'Precipitation of BaSO₄ observed': { hi: 'BaSO₄ का अवक्षेपण देखा गया', mr: 'BaSO₄ चे अवक्षेपण निरीक्षण केले' },
+  'Observation & Reaction Classification Accuracy': { hi: 'अवलोकन एवं अभिक्रिया वर्गीकरण सटीकता', mr: 'निरीक्षण व अभिक्रिया वर्गीकरण अचूकता' },
+  'CaO + H₂O classified as Combination & Exothermic': { hi: 'CaO + H₂O संयोजन व ऊष्माक्षेपी के रूप में वर्गीकृत', mr: 'CaO + H₂O संयोग व उष्मादायी म्हणून वर्गीकृत' },
+  'FeSO₄ heating classified as Thermal Decomposition': { hi: 'FeSO₄ तापन ऊष्मीय वियोजन के रूप में वर्गीकृत', mr: 'FeSO₄ उष्णता औष्णिक अपघटन म्हणून वर्गीकृत' },
+  'Fe + CuSO₄ classified as Displacement': { hi: 'Fe + CuSO₄ विस्थापन के रूप में वर्गीकृत', mr: 'Fe + CuSO₄ विस्थापन म्हणून वर्गीकृत' },
+  'Na₂SO₄ + BaCl₂ classified as Double Displacement': { hi: 'Na₂SO₄ + BaCl₂ द्वि-विस्थापन के रूप में वर्गीकृत', mr: 'Na₂SO₄ + BaCl₂ दुहेरी विस्थापन म्हणून वर्गीकृत' },
+  'Viva Voce Examination': { hi: 'मौखिक परीक्षा (Viva Voce)', mr: 'तोंडी परीक्षा (Viva Voce)' },
 };
 
 /**

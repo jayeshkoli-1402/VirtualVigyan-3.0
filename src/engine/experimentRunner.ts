@@ -124,6 +124,9 @@ export function detectChemicalAddition(
   if (norm.includes('cuso4') || norm.includes('copper-sulfate') || norm.includes('blue-vitriol')) {
     return { substanceId: 'cuso4', volumeMl: 25, molarity: 0.1 };
   }
+  if (norm.includes('feso4-crystals') || (config?.id === 'types-of-reactions' && norm.includes('feso4'))) {
+    return { substanceId: 'feso4_7h2o', massGrams: 2.0 };
+  }
   if (norm.includes('feso4') || norm.includes('iron-sulfate')) {
     return { substanceId: 'feso4', volumeMl: 25, molarity: 0.1 };
   }
@@ -312,10 +315,14 @@ export function findTargetVesselId(
     return null;
   }
 
-  // 1. Check if the dropZone explicitly specifies which apparatus it belongs to via visibleWhen
+  // 1. Check if the dropZone explicitly specifies which reaction vessel apparatus it belongs to via visibleWhen
   const targetDropZone = config.dropZones.find(z => z.id === zoneId);
   if (targetDropZone?.visibleWhen?.type === 'apparatusPlaced' && targetDropZone.visibleWhen.apparatusId) {
-    return targetDropZone.visibleWhen.apparatusId;
+    const visApparatusId = targetDropZone.visibleWhen.apparatusId;
+    const visApp = config.apparatus.find(a => a.id === visApparatusId);
+    if (visApp && REACTION_VESSEL_COMPONENTS.includes(visApp.component)) {
+      return visApp.id;
+    }
   }
 
   // 2. Spatial matching: if a reaction vessel is placed directly beneath/at this drop zone (same x coordinate)
@@ -1064,7 +1071,8 @@ export function createExperimentReducer(
           e => e.type === 'setApparatusProp' && e.apparatusId === targetVessel && e.prop === 'liquidLevel' && e.value === 0
         );
         const deferChemForProperties =
-          config.id === 'properties-acids-bases' && Boolean(interaction.animation?.effectsAfterAnimation);
+          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions') &&
+          Boolean(interaction.animation?.effectsAfterAnimation);
 
         if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
           const mixtures = { ...(newState.vesselMixtures ?? {}) };
@@ -1163,13 +1171,28 @@ export function createExperimentReducer(
 
         if (interaction.animation?.effectsAfterAnimation) {
           const animFlag = interaction.animation.animatingFlag ?? `_anim_${interaction.id}`;
-          newState = { ...state, animations: { ...state.animations, [animFlag]: true } };
+          newState = {
+            ...state,
+            animations: { ...state.animations, [animFlag]: true },
+            activeAnimationInteractionId: interaction.id,
+            activeAnimation: {
+              type: interaction.animation.type,
+              sourceApparatusId: elementId,
+              targetZoneId: 'boiling-tube-zone',
+            },
+          };
         } else {
           newState = applyEffects(state, interaction.effects);
           if (interaction.animation?.animatingFlag) {
             newState = {
               ...newState,
               animations: { ...newState.animations, [interaction.animation.animatingFlag]: true },
+              activeAnimationInteractionId: interaction.id,
+              activeAnimation: {
+                type: interaction.animation.type,
+                sourceApparatusId: elementId,
+                targetZoneId: 'boiling-tube-zone',
+              },
             };
           }
         }
@@ -1866,6 +1889,86 @@ export function createExperimentReducer(
                   },
                 };
               }
+            }
+
+            if (config.id === 'types-of-reactions' && interaction.id === 'act-heat-dehydrate-feso4') {
+              const mixtures = { ...(newState.vesselMixtures ?? {}) };
+              const curTube = mixtures['boiling-tube'] ?? createEmptyMixture('boiling-tube', 0);
+              const hydratedMoles = curTube.moles['feso4_7h2o'] ?? (2.0 / 278.01);
+              mixtures['boiling-tube'] = {
+                ...curTube,
+                temperatureC: 110,
+                effervescenceRate: 0,
+                moles: {
+                  ...curTube.moles,
+                  feso4_7h2o: 0,
+                  feso4_anhydrous: (curTube.moles['feso4_anhydrous'] ?? 0) + hydratedMoles,
+                },
+                recentEvents: [
+                  {
+                    id: `feso4-dehydrate-${Date.now()}`,
+                    timestamp: Date.now(),
+                    reactionName: 'Dehydration of Ferrous Sulphate Crystals',
+                    equation: 'FeSO₄·7H₂O(s) → FeSO₄(s) + 7H₂O(g)↑',
+                    limitingReagent: 'Ferrous Sulphate Heptahydrate',
+                    limitingMoles: hydratedMoles,
+                    excessReagents: [],
+                    productsFormed: [
+                      { name: 'Anhydrous Ferrous Sulphate (FeSO₄)', moles: hydratedMoles },
+                      { name: 'Water Vapour (H₂O)', moles: hydratedMoles * 7 },
+                    ],
+                    deltaT: 85,
+                    gasName: 'Water Vapour',
+                    explanation: 'On gentle heating, pale green FeSO₄·7H₂O crystals lost their water of crystallization, turning white (anhydrous FeSO₄) with water droplets condensing on the cooler upper walls of the boiling tube.',
+                  },
+                  ...curTube.recentEvents,
+                ].slice(0, 10),
+              };
+              newState = { ...newState, vesselMixtures: mixtures };
+            } else if (config.id === 'types-of-reactions' && interaction.id === 'act-heat-decompose-feso4') {
+              const mixtures = { ...(newState.vesselMixtures ?? {}) };
+              const curTube = mixtures['boiling-tube'] ?? createEmptyMixture('boiling-tube', 0);
+              const anhMoles = curTube.moles['feso4_anhydrous'] ?? (2.0 / 278.01);
+              const fe2o3Moles = anhMoles / 2;
+              const fe2o3Grams = fe2o3Moles * 159.69;
+              mixtures['boiling-tube'] = {
+                ...curTube,
+                temperatureC: 320,
+                effervescenceRate: 0,
+                moles: {
+                  ...curTube.moles,
+                  feso4_anhydrous: 0,
+                  fe2o3: (curTube.moles['fe2o3'] ?? 0) + fe2o3Moles,
+                  so2: (curTube.moles['so2'] ?? 0) + fe2o3Moles,
+                  so3: (curTube.moles['so3'] ?? 0) + fe2o3Moles,
+                },
+                precipitateGrams: {
+                  ...curTube.precipitateGrams,
+                  fe2o3: (curTube.precipitateGrams['fe2o3'] ?? 0) + fe2o3Grams,
+                },
+                recentEvents: [
+                  {
+                    id: `feso4-decompose-${Date.now()}`,
+                    timestamp: Date.now(),
+                    reactionName: 'Thermal Decomposition of Ferrous Sulphate',
+                    equation: '2FeSO₄(s) → Fe₂O₃(s) + SO₂(g)↑ + SO₃(g)↑',
+                    limitingReagent: 'Anhydrous Ferrous Sulphate',
+                    limitingMoles: anhMoles,
+                    excessReagents: [],
+                    productsFormed: [
+                      { name: 'Ferric Oxide Residue (Fe₂O₃)', moles: fe2o3Moles, grams: fe2o3Grams },
+                      { name: 'Sulfur Dioxide Gas (SO₂)', moles: fe2o3Moles },
+                      { name: 'Sulfur Trioxide Gas (SO₃)', moles: fe2o3Moles },
+                    ],
+                    deltaT: 210,
+                    gasEvolvedMl: fe2o3Moles * 2 * 24450,
+                    gasName: 'SO₂ and SO₃ Gases',
+                    explanation: 'Upon strong heating, white anhydrous FeSO₄ decomposed into reddish-brown solid ferric oxide (Fe₂O₃) residue while releasing SO₂ and SO₃ gas wisps.',
+                  },
+                  ...curTube.recentEvents,
+                ].slice(0, 10),
+              };
+              newState = { ...newState, vesselMixtures: mixtures };
             }
           }
 

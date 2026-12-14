@@ -9,6 +9,7 @@
  */
 
 export type ReactionCategory =
+  | 'combination'
   | 'neutralization'
   | 'precipitation'
   | 'displacement'
@@ -516,6 +517,28 @@ export const REACTION_RULES: ReactionRule[] = [
     colorShift: 'Cyan-blue turning pale green with reddish-brown copper coating',
     explanation: (_ctx) => {
       return `Iron nails displaced copper: A reddish-brown coating of copper metal formed on the iron surface, and the solution gradually shifted from sky-blue to pale green iron(II) sulfate (FeSO₄).`;
+    },
+  },
+
+  // ── Combination & Hydration Reactions ──
+  {
+    id: 'cao_h2o_combination',
+    name: 'Slaking of Quicklime (Calcium Oxide + Water)',
+    equation: 'CaO(s) + H₂O(l) → Ca(OH)₂(aq) + Heat',
+    category: 'combination',
+    reactants: [
+      { substanceId: 'cao', coeff: 1 },
+      { substanceId: 'h2o', coeff: 1 },
+    ],
+    products: [
+      { substanceId: 'ca_oh2', coeff: 1 },
+    ],
+    deltaH: -63.7,
+    colorShift: 'Milky white suspension of slaked lime with vigorous hissing & exothermic heat',
+    hazardWarning: 'Strongly exothermic reaction — beaker becomes very hot!',
+    explanation: (ctx) => {
+      const caoh2M = ctx.productsFormed.find(p => p.name.includes('Calcium Hydroxide') || p.name.includes('Ca(OH)₂'))?.moles ?? 0;
+      return `Combination (Exothermic): Quicklime (CaO) reacted vigorously with water to form ${caoh2M.toFixed(3)} mol of slaked lime [Ca(OH)₂] as a single product, releasing significant heat (ΔT: +${ctx.deltaT.toFixed(1)}°C).`;
     },
   },
 

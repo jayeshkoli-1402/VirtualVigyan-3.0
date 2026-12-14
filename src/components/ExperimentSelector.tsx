@@ -235,8 +235,8 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     difficulty: 'Medium',
     thumbnailType: 'water-hardness-edta',
     order: 20,
-    underDevelopment: true,
-    adminOnly: true,
+    underDevelopment: false,
+    adminOnly: false,
   },
   {
     id: 'reactivity-of-metals',

@@ -16,6 +16,98 @@
 import React from 'react';
 import type { ExperimentConfig, ExperimentState } from '../../engine/experimentConfig';
 import { getApparatusComponent } from '../../apparatus';
+import { findTargetVesselId } from '../../engine/experimentRunner';
+
+type VesselOpeningAnchor = {
+  anchorX: number;
+  anchorY: number;
+  mouthOffX: number;
+  mouthOffY: number;
+  dropDepth: number;
+  isBeaker: boolean;
+  bottomOffY: number;
+};
+
+/**
+ * Resolve the exact center and top-opening offset of a placed target vessel
+ * when the interaction targets the vessel's own placement zone.
+ */
+function getVesselOpeningAnchor(
+  config: ExperimentConfig,
+  state: ExperimentState,
+  targetZoneId: string | null,
+): VesselOpeningAnchor | null {
+  if (!targetZoneId) return null;
+  const targetVesselId = findTargetVesselId(targetZoneId, config, state);
+  if (!targetVesselId) return null;
+
+  const placedZoneId = state.placedApparatus[targetVesselId];
+  if (!placedZoneId || placedZoneId !== targetZoneId) return null;
+
+  const placedZone = config.dropZones.find((z) => z.id === placedZoneId);
+  const vesselApp = config.apparatus.find((a) => a.id === targetVesselId);
+  if (!placedZone || !vesselApp) return null;
+
+  const mergedProps = {
+    ...(vesselApp.initialProps ?? {}),
+    ...(state.apparatusProps[vesselApp.id] ?? {}),
+  };
+
+  if (vesselApp.component === 'TestTube') {
+    const isClamped = Boolean(mergedProps.clampSupport);
+    if (isClamped) {
+      const w = Number(mergedProps.width ?? 180);
+      const h = Number(mergedProps.height ?? 280);
+      return {
+        anchorX: placedZone.position.x,
+        anchorY: placedZone.position.y,
+        mouthOffX: ((88.35 / 200) - 0.5) * w,
+        mouthOffY: ((54.7 / 320) - 0.5) * h,
+        dropDepth: Math.round((42 / 320) * h),
+        isBeaker: false,
+        bottomOffY: ((220 / 320) - 0.5) * h,
+      };
+    }
+    const h = Number(mergedProps.height ?? 230);
+    return {
+      anchorX: placedZone.position.x,
+      anchorY: placedZone.position.y,
+      mouthOffX: 0,
+      mouthOffY: ((18 / 230) - 0.5) * h,
+      dropDepth: Math.round((34 / 230) * h),
+      isBeaker: false,
+      bottomOffY: ((206 / 230) - 0.5) * h,
+    };
+  }
+
+  if (vesselApp.component === 'Beaker') {
+    const h = Number(mergedProps.height ?? 120);
+    return {
+      anchorX: placedZone.position.x,
+      anchorY: placedZone.position.y,
+      mouthOffX: 0,
+      mouthOffY: ((16 / 120) - 0.5) * h,
+      dropDepth: Math.round((34 / 120) * h),
+      isBeaker: true,
+      bottomOffY: ((106 / 120) - 0.5) * h,
+    };
+  }
+
+  if (vesselApp.component === 'ConicalFlask') {
+    const h = Number(mergedProps.height ?? 140);
+    return {
+      anchorX: placedZone.position.x,
+      anchorY: placedZone.position.y,
+      mouthOffX: 0,
+      mouthOffY: ((14 / 140) - 0.5) * h,
+      dropDepth: Math.round((32 / 140) * h),
+      isBeaker: false,
+      bottomOffY: ((118 / 140) - 0.5) * h,
+    };
+  }
+
+  return null;
+}
 
 type FluidDynamicsLayerProps = {
   config: ExperimentConfig;
@@ -83,8 +175,10 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
     'rgba(56, 189, 248, 0.8)';
 
   // Target position on bench
-  const targetX = targetZone ? targetZone.position.x : 50;
-  const targetY = targetZone ? targetZone.position.y : 65;
+  const vesselAnchor = getVesselOpeningAnchor(config, state, targetZoneId);
+  const targetX = vesselAnchor ? vesselAnchor.anchorX : (targetZone ? targetZone.position.x : 50);
+  const targetY = vesselAnchor ? vesselAnchor.anchorY : (targetZone ? targetZone.position.y : 65);
+  const animDurationMs = interaction?.animation?.durationMs ?? 2200;
 
   return (
     <div
@@ -190,26 +284,245 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         </div>
       )}
 
+      {/* ── 1C. EXOTHERMIC BUBBLE & HISSING ANIMATION (e.g., CaO + H₂O) ── */}
+      {animType === 'bubble' && config.id !== 'properties-acids-bases' && (() => {
+        const mouthPixelX = 23;
+        const mouthPixelY = 18.4;
+        const svgOpeningX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
+        const svgOpeningY = vesselAnchor ? 130 + vesselAnchor.mouthOffY : 130;
+        const streamStartX = vesselAnchor ? svgOpeningX - 18 : 104;
+        const streamStartY = vesselAnchor ? svgOpeningY - 26 : 80;
+        const streamEndY = vesselAnchor ? svgOpeningY + vesselAnchor.dropDepth : 155;
+        const bottleLeft = ((streamStartX - 120) - mouthPixelX) * benchScale;
+        const bottleTop = ((streamStartY - 130) - mouthPixelY) * benchScale;
+        const pourDurationSec = (Math.min(animDurationMs, 2000) / 1000).toFixed(2);
+        const totalDurationSec = (animDurationMs / 1000).toFixed(2);
+
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `${targetX}%`,
+              top: `${targetY}%`,
+              transform: 'translate(-50%, -100%)',
+              width: 0,
+              height: 0,
+              overflow: 'visible',
+            }}
+          >
+            {SourceComponent && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: bottleLeft,
+                  top: bottleTop,
+                  transformOrigin: `${mouthPixelX * benchScale}px ${mouthPixelY * benchScale}px`,
+                  animation: `${vesselAnchor ? 'pourTiltVessel' : 'pourTilt'} ${pourDurationSec}s cubic-bezier(0.25, 1, 0.5, 1) forwards`,
+                  filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.32))',
+                }}
+              >
+                <div style={{ transform: `scale(${benchScale * 0.92})`, transformOrigin: '0 0' }}>
+                  <SourceComponent
+                    id={`pouring-${sourceApparatusId ?? 'water'}`}
+                    label={(sourceProps.label as string | undefined) ?? sourceApparatus?.label ?? 'Water'}
+                    liquidColor={fluidColor}
+                    liquidLevel={0.75}
+                    flags={state.flags}
+                    variables={state.variables}
+                    {...sourceProps}
+                  />
+                </div>
+              </div>
+            )}
+
+            <svg
+              width={240 * benchScale}
+              height={260 * benchScale}
+              viewBox="0 0 240 260"
+              style={{
+                position: 'absolute',
+                left: -120 * benchScale,
+                top: -130 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              {/* Pouring water stream into beaker */}
+              <path
+                d={`M ${streamStartX} ${streamStartY} Q ${svgOpeningX - 4} ${streamStartY + 12} ${svgOpeningX} ${streamEndY}`}
+                fill="none"
+                stroke={fluidColor}
+                strokeWidth="5"
+                strokeLinecap="round"
+                style={{ animation: `streamFade ${pourDurationSec}s ease-in-out forwards` }}
+              />
+              {/* Exothermic warm amber thermal halo around beaker */}
+              <ellipse cx={svgOpeningX} cy={streamEndY + 26} rx="34" ry="18" fill="rgba(249, 115, 22, 0.25)">
+                <animate attributeName="opacity" values="0;0;0.7;0.85;0.45" keyTimes="0;0.25;0.5;0.8;1" dur={`${totalDurationSec}s`} fill="freeze" />
+              </ellipse>
+              {/* Hissing bubbles at liquid surface */}
+              {[svgOpeningX - 14, svgOpeningX - 6, svgOpeningX, svgOpeningX + 7, svgOpeningX + 14].map((bx, i) => (
+                <circle key={i} cx={bx} cy={streamEndY + 8} r="2.2" fill="rgba(255,255,255,0.9)" stroke="#38bdf8" strokeWidth="0.6">
+                  <animate attributeName="cy" values={`${streamEndY + 14};${svgOpeningY + 6};${svgOpeningY - 8}`} begin={`${0.4 + i * 0.14}s`} dur="0.9s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0;0.95;0" begin={`${0.4 + i * 0.14}s`} dur="0.9s" repeatCount="indefinite" />
+                </circle>
+              ))}
+              {/* Rising steam wisps */}
+              <path d={`M ${svgOpeningX - 12} ${svgOpeningY - 2} Q ${svgOpeningX - 20} ${svgOpeningY - 26} ${svgOpeningX - 8} ${svgOpeningY - 48} T ${svgOpeningX - 14} ${svgOpeningY - 72}`} stroke="rgba(255,255,255,0.75)" strokeWidth="2.4" strokeDasharray="4 4" fill="none">
+                <animate attributeName="stroke-dashoffset" values="16;0" dur="0.9s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0;0.85;0.15" begin="0.6s" dur="1.4s" repeatCount="indefinite" />
+              </path>
+              <path d={`M ${svgOpeningX + 10} ${svgOpeningY - 2} Q ${svgOpeningX + 18} ${svgOpeningY - 28} ${svgOpeningX + 6} ${svgOpeningY - 50} T ${svgOpeningX + 12} ${svgOpeningY - 74}`} stroke="rgba(255,255,255,0.8)" strokeWidth="2.6" strokeDasharray="4 4" fill="none">
+                <animate attributeName="stroke-dashoffset" values="16;0" dur="1.0s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0;0.9;0.2" begin="0.75s" dur="1.3s" repeatCount="indefinite" />
+              </path>
+              {/* Exothermic callout badge */}
+              <g transform={`translate(${svgOpeningX + 26}, ${svgOpeningY - 12})`} opacity="0">
+                <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.35;0.5;1" dur={`${totalDurationSec}s`} fill="freeze" />
+                <rect x="0" y="0" width="84" height="22" rx="6" fill="#fff7ed" stroke="#ea580c" strokeWidth="1.2" />
+                <text x="42" y="14.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#c2410c" fontFamily="var(--font-sans)">
+                  🔥 Hissing + Heat
+                </text>
+              </g>
+            </svg>
+          </div>
+        );
+      })()}
+
+      {/* ── 1D. PRECIPITATION & SETTLING PARTICLES ANIMATION (e.g., Na₂SO₄ + BaCl₂) ── */}
+      {animType === 'precipitate' && (() => {
+        const mouthPixelX = 23;
+        const mouthPixelY = 18.4;
+        const svgOpeningX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
+        const svgOpeningY = vesselAnchor ? 130 + vesselAnchor.mouthOffY : 130;
+        const streamStartX = vesselAnchor ? svgOpeningX - 14 : 110;
+        const streamStartY = vesselAnchor ? svgOpeningY - 24 : 88;
+        const streamEndY = vesselAnchor ? svgOpeningY + vesselAnchor.dropDepth + 12 : 142;
+        const settleStartY = vesselAnchor ? svgOpeningY + vesselAnchor.dropDepth + 10 : 148;
+        const settleEndY = vesselAnchor ? 130 + vesselAnchor.bottomOffY - 4 : 204;
+        const bottleLeft = ((streamStartX - 120) - mouthPixelX) * benchScale;
+        const bottleTop = ((streamStartY - 130) - mouthPixelY) * benchScale;
+        const pourDurationSec = (Math.min(animDurationMs, 1900) / 1000).toFixed(2);
+        const totalDurationSec = (animDurationMs / 1000).toFixed(2);
+
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `${targetX}%`,
+              top: `${targetY}%`,
+              transform: 'translate(-50%, -100%)',
+              width: 0,
+              height: 0,
+              overflow: 'visible',
+            }}
+          >
+            {SourceComponent && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: bottleLeft,
+                  top: bottleTop,
+                  transformOrigin: `${mouthPixelX * benchScale}px ${mouthPixelY * benchScale}px`,
+                  animation: `${vesselAnchor ? 'pourTiltVessel' : 'pourTilt'} ${pourDurationSec}s cubic-bezier(0.25, 1, 0.5, 1) forwards`,
+                  filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.32))',
+                }}
+              >
+                <div style={{ transform: `scale(${benchScale * 0.92})`, transformOrigin: '0 0' }}>
+                  <SourceComponent
+                    id={`pouring-${sourceApparatusId ?? 'reagent'}`}
+                    label={(sourceProps.label as string | undefined) ?? sourceApparatus?.label ?? 'BaCl₂'}
+                    liquidColor={fluidColor}
+                    liquidLevel={0.75}
+                    flags={state.flags}
+                    variables={state.variables}
+                    {...sourceProps}
+                  />
+                </div>
+              </div>
+            )}
+
+            <svg
+              width={240 * benchScale}
+              height={260 * benchScale}
+              viewBox="0 0 240 260"
+              style={{
+                position: 'absolute',
+                left: -120 * benchScale,
+                top: -130 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              {/* Pouring clear BaCl₂ stream into tube opening */}
+              <path
+                d={`M ${streamStartX} ${streamStartY} Q ${svgOpeningX - 3} ${streamStartY + 10} ${svgOpeningX} ${streamEndY}`}
+                fill="none"
+                stroke="rgba(224, 242, 254, 0.92)"
+                strokeWidth="4"
+                strokeLinecap="round"
+                style={{ animation: `streamFade ${pourDurationSec}s ease-in-out forwards` }}
+              />
+              {/* Dense white BaSO₄ precipitate cloud forming and settling down inside the tube */}
+              {[
+                { cx: svgOpeningX - 5, begin: '0.55s', r: 2.3 },
+                { cx: svgOpeningX, begin: '0.62s', r: 2.8 },
+                { cx: svgOpeningX + 4, begin: '0.70s', r: 2.2 },
+                { cx: svgOpeningX - 3, begin: '0.82s', r: 2.6 },
+                { cx: svgOpeningX + 2, begin: '0.92s', r: 2.4 },
+                { cx: svgOpeningX - 1, begin: '1.05s', r: 2.9 },
+                { cx: svgOpeningX - 4, begin: '1.18s', r: 2.1 },
+                { cx: svgOpeningX + 3, begin: '1.28s', r: 2.3 },
+              ].map((pt, idx) => (
+                <circle key={idx} cx={pt.cx} cy={settleStartY} r={pt.r} fill="#ffffff" stroke="#cbd5e1" strokeWidth="0.6" opacity="0">
+                  <animate attributeName="cy" values={`${settleStartY};${Math.round((settleStartY + settleEndY) / 2)};${settleEndY}`} begin={pt.begin} dur="1.15s" fill="freeze" />
+                  <animate attributeName="opacity" values="0;0.98;0.95;0.85" keyTimes="0;0.15;0.7;1" begin={pt.begin} dur="1.15s" fill="freeze" />
+                </circle>
+              ))}
+              <g transform={`translate(${svgOpeningX - 45}, ${svgOpeningY - 58})`} opacity="0">
+                <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.3;0.48;1" dur={`${totalDurationSec}s`} fill="freeze" />
+                <rect x="0" y="0" width="90" height="22" rx="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1.2" />
+                <text x="45" y="14.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#0f172a" fontFamily="var(--font-sans)">
+                  BaSO₄↓ White Ppt
+                </text>
+              </g>
+            </svg>
+          </div>
+        );
+      })()}
+
       {/* ── 1B. POURING / DISPENSING ANIMATION (Tilted Source + Laminar Stream + Droplets + Ripples) ── */}
       {(animType === 'pour' || animType === 'dispense') && (() => {
         const isBurette = targetZoneId?.includes('burette');
         const isBeaker = targetZoneId?.includes('beaker');
         const isPropertiesTubeMouth = config.id === 'properties-acids-bases' && Boolean(targetZoneId?.endsWith('-mouth'));
         const isTubeOpening = targetZoneId?.includes('visco') || targetZoneId?.includes('limb') || targetZoneId?.includes('tube');
-        const streamEndY = isBurette ? 115 : isPropertiesTubeMouth ? 148 : isTubeOpening ? 130 : isBeaker ? 155 : 180;
-        const streamControlX = isTubeOpening ? 114 : 110;
-        const streamControlY = isTubeOpening ? 108 : isBeaker ? 120 : 130;
+
         // Bottle mouth is at SVG (25, 20) in a 50×90 viewBox, scaled by benchScale*0.92
         // So mouth pixel offset from div origin = (25*0.92, 20*0.92) = (23, 18.4)
         const mouthPixelX = 23;   // 25 * 0.92
         const mouthPixelY = 18.4; // 20 * 0.92
-        // Position the bottle so its mouth lands at the stream start in container-space
-        // Stream SVG origin in container = (-120*bs, -130*bs), so SVG coord (X,Y) → container (X-120)*bs, (Y-130)*bs
-        // We want mouth container pos to equal stream start container pos
-        const streamStartX = isTubeOpening ? 110 : 104;
-        const streamStartY = isTubeOpening ? 88 : 80;
+
+        const svgOpeningX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
+        const svgOpeningY = vesselAnchor ? 130 + vesselAnchor.mouthOffY : 130;
+
+        const streamStartX = vesselAnchor
+          ? svgOpeningX - (vesselAnchor.isBeaker ? 18 : 14)
+          : (isTubeOpening ? 110 : 104);
+        const streamStartY = vesselAnchor
+          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : 24)
+          : (isTubeOpening ? 88 : 80);
+        const streamEndY = vesselAnchor
+          ? svgOpeningY + vesselAnchor.dropDepth
+          : (isBurette ? 115 : isPropertiesTubeMouth ? 148 : isTubeOpening ? 130 : isBeaker ? 155 : 180);
+        const streamControlX = vesselAnchor
+          ? svgOpeningX - 3
+          : (isTubeOpening ? 114 : 110);
+        const streamControlY = vesselAnchor
+          ? streamStartY + 12
+          : (isTubeOpening ? 108 : isBeaker ? 120 : 130);
+
         const bottleLeft = ((streamStartX - 120) - mouthPixelX) * benchScale;
         const bottleTop = ((streamStartY - 130) - mouthPixelY) * benchScale;
+        const pourDurationSec = (animDurationMs / 1000).toFixed(2);
 
         return (
           <div
@@ -231,7 +544,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                   left: bottleLeft,
                   top: bottleTop,
                   transformOrigin: `${mouthPixelX * benchScale}px ${mouthPixelY * benchScale}px`,
-                  animation: 'pourTilt 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                  animation: `${vesselAnchor ? 'pourTiltVessel' : 'pourTilt'} ${pourDurationSec}s cubic-bezier(0.25, 1, 0.5, 1) forwards`,
                   filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.32))',
                 }}
               >
@@ -259,7 +572,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                 left: -120 * benchScale,
                 top: -130 * benchScale,
                 overflow: 'visible',
-                animation: 'streamFade 2.2s ease-in-out forwards',
+                animation: `streamFade ${pourDurationSec}s ease-in-out forwards`,
               }}
             >
               <defs>
@@ -288,7 +601,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
               <g filter="url(#liquidGlow)">
                 {/* Main liquid stream from mouth to receiving opening */}
                 <path
-                  d={`M ${streamStartX} ${streamStartY} Q ${streamControlX} ${streamControlY} 120 ${streamEndY}`}
+                  d={`M ${streamStartX} ${streamStartY} Q ${streamControlX} ${streamControlY} ${svgOpeningX} ${streamEndY}`}
                   stroke="url(#fluidStreamGrad)"
                   strokeWidth={6}
                   strokeLinecap="round"
@@ -296,7 +609,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                 />
                 {/* Internal specular highlight streak */}
                 <path
-                  d={`M ${streamStartX + 0.5} ${streamStartY + 1} Q ${streamControlX + 0.5} ${streamControlY} 120.5 ${streamEndY}`}
+                  d={`M ${streamStartX + 0.5} ${streamStartY + 1} Q ${streamControlX + 0.5} ${streamControlY} ${svgOpeningX + 0.5} ${streamEndY}`}
                   stroke="url(#streamShimmer)"
                   strokeWidth={2}
                   strokeLinecap="round"
@@ -320,13 +633,13 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                 <animate attributeName="opacity" values="0.8;1;0.9" dur="0.42s" repeatCount="indefinite" />
               </circle>
 
-              <circle cx="120" cy={streamStartY + 25} r={2.2} fill={fluidColor}>
+              <circle cx={svgOpeningX} cy={streamStartY + 25} r={2.2} fill={fluidColor}>
                 <animate attributeName="cy" values={`${streamStartY + 20};${streamEndY + 2}`} dur="0.36s" repeatCount="indefinite" />
                 <animate attributeName="opacity" values="0.7;1;0.9" dur="0.36s" repeatCount="indefinite" />
               </circle>
 
               {/* Surface Impact Ripple Waves in receiving opening */}
-              <g transform={`translate(120, ${streamEndY + 2})`}>
+              <g transform={`translate(${svgOpeningX}, ${streamEndY + 2})`}>
                 {/* Ripple 1 */}
                 <ellipse cx="0" cy="0" rx="12" ry="3.5" fill="none" stroke={fluidColor} strokeWidth="1.5" opacity="0.8">
                   <animate attributeName="rx" values="3;20" dur="0.8s" repeatCount="indefinite" />
@@ -784,10 +1097,16 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         const isGranules = solidVariant === 'granules';
         const mouthPixelX = 23;
         const mouthPixelY = 18.4;
-        const startX = 110;
-        const startY = 86;
+        const svgOpeningX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
+        const svgOpeningY = vesselAnchor ? 130 + vesselAnchor.mouthOffY : 130;
+        const startX = vesselAnchor ? svgOpeningX - 14 : 110;
+        const startY = vesselAnchor ? svgOpeningY - 24 : 86;
+        const dropTargetY = vesselAnchor ? 130 + vesselAnchor.bottomOffY - 8 : 176;
+        const dropDeltaY = Math.max(40, dropTargetY - startY);
+        const rippleY = vesselAnchor ? svgOpeningY + Math.round(vesselAnchor.dropDepth * 0.7) : 152;
         const jarLeft = ((startX - 120) - mouthPixelX) * benchScale;
         const jarTop = ((startY - 130) - mouthPixelY) * benchScale;
+        const settlePourSec = (Math.min(animDurationMs, 1150) / 1000).toFixed(2);
 
         return (
           <div
@@ -808,7 +1127,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                   left: jarLeft,
                   top: jarTop,
                   transformOrigin: `${mouthPixelX * benchScale}px ${mouthPixelY * benchScale}px`,
-                  animation: 'pourTilt 1.3s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                  animation: `${vesselAnchor ? 'pourTiltVessel' : 'pourTilt'} ${settlePourSec}s cubic-bezier(0.25, 1, 0.5, 1) forwards`,
                   filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.3))',
                 }}
               >
@@ -837,14 +1156,14 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
               {isGranules ? (
                 <g>
                   {[
-                    { cx: 117, begin: '0.15s', dur: '0.68s', fill: '#94a3b8' },
-                    { cx: 121, begin: '0.3s', dur: '0.66s', fill: '#cbd5e1' },
-                    { cx: 119, begin: '0.45s', dur: '0.65s', fill: '#64748b' },
-                    { cx: 122, begin: '0.6s', dur: '0.62s', fill: '#94a3b8' },
+                    { cx: svgOpeningX - 3, begin: '0.15s', dur: '0.68s', fill: (sourceProps.solidColor as string | undefined) ?? '#94a3b8' },
+                    { cx: svgOpeningX + 1, begin: '0.3s', dur: '0.66s', fill: (sourceProps.solidColor as string | undefined) ?? '#cbd5e1' },
+                    { cx: svgOpeningX - 1, begin: '0.45s', dur: '0.65s', fill: (sourceProps.solidColor as string | undefined) ?? '#64748b' },
+                    { cx: svgOpeningX + 2, begin: '0.6s', dur: '0.62s', fill: (sourceProps.solidColor as string | undefined) ?? '#94a3b8' },
                   ].map((g, idx) => (
                     <polygon
                       key={idx}
-                      points={`${g.cx - 3},88 ${g.cx + 1},85 ${g.cx + 4},89 ${g.cx + 1},93 ${g.cx - 3},92`}
+                      points={`${g.cx - 3},${startY} ${g.cx + 1},${startY - 3} ${g.cx + 4},${startY + 1} ${g.cx + 1},${startY + 5} ${g.cx - 3},${startY + 4}`}
                       fill={g.fill}
                       stroke="#1e293b"
                       strokeWidth="0.9"
@@ -852,7 +1171,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                       <animateTransform
                         attributeName="transform"
                         type="translate"
-                        values="0,0; 0,88"
+                        values={`0,0; ${(svgOpeningX - startX) * 0.45},${dropDeltaY}`}
                         begin={g.begin}
                         dur={g.dur}
                         fill="freeze"
@@ -871,23 +1190,23 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
               ) : (
                 <g>
                   {[
-                    { cx: 118, begin: '0.12s', r: 2.2 },
-                    { cx: 121, begin: '0.22s', r: 2.5 },
-                    { cx: 116, begin: '0.32s', r: 1.9 },
-                    { cx: 122, begin: '0.42s', r: 2.3 },
-                    { cx: 119, begin: '0.52s', r: 2.1 },
-                    { cx: 120, begin: '0.62s', r: 2.4 },
+                    { cx: svgOpeningX - 2, begin: '0.12s', r: 2.2 },
+                    { cx: svgOpeningX + 1, begin: '0.22s', r: 2.5 },
+                    { cx: svgOpeningX - 4, begin: '0.32s', r: 1.9 },
+                    { cx: svgOpeningX + 2, begin: '0.42s', r: 2.3 },
+                    { cx: svgOpeningX - 1, begin: '0.52s', r: 2.1 },
+                    { cx: svgOpeningX, begin: '0.62s', r: 2.4 },
                   ].map((p, idx) => (
-                    <circle key={idx} cx={p.cx} cy="88" r={p.r} fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.6">
-                      <animate attributeName="cy" values="88;172" begin={p.begin} dur="0.58s" fill="freeze" />
+                    <circle key={idx} cx={p.cx} cy={startY} r={p.r} fill={(sourceProps.solidColor as string | undefined) ?? '#f8fafc'} stroke="#cbd5e1" strokeWidth="0.6">
+                      <animate attributeName="cy" values={`${startY};${dropTargetY}`} begin={p.begin} dur="0.58s" fill="freeze" />
                       <animate attributeName="opacity" values="0;0.98;0.95;0.2" keyTimes="0;0.15;0.85;1" begin={p.begin} dur="0.58s" fill="freeze" />
                     </circle>
                   ))}
                 </g>
               )}
 
-              {/* Meniscus ripple where solid enters solution */}
-              <ellipse cx="120" cy="152" rx="4" ry="1.5" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="1.2">
+              {/* Meniscus ripple where solid enters vessel opening */}
+              <ellipse cx={svgOpeningX} cy={rippleY} rx="4" ry="1.5" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="1.2">
                 <animate attributeName="rx" values="4;15;18" begin="0.45s" dur="0.65s" fill="freeze" />
                 <animate attributeName="opacity" values="0;0.9;0" begin="0.45s" dur="0.65s" fill="freeze" />
               </ellipse>
@@ -1134,6 +1453,75 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         );
       })()}
 
+      {/* ── 7B. TYPES OF REACTIONS: THERMAL DECOMPOSITION & DISPLACEMENT TRANSITIONS ── */}
+      {config.id === 'types-of-reactions' && animType === 'color-change' && activeFlag !== 'isTitrating' && (
+        <div
+          style={{
+            position: 'absolute',
+            left: `${targetX}%`,
+            top: `${targetY}%`,
+            transform: 'translate(-50%, -100%)',
+            width: 0,
+            height: 0,
+            overflow: 'visible',
+            zIndex: 34,
+            pointerEvents: 'none',
+          }}
+        >
+          {(activeFlag === 'isDehydratingFeSO4' || activeFlag === 'isDecomposingFeSO4') && (() => {
+            const mouthX = 120 + (vesselAnchor?.mouthOffX ?? -10);
+            const mouthY = 130 + (vesselAnchor?.mouthOffY ?? -89);
+            const tubeBaseX = mouthX + 14;
+            const tubeBaseY = 130 + (vesselAnchor?.bottomOffY ?? 45) - 18;
+            return (
+              <svg
+                width={240 * benchScale}
+                height={260 * benchScale}
+                viewBox="0 0 240 260"
+                style={{
+                  position: 'absolute',
+                  left: -120 * benchScale,
+                  top: -130 * benchScale,
+                  overflow: 'visible',
+                }}
+              >
+                {/* Heat convection shimmer around boiling tube bottom */}
+                <ellipse cx={tubeBaseX} cy={tubeBaseY} rx="22" ry="11" fill={activeFlag === 'isDecomposingFeSO4' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(251, 146, 60, 0.28)'}>
+                  <animate attributeName="opacity" values="0.25;0.85;0.35" dur="0.9s" repeatCount="indefinite" />
+                </ellipse>
+                {/* Water vapour (dehydration) or SO₂/SO₃ gas wisps (decomposition) exiting tube mouth */}
+                <path
+                  d={`M ${mouthX - 4} ${mouthY} Q ${mouthX - 14} ${mouthY - 20} ${mouthX} ${mouthY - 38}`}
+                  stroke={activeFlag === 'isDecomposingFeSO4' ? 'rgba(226, 232, 240, 0.9)' : 'rgba(255, 255, 255, 0.8)'}
+                  strokeWidth="2.4"
+                  strokeDasharray="4 4"
+                  fill="none"
+                >
+                  <animate attributeName="stroke-dashoffset" values="16;0" dur="0.8s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.2;0.9;0" dur="1.1s" repeatCount="indefinite" />
+                </path>
+                <path
+                  d={`M ${mouthX + 6} ${mouthY - 2} Q ${mouthX + 16} ${mouthY - 22} ${mouthX + 2} ${mouthY - 42}`}
+                  stroke={activeFlag === 'isDecomposingFeSO4' ? 'rgba(203, 213, 225, 0.85)' : 'rgba(224, 242, 254, 0.8)'}
+                  strokeWidth="2.2"
+                  strokeDasharray="4 4"
+                  fill="none"
+                >
+                  <animate attributeName="stroke-dashoffset" values="16;0" dur="0.95s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.25;0.85;0" dur="1.2s" repeatCount="indefinite" />
+                </path>
+                <g transform={`translate(${mouthX + 18}, ${mouthY - 26})`}>
+                  <rect x="0" y="0" width="112" height="22" rx="6" fill={activeFlag === 'isDecomposingFeSO4' ? '#fef2f2' : '#f0f9ff'} stroke={activeFlag === 'isDecomposingFeSO4' ? '#dc2626' : '#0284c7'} strokeWidth="1.1" />
+                  <text x="56" y="14.5" textAnchor="middle" fontSize="9" fontWeight="800" fill={activeFlag === 'isDecomposingFeSO4' ? '#991b1b' : '#0369a1'} fontFamily="var(--font-sans)">
+                    {activeFlag === 'isDecomposingFeSO4' ? 'SO₂ + SO₃ Gas ↑' : 'H₂O Vapour Condensing'}
+                  </text>
+                </g>
+              </svg>
+            );
+          })()}
+        </div>
+      )}
+
       {/* ── 8. GLASS ROD RINSE IN CLEAN WATER BEAKER ── */}
       {animType === 'rinse' && (() => {
         const rodScale = benchScale * 0.9;
@@ -1283,6 +1671,33 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           }
           92% {
             transform: rotate(15deg);
+            opacity: 0.9;
+          }
+          100% {
+            transform: rotate(0deg);
+            opacity: 0;
+          }
+        }
+
+        @keyframes pourTiltVessel {
+          0% {
+            transform: rotate(0deg);
+            opacity: 0;
+          }
+          14% {
+            transform: rotate(82deg);
+            opacity: 1;
+          }
+          24% {
+            transform: rotate(98deg);
+            opacity: 1;
+          }
+          78% {
+            transform: rotate(98deg);
+            opacity: 1;
+          }
+          92% {
+            transform: rotate(28deg);
             opacity: 0.9;
           }
           100% {

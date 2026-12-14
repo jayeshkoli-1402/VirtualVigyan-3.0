@@ -462,6 +462,22 @@ export type CalculationConfig = {
 
   /** Optional list of variable keys to display in Recorded Values without revealing their numeric values */
   hideRecordedValueKeys?: string[];
+
+  /** Optional structured observation & inference matrix table */
+  observationMatrix?: ObservationMatrixRow[];
+};
+
+export type ObservationMatrixRow = {
+  reactionNo: string;
+  chemicalsUsed: string;
+  initialAppearance: string;
+  experimentalObservation: string;
+  finalAppearance: string;
+  equation: string;
+  inference: string;
+  classification: string;
+  /** Calculation field ID linked to this row so classification stays hidden before submission */
+  relatedFieldId?: string;
 };
 
 export type CalculationField = {
@@ -482,6 +498,9 @@ export type CalculationField = {
 
   /** Optional scientific explanation shown after assessment submission */
   explanation?: string;
+
+  /** Optional misconception-focused guidance shown when the student's submitted answer is incorrect */
+  incorrectExplanation?: string;
 
   /** Unit label shown after the input */
   unit: string;

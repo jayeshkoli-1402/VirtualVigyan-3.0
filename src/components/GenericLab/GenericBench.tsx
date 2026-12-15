@@ -252,7 +252,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   const effectiveBenchHeight = benchHeight > 0 ? benchHeight : fallbackBenchHeight;
 
   const benchScale =
-    config.id === 'properties-acids-bases'
+    config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid'
       ? Math.max(0.45, Math.min(2.2, effectiveBenchWidth / 640))
       : config.id === 'reactivity-of-metals'
         ? Math.max(0.55, Math.min(1.65, effectiveBenchWidth / 640))
@@ -1381,7 +1381,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
         let isDragCompatible = Boolean(activeDragId && zone.accepts?.includes(activeDragId));
 
-        if (isDragCompatible && activeDragId && config.id === 'properties-acids-bases') {
+        if (isDragCompatible && activeDragId && (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid')) {
           const dropValidation = validateDrop(config, state, activeDragId, zone.id);
           if (dropValidation && !dropValidation.allowed) {
             isDragCompatible = false;
@@ -1463,6 +1463,16 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             onMouseEnter={() => setHoveredApparatusId(apparatusId)}
             onMouseLeave={() => setHoveredApparatusId(null)}
             onClick={() => {
+              if (
+                config.id === 'properties-acetic-acid' &&
+                apparatusId === 'tube-acetic' &&
+                currentStep?.id === 'test-odour' &&
+                !state.flags['odourNoted'] &&
+                !Object.values(state.animations).some(Boolean)
+              ) {
+                dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'waft-odour' } });
+                return;
+              }
               if (selectedToolId === 'glass-rod' && onBenchDropAttempt) {
                 if (apparatusId === 'white-tile') {
                   onBenchDropAttempt('glass-rod', 'tile-zone');
@@ -1586,68 +1596,74 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         );
       })}
 
-      {/* ── CO₂ Gas Delivery Tube Bridge (Tube E → Lime Water Beaker in Properties of Acids & Bases) ── */}
-      {config.id === 'properties-acids-bases' && Boolean(state.flags['co2PassedToLimewater'] || state.animations['isPassingCO2']) && (
-        <svg
-          width="100%"
-          height="100%"
-          viewBox="0 0 1000 600"
-          preserveAspectRatio="none"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            pointerEvents: 'none',
-            zIndex: 22,
-            animation: 'fadeIn 0.25s ease-out',
-          }}
-        >
-          {/* Rubber cork on Tube E */}
-          <rect x="484" y="264" width="22" height="12" rx="3" fill="#475569" stroke="#1e293b" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-          {/* Bent glass delivery tube outer wall from Tube E (49.48%) into Lime Water Beaker (76%) */}
-          <path
-            d="M 495 270 L 495 165 Q 495 150 510 150 L 745 150 Q 760 150 760 165 L 760 412"
-            fill="none"
-            stroke="rgba(148, 163, 184, 0.85)"
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d="M 495 270 L 495 165 Q 495 150 510 150 L 745 150 Q 760 150 760 165 L 760 412"
-            fill="none"
-            stroke="rgba(224, 242, 254, 0.72)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-          {/* Travelling CO₂ gas bubbles along the delivery tube while CO₂ is bubbling into lime water */}
-          {Boolean(state.animations['isPassingCO2']) && (
-            <g>
-              {[0, 0.32, 0.64, 0.96, 1.28].map((delay, idx) => (
-                <circle key={idx} r="4.2" fill="rgba(255, 255, 255, 0.95)" stroke="#38bdf8" strokeWidth="1.2">
-                  <animateMotion
-                    dur="1.5s"
-                    begin={`${delay}s`}
-                    repeatCount="indefinite"
-                    path="M 495 270 L 495 165 Q 495 150 510 150 L 745 150 Q 760 150 760 165 L 760 412"
-                  />
-                  <animate
-                    attributeName="opacity"
-                    values="0;1;1;0.2"
-                    keyTimes="0;0.1;0.88;1"
-                    dur="1.5s"
-                    begin={`${delay}s`}
-                    repeatCount="indefinite"
-                  />
-                </circle>
-              ))}
-            </g>
-          )}
-        </svg>
-      )}
-      {config.id === 'properties-acids-bases' && (
+      {/* ── CO₂ Gas Delivery Tube Bridge (Tube E / Tube 3 → Lime Water Beaker) ── */}
+      {(config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid') && Boolean(state.flags['co2PassedToLimewater'] || state.animations['isPassingCO2']) && (() => {
+        const isAcetic = config.id === 'properties-acetic-acid';
+        const srcX = isAcetic ? 311 : 495;
+        const dstX = isAcetic ? 820 : 760;
+        const tubePath = `M ${srcX} 270 L ${srcX} 165 Q ${srcX} 150 ${srcX + 15} 150 L ${dstX - 15} 150 Q ${dstX} 150 ${dstX} 165 L ${dstX} 412`;
+        return (
+          <svg
+            width="100%"
+            height="100%"
+            viewBox="0 0 1000 600"
+            preserveAspectRatio="none"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              zIndex: 22,
+              animation: 'fadeIn 0.25s ease-out',
+            }}
+          >
+            {/* Rubber cork on CO₂ reaction tube */}
+            <rect x={srcX - 11} y="264" width="22" height="12" rx="3" fill="#475569" stroke="#1e293b" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            {/* Bent glass delivery tube outer wall */}
+            <path
+              d={tubePath}
+              fill="none"
+              stroke="rgba(148, 163, 184, 0.85)"
+              strokeWidth="7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d={tubePath}
+              fill="none"
+              stroke="rgba(224, 242, 254, 0.72)"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            {/* Travelling CO₂ gas bubbles along the delivery tube while CO₂ is bubbling into lime water */}
+            {Boolean(state.animations['isPassingCO2']) && (
+              <g>
+                {[0, 0.32, 0.64, 0.96, 1.28].map((delay, idx) => (
+                  <circle key={idx} r="4.2" fill="rgba(255, 255, 255, 0.95)" stroke="#38bdf8" strokeWidth="1.2">
+                    <animateMotion
+                      dur="1.5s"
+                      begin={`${delay}s`}
+                      repeatCount="indefinite"
+                      path={tubePath}
+                    />
+                    <animate
+                      attributeName="opacity"
+                      values="0;1;1;0.2"
+                      keyTimes="0;0.1;0.88;1"
+                      dur="1.5s"
+                      begin={`${delay}s`}
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                ))}
+              </g>
+            )}
+          </svg>
+        );
+      })()}
+      {(config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid') && (
         <style>{`
           @keyframes apparatusDropIn {
             0% {
@@ -1961,6 +1977,91 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         </button>
       </div>
       )}
+
+      {/* Properties of Acetic Acid: Interactive Waft Vapour Pill & CO₂ Reaction Equation Card */}
+      {config.id === 'properties-acetic-acid' && (() => {
+        const stepId = currentStep?.id;
+        const isAnimatingNow = Object.values(state.animations).some(Boolean);
+        return (
+          <>
+            {stepId === 'test-odour' && !state.flags['odourNoted'] && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '14%',
+                  left: '26%',
+                  transform: 'translate(-50%, 0)',
+                  zIndex: 28,
+                }}
+              >
+                <button
+                  type="button"
+                  id="btn-waft-odour"
+                  disabled={isAnimatingNow}
+                  onClick={() => {
+                    if (isAnimatingNow) return;
+                    dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'waft-odour' } });
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '9px 18px',
+                    borderRadius: 999,
+                    border: '1.5px solid #10b981',
+                    background: isAnimatingNow
+                      ? 'linear-gradient(135deg, #047857, #065f46)'
+                      : 'linear-gradient(135deg, #10b981, #059669)',
+                    color: '#ffffff',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    cursor: isAnimatingNow ? 'not-allowed' : 'pointer',
+                    opacity: isAnimatingNow ? 0.8 : 1,
+                    boxShadow: '0 6px 18px rgba(16, 185, 129, 0.36)',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <span>👃</span>
+                  <span>{tDynamic(isAnimatingNow ? 'Wafting Vapours Safely...' : 'Waft Vapour Safely')}</span>
+                </button>
+              </div>
+            )}
+
+            {stepId === 'test-nahco3' && Boolean(state.flags['nahco3Reacted']) && (
+              <div
+                id="acetic-nahco3-equation-banner"
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  zIndex: 26,
+                  background: 'rgba(15, 23, 42, 0.94)',
+                  border: '1.5px solid rgba(16, 185, 129, 0.5)',
+                  borderRadius: 12,
+                  padding: '8px 14px',
+                  color: '#f8fafc',
+                  fontSize: '0.74rem',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 20px rgba(0,0,0,0.28)',
+                  textAlign: 'center',
+                  maxWidth: '92%',
+                }}
+              >
+                <div style={{ fontFamily: 'var(--font-mono)', color: '#6ee7b7', fontWeight: 700 }}>
+                  CH₃COOH(aq) + NaHCO₃(s) → CH₃COONa(aq) + H₂O(l) + CO₂(g)↑
+                </div>
+                {Boolean(state.flags['limewaterMilky']) && (
+                  <div style={{ fontFamily: 'var(--font-mono)', color: '#bae6fd', fontWeight: 700, marginTop: 3 }}>
+                    Ca(OH)₂(aq) + CO₂(g) → CaCO₃(s)↓ + H₂O(l) (Lime water turns milky)
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        );
+      })()}
 
       {/* Single-Click Rinse-All Button (reactivity-of-metals between metal rounds) */}
       {config.id === 'reactivity-of-metals' && (() => {
@@ -2391,7 +2492,7 @@ const DropZone: React.FC<DropZoneProps> = ({
 
   const isTargetOfCurrentDrag = Boolean(
     activeDragId &&
-    (config?.id === 'properties-acids-bases' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
+    (config?.id === 'properties-acids-bases' || config?.id === 'properties-acetic-acid' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
     (!hasItem || isDraggingAcceptedTool)
   );
 

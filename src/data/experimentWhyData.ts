@@ -636,6 +636,94 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
       },
     },
   },
+
+  // ── Properties of Acetic Acid (CBSE Class 10) ──
+  'properties-acetic-acid': {
+    'setup-workstation': {
+      en: {
+        conceptTitle: 'Dedicated Vessels for Independent Tests',
+        explanation: 'Keeping separate test tubes for odour/litmus sampling (Tube 1), water miscibility (Tube 2), and NaHCO₃ reaction (Tube 3) prevents dilution or salt contamination from altering later observations.',
+      },
+      hi: {
+        conceptTitle: 'प्रत्येक परीक्षण के लिए पृथक परखनलियों का उपयोग',
+        explanation: 'गंध/लिटमस (Tube 1), जल विलेयता (Tube 2) और NaHCO₃ अभिक्रिया (Tube 3) के लिए अलग-अलग परखनलियाँ रखने से विलयन का तनुकरण या संदूषण नहीं होता।',
+      },
+      mr: {
+        conceptTitle: 'प्रत्येक चाचणीसाठी स्वतंत्र चाचणी नळ्या',
+        explanation: 'वास/लिटमस (Tube 1), पाण्यातील मिश्रणक्षमता (Tube 2) आणि NaHCO₃ अभिक्रिया (Tube 3) यांसाठी स्वतंत्र नळ्या घेतल्याने रासायनिक भेसळ टळते.',
+      },
+    },
+    'test-odour': {
+      en: {
+        conceptTitle: 'Why Wafting Reveals Vinegar Odour Safely',
+        explanation: 'Acetic acid (ethanoic acid, CH₃COOH) has volatile molecules that evaporate slightly at room temperature, producing a sharp vinegar aroma (vinegar is 5–8% acetic acid). Hand-wafting dilutes the vapour with air so you can smell it safely without irritating your respiratory tract.',
+      },
+      hi: {
+        conceptTitle: 'हाथ से वाष्प पंखा करके गंध सुरक्षित रूप से क्यों जांचते हैं?',
+        explanation: 'एसिटिक अम्ल (CH₃COOH) के वाष्पशील अणु कमरे के तापमान पर सिरके जैसी तीखी गंध देते हैं (सिरका 5–8% एसिटिक अम्ल होता है)। हाथ से पंखा करने पर वाष्प हवा में मिल जाती है, जिससे श्वसन मार्ग में जलन नहीं होती।',
+      },
+      mr: {
+        conceptTitle: 'हाताने वाफ आणून व्हिनेगरसारखा वास सुरक्षितपणे का तपासतात?',
+        explanation: 'अ‍ॅसिटिक आम्लाचे (CH₃COOH) बाष्पनशील रेणू कक्ष तापमानाला व्हिनेगरसारखा उग्र वास देतात (व्हिनेगरमध्ये ५–८% अ‍ॅसिटिक आम्ल असते). हाताने वाफ नाकाकडे आणल्याने हवेत विरल होऊन ती सुरक्षितपणे तपासता येते.',
+      },
+    },
+    'test-miscibility': {
+      en: {
+        conceptTitle: 'Why Acetic Acid Is Completely Miscible with Water',
+        explanation: 'The polar carboxyl group (−COOH) in acetic acid forms strong intermolecular hydrogen bonds with polar water (H₂O) molecules. As a result, acetic acid mixes with water in all proportions to form a clear, single-phase homogeneous solution.',
+      },
+      hi: {
+        conceptTitle: 'एसिटिक अम्ल पानी में पूरी तरह विलेय क्यों होता है?',
+        explanation: 'एसिटिक अम्ल का ध्रुवीय कार्बोक्सिल समूह (−COOH) जल के अणुओं के साथ मजबूत हाइड्रोजन बंध बनाता है। इसी कारण यह पानी में हर अनुपात में घुलकर एक स्वच्छ समांगी विलयन बनाता है।',
+      },
+      mr: {
+        conceptTitle: 'अ‍ॅसिटिक आम्ल पाण्यात पूर्णपणे का मिसळते?',
+        explanation: 'अ‍ॅसिटिक आम्लातील ध्रुवीय कार्बोक्सिल गट (−COOH) पाण्याच्या रेणूंशी मजबूत हायड्रोजन बंध तयार करतो, त्यामुळे ते पाण्यात सर्व प्रमाणात मिसळून एकजीव, स्वच्छ द्रावण तयार करते.',
+      },
+    },
+    'test-litmus': {
+      en: {
+        conceptTitle: 'Why Acetic Acid Turns Blue Litmus Red',
+        explanation: 'In aqueous medium, acetic acid ionises partially (CH₃COOH ⇌ CH₃COO⁻ + H⁺) to furnish hydronium/hydrogen ions (H⁺). Acidic solutions with H⁺ ions protonate the litmus dye, turning blue litmus paper red.',
+      },
+      hi: {
+        conceptTitle: 'एसिटिक अम्ल नीले लिटमस को लाल क्यों कर देता है?',
+        explanation: 'जलीय विलयन में एसिटिक अम्ल आंशिक रूप से आयनित होकर H⁺ (हाइड्रोनियम) आयन देता है (CH₃COOH ⇌ CH₃COO⁻ + H⁺)। अम्लीय H⁺ आयन नीले लिटमस सूचक को लाल रंग में बदल देते हैं।',
+      },
+      mr: {
+        conceptTitle: 'अ‍ॅसिटिक आम्लामुळे निळा लिटमस लाल का होतो?',
+        explanation: 'जलीय द्रावणात अ‍ॅसिटिक आम्लाचे अंशतः आयनीकरण होऊन H⁺ आयन तयार होतात (CH₃COOH ⇌ CH₃COO⁻ + H⁺). हे आम्लीय आयन निळ्या लिटमस कागदाला लाल करतात.',
+      },
+    },
+    'test-nahco3': {
+      en: {
+        conceptTitle: 'Why CH₃COOH + NaHCO₃ Produces CO₂ & Turns Lime Water Milky',
+        explanation: 'Carboxylic acids react with sodium hydrogen carbonate to form sodium ethanoate, water, and carbon dioxide gas (CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂↑). When CO₂ is bubbled into fresh lime water [Ca(OH)₂], it precipitates insoluble white calcium carbonate (CaCO₃↓), turning the solution milky.',
+      },
+      hi: {
+        conceptTitle: 'CH₃COOH + NaHCO₃ से CO₂ कैसे निकलती है और चूने का पानी दूधिया क्यों होता है?',
+        explanation: 'कार्बोक्सिलिक अम्ल सोडियम हाइड्रोजन कार्बोनेट से अभिक्रिया करके सोडियम एसीटेट, जल और कार्बन डाइऑक्साइड गैस बनाते हैं। यह CO₂ ताजे चूने के पानी [Ca(OH)₂] के साथ अभिक्रिया कर सफेद अविलेय कैल्शियम कार्बोनेट (CaCO₃↓) बनाती है जिससे पानी दूधिया हो जाता है।',
+      },
+      mr: {
+        conceptTitle: 'CH₃COOH + NaHCO₃ अभिक्रियेत CO₂ कसा तयार होतो व चुन्याचे पाणी दुधाळ का होते?',
+        explanation: 'कार्बोक्सिलिक आम्ल सोडियम हायड्रोजन कार्बोनेटशी अभिक्रिया करून सोडियम अ‍ॅसिटेट, पाणी व कार्बन डायऑक्साइड वायू तयार करते. हा CO₂ चुन्याच्या निवळीत [Ca(OH)₂] सोडल्यास अविद्राव्य पांढरा कॅल्शियम कार्बोनेट (CaCO₃↓) तयार होऊन निवळी दुधाळ बनते.',
+      },
+    },
+    'calculation': {
+      en: {
+        conceptTitle: 'Synthesizing Physical and Chemical Evidence for Ethanoic Acid',
+        explanation: 'Combining physical observations (vinegar odour, complete miscibility via H-bonding) with chemical tests (blue-to-red litmus shift for H⁺ release, CO₂ effervescence with NaHCO₃ confirming −COOH acidity) uniquely characterizes ethanoic acid.',
+      },
+      hi: {
+        conceptTitle: 'एथेनोइक अम्ल के भौतिक एवं रासायनिक गुणों का समन्वय',
+        explanation: 'भौतिक गुण (सिरके की गंध, जल में पूर्ण विलेयता) तथा रासायनिक परीक्षण (नीले लिटमस का लाल होना और NaHCO₃ के साथ CO₂ गैस निकलना) मिलकर एसिटिक अम्ल की अम्लीय प्रकृति सिद्ध करते हैं।',
+      },
+      mr: {
+        conceptTitle: 'इथेनॉइक आम्लाच्या भौतिक व रासायनिक पुराव्यांचा निष्कर्ष',
+        explanation: 'भौतिक निरीक्षणे (व्हिनेगर वास, पाण्यात पूर्ण विद्राव्यता) व रासायनिक चाचण्या (निळा लिटमस लाल होणे आणि NaHCO₃ सोबत CO₂ बाहेर पडणे) अ‍ॅसिटिक आम्लाचे आम्लधर्मी गुणधर्म सिद्ध करतात.',
+      },
+    },
+  },
 };
 
 /**

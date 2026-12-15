@@ -59,7 +59,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
   ) ?? true;
 
   const isPropertiesActionStep =
-    config.id === 'properties-acids-bases' &&
+    (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid') &&
     currentStep?.advanceMode === 'button' &&
     hasActions;
 
@@ -67,6 +67,30 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
     if (!isPropertiesActionStep) return true;
     if (!stepActionsCompleted) return false;
     if (Object.values(state.animations).some(Boolean)) return false;
+    if (config.id === 'properties-acetic-acid') {
+      if (currentStep.id === 'test-odour') {
+        return Boolean(state.flags['odourNoted']) && !state.animations['isWaftingOdour'];
+      }
+      if (currentStep.id === 'test-miscibility') {
+        return (
+          Boolean(state.flags['waterAddedTube2']) &&
+          Boolean(state.flags['aceticAddedTube2']) &&
+          Boolean(state.flags['solubilityConfirmed'])
+        );
+      }
+      if (currentStep.id === 'test-litmus') {
+        return Boolean(state.flags['rodHasAcetic']) && Boolean(state.flags['litmusTurnedRed']);
+      }
+      if (currentStep.id === 'test-nahco3') {
+        return (
+          Boolean(state.flags['nahco3Added']) &&
+          Boolean(state.flags['nahco3Reacted']) &&
+          Boolean(state.flags['co2PassedToLimewater']) &&
+          Boolean(state.flags['limewaterMilky'])
+        );
+      }
+      return true;
+    }
     if (currentStep.id === 'test-litmus') {
       return (
         Boolean(state.flags['litmusTestedHCl']) &&
@@ -114,7 +138,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
 
   const handleAdvance = () => {
     const nextStep = config.steps[state.currentStepIndex + 1];
-    if (config.id === 'properties-acids-bases' && nextStep?.type === 'calculation') {
+    if ((config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid') && nextStep?.type === 'calculation') {
       if (isAdvanceDisabled || !stepActionsCompleted || !propertiesStepVerified) {
         return;
       }

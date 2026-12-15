@@ -895,6 +895,133 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       },
     },
   },
+
+  // ── Properties of Acetic Acid (CBSE Class 10) ──
+  'properties-acetic-acid': {
+    en: {
+      title: 'Study of the Properties of Acetic Acid',
+      description:
+        'Investigate ethanoic acid (acetic acid) by examining its characteristic vinegar odour via safe wafting, complete miscibility in water, acidic action on blue litmus paper, and brisk CO₂ effervescence with solid sodium hydrogen carbonate confirmed with lime water.',
+      steps: {
+        'setup-workstation': {
+          title: '1. Setup Workstation',
+          instruction:
+            'Place Tube 1 (Acetic Acid), Tube 2 (Miscibility), and Tube 3 (NaHCO₃ Test) into Stand Slots 1–3, then place the Blue Litmus Watch Glass and Fresh Lime Water Beaker on the bench.',
+        },
+        'test-odour': {
+          title: '2. Activity 1: Odour of Acetic Acid',
+          instruction:
+            'Click "Waft Vapour Safely" (or click Tube 1) to gently waft the vapours of acetic acid toward your nose. Never inhale concentrated acid directly.',
+        },
+        'test-miscibility': {
+          title: '3. Activity 2: Miscibility in Water',
+          instruction:
+            'Pour Distilled Water into Tube 2, then pour Dilute Acetic Acid into Tube 2, and stir with the Clean Glass Rod to observe miscibility.',
+        },
+        'test-litmus': {
+          title: '4. Activity 3: Action on Blue Litmus',
+          instruction:
+            'Dip the Clean Glass Rod into Tube 1 (Acetic Acid) to collect a drop, then touch the Glass Rod onto the Blue Litmus Strip on the Watch Glass.',
+        },
+        'test-nahco3': {
+          title: '5. Activity 4: Reaction with NaHCO₃ & Lime Water',
+          instruction:
+            'Add solid NaHCO₃ powder to Tube 3, then pour Dilute Acetic Acid into Tube 3 to observe brisk CO₂ effervescence. Finally, drag the Gas Delivery Tube onto the Lime Water beaker.',
+        },
+        'calculation': {
+          title: '6. Observation Matrix & Deductions',
+          instruction:
+            'Review your recorded laboratory observations and answer the multiple-choice inference questions for each property of acetic acid.',
+        },
+        'results': {
+          title: '7. Lab Evaluation & Score',
+          instruction: 'Review your laboratory scores, observations, and viva voce quiz performance.',
+        },
+      },
+    },
+    hi: {
+      title: 'एसिटिक अम्ल के गुणों का अध्ययन',
+      description:
+        'एथेनोइक अम्ल (एसिटिक अम्ल) की सिरके जैसी गंध, जल में पूर्ण विलेयता, नीले लिटमस पर अम्लीय प्रभाव तथा ठोस NaHCO₃ के साथ CO₂ गैस बनने और चूने के पानी को दूधिया करने का अध्ययन करें।',
+      steps: {
+        'setup-workstation': {
+          title: '1. कार्यक्षेत्र और उपकरण व्यवस्थित करें',
+          instruction:
+            'स्टैंड के स्लॉट 1–3 में Tube 1 (एसिटिक अम्ल), Tube 2 (विलेयता) और Tube 3 (NaHCO₃ परीक्षण) रखें, तथा बेंच पर नीले लिटमस वाली वॉच ग्लास और चूने के पानी का बीकर रखें।',
+        },
+        'test-odour': {
+          title: '2. गतिविधि 1: एसिटिक अम्ल की गंध',
+          instruction:
+            'एसिटिक अम्ल की वाष्प को सुरक्षित रूप से सूंघने के लिए "Waft Vapour Safely" (या Tube 1) पर क्लिक करें। कभी सीधे न सूंघें।',
+        },
+        'test-miscibility': {
+          title: '3. गतिविधि 2: जल में विलेयता',
+          instruction:
+            'Tube 2 में आसुत जल डालें, फिर तनु एसिटिक अम्ल डालें और कांच की छड़ से हिलाकर समांगी मिश्रण देखें।',
+        },
+        'test-litmus': {
+          title: '4. गतिविधि 3: नीले लिटमस पर प्रभाव',
+          instruction:
+            'साफ कांच की छड़ को Tube 1 (एसिटिक अम्ल) में डुबोएं और फिर वॉच ग्लास पर रखे नीले लिटमस पेपर को स्पर्श करें।',
+        },
+        'test-nahco3': {
+          title: '5. गतिविधि 4: NaHCO₃ के साथ अभिक्रिया',
+          instruction:
+            'Tube 3 में ठोस NaHCO₃ पाउडर डालें, फिर एसिटिक अम्ल डालकर CO₂ की तीव्र बुदबुदाहट देखें। अंत में गैस डिलीवरी ट्यूब को चूने के पानी के बीकर पर रखें।',
+        },
+        'calculation': {
+          title: '6. अवलोकन सारणी और निष्कर्ष',
+          instruction:
+            'अपने दर्ज अवलोकनों की समीक्षा करें और प्रत्येक गुण के लिए सही निष्कर्ष विकल्प चुनें।',
+        },
+        'results': {
+          title: '7. प्रयोग मूल्यांकन और अंक',
+          instruction: 'अपने प्रयोगशाला अंक, अवलोकन और मौखिक प्रश्नोत्तरी प्रदर्शन की समीक्षा करें।',
+        },
+      },
+    },
+    mr: {
+      title: 'अ‍ॅसिटिक आम्लाच्या गुणधर्मांचा अभ्यास',
+      description:
+        'इथेनॉइक आम्लाचा (अ‍ॅसिटिक आम्ल) व्हिनेगरसारखा वास, पाण्यातील पूर्ण विद्राव्यता, निळ्या लिटमसवरील आम्लीय परिणाम आणि स्थायू NaHCO₃ सोबत होणाऱ्या CO₂ वायूच्या अभिक्रियेचा अभ्यास करा.',
+      steps: {
+        'setup-workstation': {
+          title: '1. कार्यक्षेत्र व उपकरणे मांडा',
+          instruction:
+            'स्टँडमधील स्लॉट १–३ मध्ये Tube 1 (अ‍ॅसिटिक आम्ल), Tube 2 (मिश्रणक्षमता) आणि Tube 3 (NaHCO₃ चाचणी) ठेवा, तसेच बेंचवर निळ्या लिटमसची वॉच ग्लास व चुन्याच्या पाण्याचा बीकर ठेवा.',
+        },
+        'test-odour': {
+          title: '2. कृती १: अ‍ॅसिटिक आम्लाचा वास',
+          instruction:
+            'अ‍ॅसिटिक आम्लाची वाफ सुरक्षितपणे तपासण्यासाठी "Waft Vapour Safely" (किंवा Tube 1) वर क्लिक करा. वाफ कधीही थेट हुंगू नका.',
+        },
+        'test-miscibility': {
+          title: '3. कृती २: पाण्यातील मिश्रणक्षमता',
+          instruction:
+            'Tube 2 मध्ये शुद्ध पाणी ओता, नंतर सौम्य अ‍ॅसिटिक आम्ल ओता आणि स्वच्छ काचेच्या कांडीने ढवळून एकजीव द्रावण पहा.',
+        },
+        'test-litmus': {
+          title: '4. कृती ३: निळ्या लिटमसवरील परिणाम',
+          instruction:
+            'स्वच्छ काचेची कांडी Tube 1 (अ‍ॅसिटिक आम्ल) मध्ये बुडवा आणि त्यानंतर वॉच ग्लासवरील निळ्या लिटमस पट्टीला स्पर्श करा.',
+        },
+        'test-nahco3': {
+          title: '5. कृती ४: NaHCO₃ सोबत अभिक्रिया',
+          instruction:
+            'Tube 3 मध्ये स्थायू NaHCO₃ पावडर टाका, नंतर अ‍ॅसिटिक आम्ल ओतून CO₂ चे फसफसणे पहा. शेवटी गॅस डिलिव्हरी ट्यूब चुन्याच्या पाण्याच्या बीकरवर ठेवा.',
+        },
+        'calculation': {
+          title: '6. निरीक्षण तक्ता व निष्कर्ष',
+          instruction:
+            'नोंदवलेली निरीक्षणे तपासा आणि प्रत्येक गुणधर्मासाठी अचूक निष्कर्ष पर्याय निवडा.',
+        },
+        'results': {
+          title: '7. प्रयोग मूल्यांकन व गुण',
+          instruction: 'तुमचे प्रयोगशाळेतील गुण, निरीक्षणे आणि तोंडी प्रश्नोत्तरी कामगिरी तपासा.',
+        },
+      },
+    },
+  },
 };
 
 /**

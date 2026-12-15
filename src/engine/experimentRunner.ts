@@ -108,6 +108,9 @@ export function detectChemicalAddition(
     return { substanceId: 'na2co3', volumeMl: 10, molarity: 0.05 };
   }
   if (norm.includes('nahco3') || norm.includes('bicarbonate') || norm.includes('baking-soda')) {
+    if (norm.includes('powder') || config?.id === 'properties-acetic-acid') {
+      return { substanceId: 'nahco3', massGrams: 0.5 };
+    }
     return { substanceId: 'nahco3', volumeMl: 10, molarity: 0.1 };
   }
   if (norm.includes('caco3') || norm.includes('marble') || (norm.includes('calcium') && norm.includes('carbonate'))) {
@@ -1080,7 +1083,7 @@ export function createExperimentReducer(
           e => e.type === 'setApparatusProp' && e.apparatusId === targetVessel && e.prop === 'liquidLevel' && e.value === 0
         );
         const deferChemForProperties =
-          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals') &&
+          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'properties-acetic-acid') &&
           Boolean(interaction.animation?.effectsAfterAnimation);
 
         if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
@@ -1187,7 +1190,7 @@ export function createExperimentReducer(
             activeAnimation: {
               type: interaction.animation.type,
               sourceApparatusId: elementId,
-              targetZoneId: 'boiling-tube-zone',
+              targetZoneId: config.id === 'properties-acetic-acid' && elementId === 'waft-odour' ? 'stand-slot-1' : 'boiling-tube-zone',
             },
           };
         } else {
@@ -1888,7 +1891,7 @@ export function createExperimentReducer(
                   ].slice(0, 10),
                 };
                 newState = { ...newState, vesselMixtures: mixtures };
-              } else if (config.id === 'properties-acids-bases' && interaction.id === 'act-pass-co2-limewater') {
+              } else if ((config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid') && interaction.id === 'act-pass-co2-limewater') {
                 const mixtures = { ...(newState.vesselMixtures ?? {}) };
                 const currentLime = mixtures['tube-limewater'] ?? createEmptyMixture('tube-limewater', 20);
                 const updatedLime = mixChemicals(currentLime, { substanceId: 'co2', volumeMl: 10, molarity: 0.05 });

@@ -311,7 +311,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
       )}
 
       {/* ── 1C. EXOTHERMIC BUBBLE & HISSING ANIMATION (e.g., CaO + H₂O) ── */}
-      {animType === 'bubble' && config.id !== 'properties-acids-bases' && (() => {
+      {animType === 'bubble' && config.id !== 'properties-acids-bases' && config.id !== 'properties-acetic-acid' && (() => {
         const mouthPixelX = 23;
         const mouthPixelY = 18.4;
         const svgOpeningX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
@@ -519,7 +519,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
       {(animType === 'pour' || animType === 'dispense') && (() => {
         const isBurette = targetZoneId?.includes('burette');
         const isBeaker = targetZoneId?.includes('beaker');
-        const isPropertiesTubeMouth = config.id === 'properties-acids-bases' && Boolean(targetZoneId?.endsWith('-mouth'));
+        const isPropertiesTubeMouth = (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid') && Boolean(targetZoneId?.endsWith('-mouth'));
         const isTubeOpening = targetZoneId?.includes('visco') || targetZoneId?.includes('limb') || targetZoneId?.includes('tube');
 
         // Bottle mouth is at SVG (25, 20) in a 50×90 viewBox, scaled by benchScale*0.92
@@ -1333,7 +1333,9 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         const letterMatch = activeFlag.match(/isCollecting([A-F])$/)?.[1]
           ?? targetZoneId?.match(/-(a|b|c|d|e|f)(?:-|$)/)?.[1]?.toUpperCase()
           ?? 'A';
-        const tubeId = `tube-${letterMatch.toLowerCase()}`;
+        const tubeId = config.id === 'properties-acetic-acid'
+          ? 'tube-acetic'
+          : `tube-${letterMatch.toLowerCase()}`;
         const sampleColor = (state.apparatusProps[tubeId]?.liquidColor as string | undefined)
           || 'rgba(56, 189, 248, 0.85)';
         const dipY = targetZoneId?.includes('stand-slot') ? targetY - 9 : targetY - 2;
@@ -1547,6 +1549,132 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           })()}
         </div>
       )}
+
+      {/* ── 7D. PROPERTIES OF ACETIC ACID: SAFE WAFTING & BLUE LITMUS DROP TRANSFER ── */}
+      {config.id === 'properties-acetic-acid' && animType === 'mix' && activeFlag === 'isWaftingOdour' && (
+        <div
+          style={{
+            position: 'absolute',
+            left: `${targetX}%`,
+            top: `${targetY}%`,
+            transform: 'translate(-50%, -100%)',
+            width: 0,
+            height: 0,
+            overflow: 'visible',
+            zIndex: 36,
+            pointerEvents: 'none',
+          }}
+        >
+          <svg
+            width={220 * benchScale}
+            height={180 * benchScale}
+            viewBox="0 0 220 180"
+            style={{
+              position: 'absolute',
+              left: -110 * benchScale,
+              top: -120 * benchScale,
+              overflow: 'visible',
+            }}
+          >
+            {/* Rising volatile acetic acid vapour wisps from Tube 1 mouth (x=110, y=118) */}
+            <path d="M 105 116 Q 98 92 108 72 T 118 42" stroke="rgba(16, 185, 129, 0.75)" strokeWidth="2.4" strokeDasharray="5 4" fill="none">
+              <animate attributeName="stroke-dashoffset" values="18;0" dur="0.9s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.2;0.9;0.2" dur="1.3s" repeatCount="indefinite" />
+            </path>
+            <path d="M 114 116 Q 122 90 112 68 T 126 38" stroke="rgba(148, 163, 184, 0.85)" strokeWidth="2.2" strokeDasharray="4 4" fill="none">
+              <animate attributeName="stroke-dashoffset" values="18;0" dur="1.05s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.25;0.85;0.2" dur="1.4s" repeatCount="indefinite" />
+            </path>
+            {/* Safe hand-wafting motion sweeping vapours sideways toward observer */}
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="-6,0; 18,-6; -4,2; 18,-6; -6,0"
+                dur="1.4s"
+                repeatCount="indefinite"
+              />
+              <text x="86" y="72" fontSize="22" style={{ userSelect: 'none' }}>👋</text>
+            </g>
+            {/* Nose / safe smell indicator on the right (never directly over mouth) */}
+            <g transform="translate(132, 32)">
+              <rect x="0" y="0" width="96" height="32" rx="8" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.4" />
+              <text x="14" y="20" fontSize="14">👃</text>
+              <text x="32" y="14" fontSize="8.5" fontWeight="800" fill="#065f46" fontFamily="var(--font-sans)">
+                Vinegar Odour
+              </text>
+              <text x="32" y="25" fontSize="7.5" fontWeight="600" fill="#047857" fontFamily="var(--font-sans)">
+                Pungent &amp; sharp
+              </text>
+            </g>
+          </svg>
+        </div>
+      )}
+
+      {config.id === 'properties-acetic-acid' && animType === 'color-change' && activeFlag === 'isTurningLitmusRed' && (() => {
+        const rodScale = benchScale * 0.92;
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `${targetX}%`,
+              top: `${targetY}%`,
+              transform: 'translate(0px, 0px)',
+              width: 0,
+              height: 0,
+              overflow: 'visible',
+              zIndex: 36,
+              pointerEvents: 'none',
+            }}
+          >
+            {/* Slanted Glass Rod transferring acetic acid droplet onto Blue Litmus Strip */}
+            <div
+              style={{
+                position: 'absolute',
+                left: -18 * rodScale,
+                top: -130 * rodScale,
+                transformOrigin: '50% 120px',
+                animation: 'rodTransferDrop 1.6s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.25))',
+              }}
+            >
+              <svg width={36 * rodScale} height={140 * rodScale} viewBox="0 0 36 140" fill="none" style={{ overflow: 'visible' }}>
+                <rect x="15" y="6" width="6" height="122" rx="3" fill="rgba(224,242,254,0.55)" stroke="#94a3b8" strokeWidth="1.2" />
+                <line x1="17" y1="10" x2="17" y2="124" stroke="rgba(255,255,255,0.9)" strokeWidth="1" strokeLinecap="round" />
+                <circle cx="18" cy="8" r="2.8" fill="#e2e8f0" stroke="#cbd5e1" strokeWidth="0.8" />
+                <circle cx="18" cy="128" r="3.2" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
+              </svg>
+            </div>
+
+            <svg
+              width={90 * benchScale}
+              height={110 * benchScale}
+              viewBox="0 0 90 110"
+              style={{
+                position: 'absolute',
+                left: -45 * benchScale,
+                top: -75 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              {/* Falling acetic acid droplet from rod tip to litmus strip */}
+              <ellipse cx="45" cy="38" rx="3.2" ry="4.5" fill="rgba(224, 242, 254, 0.92)" stroke="#38bdf8" strokeWidth="0.7">
+                <animate attributeName="cy" values="38;38;75" keyTimes="0;0.18;0.52" dur="1.6s" fill="freeze" />
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.50;0.55" dur="1.6s" fill="freeze" />
+              </ellipse>
+              {/* Red colour bloom spreading across blue litmus strip */}
+              <circle cx="45" cy="75" r="2" fill="#dc2626" opacity="0">
+                <animate attributeName="r" values="2;14;19" keyTimes="0.5;0.82;1" dur="1.6s" fill="freeze" />
+                <animate attributeName="opacity" values="0;0;0.85;0.15" keyTimes="0;0.48;0.65;1" dur="1.6s" fill="freeze" />
+              </circle>
+              <circle cx="45" cy="75" r="2" fill="none" stroke="#dc2626" strokeWidth="1.6" opacity="0">
+                <animate attributeName="r" values="2;18;24" keyTimes="0.5;0.85;1" dur="1.6s" fill="freeze" />
+                <animate attributeName="opacity" values="0;0;0.95;0" keyTimes="0;0.48;0.65;1" dur="1.6s" fill="freeze" />
+              </circle>
+            </svg>
+          </div>
+        );
+      })()}
 
       {/* ── 7C. REACTIVITY OF METALS: SANDPAPER CLEANING & METAL IMMERSION / DISPLACEMENT ANIMATIONS ── */}
       {config.id === 'reactivity-of-metals' && animType === 'mix' && (() => {

@@ -261,8 +261,8 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     difficulty: 'Easy',
     thumbnailType: 'acid-value-oil',
     order: 22,
-    underDevelopment: true,
-    adminOnly: true,
+    underDevelopment: false,
+    adminOnly: false,
   },
   {
     id: 'soap-cleaning-action',

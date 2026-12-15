@@ -500,7 +500,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                     {field.options.map((opt, optIdx) => {
                       const optVal = (optIdx + 1).toString();
                       const isSelected = answers[field.id] === optVal;
-                      const isLeftAlignedOptions = config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals';
+                      const isLeftAlignedOptions = config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals';
                       return (
                         <button
                           key={optIdx}

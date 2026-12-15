@@ -166,6 +166,33 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevFlagsRef.current = { ...f };
   }, [config.id, state.flags]);
 
+  // Emit clear observation messages when properties-acetic-acid deferred animations complete
+  const prevAceticFlagsRef = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    if (config.id !== 'properties-acetic-acid') return;
+    const prev = prevAceticFlagsRef.current;
+    const f = state.flags;
+
+    const flagMessages: Array<[string, string]> = [
+      ['odourNoted', 'Activity 1 (Odour): Sharp, pungent vinegar-like smell observed safely by wafting!'],
+      ['waterAddedTube2', 'Tube 2: Distilled water added. Next, drag Acetic Acid (CH₃COOH) into Tube 2.'],
+      ['aceticAddedTube2', 'Tube 2: Acetic acid added. Next, drag the Glass Rod into Tube 2 to stir and mix.'],
+      ['solubilityConfirmed', 'Activity 2 (Miscibility): Acetic acid dissolved completely in water to form a clear, homogeneous solution!'],
+      ['rodHasAcetic', 'Glass Rod dipped in Tube 1 (CH₃COOH). Now touch the Glass Rod onto the Blue Litmus Strip.'],
+      ['litmusTurnedRed', 'Activity 3 (Litmus Test): Blue litmus paper turned RED immediately — confirming acidic nature!'],
+      ['nahco3Added', 'Tube 3: White solid NaHCO₃ placed in tube. Next, add Acetic Acid (CH₃COOH) into Tube 3.'],
+      ['nahco3Reacted', 'Tube 3: Brisk effervescence of CO₂ gas! Drag the Gas Delivery Tube onto the Fresh Lime Water beaker.'],
+      ['limewaterMilky', 'Activity 4 (Lime Water Test): CO₂ gas turned fresh lime water MILKY white (CaCO₃↓)!'],
+    ];
+
+    for (const [key, msg] of flagMessages) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevAceticFlagsRef.current = { ...f };
+  }, [config.id, state.flags]);
+
   // Emit clear observation messages for types-of-reactions
   const prevReactionFlagsRef = useRef<Record<string, boolean>>({});
   useEffect(() => {
@@ -347,6 +374,31 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
         } else if (itemId.startsWith('reagent-') && zoneId.endsWith('-mouth') && zoneId !== 'prep-surface-mouth') {
           const metalUpper = itemId.replace('reagent-', '').toUpperCase();
           setStatusMessage(`Immersing cleaned ${metalUpper} strip into ${zoneId.replace('-mouth', '').toUpperCase()}...`);
+        }
+      }
+
+      // Block concurrent animations and emit clear step/action feedback for properties-acetic-acid
+      if (config.id === 'properties-acetic-acid') {
+        if (Object.values(state.animations).some(Boolean)) {
+          setMistakeMessage('Please wait for the current laboratory action animation to complete.');
+          return;
+        }
+        if (itemId === 'water-bottle' && zoneId === 'tube-2-mouth') {
+          setStatusMessage('Pouring Distilled Water into Tube 2...');
+        } else if (itemId === 'acetic-bottle' && zoneId === 'tube-2-mouth') {
+          setStatusMessage('Pouring Acetic Acid (CH₃COOH) into Tube 2...');
+        } else if (itemId === 'glass-rod' && zoneId === 'tube-2-mouth') {
+          setStatusMessage('Stirring Tube 2 to verify miscibility of acetic acid in water...');
+        } else if (itemId === 'glass-rod' && zoneId === 'tube-1-mouth') {
+          setStatusMessage('Dipping Glass Rod into Tube 1 (Acetic Acid)...');
+        } else if (itemId === 'glass-rod' && zoneId === 'litmus-drop-zone') {
+          setStatusMessage('Touching acetic acid drop onto the Blue Litmus Strip...');
+        } else if (itemId === 'nahco3-bottle' && zoneId === 'tube-3-mouth') {
+          setStatusMessage('Adding solid Sodium Hydrogen Carbonate (NaHCO₃) to Tube 3...');
+        } else if (itemId === 'acetic-bottle' && zoneId === 'tube-3-mouth') {
+          setStatusMessage('Adding Acetic Acid (CH₃COOH) to solid NaHCO₃...');
+        } else if (itemId === 'delivery-tube' && zoneId === 'limewater-mouth') {
+          setStatusMessage('Passing evolved CO₂ gas into Fresh Lime Water...');
         }
       }
 
@@ -631,6 +683,7 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               hideFormulas={privateLabContext?.lab.restrictions.hideFormulas}
               onBackToLab={
                 config.id === 'properties-acids-bases' ||
+                config.id === 'properties-acetic-acid' ||
                 config.id === 'types-of-reactions' ||
                 config.id === 'ph-metric-titration'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })

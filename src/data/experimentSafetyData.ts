@@ -1267,6 +1267,115 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
       ],
     },
   },
+
+  // ── 14. Properties of Acetic Acid (CBSE Class 10) ──
+  'properties-acetic-acid': {
+    en: {
+      ppe: ['Safety Goggles', 'Nitrile Protective Gloves', 'Laboratory Coat / Apron', 'Closed-Toe Shoes'],
+      hazards: [
+        {
+          chemical: 'Acetic Acid (Ethanoic Acid, CH₃COOH)',
+          hazard: 'Pungent, irritating acidic vapours; concentrated glacial acetic acid is corrosive to skin and eyes.',
+          icon: '🧪',
+        },
+        {
+          chemical: 'Freshly Prepared Lime Water Ca(OH)₂(aq)',
+          hazard: 'Mildly alkaline irritant; avoid eye contact and splashes.',
+          icon: '⚠️',
+        },
+        {
+          chemical: 'Sodium Hydrogen Carbonate (NaHCO₃) & CO₂ Evolution',
+          hazard: 'Rapid effervescence can splash liquid out of narrow tubes if excess solid is added at once.',
+          icon: '🫧',
+        },
+      ],
+      precautions: [
+        'NEVER smell acetic acid directly by placing your nose over the test tube mouth; always waft the vapours gently toward your nose with your hand.',
+        'Use only small quantities (2–5 mL) of dilute acetic acid in clean, dry test tubes.',
+        'Add solid sodium hydrogen carbonate (NaHCO₃) slowly in small pinches to prevent overflowing effervescence.',
+        'Rinse or wipe the glass rod cleanly before transferring drops onto litmus paper.',
+        'Keep the lime water beaker covered until ready to pass CO₂ gas so atmospheric CO₂ does not turn it turbid prematurely.',
+      ],
+      spillGuidance: [
+        'Acid Spill on Bench: Neutralize small spills carefully with sodium bicarbonate solution, then wipe and rinse with water.',
+        'Skin or Eye Splash: Flush immediately with plenty of cold running water for at least 15 minutes and inform the teacher.',
+      ],
+      disposal: [
+        'Neutralized sodium acetate solution and water-miscible acetic acid mixtures can be diluted thoroughly with water before disposal as directed by lab guidelines.',
+        'Dispose of used litmus paper strips in solid laboratory waste.',
+      ],
+    },
+    hi: {
+      ppe: ['सुरक्षा चश्मा (Safety Goggles)', 'नाइट्राइल सुरक्षा दस्ताने', 'लैब कोट / एप्रन', 'बंद जूते'],
+      hazards: [
+        {
+          chemical: 'एसिटिक अम्ल (एथेनोइक अम्ल, CH₃COOH)',
+          hazard: 'तीखी, जलन पैदा करने वाली अम्लीय वाष्प; सांद्र ग्लेशियल एसिटिक अम्ल त्वचा व आंखों के लिए संक्षारक है।',
+          icon: '🧪',
+        },
+        {
+          chemical: 'ताजा चूने का पानी Ca(OH)₂(aq)',
+          hazard: 'हल्का क्षारीय उत्तेजक; आंखों के संपर्क और छींटों से बचें।',
+          icon: '⚠️',
+        },
+        {
+          chemical: 'सोडियम हाइड्रोजन कार्बोनेट (NaHCO₃) और CO₂ बुदबुदाहट',
+          hazard: 'एक साथ अधिक ठोस डालने पर तेज बुदबुदाहट से विलयन छलक सकता है।',
+          icon: '🫧',
+        },
+      ],
+      precautions: [
+        'परखनली के मुंह पर नाक ले जाकर एसिटिक अम्ल को कभी सीधे न सूंघें; हमेशा हाथ से हल्के से वाष्प को अपनी ओर पंखा करें (Wafting)।',
+        'साफ परखनलियों में केवल कम मात्रा (2–5 mL) तनु एसिटिक अम्ल का उपयोग करें।',
+        'तेज बुदबुदाहट से छलकने से बचने के लिए ठोस NaHCO₃ थोड़ी-थोड़ी मात्रा में डालें।',
+        'लिटमस पेपर पर बूंद रखने के लिए साफ कांच की छड़ का उपयोग करें।',
+        'वायुमंडलीय CO₂ से समय से पहले दूधियापन से बचने के लिए चूने के पानी को ढककर रखें।',
+      ],
+      spillGuidance: [
+        'बेंच पर अम्ल गिरने पर: थोड़े सोडियम बाइकार्बोनेट से उदासीन कर पानी से साफ करें।',
+        'त्वचा या आंखों में लगने पर: कम से कम 15 मिनट तक ठंडे बहते पानी से धोएं और शिक्षक को सूचित करें।',
+      ],
+      disposal: [
+        'उदासीन सोडियम एसीटेट और तनु एसिटिक अम्ल विलयन को पर्याप्त पानी से तनु करके प्रयोगशाला निर्देशानुसार निस्तारित करें।',
+        'प्रयुक्त लिटमस पट्टियों को ठोस अपशिष्ट पात्र में डालें।',
+      ],
+    },
+    mr: {
+      ppe: ['सुरक्षा चष्मा (Safety Goggles)', 'नायट्राइल संरक्षक हातमोजे', 'लॅब कोट / अ‍ॅप्रन', 'बंद बूट'],
+      hazards: [
+        {
+          chemical: 'अ‍ॅसिटिक आम्ल (इथेनॉइक आम्ल, CH₃COOH)',
+          hazard: 'उग्र, जळजळ करणारी आम्लधर्मी वाफ; संहत ग्लेशियल अ‍ॅसिटिक आम्ल त्वचा व डोळ्यांसाठी दाहक आहे.',
+          icon: '🧪',
+        },
+        {
+          chemical: 'ताजे निवळलेले चुन्याचे पाणी Ca(OH)₂(aq)',
+          hazard: 'सौम्य अल्कधर्मी द्रावण; डोळ्यांत जाण्यापासून व शिंतोड्यांपासून बचाव करा.',
+          icon: '⚠️',
+        },
+        {
+          chemical: 'सोडियम हायड्रोजन कार्बोनेट (NaHCO₃) व CO₂ फसफसणे',
+          hazard: 'एकाच वेळी जास्त पावडर टाकल्यास वेगवान फसफसण्यामुळे द्रावण बाहेर उडू शकते.',
+          icon: '🫧',
+        },
+      ],
+      precautions: [
+        'चाचणी नळीच्या तोंडावर नाक ठेवून अ‍ॅसिटिक आम्ल कधीही थेट हुंगू नका; नेहमी हाताने वाफ हळूवारपणे नाकाकडे आणा (Wafting).',
+        'स्वच्छ चाचणी नळ्यांमध्ये सौम्य अ‍ॅसिटिक आम्लाचे मोजकेच प्रमाण (2–5 mL) वापरा.',
+        'द्रावण उडू नये म्हणून स्थायू NaHCO₃ थोड्या थोड्या चिमूटभर प्रमाणात मिसळा.',
+        'लिटमस कागदावर थेंब ठेवण्यासाठी स्वच्छ काचेची कांडी वापरा.',
+        'हवेतील CO₂ मुळे आधीच दुधाळ होऊ नये म्हणून चुन्याचे पाणी झाकून ठेवा.',
+      ],
+      spillGuidance: [
+        'टेबलवर आम्ल सांडल्यास: सोडियम बायकार्बोनेटने उदासीन करून पाण्याने स्वच्छ धुवा.',
+        'त्वचेवर किंवा डोळ्यांत गेल्यास: किमान १५ मिनिटे वाहत्या थंड पाण्याने धुवा आणि शिक्षकांना कळवा.',
+      ],
+      disposal: [
+        'उदासीन सोडियम अ‍ॅसिटेट आणि पाण्यात विरघळलेले अ‍ॅसिटिक आम्ल प्रयोगशाळेच्या सूचनांनुसार भरपूर पाण्यात विरल करून टाका.',
+        'वापरलेल्या लिटमस पट्ट्या घन कचरा डब्यात टाका.',
+      ],
+    },
+  },
 };
 
 /**

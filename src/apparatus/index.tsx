@@ -2056,22 +2056,38 @@ const TestTube: React.FC<ApparatusProps> = ({
         </g>
       )}
 
-      {/* ── Dry Fe + S Powder Sample at bottom (before CS2 solvent) ── */}
+      {/* ── Dry Powder Sample at bottom (e.g. NaHCO₃ in acetic acid exp, or Fe + S) ── */}
       {hasPowder && !hasSediment && effectiveLevel === 0 && (
-        <g id="dry-sample-powder">
-          <ellipse cx="38" cy="204" rx="14" ry="5.5" fill="#ca8a04" opacity="0.85" />
-          {/* Iron dark grains */}
-          <circle cx="31" cy="203" r="1.5" fill="#1e293b" />
-          <circle cx="35" cy="206" r="1.3" fill="#334155" />
-          <circle cx="41" cy="205" r="1.6" fill="#1e293b" />
-          <circle cx="45" cy="202" r="1.4" fill="#475569" />
-          <circle cx="38" cy="201" r="1.5" fill="#1e293b" />
-          {/* Sulphur yellow grains */}
-          <circle cx="33" cy="205" r="1.6" fill="#facc15" />
-          <circle cx="37" cy="204" r="1.4" fill="#fde047" />
-          <circle cx="43" cy="204" r="1.5" fill="#facc15" />
-          <circle cx="29" cy="202" r="1.3" fill="#facc15" />
-        </g>
+        Boolean(p.powderColor) && !isFeSTest ? (
+          <g id="dry-crystalline-powder">
+            <path
+              d="M 24 202 Q 38 196 52 202 Q 52 213 38 213 Q 24 213 24 202 Z"
+              fill={p.powderColor as string}
+              stroke="#cbd5e1"
+              strokeWidth="0.7"
+            />
+            <circle cx="31" cy="203" r="1.2" fill="#ffffff" />
+            <circle cx="38" cy="201" r="1.4" fill="#ffffff" />
+            <circle cx="44" cy="204" r="1.2" fill="#e2e8f0" />
+            <circle cx="35" cy="208" r="1.1" fill="#f1f5f9" />
+            <circle cx="41" cy="209" r="1.1" fill="#ffffff" />
+          </g>
+        ) : (
+          <g id="dry-sample-powder">
+            <ellipse cx="38" cy="204" rx="14" ry="5.5" fill="#ca8a04" opacity="0.85" />
+            {/* Iron dark grains */}
+            <circle cx="31" cy="203" r="1.5" fill="#1e293b" />
+            <circle cx="35" cy="206" r="1.3" fill="#334155" />
+            <circle cx="41" cy="205" r="1.6" fill="#1e293b" />
+            <circle cx="45" cy="202" r="1.4" fill="#475569" />
+            <circle cx="38" cy="201" r="1.5" fill="#1e293b" />
+            {/* Sulphur yellow grains */}
+            <circle cx="33" cy="205" r="1.6" fill="#facc15" />
+            <circle cx="37" cy="204" r="1.4" fill="#fde047" />
+            <circle cx="43" cy="204" r="1.5" fill="#facc15" />
+            <circle cx="29" cy="202" r="1.3" fill="#facc15" />
+          </g>
+        )
       )}
 
       {/* ── Agitated Swirling Particles during CS2 Shaking ── */}
@@ -6736,6 +6752,88 @@ const WatchGlass: React.FC<ApparatusProps> = ({
           </g>
         </g>
       )}
+
+      {/* ── Blue Litmus Paper Strip (Properties of Acetic Acid) ── */}
+      {Boolean(p.litmusMode) && (() => {
+        const turnedRed = Boolean(flags?.litmusTurnedRed);
+        const isTurning = Boolean(flags?.isTurningLitmusRed);
+        return (
+          <g id={`wg-litmus-strip-${id || 'def'}`}>
+            {/* Paper strip resting across the concave watch glass */}
+            <rect
+              x="22"
+              y="13"
+              width="56"
+              height="10.5"
+              rx="1.8"
+              fill={turnedRed ? '#2563eb' : '#2563eb'}
+              stroke="#1d4ed8"
+              strokeWidth="0.8"
+              transform="rotate(-4 50 18)"
+            />
+            {/* Paper fiber texture highlights */}
+            <line x1="25" y1="15.5" x2="75" y2="12" stroke="rgba(255,255,255,0.28)" strokeWidth="0.6" />
+            {/* Tested central wetting zone turning vivid red when acetic acid is applied */}
+            {(turnedRed || isTurning) && (
+              <g transform="rotate(-4 50 18)">
+                <rect
+                  x="36"
+                  y="13.2"
+                  width="28"
+                  height="10.1"
+                  rx="2.5"
+                  fill="#dc2626"
+                  opacity={turnedRed ? 0.96 : 0}
+                  style={{ transition: 'opacity 0.6s ease' }}
+                >
+                  {isTurning && (
+                    <animate
+                      attributeName="opacity"
+                      values="0;0;0.95"
+                      keyTimes="0;0.45;1"
+                      dur="1.8s"
+                      fill="freeze"
+                    />
+                  )}
+                </rect>
+                {/* Wet glossy drop sheen at center of red spot */}
+                <ellipse
+                  cx="50"
+                  cy="18.2"
+                  rx="8"
+                  ry="3"
+                  fill="rgba(254, 202, 202, 0.35)"
+                  opacity={turnedRed ? 1 : 0}
+                />
+              </g>
+            )}
+            {/* Crisp scientific callout badge */}
+            <g transform="translate(50, -5)">
+              <rect
+                x="-34"
+                y="0"
+                width="68"
+                height="11"
+                rx="3"
+                fill={turnedRed ? '#fef2f2' : '#eff6ff'}
+                stroke={turnedRed ? '#dc2626' : '#3b82f6'}
+                strokeWidth="0.7"
+              />
+              <text
+                x="0"
+                y="7.6"
+                textAnchor="middle"
+                fontSize="5.2"
+                fontWeight="700"
+                fill={turnedRed ? '#b91c1c' : '#1d4ed8'}
+                fontFamily="var(--font-sans, system-ui, sans-serif)"
+              >
+                {turnedRed ? 'Blue → Red (Acidic)' : 'Blue Litmus Strip'}
+              </text>
+            </g>
+          </g>
+        );
+      })()}
 
       {/* ── Glass Front Specular Rim & Gleam (Perspective Elliptical Aperture) ── */}
       <ellipse

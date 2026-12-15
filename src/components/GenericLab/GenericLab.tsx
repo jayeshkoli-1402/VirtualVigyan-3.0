@@ -240,6 +240,35 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevPhMetricMistakesLenRef.current = state.mistakes.length;
   }, [config.id, state.flags, state.mistakes]);
 
+  // Emit clear observation feedback & block alerts for melting-ice-boiling-water
+  const prevMeltingFlagsRef = useRef<Record<string, boolean>>({});
+  const prevMeltingMistakesLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'melting-ice-boiling-water') return;
+    const prev = prevMeltingFlagsRef.current;
+    const f = state.flags;
+
+    const msgs: Array<[string, string]> = [
+      ['thermometerInserted', 'Thermometer clamped inside the beaker (reading ~25 °C). Next, add Crushed Ice (100 g) into the beaker.'],
+      ['iceAdded', 'Crushed ice added — thermometer cooled to 0.0 °C (273 K). Click the green START button on the Bunsen burner to begin heating.'],
+      ['burnerLit', 'Bunsen burner lit! Observe phase transition carefully while heat is supplied.'],
+      ['iceMelted', 'Melting complete at constant 0.0 °C (latent heat of fusion)! Click "Continue" to heat the liquid water toward its boiling point.'],
+      ['waterBoiled', 'Boiling plateau reached at 100.0 °C (373 K) with vigorous steam! Click "Continue" to enter your observations and Kelvin conversions.'],
+    ];
+    for (const [key, msg] of msgs) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevMeltingFlagsRef.current = { ...f };
+
+    if (state.mistakes.length > prevMeltingMistakesLenRef.current) {
+      const latest = state.mistakes[state.mistakes.length - 1];
+      if (latest) setMistakeMessage(latest);
+    }
+    prevMeltingMistakesLenRef.current = state.mistakes.length;
+  }, [config.id, state.flags, state.mistakes]);
+
   // Animation timers: when an animation starts, schedule its completion
   useEffect(() => {
     const activeAnims = Object.entries(state.animations).filter(([, v]) => v);

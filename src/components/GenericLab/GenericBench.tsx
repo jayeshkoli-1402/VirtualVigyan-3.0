@@ -1336,6 +1336,10 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                 },
                 onToggleBurner: () => {
                   const currentLit = state.flags['burnerLit'] ?? false;
+                  if (config.id === 'melting-ice-boiling-water' && !currentLit && !state.flags['iceAdded']) {
+                    dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'ignite-burner' } });
+                    return;
+                  }
                   dispatch({ type: 'SET_FLAG', payload: { flag: 'burnerLit', value: !currentLit } });
                   dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: !currentLit ? 'ignite-burner' : 'stop-burner' } });
                 },

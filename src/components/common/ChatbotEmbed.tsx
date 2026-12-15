@@ -1,6 +1,12 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { getExperimentById } from '../../experiments';
 import { MathFormula } from './MathFormula';
+import {
+  getExperimentAssistantContext,
+  checkPracticalGuardrail,
+  buildLabSystemPrompt,
+  generateOfflineLabAnswer,
+} from './labAssistantHelpers';
 
 interface ChatbotEmbedProps {
   activeExperiment: string;
@@ -315,6 +321,11 @@ export const ChatbotEmbed: React.FC<ChatbotEmbedProps> = ({
     }
   }, [chatHistory, isGenerating]);
 
+  // Clear conversation history when switching to a different experiment
+  useEffect(() => {
+    setChatHistory([]);
+  }, [activeExperiment]);
+
   // 3 Curated Prompts dynamically adapted to the active experiment with clean LaTeX
   const quickPrompts: QuickPrompt[] = useMemo(() => {
     const exp = getExperimentById(activeExperiment);
@@ -434,7 +445,7 @@ export const ChatbotEmbed: React.FC<ChatbotEmbedProps> = ({
 
   const activeModelDisplay = useMemo(() => {
     if (!apiKey) return 'Offline Lab Engine';
-    if (provider === 'gemini') return 'Gemini 2.0 Flash';
+    if (provider === 'gemini') return 'Gemini Flash';
     if (provider === 'groq') return 'Groq (Llama 3.3)';
     return 'OpenRouter';
   }, [apiKey, provider]);
@@ -459,37 +470,20 @@ export const ChatbotEmbed: React.FC<ChatbotEmbedProps> = ({
     setTimeout(() => setSettingsFeedback(''), 1500);
   };
 
+  const expContext = useMemo(
+    () => getExperimentAssistantContext(activeExperiment, context.subject, context.topic),
+    [activeExperiment, context.subject, context.topic]
+  );
+
   /**
-   * Calls Real LLM (Google Gemini / Groq / OpenRouter) with full laboratory context
+   * Calls Real LLM (Google Gemini / Groq / OpenRouter) with full laboratory context and strict practical-only guardrails
    */
   const callLiveLLM = async (query: string): Promise<string> => {
-    const exp = getExperimentById(activeExperiment);
-    const expTitle = exp?.title || (
-      activeExperiment === 'titration'
-        ? 'Acid-Base Titration'
-        : activeExperiment.includes('conservation')
-        ? 'Law of Conservation of Mass'
-        : context.topic
-    );
-
-    const apparatusList = exp?.apparatus?.map(a => a.label).join(', ') || 'Standard laboratory apparatus';
-    const stepsList = exp?.steps?.map((s, idx) => `${idx + 1}. ${s.label}: ${s.instruction}`).join('\n') || '';
-
-    const systemPrompt = `You are VirtualVigyan's Chemistry Laboratory AI Assistant, helping students with virtual and practical lab questions.
-Active Experiment: ${expTitle} (${context.subject}).
-Available Lab Apparatus: ${apparatusList}.
-Standard Procedure:
-${stepsList}
-
-Instructions:
-1. Provide accurate, clear, and educational responses explaining the underlying chemistry or physical principles.
-2. Use LaTeX syntax for chemical formulas and math: inline with $...$ (e.g. $\\text{HCl}$, $\\text{BaSO}_4\\downarrow$, $\\eta_A$), and block formulas with $$...$$.
-3. Use bold headers and clean bullet lists (starting with •) for structured answers.
-4. Keep answers concise, direct, and free of conversational fluff.`;
+    const systemPrompt = buildLabSystemPrompt(expContext);
 
     // 1. Google Gemini
     if (provider === 'gemini') {
-      const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
       let lastErrText = '';
 
       for (const model of models) {
@@ -502,7 +496,7 @@ Instructions:
             })),
             {
               role: 'user',
-              parts: [{ text: `${systemPrompt}\n\nStudent Doubt/Question: ${query}` }],
+              parts: [{ text: query }],
             },
           ];
 
@@ -510,9 +504,12 @@ Instructions:
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: systemPrompt }],
+              },
               contents,
               generationConfig: {
-                temperature: 0.3,
+                temperature: 0.25,
                 maxOutputTokens: 900,
               },
             }),
@@ -607,11 +604,16 @@ Instructions:
 
   /**
    * Comprehensive Lab AI Reasoning & Query Engine
-   * If an LLM API key is connected, queries the live LLM.
-   * If not, falls back to the structured laboratory intelligence engine.
+   * 1. Enforces practical-only guardrails before any response.
+   * 2. If an LLM API key is connected, queries the live LLM.
+   * 3. Otherwise, falls back to the dynamic offline laboratory engine.
    */
   const generateIntelligentAnswer = async (query: string): Promise<string> => {
-    // 1. If an API key is configured, use the live LLM
+    const guardrail = checkPracticalGuardrail(query, expContext.title, expContext.isPracticalOpen);
+    if (!guardrail.allowed && guardrail.refusalMessage) {
+      return guardrail.refusalMessage;
+    }
+
     if (apiKey && apiKey.trim()) {
       try {
         const liveResult = await callLiveLLM(query);
@@ -622,126 +624,34 @@ Instructions:
       }
     }
 
-    // 2. Offline Structured Laboratory Query Engine (when no API key is provided)
-    const qLower = query.toLowerCase();
-    const exp = getExperimentById(activeExperiment);
-    const expTitle = exp?.title || (
-      activeExperiment === 'titration'
-        ? 'Acid-Base Titration'
-        : activeExperiment.includes('conservation')
-        ? 'Law of Conservation of Mass'
-        : context.topic
-    );
-
-    // A. Apparatus / Instruments / Tools Query
-    if (
-      qLower.includes('instrument') ||
-      qLower.includes('apparatus') ||
-      qLower.includes('appratus') ||
-      qLower.includes('tool') ||
-      qLower.includes('equipment') ||
-      qLower.includes('what do i need') ||
-      qLower.includes('glassware')
-    ) {
-      if (activeExperiment === 'viscosity-ostwald') {
-        return `**Instruments & Apparatus used in ${expTitle}:**\n\n• **Ostwald's Viscometer:** U-shaped capillary viscometer with two bulbs and calibration etchings A & B.\n• **Digital Stopwatch:** Measures the exact efflux time ($t$) of liquid flowing from mark A to mark B in seconds.\n• **Retort Stand & Clamp:** Holds the viscometer in an exact vertical position to avoid hydrostatic head errors.\n• **Suction Bulb & Rubber Tubing:** Safely draws liquid up through the narrow capillary limb above mark A.\n• **Specific Gravity Bottle (Pycnometer):** Determines the relative densities ($d_A$ and $d_W$) of sample and water.\n• **Constant Temperature Water Bath:** Eliminates temperature fluctuations (viscosity shifts ~2% per °C).\n• **100 mL Beakers & Funnel:** Used for decanting distilled water, sample, and cleaning solutions.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-
-      if (activeExperiment === 'titration') {
-        return `**Instruments & Apparatus used in ${expTitle}:**\n\n• **Burette (50 mL) & Clamp Stand:** Dispenses standard NaOH titrant dropwise with precise 0.1 mL graduations.\n• **Volumetric Pipette (10 mL or 20 mL):** Accurately transfers exact aliquots of standardized HCl into the flask.\n• **Conical Flask (250 mL):** Reaction vessel allowing vigorous swirling without splashing.\n• **White Ceramic Tile:** Positioned under the flask for clear contrast to catch the faint pink endpoint.\n• **Wash Bottle & Beakers:** For distilled water rinsing and reagent transfer.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-
-      if (activeExperiment.includes('conservation')) {
-        return `**Instruments & Apparatus used in ${expTitle}:**\n\n• **Conical Flask (150 mL):** Primary closed-system reaction container.\n• **Ignition Tube (Small Test Tube):** Suspended inside the flask holding BaCl₂ solution prior to mixing.\n• **Thread / Fine Cord:** Suspends the ignition tube securely above the Na₂SO₄ solution.\n• **Rubber Cork (Airtight Stopper):** Seals the flask mouth to prevent any matter or vapor exchange.\n• **High-Precision Digital Balance (0.01 g):** Weighs total system mass before and after chemical reaction.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-
-      if (exp?.apparatus && exp.apparatus.length > 0) {
-        const items = exp.apparatus.map(a => `• **${a.label}:** Essential laboratory equipment for ${a.component || expTitle}.`).join('\n');
-        return `**Instruments & Apparatus used in ${expTitle}:**\n\n${items}\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-    }
-
-    // B. Chemicals / Reagents Query
-    if (
-      qLower.includes('chemical') ||
-      qLower.includes('reagent') ||
-      qLower.includes('solution') ||
-      qLower.includes('substance') ||
-      qLower.includes('liquid') ||
-      qLower.includes('acid') ||
-      qLower.includes('indicator')
-    ) {
-      if (activeExperiment === 'viscosity-ostwald') {
-        return `**Chemicals & Reagents used in ${expTitle}:**\n\n• **Distilled Water:** Universal reference liquid with standard viscosity ($\\eta_W = 0.89\\text{ cP}$ at $25^\\circ\\text{C}$).\n• **Test Liquid Sample (A):** Organic liquid (e.g. ethanol, toluene, or glycerol solution) whose viscosity is to be determined.\n• **Chromic Acid Cleaning Solution:** Formulated with $\\text{K}_2\\text{Cr}_2\\text{O}_7 + \\text{conc. H}_2\\text{SO}_4$ to clean the inner capillary wall of any organic grease.\n• **Acetone:** Volatile organic rinse liquid used to rapidly dry the viscometer prior to sample introduction.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-
-      if (activeExperiment === 'titration') {
-        return `**Chemicals & Reagents used in ${expTitle}:**\n\n• **Standard Hydrochloric Acid ($\\text{HCl}$):** Strong acid analyte of standardized molarity ($M_1 = 0.1\\text{ M}$).\n• **Sodium Hydroxide ($\\text{NaOH}$):** Strong base titrant in the burette of unknown concentration.\n• **Phenolphthalein Indicator:** Acid-base indicator with transition range $\\text{pH } 8.2 - 10.0$ (colorless in acid, pink in base).\n• **Distilled Water:** Used for rinsing apparatus and adjusting volume without altering stoichiometric mole count.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-
-      if (activeExperiment.includes('conservation')) {
-        return `**Chemicals & Reagents used in ${expTitle}:**\n\n• **Barium Chloride Solution ($\\text{BaCl}_2$):** Soluble salt solution placed inside the suspended ignition tube.\n• **Sodium Sulfate Solution ($\\text{Na}_2\\text{SO}_4$):** Soluble salt solution placed at the bottom of the conical flask.\n• **Precipitate Formed:** Insoluble Barium Sulfate ($\\text{BaSO}_4\\downarrow$) white precipitate with aqueous $\\text{NaCl}$.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-    }
-
-    // C. Calculation / Formula Query
-    if (
-      qLower.includes('calculate') ||
-      qLower.includes('formula') ||
-      qLower.includes('equation') ||
-      qLower.includes('math') ||
-      qLower.includes('poiseuille')
-    ) {
-      if (activeExperiment === 'viscosity-ostwald') {
-        return `**Formula & Calculation for Ostwald Viscometer:**\n\nBased on Poiseuille's equation, relative viscosity is calculated by:\n$$\\eta_A = \\frac{t_A \\cdot d_A}{t_W \\cdot d_W} \\cdot \\eta_W$$\n\n• $\\eta_A$: Coefficient of viscosity of test liquid (in poise or centipoise).\n• $\\eta_W$: Known viscosity of water at room temperature (e.g. $0.89\\text{ cP}$ at $25^\\circ\\text{C}$).\n• $t_A, t_W$: Efflux flow times from etching A to B for sample and water.\n• $d_A, d_W$: Densities determined via pycnometer: $d = \\frac{m_{\\text{liquid}} - m_{\\text{empty}}}{m_{\\text{water}} - m_{\\text{empty}}}$.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-
-      if (activeExperiment === 'titration') {
-        return `**Formula & Calculation for Acid-Base Titration:**\n\nAt the stoichiometric equivalence point:\n$$M_1 V_1 = M_2 V_2$$\n\n• $M_1$: Molarity of standard acid ($\\text{HCl}$), e.g. $0.1\\text{ M}$.\n• $V_1$: Volume of acid pipetted into the conical flask (e.g. $10.0\\text{ mL}$).\n• $M_2$: Unknown molarity of base ($\\text{NaOH}$): $M_2 = \\frac{M_1 V_1}{V_2}$.\n• $V_2$: Concordant burette titre volume of $\\text{NaOH}$ consumed.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-
-      if (activeExperiment.includes('conservation')) {
-        return `**Calculation for Conservation of Mass:**\n\n$$\\Delta m = m_{\\text{final}} - m_{\\text{initial}}$$\n\n• $m_{\\text{initial}}$: Mass of sealed flask + suspended tube + unmixed solutions.\n• $m_{\\text{final}}$: Mass of sealed flask after inverting and mixing.\n• Theoretical Expectation: $\\Delta m = 0.00\\text{ g}$, confirming that mass is strictly conserved.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-    }
-
-    // D. Procedure / Steps Query
-    if (
-      qLower.includes('step') ||
-      qLower.includes('procedure') ||
-      qLower.includes('how to do') ||
-      qLower.includes('how do i') ||
-      qLower.includes('guide') ||
-      qLower.includes('method')
-    ) {
-      if (exp?.steps && exp.steps.length > 0) {
-        const stepItems = exp.steps.map((s, idx) => `• **Step ${idx + 1} (${s.label}):** ${s.instruction}`).join('\n');
-        return `**Experimental Procedure for ${expTitle}:**\n\n${stepItems}\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-
-      if (activeExperiment === 'titration') {
-        return `**Experimental Procedure for Titration:**\n\n• **1. Rinse & Fill Burette:** Rinse burette with NaOH solution and fill to the 0.0 mL mark, ensuring no air bubbles in nozzle.\n• **2. Pipette Acid:** Pipette 10.0 mL of standard HCl into a clean 250 mL conical flask.\n• **3. Add Indicator:** Add 2–3 drops of phenolphthalein indicator (solution remains clear).\n• **4. Titrate:** Slowly dispense NaOH with continuous swirling until 1 drop causes a permanent pale pink tint lasting 30 seconds.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-
-      if (activeExperiment.includes('conservation')) {
-        return `**Experimental Procedure for Conservation of Mass:**\n\n• **1. Prepare Flask:** Pour 10 mL of $\\text{Na}_2\\text{SO}_4$ solution into the conical flask.\n• **2. Fill Tube:** Fill small ignition tube with 5 mL of $\\text{BaCl}_2$ solution.\n• **3. Suspend & Cork:** Suspend the ignition tube inside the flask with thread, seal tightly with cork without letting liquids touch.\n• **4. Weigh Initial:** Place sealed flask on digital balance and record initial mass $m_1$.\n• **5. Mix & Observe:** Tilt and shake flask to mix reagents (white precipitate forms).\n• **6. Weigh Final:** Place back on balance and verify $m_2 = m_1$.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-      }
-    }
-
-    // E. Why specific chemicals
-    if (qLower.includes('acetone')) {
-      return `**Why Acetone is used:**\n\nAcetone is a volatile, water-miscible organic solvent. After cleaning the viscometer with water or chromic acid, an acetone rinse dissolves residual moisture. Because acetone evaporates rapidly at room temperature, it dries the capillary without leaving mineral scale or water droplets.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-    }
-
-    if (qLower.includes('chromic')) {
-      return `**Why Chromic Acid is used:**\n\nChromic acid ($\\text{K}_2\\text{Cr}_2\\text{O}_7 + \\text{conc. H}_2\\text{SO}_4$) is a powerful oxidizing cleaning mixture. It dissolves grease, oil films, and organic contaminants from the glass capillary wall. A spotless, degreased capillary ensures smooth laminar flow and prevents droplets from sticking to the glass.\n\n*(Note: Powered by offline lab engine. Connect a Gemini or Groq key in ⚙️ Settings for live AI answers.)*`;
-    }
-
-    // Default response prompting for LLM key
-    return `**Information regarding ${expTitle} (${context.subject}):**\n\n• **Offline Engine Active:** VirtualVigyan is currently running in offline laboratory rule mode.\n• **To enable live, unscripted LLM answers:** Click **⚙️ Settings** in the top header and enter a free Google Gemini or Groq API key.\n• You can also click any of the 3 quick prompts above for verified laboratory summaries, chemical roles, and viva questions.`;
+    return generateOfflineLabAnswer(query, expContext);
   };
 
   const handleSelectPrompt = async (prompt: QuickPrompt) => {
+    if (isGenerating) return;
+
+    // When a live LLM key is configured, query the LLM dynamically instead of returning a fixed answer
+    if (apiKey && apiKey.trim()) {
+      setChatHistory((prev) => [...prev, { sender: 'user', text: prompt.query }]);
+      setIsGenerating(true);
+      try {
+        const reply = await generateIntelligentAnswer(prompt.query);
+        setChatHistory((prev) => [...prev, { sender: 'bot', text: reply }]);
+      } catch (err: unknown) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        setChatHistory((prev) => [
+          ...prev,
+          {
+            sender: 'bot',
+            text: `⚠️ Error generating answer: ${errMsg}. Please check your API key in ⚙️ Settings.`,
+          },
+        ]);
+      } finally {
+        setIsGenerating(false);
+      }
+      return;
+    }
+
     setChatHistory((prev) => [
       ...prev,
       { sender: 'user', text: prompt.query },

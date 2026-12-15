@@ -38,11 +38,22 @@ function getVesselOpeningAnchor(
   targetZoneId: string | null,
 ): VesselOpeningAnchor | null {
   if (!targetZoneId) return null;
-  const targetVesselId = findTargetVesselId(targetZoneId, config, state);
+  let targetVesselId = findTargetVesselId(targetZoneId, config, state);
+  if (config.id === 'ph-metric-titration') {
+    if (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone') {
+      targetVesselId = state.placedApparatus['burette'] ? 'burette' : targetVesselId;
+    } else if (targetZoneId === 'beaker-zone') {
+      targetVesselId = state.placedApparatus['beaker'] ? 'beaker' : targetVesselId;
+    }
+  }
   if (!targetVesselId) return null;
 
   const placedZoneId = state.placedApparatus[targetVesselId];
-  if (!placedZoneId || placedZoneId !== targetZoneId) return null;
+  const allowAliasZone =
+    config.id === 'ph-metric-titration' &&
+    ((targetVesselId === 'burette' && (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone')) ||
+      (targetVesselId === 'beaker' && targetZoneId === 'beaker-zone'));
+  if (!placedZoneId || (placedZoneId !== targetZoneId && !allowAliasZone)) return null;
 
   const placedZone = config.dropZones.find((z) => z.id === placedZoneId);
   const vesselApp = config.apparatus.find((a) => a.id === targetVesselId);
@@ -52,6 +63,21 @@ function getVesselOpeningAnchor(
     ...(vesselApp.initialProps ?? {}),
     ...(state.apparatusProps[vesselApp.id] ?? {}),
   };
+
+  if (config.id === 'ph-metric-titration' && vesselApp.component === 'Burette') {
+    const w = Number(mergedProps.width ?? 90);
+    const h = Number(mergedProps.height ?? 280);
+    const zeroMarkOffset = Number(mergedProps.zeroMarkOffset ?? 0);
+    return {
+      anchorX: placedZone.position.x,
+      anchorY: placedZone.position.y,
+      mouthOffX: ((40 / 90) - 0.5) * w,
+      mouthOffY: ((20 / 280) - 0.5) * h,
+      dropDepth: Math.round(((26 + zeroMarkOffset) / 280) * h),
+      isBeaker: false,
+      bottomOffY: ((236 / 280) - 0.5) * h,
+    };
+  }
 
   if (vesselApp.component === 'TestTube') {
     const isClamped = Boolean(mergedProps.clampSupport);
@@ -508,7 +534,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           ? svgOpeningX - (vesselAnchor.isBeaker ? 18 : 14)
           : (isTubeOpening ? 110 : 104);
         const streamStartY = vesselAnchor
-          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : 24)
+          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : config.id === 'ph-metric-titration' && isBurette ? 16 : 24)
           : (isTubeOpening ? 88 : 80);
         const streamEndY = vesselAnchor
           ? svgOpeningY + vesselAnchor.dropDepth

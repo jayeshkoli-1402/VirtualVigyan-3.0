@@ -208,16 +208,48 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevMetalsRinseRef.current = { ...f };
   }, [config.id, state.flags]);
 
+  // Emit clear completion feedback for ph-metric-titration steps & surface reducer mistakes
+  const prevPhMetricFlagsRef = useRef<Record<string, boolean>>({});
+  const prevPhMetricMistakesLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'ph-metric-titration') return;
+    const prev = prevPhMetricFlagsRef.current;
+    const f = state.flags;
+
+    const msgs: Array<[string, string]> = [
+      ['burettePlaced', '50 mL Burette clamped securely on the Retort Stand. Next, fill it to the 0.0 mL mark with 0.1 M NaOH.'],
+      ['buretteFilled', 'Burette filled with 0.1 M NaOH to the 0.0 mL mark. Place the Magnetic Stirrer, Beaker, and Digital pH Meter next.'],
+      ['electrodeImmersed', 'Combined Glass Electrode immersed in the reaction beaker. Now pour pH 4.00 Buffer to standardize the acidic point.'],
+      ['calibrated4', 'pH 4.00 calibration recorded! Next, rinse the electrode with the Wash Bottle (Distilled H₂O) before pH 9.20 calibration.'],
+      ['electrodeRinsed', 'Electrode rinsed with Distilled Water and previous buffer cleared. Now pour pH 9.20 Buffer into the beaker.'],
+      ['calibrated9', 'Two-point pH calibration complete (pH 4.00 & 9.20)! Now add 20.0 mL of the Unknown HCl Sample into the beaker.'],
+      ['hclAdded', '20.0 mL Unknown HCl added (initial reading pH 1.85). Turn ON the Magnetic Stirrer and titrate slowly with 0.1 M NaOH.'],
+      ['titrationComplete', 'Equivalence point reached near 20.0 mL NaOH! Close the burette tap and click Continue to enter your calculations.'],
+    ];
+    for (const [key, msg] of msgs) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevPhMetricFlagsRef.current = { ...f };
+
+    if (state.mistakes.length > prevPhMetricMistakesLenRef.current) {
+      const latest = state.mistakes[state.mistakes.length - 1];
+      if (latest) setMistakeMessage(latest);
+    }
+    prevPhMetricMistakesLenRef.current = state.mistakes.length;
+  }, [config.id, state.flags, state.mistakes]);
+
   // Animation timers: when an animation starts, schedule its completion
   useEffect(() => {
     const activeAnims = Object.entries(state.animations).filter(([, v]) => v);
     for (const [flag] of activeAnims) {
-      // Find the exact interaction that owns this animatingFlag first so concurrent animations never collide
+      // Prefer the exact interaction ID that started the animation before falling back to animatingFlag
       const interaction =
-        config.interactions.find(i => i.animation?.animatingFlag === flag) ??
         (state.activeAnimationInteractionId
           ? config.interactions.find(i => i.id === state.activeAnimationInteractionId)
-          : undefined);
+          : undefined) ??
+        config.interactions.find(i => i.animation?.animatingFlag === flag);
 
       const duration = interaction?.animation?.durationMs ?? 2000;
       const interId = interaction?.id ?? state.activeAnimationInteractionId ?? 'anim';
@@ -250,6 +282,25 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
       }
       if (validation?.message) {
         setMistakeMessage(validation.message);
+      }
+
+      // Block concurrent animations and emit action feedback for ph-metric-titration
+      if (config.id === 'ph-metric-titration') {
+        if (Object.values(state.animations).some(Boolean)) {
+          setMistakeMessage('Please wait for the current pouring/rinsing animation to finish.');
+          return;
+        }
+        if (itemId === 'naoh-titrant' && (zoneId === 'burette-top-zone' || zoneId === 'clamp-zone')) {
+          setStatusMessage('Pouring 0.1 M NaOH Titrant into the burette up to the 0.0 mL mark...');
+        } else if (itemId === 'buffer-4' && zoneId === 'beaker-zone') {
+          setStatusMessage('Adding pH 4.00 Buffer to standardize the Glass Electrode...');
+        } else if (itemId === 'wash-bottle' && zoneId === 'beaker-zone') {
+          setStatusMessage('Rinsing the Glass Electrode with Distilled Water...');
+        } else if (itemId === 'buffer-9' && zoneId === 'beaker-zone') {
+          setStatusMessage('Adding pH 9.20 Buffer to complete two-point pH calibration...');
+        } else if (itemId === 'hcl-sample' && zoneId === 'beaker-zone') {
+          setStatusMessage('Adding 20.0 mL Unknown HCl Sample into the reaction beaker...');
+        }
       }
 
       // Block concurrent animations and emit clear step/action feedback for reactivity-of-metals
@@ -550,7 +601,9 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               dispatch={dispatch}
               hideFormulas={privateLabContext?.lab.restrictions.hideFormulas}
               onBackToLab={
-                config.id === 'properties-acids-bases' || config.id === 'types-of-reactions'
+                config.id === 'properties-acids-bases' ||
+                config.id === 'types-of-reactions' ||
+                config.id === 'ph-metric-titration'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }

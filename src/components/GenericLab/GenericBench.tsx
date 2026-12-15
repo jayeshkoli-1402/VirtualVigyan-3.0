@@ -65,7 +65,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
     if (state.variables.stopcockOpen !== undefined && state.variables.stopcockOpen !== stopcockOpen) {
       setStopcockOpen(state.variables.stopcockOpen);
     }
-  }, [state.variables.stopcockOpen]);
+  }, [state.variables.stopcockOpen, stopcockOpen]);
 
   // Sync swirling state to global experiment state flags so engine tracks mixing technique
   const handleToggleSwirling = React.useCallback(() => {
@@ -214,11 +214,18 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   // Responsive scale factor for desktop & tablet
   const benchContainerRef = React.useRef<HTMLDivElement | null>(null);
   const [benchWidth, setBenchWidth] = React.useState(0);
+  const [benchHeight, setBenchHeight] = React.useState(0);
   const [windowWidth, setWindowWidth] = React.useState(
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
+  const [windowHeight, setWindowHeight] = React.useState(
+    typeof window !== 'undefined' ? window.innerHeight : 760
+  );
   React.useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+      setWindowHeight(window.innerHeight);
+    };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
@@ -226,24 +233,29 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   React.useEffect(() => {
     const el = benchContainerRef.current;
     if (!el) return;
-    const updateWidth = () => {
+    const updateDimensions = () => {
       if (el.clientWidth > 0) setBenchWidth(el.clientWidth);
+      if (el.clientHeight > 0) setBenchHeight(el.clientHeight);
     };
-    updateWidth();
+    updateDimensions();
     if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => updateWidth());
+    const observer = new ResizeObserver(() => updateDimensions());
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
   const fallbackBenchWidth = Math.max(360, windowWidth < 900 ? windowWidth - 24 : windowWidth - 486);
   const effectiveBenchWidth = benchWidth > 0 ? benchWidth : fallbackBenchWidth;
+  const fallbackBenchHeight = Math.max(420, windowHeight - 160);
+  const effectiveBenchHeight = benchHeight > 0 ? benchHeight : fallbackBenchHeight;
 
   const benchScale =
     config.id === 'properties-acids-bases'
       ? Math.max(0.45, Math.min(2.2, effectiveBenchWidth / 640))
       : config.id === 'reactivity-of-metals'
         ? Math.max(0.55, Math.min(1.65, effectiveBenchWidth / 640))
+        : config.id === 'ph-metric-titration'
+          ? Math.max(0.55, Math.min(1.25, Math.min(effectiveBenchWidth / 680, effectiveBenchHeight / 540)))
       : config.id === 'ph-common-samples'
         ? windowWidth < 768
           ? 0.68
@@ -492,7 +504,14 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         background: 'radial-gradient(ellipse at 50% 30%, var(--bg-card) 0%, var(--bg-inset) 60%, var(--bg-secondary) 100%)',
         border: '1px solid var(--border)',
         overflow: 'hidden',
-        minHeight: config.id === 'reactivity-of-metals' && windowWidth < 768 ? 380 : 520,
+        minHeight:
+          config.id === 'reactivity-of-metals' && windowWidth < 768
+            ? 380
+            : config.id === 'ph-metric-titration'
+              ? windowWidth < 768
+                ? 420
+                : 0
+              : 520,
       }}
     >
       {/* ── Realistic Lab Workbench Table Surface ── */}

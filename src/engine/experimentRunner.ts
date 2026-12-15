@@ -1241,6 +1241,17 @@ export function createExperimentReducer(
           };
         }
 
+        if (config.id === 'ph-metric-titration' && action.payload.openAmount > 0 && (!state.flags['hclAdded'] || state.currentStepId !== 'titrate-naoh')) {
+          return {
+            ...state,
+            variables: { ...state.variables, stopcockOpen: 0 },
+            mistakes: [
+              ...state.mistakes,
+              'Complete setup, two-point calibration (pH 4.00 & 9.20), and add the 20 mL HCl sample (Step 6) before opening the burette stopcock.',
+            ],
+          };
+        }
+
         const openAmount = isBuretteFilled ? Math.max(0, Math.min(1, action.payload.openAmount)) : 0;
         return {
           ...state,
@@ -1259,6 +1270,14 @@ export function createExperimentReducer(
 
         const stopcockOpen = state.variables['stopcockOpen'] ?? 0;
         if (stopcockOpen <= 0) return state;
+
+        if (config.id === 'ph-metric-titration' && (!state.flags['hclAdded'] || state.currentStepId !== 'titrate-naoh')) {
+          return {
+            ...state,
+            variables: { ...state.variables, stopcockOpen: 0 },
+            flags: { ...state.flags, isDropAnimating: false },
+          };
+        }
 
         const currentBuretteLevel = (state.apparatusProps['burette']?.liquidLevel as number) ?? (state.flags.buretteFilled ? 1.0 : 0);
         const currentVolAdded = (state.variables['volumeAdded'] as number) ?? 0;
@@ -1546,6 +1565,16 @@ export function createExperimentReducer(
           return {
             ...state,
             mistakes: [...state.mistakes, 'Burette is empty! You have drained all titrant solution. Refill the burette to 0.00 mL with titrant before dispensing drops.'],
+          };
+        }
+
+        if (config.id === 'ph-metric-titration' && (!state.flags['hclAdded'] || state.currentStepId !== 'titrate-naoh')) {
+          return {
+            ...state,
+            mistakes: [
+              ...state.mistakes,
+              'Complete setup, two-point calibration (pH 4.00 & 9.20), and add the 20 mL HCl sample (Step 6) before dispensing NaOH drops.',
+            ],
           };
         }
 
@@ -2003,7 +2032,15 @@ export function createExperimentReducer(
             };
           }
         }
-        return advanceToNextStep(config, state);
+        const advancedState = advanceToNextStep(config, state);
+        if (config.id === 'ph-metric-titration') {
+          return {
+            ...advancedState,
+            variables: { ...advancedState.variables, stopcockOpen: 0 },
+            flags: { ...advancedState.flags, isDropAnimating: false },
+          };
+        }
+        return advancedState;
       }
 
       case 'RETURN_TO_LAB': {

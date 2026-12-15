@@ -170,7 +170,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
         const stepTitle = localized?.title || (currentStep?.label ? tDynamic(currentStep.label) : t('common.step', 'Step'));
         const dynamicMatch = currentStep?.dynamicInstructions?.find((di) => evaluateCondition(di.condition, state));
         const stepInstruction =
-          (config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals') && dynamicMatch
+          (config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'ph-metric-titration') && dynamicMatch
             ? tDynamic(dynamicMatch.instruction)
             : (localized?.instruction || tDynamic(getInstruction()));
         const whyExplanation = currentStep ? getStepWhyExplanation(config.id, currentStep.id, language) : null;

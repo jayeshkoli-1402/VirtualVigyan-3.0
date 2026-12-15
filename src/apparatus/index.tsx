@@ -753,7 +753,7 @@ const Beaker: React.FC<ApparatusProps> = ({
         )}
 
         {/* ── Immersed Glass Electrode (pH sensor) ── */}
-        {(Boolean(flags.electrodeImmersed) || Boolean(flags.phMeterPlaced) || Boolean(flags.hasGlassElectrode) || Boolean(extraProps?.hasGlassElectrode)) && (
+        {(Boolean(flags.electrodeImmersed) || Boolean(flags.hasGlassElectrode) || Boolean(extraProps?.hasGlassElectrode)) && (
           <g id={`beaker-glass-electrode-${id || 'def'}`}>
             {/* Top BNC shielded lead cable leading to pH meter */}
             <path d="M 66 -22 C 78 -10 66 0 66 12" stroke="#1e293b" strokeWidth="3" fill="none" />
@@ -2725,6 +2725,7 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
   flags = {},
   variables = {},
   extraProps = {},
+  ...rest
 }) => {
   const hasSpecificVar =
     variables.buretteReading !== undefined ||
@@ -2899,12 +2900,19 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
   }, [stepUpFlow, stepDownFlow]);
 
   // Visual parameters matching Class 11 Burette (scaled for 90x280 viewBox)
+  const restRecord = rest as Record<string, unknown>;
+  const extraRecord = extraProps as Record<string, unknown>;
   const buretteX = 40;
-  const buretteWidth = 18;
+  const buretteWidth = Number(extraRecord.tubeWidth ?? restRecord.tubeWidth ?? 18);
+  const zeroMarkOffset = Number(extraRecord.zeroMarkOffset ?? restRecord.zeroMarkOffset ?? 0);
+  const bottomScaleMargin = zeroMarkOffset > 0 ? 6 : 0;
   const buretteTop = 20;
   const buretteHeight = 180;
   const buretteBottom = buretteTop + buretteHeight; // y = 200
-  const liquidTop = buretteBottom - buretteHeight * effectiveLevel;
+  const scaleTop = buretteTop + zeroMarkOffset;
+  const scaleHeight = buretteHeight - zeroMarkOffset - bottomScaleMargin;
+  const scaleBottom = scaleTop + scaleHeight;
+  const liquidTop = scaleBottom - scaleHeight * effectiveLevel;
   const tapAngle = stopcockOpen * 90;
 
   const getFlowText = () => {
@@ -2918,7 +2926,7 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
   // Graduation marks: 1 mL, 5 mL, and 10 mL bold
   const graduations = [];
   for (let ml = 0; ml <= 50; ml += 5) {
-    const y = buretteTop + (ml / 50) * buretteHeight;
+    const y = scaleTop + (ml / 50) * scaleHeight;
     const isLarge = ml % 10 === 0;
     graduations.push(
       <g key={ml}>
@@ -2949,7 +2957,7 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
 
   for (let ml = 0; ml <= 50; ml += 1) {
     if (ml % 5 !== 0) {
-      const y = buretteTop + (ml / 50) * buretteHeight;
+      const y = scaleTop + (ml / 50) * scaleHeight;
       graduations.push(
         <line
           key={`s-${ml}`}

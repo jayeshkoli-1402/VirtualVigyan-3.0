@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="1200" height="900" fill="#f7f5ef"/>
+<rect width="1200" height="96" fill="#124e4a"/>
+<rect y="96" width="1200" height="7" fill="#c9a25c"/>
+<text x="40" y="52" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="1.5">DOUBLE DISPLACEMENT REACTION</text>
+<text x="42" y="78" font-size="17" fill="#bfe3dc" letter-spacing="1">PRECIPITATION OF BARIUM SULPHATE · CLASS 9 SCIENCE PRACTICAL</text>
+
+<rect x="34" y="126" width="1132" height="132" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+<text x="58" y="158" font-size="17" font-weight="700" fill="#77828b" letter-spacing="2">BALANCED CHEMICAL EQUATION</text>
+<text x="600" y="218" font-size="42" font-weight="800" text-anchor="middle" fill="#123b3a">
+  <tspan fill="#1d6fa8">BaCl₂ (aq)</tspan><tspan fill="#334155"> + </tspan><tspan fill="#0e7c86">Na₂SO₄ (aq)</tspan><tspan fill="#334155"> → </tspan><tspan fill="#111827">BaSO₄ (s)↓</tspan><tspan fill="#334155"> + </tspan><tspan fill="#475569">2NaCl (aq)</tspan>
+</text>
+<rect x="34" y="278" width="552" height="226" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+<text x="58" y="312" font-size="21" font-weight="800" fill="#124e4a">IONIC EQUATION</text>
+<text x="58" y="350" font-size="23" fill="#1f2a37">Ba²⁺(aq) + 2Cl⁻(aq) + 2Na⁺(aq) + SO₄²⁻(aq)</text>
+<text x="90" y="384" font-size="24" font-weight="700" fill="#124e4a">→ BaSO₄(s)↓ + 2Na⁺(aq) + 2Cl⁻(aq)</text>
+<text x="58" y="432" font-size="19" font-weight="700" fill="#0e7c86">NET IONIC EQUATION</text>
+<text x="58" y="468" font-size="27" font-weight="800" fill="#111827">Ba²⁺(aq) + SO₄²⁻(aq) → BaSO₄(s)↓</text>
+<rect x="614" y="278" width="552" height="226" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+<text x="638" y="312" font-size="21" font-weight="800" fill="#124e4a">SPECTATOR IONS</text>
+<text x="638" y="352" font-size="22" fill="#1f2a37">Na⁺(aq) and Cl⁻(aq) do not take part</text>
+<text x="638" y="384" font-size="22" fill="#1f2a37">in the reaction. They stay dissolved</text>
+<text x="638" y="416" font-size="22" fill="#1f2a37">as spectator ions.</text>
+<rect x="638" y="440" width="504" height="46" rx="10" fill="#e8f4f2"/>
+<text x="658" y="470" font-size="20" font-weight="700" fill="#0e6f6b">2Na⁺ and 2Cl⁻ appear on both sides → cancel out</text>
+<rect x="34" y="522" width="1132" height="236" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+<text x="58" y="558" font-size="21" font-weight="800" fill="#124e4a">WHAT WE OBSERVE</text>
+<!-- before -->
+<g transform="translate(86,580)">
+  <path d="M28 24 L40 24 L40 55 L86 138 Q90 148 78 148 L10 148 Q-2 148 2 138 L28 55 Z" fill="#eef8fb" stroke="#8fb8c4" stroke-width="3"/>
+  <path d="M14 118 L75 118 L86 138 Q90 148 78 148 L10 148 Q-2 148 2 138 Z" fill="#bfe3ee" opacity="0.85"/>
+  <text x="44" y="178" font-size="18" font-weight="700" fill="#334155" text-anchor="middle">Before mixing</text>
+  <text x="44" y="200" font-size="15" fill="#64748b" text-anchor="middle">clear, colourless</text>
+</g>
+<path d="M258 665 L322 665 M308 651 L324 665 L308 679" fill="none" stroke="#c9a25c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="292" y="642" font-size="15" fill="#77828b" text-anchor="middle">mix</text>
+<!-- after -->
+<g transform="translate(352,580)">
+  <path d="M28 24 L40 24 L40 55 L86 138 Q90 148 78 148 L10 148 Q-2 148 2 138 L28 55 Z" fill="#f3f6f6" stroke="#8fb8c4" stroke-width="3"/>
+  <path d="M14 104 L75 104 L86 138 Q90 148 78 148 L10 148 Q-2 148 2 138 Z" fill="#f4f5f2"/>
+  <g fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8">
+    <circle cx="24" cy="136" r="3"/><circle cx="34" cy="128" r="2.4"/><circle cx="44" cy="140" r="3.2"/><circle cx="56" cy="130" r="2.6"/><circle cx="64" cy="141" r="3"/><circle cx="30" cy="118" r="2.2"/><circle cx="48" cy="120" r="2.4"/><circle cx="40" cy="133" r="2"/><circle cx="58" cy="121" r="1.8"/>
+  </g>
+  <text x="44" y="178" font-size="18" font-weight="700" fill="#334155" text-anchor="middle">After mixing</text>
+  <text x="44" y="200" font-size="15" fill="#64748b" text-anchor="middle">white precipitate</text>
+</g>
+<line x1="500" y1="566" x2="500" y2="738" stroke="#e5dfd2" stroke-width="2"/>
+<text x="530" y="606" font-size="23" font-weight="800" fill="#124e4a">Observation</text>
+<text x="530" y="640" font-size="21" fill="#1f2a37">A white, curdy precipitate of <tspan font-weight="700">barium sulphate</tspan> forms.</text>
+<text x="530" y="672" font-size="21" fill="#1f2a37">The precipitate is insoluble in water and settles down.</text>
+<text x="530" y="712" font-size="20" font-weight="700" fill="#0e7c86">Reaction type: Double displacement (precipitation)</text>
+<rect x="34" y="778" width="1132" height="92" rx="14" fill="#124e4a"/>
+<text x="60" y="814" font-size="19" font-weight="700" fill="#bfe3dc" letter-spacing="1.5">REMEMBER</text>
+<text x="60" y="847" font-size="22" fill="#ffffff">Two ionic compounds exchange ions. Ba²⁺ and SO₄²⁻ combine to give an insoluble product.</text>
+<text x="1166" y="889" font-size="12" fill="#77828b" text-anchor="end" letter-spacing="1">VIRTUALVIGYAN LABORATORY CHART · RX-01</text>
+
+</svg>

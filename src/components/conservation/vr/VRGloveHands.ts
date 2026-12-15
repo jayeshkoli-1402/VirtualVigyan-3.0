@@ -43,24 +43,29 @@ export class VRGloveHands {
   public isInteracting: boolean = false;
 
   constructor() {
-    // Vivid blue nitrile examination glove material with realistic specular sheen
-    this.gloveMaterial = new THREE.MeshStandardMaterial({
-      color: 0x1d62b3,
-      roughness: 0.32,
-      metalness: 0.05,
+    // Soft blue nitrile examination glove with a natural rubber sheen
+    this.gloveMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x3b7fb8,
+      roughness: 0.48,
+      metalness: 0.0,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.45,
+      envMapIntensity: 0.8,
     });
 
     this.cuffMaterial = new THREE.MeshStandardMaterial({
-      color: 0x164f94,
-      roughness: 0.40,
-      metalness: 0.04,
+      color: 0x2c6294,
+      roughness: 0.55,
+      metalness: 0.0,
+      envMapIntensity: 0.5,
     });
 
     // White cotton lab coat sleeve
     this.labCoatMaterial = new THREE.MeshStandardMaterial({
-      color: 0xf8fafc,
-      roughness: 0.75,
-      metalness: 0.01,
+      color: 0xf1efe9,
+      roughness: 0.88,
+      metalness: 0.0,
+      envMapIntensity: 0.3,
     });
 
     // Scale entire hands group to natural anatomical perspective (~0.72)

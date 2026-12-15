@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="880" viewBox="0 0 1000 880" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="1000" height="880" fill="#f7f5ef"/>
+<rect width="1000" height="96" fill="#124e4a"/>
+<rect y="96" width="1000" height="7" fill="#c9a25c"/>
+<text x="40" y="52" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="1.5">SOLUBILITY RULES</text>
+<text x="42" y="78" font-size="17" fill="#bfe3dc" letter-spacing="1">WHICH SALTS DISSOLVE IN WATER? · IONIC COMPOUNDS</text>
+<g>
+  <rect x="34" y="130" width="932" height="72" rx="12" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <circle cx="74" cy="166" r="20" fill="#dff3e8"/>
+  <text x="74" y="174" font-size="24" font-weight="800" text-anchor="middle" fill="#15803d">✓</text>
+  <text x="108" y="162" font-size="22" font-weight="800" fill="#124e4a">Nitrates</text>
+  <text x="108" y="186" font-size="16.5" fill="#334155">All nitrates are soluble.</text>
+  </g><g>
+  <rect x="34" y="214" width="932" height="72" rx="12" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <circle cx="74" cy="250" r="20" fill="#dff3e8"/>
+  <text x="74" y="258" font-size="24" font-weight="800" text-anchor="middle" fill="#15803d">✓</text>
+  <text x="108" y="246" font-size="22" font-weight="800" fill="#124e4a">Chlorides</text>
+  <text x="108" y="270" font-size="16.5" fill="#334155">All chlorides are soluble except AgCl, PbCl₂ and Hg₂Cl₂.</text>
+  </g><g>
+  <rect x="34" y="298" width="932" height="72" rx="12" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <circle cx="74" cy="334" r="20" fill="#dff3e8"/>
+  <text x="74" y="342" font-size="24" font-weight="800" text-anchor="middle" fill="#15803d">✓</text>
+  <text x="108" y="330" font-size="22" font-weight="800" fill="#124e4a">Sulphates</text>
+  <text x="108" y="354" font-size="16.5" fill="#334155">Soluble except BaSO₄, PbSO₄ and CaSO₄ (sparingly soluble).</text>
+  </g><g>
+  <rect x="34" y="382" width="932" height="72" rx="12" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <circle cx="74" cy="418" r="20" fill="#fbe4e0"/>
+  <text x="74" y="426" font-size="24" font-weight="800" text-anchor="middle" fill="#b91c1c">✗</text>
+  <text x="108" y="414" font-size="22" font-weight="800" fill="#124e4a">Carbonates</text>
+  <text x="108" y="438" font-size="16.5" fill="#334155">All carbonates are insoluble except Na₂CO₃, K₂CO₃ and (NH₄)₂CO₃.</text>
+  </g><g>
+  <rect x="34" y="466" width="932" height="72" rx="12" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <circle cx="74" cy="502" r="20" fill="#fbe4e0"/>
+  <text x="74" y="510" font-size="24" font-weight="800" text-anchor="middle" fill="#b91c1c">✗</text>
+  <text x="108" y="498" font-size="22" font-weight="800" fill="#124e4a">Hydroxides</text>
+  <text x="108" y="522" font-size="16.5" fill="#334155">All hydroxides are insoluble except NaOH, KOH and Ca(OH)₂ (sparingly).</text>
+  </g><g>
+  <rect x="34" y="550" width="932" height="72" rx="12" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <circle cx="74" cy="586" r="20" fill="#fbe4e0"/>
+  <text x="74" y="594" font-size="24" font-weight="800" text-anchor="middle" fill="#b91c1c">✗</text>
+  <text x="108" y="582" font-size="22" font-weight="800" fill="#124e4a">Oxides</text>
+  <text x="108" y="606" font-size="16.5" fill="#334155">Most metal oxides are insoluble. Na₂O and K₂O dissolve in water.</text>
+  </g>
+<rect x="34" y="650" width="932" height="88" rx="14" fill="#124e4a"/>
+<text x="58" y="684" font-size="18" font-weight="700" fill="#bfe3dc" letter-spacing="1.5">KEY TO THIS PRACTICAL</text>
+<text x="58" y="718" font-size="22" fill="#ffffff">BaSO₄ is insoluble in water, so Ba²⁺ + SO₄²⁻ gives a white precipitate.</text>
+<rect x="34" y="752" width="932" height="76" rx="14" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+<text x="58" y="782" font-size="17" font-weight="700" fill="#0e7c86">Quick check:</text>
+<text x="188" y="782" font-size="17" fill="#334155">NaCl, Na₂SO₄ and BaCl₂ are soluble in water. BaSO₄ is not.</text>
+<text x="58" y="810" font-size="17" fill="#334155">A precipitate forms only when two soluble salts react to make an insoluble product.</text>
+<text x="966" y="852" font-size="12" fill="#77828b" text-anchor="end" letter-spacing="1">VIRTUALVIGYAN LABORATORY CHART · SL-01</text>
+</svg>

@@ -4,13 +4,13 @@
  * ═══════════════════════════════════════════════════════════════════
  *  Handles native WebXR immersive VR sessions for Meta Quest, Pico,
  *  and PC VR headsets with motion-tracked controllers, laser pointers,
- *  and haptic pulse feedback.
+ *  trigger (select) events, squeeze (grip) events and haptic feedback.
  * ═══════════════════════════════════════════════════════════════════
  */
 
 import * as THREE from 'three';
 
-export type ControllerSelectCallback = (raycaster: THREE.Raycaster) => void;
+export type ControllerEventCallback = (raycaster: THREE.Raycaster) => void;
 
 export class WebXRControllerManager {
   private renderer: THREE.WebGLRenderer;
@@ -22,7 +22,10 @@ export class WebXRControllerManager {
   public controllerGrip2: THREE.XRGripSpace;
 
   public raycaster: THREE.Raycaster = new THREE.Raycaster();
-  private onSelectCallbacks: ControllerSelectCallback[] = [];
+  private selectStartCallbacks: ControllerEventCallback[] = [];
+  private selectEndCallbacks: ControllerEventCallback[] = [];
+  private squeezeStartCallbacks: ControllerEventCallback[] = [];
+  private squeezeEndCallbacks: ControllerEventCallback[] = [];
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
     this.renderer = renderer;
@@ -30,12 +33,18 @@ export class WebXRControllerManager {
 
     // Controller 1 (Right Hand)
     this.controller1 = this.renderer.xr.getController(0);
-    this.controller1.addEventListener('selectstart', () => this.handleSelect(this.controller1));
+    this.controller1.addEventListener('selectstart', () => this.handleEvent(this.controller1, this.selectStartCallbacks, true));
+    this.controller1.addEventListener('selectend', () => this.handleEvent(this.controller1, this.selectEndCallbacks, false));
+    this.controller1.addEventListener('squeezestart', () => this.handleEvent(this.controller1, this.squeezeStartCallbacks, true));
+    this.controller1.addEventListener('squeezeend', () => this.handleEvent(this.controller1, this.squeezeEndCallbacks, false));
     this.scene.add(this.controller1);
 
     // Controller 2 (Left Hand)
     this.controller2 = this.renderer.xr.getController(1);
-    this.controller2.addEventListener('selectstart', () => this.handleSelect(this.controller2));
+    this.controller2.addEventListener('selectstart', () => this.handleEvent(this.controller2, this.selectStartCallbacks, true));
+    this.controller2.addEventListener('selectend', () => this.handleEvent(this.controller2, this.selectEndCallbacks, false));
+    this.controller2.addEventListener('squeezestart', () => this.handleEvent(this.controller2, this.squeezeStartCallbacks, true));
+    this.controller2.addEventListener('squeezeend', () => this.handleEvent(this.controller2, this.squeezeEndCallbacks, false));
     this.scene.add(this.controller2);
 
     // Controller Grips (for rendering physical controller models)
@@ -48,27 +57,38 @@ export class WebXRControllerManager {
     this.controller1.add(this.buildLaserPointer('#0d9488'));
     this.controller2.add(this.buildLaserPointer('#2563eb'));
 
-    // Attach basic controller grip visuals
+    // Controller grip visuals
     this.controllerGrip1.add(this.buildControllerMesh('#0f172a'));
     this.controllerGrip2.add(this.buildControllerMesh('#0f172a'));
   }
 
-  public onSelect(cb: ControllerSelectCallback) {
-    this.onSelectCallbacks.push(cb);
+  public onSelectStart(cb: ControllerEventCallback) {
+    this.selectStartCallbacks.push(cb);
   }
 
-  private handleSelect(controller: THREE.XRTargetRaySpace) {
-    // Cast ray forward from controller
+  public onSelectEnd(cb: ControllerEventCallback) {
+    this.selectEndCallbacks.push(cb);
+  }
+
+  public onSqueezeStart(cb: ControllerEventCallback) {
+    this.squeezeStartCallbacks.push(cb);
+  }
+
+  public onSqueezeEnd(cb: ControllerEventCallback) {
+    this.squeezeEndCallbacks.push(cb);
+  }
+
+  private handleEvent(controller: THREE.XRTargetRaySpace, callbacks: ControllerEventCallback[], haptic: boolean) {
+    if (callbacks.length === 0) return;
     const tempMatrix = new THREE.Matrix4();
     tempMatrix.identity().extractRotation(controller.matrixWorld);
 
     this.raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
     this.raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
 
-    // Trigger haptic feedback if supported
-    this.triggerHaptic(controller);
+    if (haptic) this.triggerHaptic(controller);
 
-    for (const cb of this.onSelectCallbacks) {
+    for (const cb of callbacks) {
       cb(this.raycaster);
     }
   }
@@ -78,13 +98,12 @@ export class WebXRControllerManager {
       const session = this.renderer.xr.getSession();
       if (!session) return;
 
-      const sources = session.inputSources;
-      for (const source of sources) {
+      for (const source of session.inputSources) {
         if (source.gamepad && source.gamepad.hapticActuators && source.gamepad.hapticActuators.length > 0) {
           const actuator = source.gamepad.hapticActuators[0] as unknown as {
             pulse?: (value: number, duration: number) => void;
           };
-          actuator.pulse?.(0.6, 60); // 60ms subtle vibration pulse
+          actuator.pulse?.(0.6, 60);
         }
       }
     } catch {
@@ -95,35 +114,32 @@ export class WebXRControllerManager {
   private buildLaserPointer(color: string): THREE.Line {
     const geometry = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(0, 0, -3), // 3 meter laser ray
+      new THREE.Vector3(0, 0, -2.4),
     ]);
     const material = new THREE.LineBasicMaterial({
       color: new THREE.Color(color),
       transparent: true,
-      opacity: 0.7,
-      linewidth: 2,
+      opacity: 0.65,
     });
-    return new THREE.Line(geometry, material);
+    const line = new THREE.Line(geometry, material);
+    line.raycast = () => {};
+    return line;
   }
 
   private buildControllerMesh(color: string): THREE.Group {
     const group = new THREE.Group();
 
-    // Grip cylinder
-    const gripGeo = new THREE.CylinderGeometry(0.015, 0.018, 0.12, 16);
-    const gripMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(color),
-      roughness: 0.3,
-      metalness: 0.8,
-    });
-    const grip = new THREE.Mesh(gripGeo, gripMat);
+    const grip = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.015, 0.018, 0.12, 16),
+      new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: 0.3, metalness: 0.8 })
+    );
     grip.rotation.x = Math.PI / 4;
     group.add(grip);
 
-    // Tracking ring
-    const ringGeo = new THREE.TorusGeometry(0.045, 0.006, 12, 24);
-    const ringMat = new THREE.MeshStandardMaterial({ color: '#2dd4bf', emissive: '#0f766e', emissiveIntensity: 0.4 });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.045, 0.006, 12, 24),
+      new THREE.MeshStandardMaterial({ color: '#2dd4bf', emissive: '#0f766e', emissiveIntensity: 0.4 })
+    );
     ring.position.set(0, 0.05, -0.04);
     group.add(ring);
 

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="1100" height="760" fill="#f7f5ef"/>
+<rect width="1100" height="96" fill="#124e4a"/>
+<rect y="96" width="1100" height="7" fill="#c9a25c"/>
+<text x="40" y="52" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="1.5">TYPES OF CHEMICAL REACTIONS</text>
+<text x="42" y="78" font-size="17" fill="#bfe3dc" letter-spacing="1">CLASS 9–10 · FOUR COMMON REACTION TYPES WITH EXAMPLES</text>
+<g>
+  <rect x="34" y="126" width="506" height="256" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="34" y="126" width="506" height="50" rx="16" fill="#1d6fa8"/>
+  <text x="58" y="159" font-size="23" font-weight="800" fill="#ffffff" letter-spacing="1">COMBINATION</text>
+  
+  <text x="284" y="220" font-size="27" font-weight="800" fill="#124e4a" text-anchor="middle">A + B → AB</text>
+  <rect x="58" y="240" width="458" height="50" rx="10" fill="#f5f2ea"/>
+  <text x="287" y="273" font-size="22" font-weight="700" fill="#1f2a37" text-anchor="middle">CaO + H₂O → Ca(OH)₂</text>
+  <text x="287" y="322" font-size="16.5" fill="#475569" text-anchor="middle">Two or more reactants join to form one product.</text>
+  <text x="287" y="352" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="0.5">also called synthesis reaction</text>
+  </g><g>
+  <rect x="560" y="126" width="506" height="256" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="560" y="126" width="506" height="50" rx="16" fill="#0e7c86"/>
+  <text x="584" y="159" font-size="23" font-weight="800" fill="#ffffff" letter-spacing="1">DECOMPOSITION</text>
+  
+  <text x="810" y="220" font-size="27" font-weight="800" fill="#124e4a" text-anchor="middle">AB → A + B</text>
+  <rect x="584" y="240" width="458" height="50" rx="10" fill="#f5f2ea"/>
+  <text x="813" y="273" font-size="22" font-weight="700" fill="#1f2a37" text-anchor="middle">CaCO₃ → CaO + CO₂</text>
+  <text x="813" y="322" font-size="16.5" fill="#475569" text-anchor="middle">One compound breaks into two or more simpler substances.</text>
+  <text x="813" y="352" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="0.5">needs heat or electricity</text>
+  </g><g>
+  <rect x="34" y="400" width="506" height="256" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="34" y="400" width="506" height="50" rx="16" fill="#8a5a12"/>
+  <text x="58" y="433" font-size="23" font-weight="800" fill="#ffffff" letter-spacing="1">DISPLACEMENT</text>
+  
+  <text x="284" y="494" font-size="27" font-weight="800" fill="#124e4a" text-anchor="middle">A + BC → AC + B</text>
+  <rect x="58" y="514" width="458" height="50" rx="10" fill="#f5f2ea"/>
+  <text x="287" y="547" font-size="22" font-weight="700" fill="#1f2a37" text-anchor="middle">Fe + CuSO₄ → FeSO₄ + Cu</text>
+  <text x="287" y="596" font-size="16.5" fill="#475569" text-anchor="middle">A more reactive element pushes out a less reactive one.</text>
+  <text x="287" y="626" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="0.5">also called single replacement</text>
+  </g><g>
+  <rect x="560" y="400" width="506" height="256" rx="16" fill="#eef7f4" stroke="#124e4a" stroke-width="4"/>
+  <rect x="560" y="400" width="506" height="50" rx="16" fill="#124e4a"/>
+  <text x="584" y="433" font-size="23" font-weight="800" fill="#ffffff" letter-spacing="1">DOUBLE DISPLACEMENT</text>
+  <rect x="882" y="409" width="164" height="31" rx="9" fill="#f4d58d"/><text x="964" y="431" font-size="14.5" font-weight="800" fill="#124e4a" text-anchor="middle">THIS EXPERIMENT</text>
+  <text x="810" y="494" font-size="27" font-weight="800" fill="#124e4a" text-anchor="middle">AB + CD → AD + CB</text>
+  <rect x="584" y="514" width="458" height="50" rx="10" fill="#f5f2ea"/>
+  <text x="813" y="547" font-size="22" font-weight="700" fill="#1f2a37" text-anchor="middle">BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl</text>
+  <text x="813" y="596" font-size="16.5" fill="#475569" text-anchor="middle">Two compounds exchange their ions. This experiment!</text>
+  <text x="813" y="626" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="0.5">also called precipitation when a solid forms</text>
+  </g><text x="1066" y="728" font-size="12" fill="#77828b" text-anchor="end" letter-spacing="1">VIRTUALVIGYAN LABORATORY CHART · RX-02</text>
+</svg>

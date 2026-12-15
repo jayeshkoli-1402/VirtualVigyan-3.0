@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="800" viewBox="0 0 700 800" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="700" height="800" fill="#f7f5ef"/>
+<rect width="700" height="96" fill="#124e4a"/>
+<rect y="96" width="700" height="7" fill="#c9a25c"/>
+<text x="40" y="52" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="1.5">CONSERVATION OF MASS</text>
+<text x="42" y="78" font-size="17" fill="#bfe3dc" letter-spacing="1">LAW OF CONSERVATION OF MASS · CLOSED SYSTEM</text>
+
+<text x="350" y="150" font-size="19" font-weight="700" fill="#77828b" text-anchor="middle" letter-spacing="2.5">CLASS 9 · SCIENCE · CHEMISTRY</text>
+<rect x="95" y="172" width="510" height="106" rx="18" fill="#124e4a"/>
+<text x="350" y="246" font-size="62" font-weight="800" fill="#ffffff" text-anchor="middle">m₁ = m₂</text>
+<text x="350" y="316" font-size="21" fill="#1f2a37" text-anchor="middle">In a closed system, mass is neither</text>
+<text x="350" y="347" font-size="21" fill="#1f2a37" text-anchor="middle">created nor destroyed in a chemical reaction.</text>
+<!-- left balance -->
+<rect x="62" y="388" width="262" height="236" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+<text x="193" y="420" font-size="18" font-weight="800" fill="#124e4a" text-anchor="middle">BEFORE REACTION</text>
+<rect x="100" y="560" width="186" height="34" rx="8" fill="#263238"/>
+<rect x="118" y="550" width="150" height="14" rx="5" fill="#cfd6d8"/>
+<rect x="126" y="548" width="64" height="22" rx="3" fill="#0d3b2e"/>
+<text x="158" y="565" font-size="14" font-weight="700" fill="#6ee7b7" font-family="Consolas, monospace">M₁ g</text>
+<g transform="translate(185,504) scale(0.78)">
+  <path d="M-11 -46 L11 -46 L11 -30 L34 34 Q37 42 27 42 L-27 42 Q-37 42 -34 34 L-11 -30 Z" fill="#f6fbfb" stroke="#7daab6" stroke-width="3"/>
+  <path d="M-14 8 Q-5 4 0 9 Q6 14 14 8 L29 36 Q32 42 24 42 L-24 42 Q-32 42 -29 36 Z" fill="#bfe5ef"/>
+  
+  <rect x="-9" y="-52" width="18" height="12" rx="4" fill="#2f3437"/>
+</g>
+<text x="193" y="614" font-size="14" fill="#64748b" text-anchor="middle">sealed flask + ignition tube</text>
+<!-- arrow -->
+<path d="M338 506 L402 506 M386 490 L404 506 L386 522" fill="none" stroke="#c9a25c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="370" y="482" font-size="14" fill="#77828b" text-anchor="middle">react</text>
+<!-- right balance -->
+<rect x="376" y="388" width="262" height="236" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+<text x="507" y="420" font-size="18" font-weight="800" fill="#124e4a" text-anchor="middle">AFTER REACTION</text>
+<rect x="414" y="560" width="186" height="34" rx="8" fill="#263238"/>
+<rect x="432" y="550" width="150" height="14" rx="5" fill="#cfd6d8"/>
+<rect x="440" y="548" width="64" height="22" rx="3" fill="#0d3b2e"/>
+<text x="472" y="565" font-size="14" font-weight="700" fill="#6ee7b7" font-family="Consolas, monospace">M₂ g</text>
+<g transform="translate(499,504) scale(0.78)">
+  <path d="M-11 -46 L11 -46 L11 -30 L34 34 Q37 42 27 42 L-27 42 Q-37 42 -34 34 L-11 -30 Z" fill="#f6fbfb" stroke="#7daab6" stroke-width="3"/>
+  <path d="M-14 8 Q-5 4 0 9 Q6 14 14 8 L29 36 Q32 42 24 42 L-24 42 Q-32 42 -29 36 Z" fill="#f1f2ee"/>
+  <g fill="#fff" stroke="#c7cdc9" stroke-width="0.8"><circle cx="-12" cy="33" r="3"/><circle cx="-2" cy="29" r="2.4"/><circle cx="9" cy="34" r="3"/><circle cx="17" cy="27" r="2"/><circle cx="-18" cy="27" r="2"/></g>
+  <rect x="-9" y="-52" width="18" height="12" rx="4" fill="#2f3437"/>
+</g>
+<text x="507" y="614" font-size="14" fill="#64748b" text-anchor="middle">white BaSO₄ precipitate</text>
+<rect x="62" y="646" width="576" height="86" rx="14" fill="#e8f4f2" stroke="#b7dcd6" stroke-width="2"/>
+<text x="350" y="681" font-size="23" font-weight="800" fill="#0e6f6b" text-anchor="middle">Total mass before = Total mass after</text>
+<text x="350" y="711" font-size="19" fill="#1f2a37" text-anchor="middle">ΔM = M₁ − M₂ = 0.00 g  ·  Atoms are only rearranged</text>
+<text x="350" y="770" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="1.5">VIRTUALVIGYAN LABORATORY CHART · CM-01</text>
+
+</svg>

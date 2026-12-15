@@ -142,7 +142,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
   }
 
   return (
-    <div style={{ padding: '12px 14px 20px 14px', height: '100%', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ padding: '12px 14px 76px 14px', height: '100%', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 style={{
@@ -531,11 +531,12 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
             <span>{tDynamic(config.chemistry.reactionType || 'Governing Principle')}</span>
           </div>
           <div style={{
-            fontSize: '0.76rem',
-            lineHeight: 1.45,
+            fontSize: '0.75rem',
+            lineHeight: 1.55,
             color: 'var(--text-primary)',
-            fontFamily: 'var(--font-mono)',
-            wordBreak: 'break-word',
+            fontFamily: 'var(--font-sans)',
+            whiteSpace: 'normal',
+            overflowWrap: 'anywhere',
           }}>
             {config.chemistry.reaction}
           </div>

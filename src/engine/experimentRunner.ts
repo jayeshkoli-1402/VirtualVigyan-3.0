@@ -873,6 +873,15 @@ export function createExperimentReducer(
           },
         };
 
+      case 'SET_VARIABLE':
+        return {
+          ...state,
+          variables: {
+            ...state.variables,
+            [action.payload.key]: action.payload.value,
+          },
+        };
+
       // ── Drag & Drop ──
       case 'DROP_ITEM': {
         const { itemId, zoneId } = action.payload;
@@ -1812,7 +1821,11 @@ export function createExperimentReducer(
           }
         }
 
-        return changed ? newState : state;
+        if (changed) {
+          newState = checkStepAdvancement(config, newState);
+          return newState;
+        }
+        return state;
       }
 
       // ── Animation Complete ──

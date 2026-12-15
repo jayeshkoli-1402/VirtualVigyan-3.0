@@ -41,7 +41,7 @@ export const meltingIceBoilingWater: ExperimentConfig = {
     {
       id: 'thermometer',
       component: 'Thermometer',
-      label: 'Lab Thermometer (-10 to 110 °C)',
+      label: 'Digital Lab Thermometer (-10 to 110 °C)',
       icon: '🌡️',
       initialProps: { width: 45, height: 175, temperature: 25 },
     },
@@ -74,7 +74,7 @@ export const meltingIceBoilingWater: ExperimentConfig = {
     {
       id: 'burner-top-zone',
       label: 'Over Burner on Tripod Stand',
-      accepts: ['beaker-water', 'thermometer', 'crushed-ice-bottle', 'glass-rod'],
+      accepts: ['beaker-water'],
       position: { x: 50, y: 47.5 },
       size: { width: 22, height: 28 },
       rejectMessage: 'Place the beaker over the tripod stand above the burner.',
@@ -82,7 +82,7 @@ export const meltingIceBoilingWater: ExperimentConfig = {
     {
       id: 'thermometer-clamp-zone',
       label: 'Clamp Thermometer into Beaker',
-      accepts: ['thermometer', 'crushed-ice-bottle', 'glass-rod'],
+      accepts: ['thermometer'],
       position: { x: 50, y: 35.5 },
       size: { width: 22, height: 26 },
       rejectMessage: 'Clamp the thermometer inside the beaker from the stand.',
@@ -91,7 +91,7 @@ export const meltingIceBoilingWater: ExperimentConfig = {
     {
       id: 'beaker-mouth-zone',
       label: 'Into Beaker',
-      accepts: ['crushed-ice-bottle', 'thermometer', 'glass-rod'],
+      accepts: ['crushed-ice-bottle', 'glass-rod'],
       position: { x: 50, y: 39.5 },
       size: { width: 20, height: 24 },
       rejectMessage: 'Add ice or stir with glass rod.',
@@ -127,79 +127,29 @@ export const meltingIceBoilingWater: ExperimentConfig = {
     {
       id: 'setup-apparatus',
       label: 'Setup Beaker & Thermometer',
-      instruction: 'Drag the 250 mL Pyrex Beaker onto the tripod stand above the Bunsen burner, then clamp the Lab Thermometer inside the beaker without touching the bottom or walls.',
-      dynamicInstructions: [
-        {
-          condition: { type: 'not', condition: { type: 'apparatusPlaced', apparatusId: 'beaker-water' } },
-          instruction: 'Drag the 250 mL Pyrex Beaker from the toolbox onto the Tripod Stand above the Bunsen burner.',
-        },
-        {
-          condition: { type: 'flag', key: 'thermometerInserted', equals: false },
-          instruction: 'Now drag the Lab Thermometer into the beaker clamp zone so its bulb stays suspended in the centre without touching the glass bottom or sides.',
-        },
-      ],
+      instruction: 'Place the beaker over the burner on the tripod stand and clamp the thermometer inside without touching the beaker bottom.',
       requiredActions: ['place-beaker', 'insert-thermometer'],
       type: 'lab',
     },
     {
       id: 'add-ice',
       label: 'Add Crushed Ice',
-      instruction: 'Drag Crushed Ice (100 g) into the beaker. Do not light the burner yet — observe the thermometer cool from room temperature (25 °C) and stabilize at 0 °C (273 K).',
+      instruction: 'Add crushed ice into the beaker. Observe the thermometer drop and stabilize at 0 °C.',
       requiredActions: ['added-ice'],
       type: 'lab',
     },
     {
       id: 'melt-ice',
       label: 'Observe Melting Plateau (0 °C)',
-      instruction: 'Click the green START button on the Bunsen burner to begin gentle heating. Observe that the temperature remains constant at 0 °C (latent heat of fusion) until all ice melts, then click "Continue".',
-      dynamicInstructions: [
-        {
-          condition: { type: 'flag', key: 'iceMelted', equals: true },
-          instruction: 'All ice has melted at a constant 0.0 °C (273 K)! The heat supplied was absorbed as latent heat of fusion to overcome intermolecular forces without raising temperature. Click "Continue" to heat the liquid water.',
-        },
-        {
-          condition: {
-            type: 'and',
-            conditions: [
-              { type: 'flag', key: 'burnerLit', equals: true },
-              { type: 'flag', key: 'glassRodUsed', equals: true },
-            ],
-          },
-          instruction: 'Heating and stirring in progress — watch the crushed ice melt while the thermometer holds steady at 0.0 °C (latent heat of fusion plateau).',
-        },
-        {
-          condition: { type: 'flag', key: 'burnerLit', equals: true },
-          instruction: 'Burner is lit! Crushed ice is absorbing heat and melting at a constant 0.0 °C (latent heat of fusion). Tip: drag the Glass Stirrer into the beaker for uniform heat distribution.',
-        },
-        {
-          condition: { type: 'flag', key: 'burnerLit', equals: false },
-          instruction: 'Crushed ice is resting at 0.0 °C and will not melt until heating begins. Click the green START button on the Bunsen burner below the tripod stand to begin melting.',
-        },
-      ],
+      instruction: 'Start the Bunsen burner (and stir with the glass rod) to melt the crushed ice. Observe the temperature remain constant at 0 °C (latent heat of fusion) until all ice melts.',
       requiredActions: ['ice-melted'],
-      advanceMode: 'button',
       type: 'lab',
     },
     {
       id: 'heat-to-boil',
       label: 'Boil & Observe Plateau (100 °C)',
-      instruction: 'Keep the Bunsen burner lit to heat liquid water toward 100 °C. Observe vigorous boiling and steam at 100 °C (373 K), where temperature remains constant (latent heat of vaporization), then click "Continue".',
-      dynamicInstructions: [
-        {
-          condition: { type: 'flag', key: 'waterBoiled', equals: true },
-          instruction: 'Boiling plateau reached at 100.0 °C (373 K)! Vigorous bubbles and steam appear as supplied heat acts as latent heat of vaporization at constant temperature. Click "Continue" to enter your readings and Kelvin conversions.',
-        },
-        {
-          condition: { type: 'flag', key: 'burnerLit', equals: false },
-          instruction: 'The Bunsen burner is OFF, so heating has paused. Click the green START button on the Bunsen burner to continue heating the liquid water toward 100 °C.',
-        },
-        {
-          condition: { type: 'flag', key: 'burnerLit', equals: true },
-          instruction: 'Heating liquid water toward boiling — watch the thermometer climb smoothly toward 100 °C under standard atmospheric pressure.',
-        },
-      ],
+      instruction: 'Keep the Bunsen burner lit to heat the liquid water. Observe the temperature rise to 100 °C where vigorous boiling begins and temperature stabilizes.',
       requiredActions: ['water-boiled'],
-      advanceMode: 'button',
       type: 'lab',
     },
     {
@@ -224,56 +174,12 @@ export const meltingIceBoilingWater: ExperimentConfig = {
     {
       id: 'place-beaker-act',
       trigger: { type: 'drop', source: 'beaker-water', target: 'burner-top-zone' },
-      guard: {
-        condition: { type: 'apparatusPlaced', apparatusId: 'beaker-water' },
-        message: 'The 250 mL Pyrex Beaker is already placed on the tripod stand.',
-      },
       effects: [{ type: 'placeApparatus', apparatusId: 'beaker-water', zoneId: 'burner-top-zone' }],
       completesAction: 'place-beaker',
     },
     {
-      id: 'clamp-thermometer-tripod-act',
-      trigger: { type: 'drop', source: 'thermometer', target: 'burner-top-zone' },
-      conditions: [{ type: 'apparatusPlaced', apparatusId: 'beaker-water' }],
-      blockMessage: 'Place the 250 mL Pyrex Beaker over the tripod stand first before clamping the thermometer.',
-      guard: {
-        condition: { type: 'flag', key: 'thermometerInserted', equals: true },
-        message: 'The thermometer is already clamped inside the beaker.',
-      },
-      effects: [
-        { type: 'placeApparatus', apparatusId: 'thermometer', zoneId: 'thermometer-clamp-zone' },
-        { type: 'setFlag', key: 'thermometerInserted', value: true },
-        { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'isClamped', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Beaker with Clamped Thermometer' },
-      ],
-      completesAction: 'insert-thermometer',
-    },
-    {
       id: 'clamp-thermometer-direct-act',
       trigger: { type: 'drop', source: 'thermometer', target: 'thermometer-clamp-zone' },
-      conditions: [{ type: 'apparatusPlaced', apparatusId: 'beaker-water' }],
-      blockMessage: 'Place the 250 mL Pyrex Beaker over the tripod stand first before clamping the thermometer.',
-      guard: {
-        condition: { type: 'flag', key: 'thermometerInserted', equals: true },
-        message: 'The thermometer is already clamped inside the beaker.',
-      },
-      effects: [
-        { type: 'placeApparatus', apparatusId: 'thermometer', zoneId: 'thermometer-clamp-zone' },
-        { type: 'setFlag', key: 'thermometerInserted', value: true },
-        { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'isClamped', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Beaker with Clamped Thermometer' },
-      ],
-      completesAction: 'insert-thermometer',
-    },
-    {
-      id: 'insert-thermometer-mouth-act',
-      trigger: { type: 'drop', source: 'thermometer', target: 'beaker-mouth-zone' },
-      conditions: [{ type: 'apparatusPlaced', apparatusId: 'beaker-water' }],
-      blockMessage: 'Place the 250 mL Pyrex Beaker over the tripod stand first before clamping the thermometer.',
-      guard: {
-        condition: { type: 'flag', key: 'thermometerInserted', equals: true },
-        message: 'The thermometer is already clamped inside the beaker.',
-      },
       effects: [
         { type: 'placeApparatus', apparatusId: 'thermometer', zoneId: 'thermometer-clamp-zone' },
         { type: 'setFlag', key: 'thermometerInserted', value: true },
@@ -285,55 +191,13 @@ export const meltingIceBoilingWater: ExperimentConfig = {
     {
       id: 'add-ice-act',
       trigger: { type: 'drop', source: 'crushed-ice-bottle', target: 'beaker-mouth-zone' },
-      conditions: [{ type: 'flag', key: 'thermometerInserted', equals: true }],
-      blockMessage: 'Clamp the thermometer inside the beaker first before adding ice.',
-      guard: {
-        condition: { type: 'flag', key: 'iceAdded', equals: true },
-        message: 'Crushed ice is already in the beaker. Light the Bunsen burner to begin heating.',
-      },
-      effects: [
-        { type: 'setFlag', key: 'iceAdded', value: true },
-        { type: 'setVariable', key: 'iceMeltProgress', value: 0 },
-        { type: 'setVariable', key: 'temperature', value: 0 },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidLevel', value: 0.50 },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.88)' },
-        { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'temperature', value: 0 },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Crushed Ice (T = 0.0 °C)' },
+      conditions: [
+        { type: 'flag', key: 'thermometerInserted', equals: true },
+        { type: 'flag', key: 'iceAdded', equals: false },
       ],
-      completesAction: 'added-ice',
-    },
-    {
-      id: 'add-ice-clamp-zone-act',
-      trigger: { type: 'drop', source: 'crushed-ice-bottle', target: 'thermometer-clamp-zone' },
-      conditions: [{ type: 'flag', key: 'thermometerInserted', equals: true }],
-      blockMessage: 'Clamp the thermometer inside the beaker first before adding ice.',
-      guard: {
-        condition: { type: 'flag', key: 'iceAdded', equals: true },
-        message: 'Crushed ice is already in the beaker. Light the Bunsen burner to begin heating.',
-      },
+      blockMessage: 'Clamp the thermometer inside the beaker first (and only add crushed ice once).',
       effects: [
         { type: 'setFlag', key: 'iceAdded', value: true },
-        { type: 'setVariable', key: 'iceMeltProgress', value: 0 },
-        { type: 'setVariable', key: 'temperature', value: 0 },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidLevel', value: 0.50 },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.88)' },
-        { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'temperature', value: 0 },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Crushed Ice (T = 0.0 °C)' },
-      ],
-      completesAction: 'added-ice',
-    },
-    {
-      id: 'add-ice-tripod-act',
-      trigger: { type: 'drop', source: 'crushed-ice-bottle', target: 'burner-top-zone' },
-      conditions: [{ type: 'flag', key: 'thermometerInserted', equals: true }],
-      blockMessage: 'Clamp the thermometer inside the beaker first before adding ice.',
-      guard: {
-        condition: { type: 'flag', key: 'iceAdded', equals: true },
-        message: 'Crushed ice is already in the beaker. Light the Bunsen burner to begin heating.',
-      },
-      effects: [
-        { type: 'setFlag', key: 'iceAdded', value: true },
-        { type: 'setVariable', key: 'iceMeltProgress', value: 0 },
         { type: 'setVariable', key: 'temperature', value: 0 },
         { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidLevel', value: 0.50 },
         { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.88)' },
@@ -346,61 +210,50 @@ export const meltingIceBoilingWater: ExperimentConfig = {
       id: 'stir-ice-mouth-act',
       trigger: { type: 'drop', source: 'glass-rod', target: 'beaker-mouth-zone' },
       conditions: [{ type: 'flag', key: 'iceAdded', equals: true }],
-      blockMessage: 'Add crushed ice into the beaker first before stirring.',
+      blockMessage: 'Add crushed ice to the beaker first before stirring.',
       effects: [
-        { type: 'placeApparatus', apparatusId: 'glass-rod', zoneId: 'beaker-mouth-zone' },
         { type: 'setFlag', key: 'glassRodUsed', value: true },
         { type: 'setFlag', key: 'stirring', value: true },
         { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'isStirring', value: true },
       ],
     },
     {
-      id: 'stir-ice-clamp-act',
-      trigger: { type: 'drop', source: 'glass-rod', target: 'thermometer-clamp-zone' },
-      conditions: [{ type: 'flag', key: 'iceAdded', equals: true }],
-      blockMessage: 'Add crushed ice into the beaker first before stirring.',
-      effects: [
-        { type: 'placeApparatus', apparatusId: 'glass-rod', zoneId: 'beaker-mouth-zone' },
-        { type: 'setFlag', key: 'glassRodUsed', value: true },
-        { type: 'setFlag', key: 'stirring', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'isStirring', value: true },
-      ],
-    },
-    {
-      id: 'stir-ice-tripod-act',
-      trigger: { type: 'drop', source: 'glass-rod', target: 'burner-top-zone' },
+      id: 'melt-ice-btn',
+      trigger: { type: 'click', elementId: 'advance-step' },
       conditions: [
-        { type: 'apparatusPlaced', apparatusId: 'beaker-water' },
         { type: 'flag', key: 'iceAdded', equals: true },
+        { type: 'flag', key: 'iceMelted', equals: false },
       ],
-      blockMessage: 'Add crushed ice into the beaker first before stirring.',
       effects: [
-        { type: 'placeApparatus', apparatusId: 'glass-rod', zoneId: 'beaker-mouth-zone' },
-        { type: 'setFlag', key: 'glassRodUsed', value: true },
-        { type: 'setFlag', key: 'stirring', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'isStirring', value: true },
+        { type: 'setFlag', key: 'iceMelted', value: true },
+        { type: 'setVariable', key: 'iceMeltProgress', value: 1.0 },
+        { type: 'setVariable', key: 'temperature', value: 0 },
+        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidColor', value: 'rgba(56, 189, 248, 0.45)' },
+        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Melted Liquid Water (0.0 °C Latent Heat Plateau)' },
+        { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'temperature', value: 0 },
       ],
+      completesAction: 'ice-melted',
     },
     {
-      id: 'ignite-burner-act',
-      trigger: { type: 'click', elementId: 'ignite-burner' },
+      id: 'boil-water-btn',
+      trigger: { type: 'click', elementId: 'advance-step' },
       conditions: [
-        { type: 'flag', key: 'thermometerInserted', equals: true },
-        { type: 'flag', key: 'iceAdded', equals: true },
+        { type: 'flag', key: 'iceMelted', equals: true },
+        { type: 'flag', key: 'burnerLit', equals: true },
+        { type: 'flag', key: 'waterBoiled', equals: false },
       ],
-      blockMessage: 'Place the beaker, clamp the thermometer, and add crushed ice before lighting the Bunsen burner.',
       effects: [
-        { type: 'setFlag', key: 'burnerLit', value: true },
-        { type: 'setApparatusProp', apparatusId: 'bunsen-burner', prop: 'isLit', value: true },
+        { type: 'setFlag', key: 'waterBoiled', value: true },
+        { type: 'setFlag', key: 'glassRodUsed', value: false },
+        { type: 'setFlag', key: 'stirring', value: false },
+        { type: 'setVariable', key: 'temperature', value: 100.0 },
+        { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'temperature', value: 100 },
+        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'isStirring', value: false },
+        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'isReacting', value: true },
+        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'gasEvolving', value: true },
+        { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Vigorous Boiling at 100.0 °C (Steam bubbles, Latent Heat)' },
       ],
-    },
-    {
-      id: 'stop-burner-act',
-      trigger: { type: 'click', elementId: 'stop-burner' },
-      effects: [
-        { type: 'setFlag', key: 'burnerLit', value: false },
-        { type: 'setApparatusProp', apparatusId: 'bunsen-burner', prop: 'isLit', value: false },
-      ],
+      completesAction: 'water-boiled',
     },
   ],
 
@@ -498,18 +351,31 @@ export const meltingIceBoilingWater: ExperimentConfig = {
   scoring: [
     {
       name: 'Apparatus Setup & Thermometer Placement',
-      maxPoints: 20,
-      evaluator: { type: 'booleanCheck', flag: 'thermometerInserted', truePoints: 20 },
+      maxPoints: 15,
+      evaluator: { type: 'booleanCheck', flag: 'thermometerInserted', truePoints: 15 },
     },
     {
       name: 'Melting Plateau Observation (0 °C)',
-      maxPoints: 40,
-      evaluator: { type: 'booleanCheck', flag: 'iceMelted', truePoints: 40 },
+      maxPoints: 30,
+      evaluator: { type: 'booleanCheck', flag: 'iceMelted', truePoints: 30 },
     },
     {
       name: 'Boiling Plateau Observation (100 °C)',
       maxPoints: 25,
       evaluator: { type: 'booleanCheck', flag: 'waterBoiled', truePoints: 25 },
+    },
+    {
+      name: 'Procedural Accuracy & Safety',
+      maxPoints: 15,
+      evaluator: {
+        type: 'mistakeCount',
+        zeroMistakePoints: 15,
+        ranges: [
+          { maxMistakes: 1, points: 10 },
+          { maxMistakes: 2, points: 5 },
+          { maxMistakes: 3, points: 2 },
+        ],
+      },
     },
     {
       name: 'Viva Voce Evaluation',
@@ -519,55 +385,49 @@ export const meltingIceBoilingWater: ExperimentConfig = {
   ],
   validation: [
     {
-      id: 'require-beaker-before-thermometer',
-      trigger: 'drop:thermometer→burner-top-zone',
-      condition: { type: 'not', condition: { type: 'apparatusPlaced', apparatusId: 'beaker-water' } },
-      message: 'Place the 250 mL Pyrex Beaker over the tripod stand first before clamping the thermometer.',
-      blocking: true,
-    },
-    {
-      id: 'require-thermometer-before-ice',
-      trigger: 'drop:crushed-ice-bottle→burner-top-zone',
+      id: 'ice-before-thermometer',
+      trigger: 'drop:crushed-ice-bottle→beaker-mouth-zone',
       condition: { type: 'flag', key: 'thermometerInserted', equals: false },
-      message: 'Clamp the thermometer inside the beaker first before adding crushed ice.',
       blocking: true,
+      message: 'Clamp the digital thermometer into the beaker before adding crushed ice.',
     },
     {
-      id: 'require-ice-before-stirring',
-      trigger: 'drop:glass-rod→burner-top-zone',
+      id: 'stir-before-ice',
+      trigger: 'drop:glass-rod→beaker-mouth-zone',
       condition: { type: 'flag', key: 'iceAdded', equals: false },
-      message: 'Add crushed ice into the beaker first before using the glass stirrer.',
       blocking: true,
+      message: 'Add crushed ice to the beaker before stirring.',
+    },
+    {
+      id: 'ignite-before-ice',
+      trigger: 'click:ignite-burner',
+      condition: { type: 'flag', key: 'iceAdded', equals: false },
+      blocking: true,
+      message: 'Safety rule: Place the beaker, clamp the thermometer, and add crushed ice before lighting the Bunsen burner.',
     },
   ],
 
-  // ── Continuous Updates (100ms TICK engine loop) ──
+  // ── Continuous Updates (increments are per-second, scaled by deltaSeconds in engine) ──
   continuousUpdates: [
     {
-      // Melting ice plateau: melts ONLY while burner is lit, at constant 0.0 °C (latent heat of fusion)
+      // Very slow natural melting at room temperature when Bunsen burner is OFF (~125s)
       condition: {
         type: 'and',
         conditions: [
           { type: 'flag', key: 'iceAdded', equals: true },
-          { type: 'flag', key: 'burnerLit', equals: true },
+          { type: 'flag', key: 'burnerLit', equals: false },
           { type: 'flag', key: 'iceMelted', equals: false },
           { type: 'variable', key: 'iceMeltProgress', op: '<', value: 1.0 },
         ],
       },
       increments: {
-        iceMeltProgress: 0.12, // Melts in ~8 seconds while heated
+        iceMeltProgress: 0.008,
       },
       onConditionMet: [
         {
-          condition: {
-            type: 'variable',
-            key: 'iceMeltProgress',
-            op: '>=',
-            value: 1.0,
-          },
+          condition: { type: 'variable', key: 'iceMeltProgress', op: '>=', value: 1.0 },
           effects: [
             { type: 'setFlag', key: 'iceMelted', value: true },
-            { type: 'setVariable', key: 'iceMeltProgress', value: 1.0 },
             { type: 'setVariable', key: 'temperature', value: 0 },
             { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidColor', value: 'rgba(56, 189, 248, 0.45)' },
             { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Melted Liquid Water (0.0 °C Latent Heat Plateau)' },
@@ -578,27 +438,107 @@ export const meltingIceBoilingWater: ExperimentConfig = {
       ],
     },
     {
-      // Active stirring with glass rod accelerates ice melting rate (only while burner is lit)
+      // Steady melting when Bunsen burner is LIT (0 °C latent heat of fusion plateau, ~11s at MED)
       condition: {
         type: 'and',
         conditions: [
           { type: 'flag', key: 'iceAdded', equals: true },
           { type: 'flag', key: 'burnerLit', equals: true },
           { type: 'flag', key: 'iceMelted', equals: false },
+          { type: 'variable', key: 'iceMeltProgress', op: '<', value: 1.0 },
+        ],
+      },
+      increments: {
+        iceMeltProgress: 0.09,
+      },
+      onConditionMet: [
+        {
+          condition: { type: 'variable', key: 'iceMeltProgress', op: '>=', value: 1.0 },
+          effects: [
+            { type: 'setFlag', key: 'iceMelted', value: true },
+            { type: 'setVariable', key: 'temperature', value: 0 },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidColor', value: 'rgba(56, 189, 248, 0.45)' },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Melted Liquid Water (0.0 °C Latent Heat Plateau)' },
+            { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'temperature', value: 0 },
+          ],
+          completesAction: 'ice-melted',
+        },
+      ],
+    },
+    {
+      // High flame boosts melting rate
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'iceAdded', equals: true },
+          { type: 'flag', key: 'burnerLit', equals: true },
+          { type: 'flag', key: 'iceMelted', equals: false },
+          { type: 'variable', key: 'burnerIntensity', op: '>=', value: 1.3 },
+          { type: 'variable', key: 'iceMeltProgress', op: '<', value: 1.0 },
+        ],
+      },
+      increments: { iceMeltProgress: 0.07 },
+      onConditionMet: [
+        {
+          condition: { type: 'variable', key: 'iceMeltProgress', op: '>=', value: 1.0 },
+          effects: [
+            { type: 'setFlag', key: 'iceMelted', value: true },
+            { type: 'setVariable', key: 'temperature', value: 0 },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidColor', value: 'rgba(56, 189, 248, 0.45)' },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Melted Liquid Water (0.0 °C Latent Heat Plateau)' },
+            { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'temperature', value: 0 },
+          ],
+          completesAction: 'ice-melted',
+        },
+      ],
+    },
+    {
+      // Low flame slows melting rate
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'iceAdded', equals: true },
+          { type: 'flag', key: 'burnerLit', equals: true },
+          { type: 'flag', key: 'iceMelted', equals: false },
+          { type: 'variable', key: 'burnerIntensity', op: '<=', value: 0.7 },
+          { type: 'variable', key: 'iceMeltProgress', op: '<', value: 1.0 },
+        ],
+      },
+      increments: { iceMeltProgress: -0.05 },
+    },
+    {
+      // Active stirring with glass rod accelerates ice melting rate
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'iceAdded', equals: true },
+          { type: 'flag', key: 'iceMelted', equals: false },
           { type: 'flag', key: 'glassRodUsed', equals: true },
           { type: 'variable', key: 'iceMeltProgress', op: '<', value: 1.0 },
         ],
       },
       increments: {
-        iceMeltProgress: 0.15,
+        iceMeltProgress: 0.05,
       },
+      onConditionMet: [
+        {
+          condition: { type: 'variable', key: 'iceMeltProgress', op: '>=', value: 1.0 },
+          effects: [
+            { type: 'setFlag', key: 'iceMelted', value: true },
+            { type: 'setVariable', key: 'temperature', value: 0 },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'liquidColor', value: 'rgba(56, 189, 248, 0.45)' },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Melted Liquid Water (0.0 °C Latent Heat Plateau)' },
+            { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'temperature', value: 0 },
+          ],
+          completesAction: 'ice-melted',
+        },
+      ],
     },
     {
-      // Heating liquid water towards 100 °C boiling point ONLY in the boiling stage and while burner is lit
+      // Heating liquid water towards 100 °C boiling point (requires lit Bunsen burner, ~10s at MED)
       condition: {
         type: 'and',
         conditions: [
-          { type: 'stepReached', stepId: 'heat-to-boil' },
           { type: 'flag', key: 'iceMelted', equals: true },
           { type: 'flag', key: 'burnerLit', equals: true },
           { type: 'flag', key: 'waterBoiled', equals: false },
@@ -606,27 +546,99 @@ export const meltingIceBoilingWater: ExperimentConfig = {
         ],
       },
       increments: {
-        temperature: 9.5, // Climbs smoothly to 100 °C in ~10 seconds while heated
+        temperature: 10.0,
       },
       onConditionMet: [
         {
-          condition: {
-            type: 'variable',
-            key: 'temperature',
-            op: '>=',
-            value: 100.0,
-          },
+          condition: { type: 'variable', key: 'temperature', op: '>=', value: 100.0 },
           effects: [
             { type: 'setFlag', key: 'waterBoiled', value: true },
-            { type: 'setVariable', key: 'temperature', value: 100.0 },
+            { type: 'setFlag', key: 'glassRodUsed', value: false },
+            { type: 'setFlag', key: 'stirring', value: false },
+            { type: 'setVariable', key: 'temperature', value: 100 },
             { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'temperature', value: 100 },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'isStirring', value: false },
             { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'isReacting', value: true },
             { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'gasEvolving', value: true },
             { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Vigorous Boiling at 100.0 °C (Steam bubbles, Latent Heat)' },
           ],
+        },
+      ],
+    },
+    {
+      // High flame boosts water heating rate
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'iceMelted', equals: true },
+          { type: 'flag', key: 'burnerLit', equals: true },
+          { type: 'flag', key: 'waterBoiled', equals: false },
+          { type: 'variable', key: 'burnerIntensity', op: '>=', value: 1.3 },
+          { type: 'variable', key: 'temperature', op: '<', value: 100.0 },
+        ],
+      },
+      increments: { temperature: 6.0 },
+      onConditionMet: [
+        {
+          condition: { type: 'variable', key: 'temperature', op: '>=', value: 100.0 },
+          effects: [
+            { type: 'setFlag', key: 'waterBoiled', value: true },
+            { type: 'setFlag', key: 'glassRodUsed', value: false },
+            { type: 'setFlag', key: 'stirring', value: false },
+            { type: 'setVariable', key: 'temperature', value: 100 },
+            { type: 'setApparatusProp', apparatusId: 'thermometer', prop: 'temperature', value: 100 },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'isStirring', value: false },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'isReacting', value: true },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'gasEvolving', value: true },
+            { type: 'setApparatusProp', apparatusId: 'beaker-water', prop: 'label', value: 'Vigorous Boiling at 100.0 °C (Steam bubbles, Latent Heat)' },
+          ],
+        },
+      ],
+    },
+    {
+      // Low flame slows water heating rate
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'iceMelted', equals: true },
+          { type: 'flag', key: 'burnerLit', equals: true },
+          { type: 'flag', key: 'waterBoiled', equals: false },
+          { type: 'variable', key: 'burnerIntensity', op: '<=', value: 0.7 },
+          { type: 'variable', key: 'temperature', op: '<', value: 100.0 },
+        ],
+      },
+      increments: { temperature: -5.0 },
+    },
+    {
+      // Let student observe vigorous boiling at 100 °C for 6 seconds before advancing to Calculation
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'waterBoiled', equals: true },
+          { type: 'variable', key: 'boilObserveTimer', op: '<', value: 6.0 },
+        ],
+      },
+      increments: { boilObserveTimer: 1.0 },
+      onConditionMet: [
+        {
+          condition: { type: 'variable', key: 'boilObserveTimer', op: '>=', value: 6.0 },
+          effects: [],
           completesAction: 'water-boiled',
         },
       ],
+    },
+    {
+      // Gentle cooling back toward room temperature (25 °C) if burner is turned OFF mid-heating
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'iceMelted', equals: true },
+          { type: 'flag', key: 'burnerLit', equals: false },
+          { type: 'flag', key: 'waterBoiled', equals: false },
+          { type: 'variable', key: 'temperature', op: '>', value: 25.0 },
+        ],
+      },
+      increments: { temperature: -1.5 },
     },
   ],
 
@@ -634,6 +646,9 @@ export const meltingIceBoilingWater: ExperimentConfig = {
   initialVariables: {
     iceMeltProgress: 0,
     temperature: 25,
+    burnerIntensity: 1,
+    thermometerOffsetY: 0,
+    boilObserveTimer: 0,
   },
   initialFlags: {
     burnerLit: false,

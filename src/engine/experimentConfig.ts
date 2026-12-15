@@ -774,4 +774,5 @@ export type ExperimentAction =
   | { type: 'INSPECT_VESSEL'; payload: { vesselId: string | null } }
   | { type: 'MIX_CHEMICAL'; payload: { vesselId: string; addition: ChemicalAddition } }
   | { type: 'SET_FLAG'; payload: { flag: string; value: boolean } }
+  | { type: 'SET_VARIABLE'; payload: { key: string; value: number } }
   | { type: 'RESET' };

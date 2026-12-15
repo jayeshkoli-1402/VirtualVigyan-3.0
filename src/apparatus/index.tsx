@@ -322,7 +322,17 @@ const Beaker: React.FC<ApparatusProps> = ({
     ? effervescenceRate
     : (typeof extraProps?.effervescenceRate === 'number' ? (extraProps.effervescenceRate as number) : 0);
   const isEvolvingGas = Boolean(flags?.gasEvolving || flags?.reactionStarted || effRate > 0 || flags?.waterBoiled || flags?.isReacting);
-  const effectiveLevel = Math.min(1, Math.max(0, liquidLevel));
+  // Solid crushed ice in Beaker (Melting Point of Ice experiment)
+  const meltProgress = typeof variables?.iceMeltProgress === 'number'
+    ? Math.max(0, Math.min(1, variables.iceMeltProgress))
+    : (flags.iceMelted ? 1 : 0);
+
+  const rawLevel = Math.min(1, Math.max(0, liquidLevel));
+  // During ice melting, water level starts as a thin film (0.05) and rises gradually to rawLevel as ice melts
+  const effectiveLevel =
+    Boolean(flags.iceAdded) && !flags.iceMelted && meltProgress < 1 && rawLevel > 0
+      ? 0.05 + (rawLevel - 0.05) * meltProgress
+      : rawLevel;
   // Total fillable height in beaker aligns with 100 mL graduation mark (y=32 to y=108 => 76px)
   const fillHeight = 76 * effectiveLevel;
   const fillY = 108 - fillHeight;
@@ -341,11 +351,6 @@ const Beaker: React.FC<ApparatusProps> = ({
   const explicitSuspension = restProps.hasSuspension ?? extraProps?.hasSuspension;
   const explicitTyndallBeam = restProps.tyndallBeam ?? extraProps?.tyndallBeam;
   const explicitTyndallBlocked = restProps.tyndallBlocked ?? extraProps?.tyndallBlocked;
-
-  // Solid crushed ice in Beaker (Melting Point of Ice experiment)
-  const meltProgress = typeof variables?.iceMeltProgress === 'number'
-    ? Math.max(0, Math.min(1, variables.iceMeltProgress))
-    : (flags.iceMelted ? 1 : 0);
 
   const isIceVisible =
     effectiveLevel > 0 &&
@@ -2962,6 +2967,7 @@ const BunsenBurner: React.FC<ApparatusProps> = ({
   width = 75,
   height = 125,
   flags = {},
+  variables = {},
   extraProps = {},
   ...rest
 }) => {
@@ -2980,10 +2986,36 @@ const BunsenBurner: React.FC<ApparatusProps> = ({
       ? (p.isLit as boolean)
       : false;
 
+  const rawIntensity =
+    typeof extraProps?.['burnerIntensity'] === 'number'
+      ? (extraProps['burnerIntensity'] as number)
+      : typeof variables?.['burnerIntensity'] === 'number'
+      ? (variables['burnerIntensity'] as number)
+      : 1;
+  const burnerIntensity = Math.max(0.5, Math.min(1.5, rawIntensity));
+  const intensityLabel = burnerIntensity <= 0.65 ? 'LOW' : burnerIntensity >= 1.35 ? 'HIGH' : 'MED';
+  const flameScale = 0.65 + burnerIntensity * 0.35;
+
   const handleToggle = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (typeof extraProps?.onToggleBurner === 'function') {
       (extraProps.onToggleBurner as () => void)();
+    }
+  };
+
+  const handleAdjustIntensity = (e: React.MouseEvent, delta: number) => {
+    e.stopPropagation();
+    if (typeof extraProps?.onSetBurnerIntensity === 'function') {
+      const next = Math.max(0.5, Math.min(1.5, Math.round((burnerIntensity + delta) * 2) / 2));
+      (extraProps.onSetBurnerIntensity as (val: number) => void)(next);
+    }
+  };
+
+  const handleCycleIntensity = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (typeof extraProps?.onSetBurnerIntensity === 'function') {
+      const next = burnerIntensity < 0.75 ? 1.0 : burnerIntensity < 1.25 ? 1.5 : 0.5;
+      (extraProps.onSetBurnerIntensity as (val: number) => void)(next);
     }
   };
 
@@ -3042,9 +3074,13 @@ const BunsenBurner: React.FC<ApparatusProps> = ({
         <rect x="5" y="38" width="65" height="60" rx="6" stroke="#3b82f6" strokeWidth="3" opacity="0.5" filter="blur(2px)" />
       )}
 
-      {/* ── Dynamic Bunsen Flame (when lit) ── */}
+      {/* ── Dynamic Bunsen Flame (when lit, scaled by adjustment cork intensity) ── */}
       {isLit && (
-        <g id="bunsen-flame">
+        <g
+          id="bunsen-flame"
+          transform={`translate(37.5, 42) scale(${flameScale.toFixed(2)}) translate(-37.5, -42)`}
+          style={{ transition: 'transform 0.25s ease-out' }}
+        >
           {/* Heat convection shimmer wave wisps */}
           <path d="M 34 38 Q 30 20 37 4" stroke="rgba(56, 189, 248, 0.3)" strokeWidth="1.2" strokeDasharray="3,3" fill="none">
             <animate attributeName="stroke-dashoffset" values="6;0" dur="0.8s" repeatCount="indefinite" />
@@ -3122,21 +3158,26 @@ const BunsenBurner: React.FC<ApparatusProps> = ({
 
       {/* Rotatable Air Collar with Dual Air Vent Holes */}
       <rect x="30" y="65" width="15" height="8" rx="1.5" fill="url(#burnerBrassGrad)" stroke="#78350f" strokeWidth="0.6" />
-      <ellipse cx="34" cy="69" rx="1.8" ry="2.2" fill="#0f172a" />
-      <ellipse cx="41" cy="69" rx="1.8" ry="2.2" fill="#0f172a" />
+      <ellipse cx="34" cy="69" rx={1.1 + burnerIntensity * 0.6} ry="2.2" fill="#0f172a" />
+      <ellipse cx="41" cy="69" rx={1.1 + burnerIntensity * 0.6} ry="2.2" fill="#0f172a" />
 
-      {/* Brass Needle-Valve Gas Knob (Interactive) */}
+      {/* Brass & Cork Needle-Valve Gas Regulator Knob (Interactive Flame Intensity Cork) */}
       <g
         id="burner-valve-knob"
         style={{ cursor: 'pointer', pointerEvents: 'auto' }}
-        onClick={handleToggle}
+        onClick={handleCycleIntensity}
       >
-        <rect x="44" y="82" width="10" height="6" rx="1.5" fill="url(#burnerBrassGrad)" stroke="#78350f" strokeWidth="0.6" />
-        <line x1="47" y1="82" x2="47" y2="88" stroke="#78350f" strokeWidth="0.6" />
-        <line x1="50" y1="82" x2="50" y2="88" stroke="#78350f" strokeWidth="0.6" />
+        <title>Click to adjust flame intensity ({intensityLabel})</title>
+        {/* Brass stem */}
+        <rect x="43" y="83" width="6" height="4" rx="1" fill="url(#burnerBrassGrad)" stroke="#78350f" strokeWidth="0.6" />
+        {/* Cork-textured adjustment wheel */}
+        <rect x="49" y="80" width="9" height="10" rx="2" fill="#b45309" stroke="#78350f" strokeWidth="0.8" />
+        <line x1="51.5" y1="81" x2="51.5" y2="89" stroke="#fde68a" strokeWidth="0.7" opacity="0.7" />
+        <line x1="54" y1="81" x2="54" y2="89" stroke="#fde68a" strokeWidth="0.7" opacity="0.7" />
+        <line x1="56.5" y1="81" x2="56.5" y2="89" stroke="#fde68a" strokeWidth="0.7" opacity="0.7" />
       </g>
 
-      {/* ── Interactive Start / Stop Flame Button Pill ── */}
+      {/* ── Interactive Start / Stop Flame & Intensity Cork Controls ── */}
       <g
         id="burner-start-stop-pill"
         style={{ cursor: 'pointer', pointerEvents: 'auto' }}
@@ -3172,6 +3213,27 @@ const BunsenBurner: React.FC<ApparatusProps> = ({
         >
           {isLit ? 'STOP' : 'START'}
         </text>
+      </g>
+
+      {/* Flame Intensity Cork Regulator Bar (- | LOW/MED/HIGH | +) */}
+      <g id="burner-intensity-regulator" style={{ pointerEvents: 'auto' }}>
+        <rect x="3" y="125" width="69" height="15" rx="4" fill="#1e293b" stroke="#475569" strokeWidth="0.8" />
+        {/* Decrease (-) */}
+        <g style={{ cursor: 'pointer' }} onClick={(e) => handleAdjustIntensity(e, -0.5)}>
+          <rect x="5" y="127" width="14" height="11" rx="2.5" fill="#334155" />
+          <text x="12" y="135.2" textAnchor="middle" fontSize="9" fontWeight="800" fill="#f8fafc">−</text>
+        </g>
+        {/* Level badge (click to cycle) */}
+        <g style={{ cursor: 'pointer' }} onClick={handleCycleIntensity}>
+          <text x="37.5" y="135" textAnchor="middle" fontSize="6.3" fontWeight="700" fill="#fbbf24" fontFamily="var(--font-mono, monospace)">
+            FLAME: {intensityLabel}
+          </text>
+        </g>
+        {/* Increase (+) */}
+        <g style={{ cursor: 'pointer' }} onClick={(e) => handleAdjustIntensity(e, 0.5)}>
+          <rect x="56" y="127" width="14" height="11" rx="2.5" fill="#334155" />
+          <text x="63" y="135.2" textAnchor="middle" fontSize="9" fontWeight="800" fill="#f8fafc">+</text>
+        </g>
       </g>
     </svg>
   );
@@ -4280,110 +4342,130 @@ const Thermometer: React.FC<ApparatusProps> = ({
     false
   );
 
-  // Range -10 to 110 °C
-  const minTemp = -10;
-  const maxTemp = 110;
-  const clampedTemp = Math.max(minTemp, Math.min(maxTemp, temperature));
-  const fillFraction = (clampedTemp - minTemp) / (maxTemp - minTemp);
-  const capillaryTop = 20;
-  const capillaryBottom = 110;
-  const capillaryHeight = capillaryBottom - capillaryTop;
-  const mercuryY = capillaryBottom - fillFraction * capillaryHeight;
+  const offsetY =
+    typeof extraProps?.thermometerOffsetY === 'number'
+      ? extraProps.thermometerOffsetY
+      : typeof variables?.thermometerOffsetY === 'number'
+      ? variables.thermometerOffsetY
+      : 0;
+  const onSetOffsetY = typeof extraProps?.onSetThermometerOffsetY === 'function'
+    ? (extraProps.onSetThermometerOffsetY as (y: number) => void)
+    : null;
+
+  const hasLiquidOrIce = Boolean(
+    flags?.iceAdded ||
+    flags?.iceMelted ||
+    Number(variables?.liquidLevel ?? 0) > 0 ||
+    Number(restProps.liquidLevel ?? 0) > 0
+  );
+  const isDipped = hasLiquidOrIce && offsetY >= 16;
+  const isTouchingBottom = isDipped && offsetY >= 32;
+  const displayedTemp = isDipped ? temperature : 25.0;
 
   // Temperature phase badge info
-  const isMeltingIce = temperature <= 0;
-  const isBoiling = temperature >= 100;
-  const kelvinVal = (temperature + 273.15).toFixed(1);
+  const isMeltingIce = isDipped && displayedTemp <= 0.2 && Boolean(flags?.iceAdded);
+  const isBoiling = isDipped && displayedTemp >= 99.8;
+  const kelvinVal = (displayedTemp + 273.15).toFixed(1);
+  const statusText = !hasLiquidOrIce
+    ? 'In Air'
+    : !isDipped
+    ? 'Dip Probe ↓'
+    : isTouchingBottom
+    ? 'Lift Probe ↑'
+    : isMeltingIce
+    ? 'Ice Melt'
+    : isBoiling
+    ? 'Boiling'
+    : 'Heating';
+  const accentColor = isTouchingBottom
+    ? '#ef4444'
+    : !isDipped && hasLiquidOrIce
+    ? '#f59e0b'
+    : isMeltingIce
+    ? '#0284c7'
+    : isBoiling
+    ? '#ea580c'
+    : '#10b981';
+
+  const handleClampPointerDown = (e: React.PointerEvent) => {
+    if (!onSetOffsetY) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const startClientY = e.clientY;
+    const startOffset = offsetY;
+
+    const handleMove = (moveEvent: PointerEvent) => {
+      const delta = moveEvent.clientY - startClientY;
+      const next = Math.max(-14, Math.min(34, Math.round(startOffset + delta)));
+      onSetOffsetY(next);
+    };
+
+    const handleUp = () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+  };
 
   if (!isClamped) {
-    // Regular standalone lab thermometer (used in toolbox or unmounted)
+    // Standalone Digital Lab Thermometer Probe (toolbox / unmounted)
     return (
-      <svg width={width} height={height} viewBox="0 0 32 150" fill="none" style={{ overflow: 'visible' }}>
+      <svg width={width} height={height} viewBox="0 0 40 150" fill="none" style={{ overflow: 'visible' }}>
         <defs>
-          <linearGradient id={`thermoGlassGrad-${id}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.7)" />
-            <stop offset="35%" stopColor="rgba(224,242,254,0.3)" />
-            <stop offset="70%" stopColor="rgba(255,255,255,0.4)" />
-            <stop offset="100%" stopColor="rgba(148,163,184,0.6)" />
+          <linearGradient id={`digitalBodyGrad-${id}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="100%" stopColor="#0f172a" />
           </linearGradient>
-          <linearGradient id={`mercuryGrad-${id}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#b91c1c" />
-            <stop offset="40%" stopColor="#ef4444" />
-            <stop offset="70%" stopColor="#f87171" />
-            <stop offset="100%" stopColor="#991b1b" />
+          <linearGradient id={`probeSteelGrad-${id}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#64748b" />
+            <stop offset="40%" stopColor="#f1f5f9" />
+            <stop offset="80%" stopColor="#94a3b8" />
+            <stop offset="100%" stopColor="#475569" />
           </linearGradient>
-          <radialGradient id={`bulbGrad-${id}`} cx="35%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#fca5a5" />
-            <stop offset="40%" stopColor="#ef4444" />
-            <stop offset="100%" stopColor="#7f1d1d" />
-          </radialGradient>
         </defs>
 
         {highlighted && (
-          <rect x="7" y="10" width="18" height="135" rx="9" stroke="#3b82f6" strokeWidth="3" opacity="0.6" filter="blur(2px)" />
+          <rect x="3" y="4" width="34" height="140" rx="8" stroke="#3b82f6" strokeWidth="3" opacity="0.6" filter="blur(2px)" />
         )}
 
-        {/* Stem Glass Body */}
-        <rect x="11" y="12" width="10" height="108" rx="5" fill={`url(#thermoGlassGrad-${id})`} stroke="#94a3b8" strokeWidth="1.2" />
+        {/* Digital LCD Head Housing */}
+        <rect x="6" y="6" width="28" height="36" rx="5" fill={`url(#digitalBodyGrad-${id})`} stroke="#475569" strokeWidth="1.2" />
+        {/* LCD Screen */}
+        <rect x="9.5" y="10.5" width="21" height="16" rx="2.5" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="0.7" />
+        <text x="20" y="21" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#e0f2fe" fontFamily="var(--font-mono, monospace)">
+          {temperature.toFixed(0)}°C
+        </text>
+        {/* Power/Hold buttons */}
+        <circle cx="15" cy="34" r="2.2" fill="#38bdf8" />
+        <circle cx="25" cy="34" r="2.2" fill="#64748b" />
 
-        {/* Capillary bore */}
-        <rect x="14.5" y="18" width="3" height="98" rx="1.5" fill="rgba(15,23,42,0.12)" />
+        {/* Collar transition */}
+        <rect x="16" y="42" width="8" height="7" rx="1.5" fill="#475569" />
 
-        {/* Mercury thread */}
-        <rect
-          x="14.5"
-          y={mercuryY}
-          width="3"
-          height={Math.max(4, capillaryBottom - mercuryY + 4)}
-          rx="1.5"
-          fill={`url(#mercuryGrad-${id})`}
-          style={{ transition: 'y 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)' }}
-        />
-
-        {/* Mercury reservoir bulb */}
-        <circle cx="16" cy="125" r="9" fill={`url(#bulbGrad-${id})`} stroke="#94a3b8" strokeWidth="1.2" />
-        <ellipse cx="14" cy="122" rx="3" ry="2" fill="rgba(255,255,255,0.6)" />
-
-        {/* Scale markings */}
-        {[-10, 0, 20, 40, 60, 80, 100, 110].map(t => {
-          const y = capillaryBottom - ((t - minTemp) / (maxTemp - minTemp)) * capillaryHeight;
-          const isMajor = t === 0 || t === 100;
-          return (
-            <g key={t}>
-              <line x1="10" y1={y} x2={isMajor ? "6" : "8"} y2={y} stroke={isMajor ? (t === 0 ? "#0284c7" : "#ea580c") : "#64748b"} strokeWidth={isMajor ? "1.2" : "0.7"} />
-              {isMajor && (
-                <text x="5" y={y + 2.5} textAnchor="end" fontSize="6" fontWeight="bold" fill={t === 0 ? "#0284c7" : "#ea580c"}>
-                  {t}°
-                </text>
-              )}
-            </g>
-          );
-        })}
+        {/* Stainless Steel Probe Shaft */}
+        <rect x="18" y="49" width="4" height="84" rx="1.5" fill={`url(#probeSteelGrad-${id})`} stroke="#475569" strokeWidth="0.6" />
+        {/* Rounded Sensor Tip */}
+        <path d="M 18 131 L 22 131 L 21.3 139 Q 20 141 18.7 139 Z" fill="#cbd5e1" stroke="#475569" strokeWidth="0.6" />
       </svg>
     );
   }
 
-  // Clamped state (mounted inside beaker from retort stand clamp)
+  // Clamped Digital Thermometer Probe (mounted inside beaker from retort stand clamp)
   return (
     <svg width={260} height={height} viewBox="-126 0 260 160" fill="none" style={{ overflow: 'visible' }}>
       <defs>
-        <linearGradient id={`thermoGlassGradClamped-${id}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="rgba(255,255,255,0.8)" />
-          <stop offset="35%" stopColor="rgba(224,242,254,0.35)" />
-          <stop offset="70%" stopColor="rgba(255,255,255,0.5)" />
-          <stop offset="100%" stopColor="rgba(148,163,184,0.7)" />
+        <linearGradient id={`digitalHeadClamped-${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#1e293b" />
+          <stop offset="100%" stopColor="#0f172a" />
         </linearGradient>
-        <linearGradient id={`mercuryGradClamped-${id}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#b91c1c" />
-          <stop offset="40%" stopColor="#ef4444" />
-          <stop offset="70%" stopColor="#f87171" />
-          <stop offset="100%" stopColor="#991b1b" />
+        <linearGradient id={`probeSteelClamped-${id}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#64748b" />
+          <stop offset="40%" stopColor="#f8fafc" />
+          <stop offset="75%" stopColor="#94a3b8" />
+          <stop offset="100%" stopColor="#475569" />
         </linearGradient>
-        <radialGradient id={`bulbGradClamped-${id}`} cx="35%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#fca5a5" />
-          <stop offset="40%" stopColor="#ef4444" />
-          <stop offset="100%" stopColor="#7f1d1d" />
-        </radialGradient>
         <linearGradient id={`clampMetalGrad-${id}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#334155" />
           <stop offset="40%" stopColor="#94a3b8" />
@@ -4397,8 +4479,14 @@ const Thermometer: React.FC<ApparatusProps> = ({
         </linearGradient>
       </defs>
 
-      {/* ── Mechanical Clamp Arm Assembly (Extending from Retort Stand on Left) ── */}
-      <g id={`thermometer-clamp-arm-${id}`}>
+      {/* ── Mechanical Clamp Arm Assembly (Draggable vertically along Retort Stand Rod) ── */}
+      <g
+        id={`thermometer-clamp-arm-${id}`}
+        transform={`translate(0, ${offsetY})`}
+        onPointerDown={handleClampPointerDown}
+        style={{ cursor: onSetOffsetY ? 'ns-resize' : 'default', pointerEvents: onSetOffsetY ? 'auto' : 'none' }}
+      >
+        <title>Drag clamp up or down to dip the probe into the beaker</title>
         {/* Boss-Head Clamp Collar locking around Retort Stand Stainless Rod on Left */}
         <rect x="-124" y="37" width="16" height="20" rx="3" fill="#1e293b" stroke="#0f172a" strokeWidth="1" filter="drop-shadow(0 3px 5px rgba(0,0,0,0.35))" />
         <rect x="-120" y="35" width="8" height="24" rx="2" fill="url(#metalStandGrad)" stroke="#334155" strokeWidth="0.6" opacity="0.9" />
@@ -4408,114 +4496,91 @@ const Thermometer: React.FC<ApparatusProps> = ({
         {/* Horizontal chrome steel connecting clamp arm */}
         <rect x="-114" y="44" width="116" height="6.5" rx="3" fill={`url(#clampMetalGrad-${id})`} stroke="#334155" strokeWidth="0.8" filter="drop-shadow(0 3px 5px rgba(0,0,0,0.3))" />
 
-        {/* Dual-prong clamp collar body around thermometer stem */}
+        {/* Dual-prong clamp collar body around probe stem */}
         <rect x="-4" y="41" width="16" height="12.5" rx="3" fill={`url(#clampJawGrad-${id})`} stroke="#0f172a" strokeWidth="1" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.35))" />
-        
+
         {/* Brass adjustment knurled thumb screw on clamp */}
         <rect x="3" y="35" width="4" height="6" rx="1" fill="#f59e0b" stroke="#b45309" strokeWidth="0.6" />
         <circle cx="5" cy="35" r="3" fill="#fbbf24" stroke="#d97706" strokeWidth="0.6" />
 
-        {/* Heat-resistant dark silicone protective jaw pads gripping glass */}
-        <rect x="-2" y="43" width="3" height="8.5" rx="1.5" fill="#b91c1c" opacity="0.9" />
-        <rect x="7" y="43" width="3" height="8.5" rx="1.5" fill="#b91c1c" opacity="0.9" />
+        {/* Heat-resistant silicone grip pads */}
+        <rect x="-1.5" y="43" width="2.5" height="8.5" rx="1.2" fill="#dc2626" opacity="0.9" />
+        <rect x="7" y="43" width="2.5" height="8.5" rx="1.2" fill="#dc2626" opacity="0.9" />
 
-        {/* Retort Stand Support Boss Indicator */}
-        <text x="-120" y="33" fontSize="5.5" fontWeight="700" fill="#64748b" letterSpacing="0.03em">
-          RETORT CLAMP
+        {/* Crisp Retort Clamp Pill Label */}
+        <rect x="-105" y="28" width="58" height="12" rx="3" fill="rgba(15, 23, 42, 0.88)" stroke={onSetOffsetY ? '#38bdf8' : '#475569'} strokeWidth="0.7" />
+        <text x="-76" y="36" textAnchor="middle" fontSize="5.1" fontWeight="700" fill="#e2e8f0" letterSpacing="0.03em">
+          {onSetOffsetY ? '↕ DRAG CLAMP' : 'RETORT CLAMP'}
         </text>
       </g>
 
-      {/* ── Thermometer Glass Body ── */}
-      <g id={`thermometer-glass-${id}`}>
-        {/* Stem Glass Body */}
-        <rect x="-2" y="10" width="12" height="116" rx="6" fill={`url(#thermoGlassGradClamped-${id})`} stroke="#64748b" strokeWidth="1.2" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.15))" />
-
-        {/* Capillary bore */}
-        <rect x="2.5" y="18" width="3" height="100" rx="1.5" fill="rgba(15,23,42,0.15)" />
-
-        {/* Mercury thread */}
-        <rect
-          x="2.5"
-          y={mercuryY}
-          width="3"
-          height={Math.max(4, capillaryBottom - mercuryY + 4)}
-          rx="1.5"
-          fill={`url(#mercuryGradClamped-${id})`}
-          style={{ transition: 'y 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)' }}
+      {/* ── Stainless Steel Digital Probe Shaft & Sensor Tip ── */}
+      <g id={`thermometer-probe-${id}`} transform={`translate(0, ${offsetY})`}>
+        {/* Strain-relief rubber boot under digital head */}
+        <rect x="0.5" y="27" width="7" height="7" rx="1.5" fill="#334155" stroke="#0f172a" strokeWidth="0.7" />
+        {/* Stainless Steel Probe Stem (no scale markings to collide with beaker) */}
+        <rect x="2" y="34" width="4" height="94" rx="1.5" fill={`url(#probeSteelClamped-${id})`} stroke="#475569" strokeWidth="0.7" />
+        {/* Precision Thermocouple Tip */}
+        <path
+          d="M 2 126 L 6 126 L 5.2 135 Q 4 137 2.8 135 Z"
+          fill="#e2e8f0"
+          stroke={accentColor}
+          strokeWidth="0.8"
+          filter={`drop-shadow(0 0 3px ${accentColor})`}
         />
-
-        {/* Mercury reservoir bulb (immersed in beaker liquid, suspended above bottom) */}
-        <circle cx="4" cy="130" r="9.5" fill={`url(#bulbGradClamped-${id})`} stroke="#64748b" strokeWidth="1.2" filter="drop-shadow(0 2px 5px rgba(220,38,38,0.4))" />
-        <ellipse cx="2" cy="127" rx="3.2" ry="2.2" fill="rgba(255,255,255,0.7)" />
-
-        {/* Scale markings */}
-        {[-10, 0, 20, 40, 60, 80, 100, 110].map(t => {
-          const y = capillaryBottom - ((t - minTemp) / (maxTemp - minTemp)) * capillaryHeight;
-          const isMelting = t === 0;
-          const isBoilingMark = t === 100;
-          const isSpecial = isMelting || isBoilingMark;
-          return (
-            <g key={t}>
-              <line
-                x1="10"
-                y1={y}
-                x2={isSpecial ? "17" : "14"}
-                y2={y}
-                stroke={isMelting ? "#0284c7" : isBoilingMark ? "#ea580c" : "#475569"}
-                strokeWidth={isSpecial ? "1.5" : "0.7"}
-              />
-              <text
-                x="19"
-                y={y + 2.5}
-                fontSize={isSpecial ? "6.5" : "5"}
-                fontWeight={isSpecial ? "bold" : "normal"}
-                fill={isMelting ? "#0284c7" : isBoilingMark ? "#ea580c" : "#64748b"}
-                fontFamily="var(--font-mono, monospace)"
-              >
-                {t}°
-              </text>
-            </g>
-          );
-        })}
       </g>
 
-      {/* ── High-Visibility Real-Time Temperature HUD Pill Badge ── */}
-      <g id={`thermometer-live-hud-${id}`} transform="translate(18, 12)">
-        {/* Glow backdrop */}
+      {/* ── Integrated Digital LCD Thermometer Head (Mounted at Top of Probe) ── */}
+      <g id={`thermometer-live-hud-${id}`} transform={`translate(-24, ${-10 + offsetY})`}>
+        {/* Rugged ABS / Rubberized Digital Housing */}
         <rect
           x="0"
           y="0"
-          width="52"
-          height="23"
-          rx="6"
-          fill={isMeltingIce ? 'rgba(240, 249, 255, 0.96)' : isBoiling ? 'rgba(255, 247, 237, 0.96)' : 'rgba(248, 250, 252, 0.96)'}
-          stroke={isMeltingIce ? '#0284c7' : isBoiling ? '#ea580c' : '#3b82f6'}
+          width="66"
+          height="38"
+          rx="7"
+          fill={`url(#digitalHeadClamped-${id})`}
+          stroke="#475569"
           strokeWidth="1.2"
-          filter={isMeltingIce ? 'drop-shadow(0 2px 8px rgba(14, 165, 233, 0.35))' : isBoiling ? 'drop-shadow(0 2px 8px rgba(234, 88, 12, 0.35))' : 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.15))'}
+          filter="drop-shadow(0 4px 10px rgba(0,0,0,0.35))"
         />
-
-        {/* Temperature label */}
+        {/* Backlit LCD Display Bezel */}
+        <rect
+          x="4.5"
+          y="4.5"
+          width="57"
+          height="24"
+          rx="4"
+          fill="#06283d"
+          stroke={accentColor}
+          strokeWidth="1"
+        />
+        {/* Live Temperature in °C */}
         <text
-          x="6"
-          y="10.5"
-          fontSize="7.5"
+          x="9"
+          y="16.5"
+          fontSize="9.5"
           fontWeight="800"
-          fill={isMeltingIce ? '#0369a1' : isBoiling ? '#c2410c' : '#1e293b'}
+          fill="#f0f9ff"
           fontFamily="var(--font-mono, monospace)"
         >
-          {temperature.toFixed(1)} °C
+          {displayedTemp.toFixed(1)} °C
         </text>
-
-        {/* Kelvin converted label */}
+        {/* Live Kelvin + Phase Status */}
         <text
-          x="6"
-          y="19"
-          fontSize="5.2"
-          fontWeight="600"
-          fill={isMeltingIce ? '#0284c7' : isBoiling ? '#ea580c' : '#64748b'}
+          x="9"
+          y="25"
+          fontSize="5.3"
+          fontWeight="700"
+          fill={!isDipped && hasLiquidOrIce ? '#fbbf24' : isMeltingIce ? '#38bdf8' : isBoiling ? '#fb923c' : '#34d399'}
           fontFamily="var(--font-mono, monospace)"
         >
-          {kelvinVal} K {isMeltingIce ? '• Ice Melt' : isBoiling ? '• Boiling' : ''}
+          {kelvinVal} K • {statusText}
+        </text>
+        {/* Status LED & Mini Controls */}
+        <circle cx="11" cy="33" r="1.8" fill={accentColor} />
+        <text x="16" y="34.8" fontSize="4.6" fontWeight="700" fill="#94a3b8" fontFamily="var(--font-sans)">
+          DIGITAL PROBE
         </text>
       </g>
     </svg>
@@ -4648,9 +4713,31 @@ const Tripod: React.FC<ApparatusProps> = ({
       <path d="M 18 22 Q 55 31 92 22" stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" />
 
       {label && (
-        <text x="55" y="122" textAnchor="middle" fontSize="6.5" fontWeight="600" fill="#64748b" fontFamily="var(--font-sans)">
-          {label}
-        </text>
+        <g transform="translate(96, 17)">
+          <line x1="-6" y1="5" x2="0" y2="5" stroke="#94a3b8" strokeWidth="1" strokeDasharray="1.5,1.5" />
+          <rect
+            x="0"
+            y="-2"
+            width={Math.max(66, label.length * 4.2 + 12)}
+            height="14"
+            rx="4"
+            fill="rgba(15, 23, 42, 0.88)"
+            stroke="#475569"
+            strokeWidth="0.8"
+            filter="drop-shadow(0 2px 4px rgba(0,0,0,0.25))"
+          />
+          <text
+            x="6"
+            y="7.5"
+            textAnchor="start"
+            fontSize="6.5"
+            fontWeight="700"
+            fill="#f8fafc"
+            fontFamily="var(--font-sans)"
+          >
+            {label}
+          </text>
+        </g>
       )}
     </svg>
   );

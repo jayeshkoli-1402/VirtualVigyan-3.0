@@ -35,6 +35,8 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   const [isSwirling, setIsSwirling] = React.useState(false);
   const [isStirring, setIsStirring] = React.useState(false);
   const [stopcockOpen, setStopcockOpen] = React.useState(0);
+  const burnerIntensity = state.variables['burnerIntensity'] ?? 1;
+  const thermometerOffsetY = state.variables['thermometerOffsetY'] ?? 0;
 
   // Persisted state to show/hide the dark workbench table surface
   const [showTableSurface, setShowTableSurface] = React.useState<boolean>(() => {
@@ -1194,14 +1196,18 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             <Component
               id={`bg-${elem.component}-${i}`}
               flags={{ ...state.flags, isLit: state.flags['burnerLit'] ?? false, burnerLit: state.flags['burnerLit'] ?? false, isTitrating: stopcockOpen > 0 || state.flags['isTitrating'] }}
-              variables={{ ...state.variables, stopcockOpen }}
+              variables={{ ...state.variables, stopcockOpen, burnerIntensity }}
               extraProps={{
                 stopcockOpen,
+                burnerIntensity,
                 isLit: state.flags['burnerLit'] ?? false,
                 burnerLit: state.flags['burnerLit'] ?? false,
                 onSetStopcock: (val: number) => {
                   setStopcockOpen(val);
                   dispatch({ type: 'SET_STOPCOCK', payload: { apparatusId: 'burette', openAmount: val } });
+                },
+                onSetBurnerIntensity: (val: number) => {
+                  dispatch({ type: 'SET_VARIABLE', payload: { key: 'burnerIntensity', value: val } });
                 },
                 onToggleBurner: () => {
                   const currentLit = state.flags['burnerLit'] ?? false;
@@ -1328,9 +1334,13 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                   isTitrating: stopcockOpen > 0 || state.flags['isTitrating'],
                   isObserveStabilityStep: config.steps[state.currentStepIndex]?.id === 'observe-stability',
                 }}
-                variables={{ ...state.variables, stopcockOpen }}
+                variables={{ ...state.variables, stopcockOpen, thermometerOffsetY }}
                 extraProps={{
                   stopcockOpen,
+                  thermometerOffsetY,
+                  onSetThermometerOffsetY: (y: number) => {
+                    dispatch({ type: 'SET_VARIABLE', payload: { key: 'thermometerOffsetY', value: y } });
+                  },
                   currentStepId: config.steps[state.currentStepIndex]?.id,
                   onSetStopcock: (val: number) => {
                     setStopcockOpen(val);
@@ -1338,6 +1348,10 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                   },
                   isLit: state.flags['burnerLit'] ?? false,
                   burnerLit: state.flags['burnerLit'] ?? false,
+                  burnerIntensity,
+                  onSetBurnerIntensity: (val: number) => {
+                    dispatch({ type: 'SET_VARIABLE', payload: { key: 'burnerIntensity', value: val } });
+                  },
                   onToggleBurner: () => {
                     const currentLit = state.flags['burnerLit'] ?? false;
                     dispatch({ type: 'SET_FLAG', payload: { flag: 'burnerLit', value: !currentLit } });
@@ -2002,28 +2016,34 @@ const DropZone: React.FC<DropZoneProps> = ({
         height: `${zone.size.height}%`,
         borderRadius: zone.shape === 'circle' ? '50%' : 'var(--radius-lg, 12px)',
         border: `2px dashed ${
-          isOver
-            ? '#2563eb'
-            : isActive || (activeDragId && (isDragCompatible || isTargetOfCurrentDrag))
-              ? '#3b82f6'
-              : !activeDragId && isBenchPlacementZone && !hasItem
-                ? isHovered ? 'rgba(59, 130, 246, 0.45)' : 'rgba(59, 130, 246, 0.18)'
-                : 'transparent'
+          !isZoneVisible
+            ? 'transparent'
+            : isOver
+              ? '#2563eb'
+              : isActive || (activeDragId && (isDragCompatible || isTargetOfCurrentDrag))
+                ? '#3b82f6'
+                : !activeDragId && isBenchPlacementZone && !hasItem
+                  ? isHovered ? 'rgba(59, 130, 246, 0.45)' : 'rgba(59, 130, 246, 0.18)'
+                  : 'transparent'
         }`,
-        background: isOver
-          ? 'rgba(37, 99, 235, 0.18)'
-          : isActive || (activeDragId && (isDragCompatible || isTargetOfCurrentDrag))
-            ? 'rgba(59, 130, 246, 0.12)'
-            : !activeDragId && isBenchPlacementZone && !hasItem && isHovered
-              ? 'rgba(59, 130, 246, 0.03)'
-              : 'transparent',
-        boxShadow: isOver
-          ? '0 0 20px rgba(37, 99, 235, 0.45)'
-          : isActive || (activeDragId && (isDragCompatible || isTargetOfCurrentDrag))
-            ? '0 0 16px rgba(59, 130, 246, 0.35)'
-            : !activeDragId && isBenchPlacementZone && !hasItem && isHovered
-              ? '0 2px 10px rgba(59, 130, 246, 0.08)'
-              : 'none',
+        background: !isZoneVisible
+          ? 'transparent'
+          : isOver
+            ? 'rgba(37, 99, 235, 0.18)'
+            : isActive || (activeDragId && (isDragCompatible || isTargetOfCurrentDrag))
+              ? 'rgba(59, 130, 246, 0.12)'
+              : !activeDragId && isBenchPlacementZone && !hasItem && isHovered
+                ? 'rgba(59, 130, 246, 0.03)'
+                : 'transparent',
+        boxShadow: !isZoneVisible
+          ? 'none'
+          : isOver
+            ? '0 0 20px rgba(37, 99, 235, 0.45)'
+            : isActive || (activeDragId && (isDragCompatible || isTargetOfCurrentDrag))
+              ? '0 0 16px rgba(59, 130, 246, 0.35)'
+              : !activeDragId && isBenchPlacementZone && !hasItem && isHovered
+                ? '0 2px 10px rgba(59, 130, 246, 0.08)'
+                : 'none',
         transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
         display: 'flex',
         alignItems: 'center',

@@ -25,7 +25,7 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
   onClose,
   reportData,
 }) => {
-  const { t } = useLanguage();
+  const { t, tDynamic } = useLanguage();
   const reportRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -459,6 +459,45 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
               </div>
             </div>
 
+            {/* Balanced Chemical Equations (when provided) */}
+            {reportData.chemicalEquations && reportData.chemicalEquations.length > 0 && (
+              <div style={{ marginBottom: 20 }}>
+                <h3
+                  style={{
+                    fontSize: '0.82rem',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.04em',
+                    color: '#1e293b',
+                    marginBottom: 8,
+                  }}
+                >
+                  {t('report.balancedEquations', 'Balanced Chemical Equations')}
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {reportData.chemicalEquations.map((eq, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        padding: '8px 12px',
+                        background: '#f8fafc',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: 6,
+                        fontSize: '0.8rem',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 10,
+                        alignItems: 'center',
+                      }}
+                    >
+                      <strong style={{ color: '#0369a1', minWidth: 85 }}>{eq.label}:</strong>
+                      <span style={{ fontFamily: 'monospace', color: '#0f172a', fontWeight: 600 }}>{eq.equation}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Procedure */}
             <div style={{ marginBottom: 20 }}>
               <h3
@@ -557,6 +596,53 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
                 <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748b', fontStyle: 'italic' }}>
                   {t('report.noObservationData', 'No observation data recorded.')}
                 </p>
+              )}
+
+              {reportData.observationMatrix && reportData.observationMatrix.length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  <h4
+                    style={{
+                      fontSize: '0.76rem',
+                      fontWeight: 800,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      color: '#334155',
+                      marginBottom: 6,
+                    }}
+                  >
+                    {t('report.observationMatrix', 'Observation & Inference Matrix')}
+                  </h4>
+                  <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: 6 }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.72rem', textAlign: 'left' }}>
+                      <thead>
+                        <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1' }}>
+                          <th style={{ padding: '6px 8px', fontWeight: 700, color: '#334155' }}>{tDynamic('Reaction #')}</th>
+                          <th style={{ padding: '6px 8px', fontWeight: 700, color: '#334155' }}>{tDynamic('Chemicals Used')}</th>
+                          <th style={{ padding: '6px 8px', fontWeight: 700, color: '#334155' }}>{tDynamic('Initial Appearance')}</th>
+                          <th style={{ padding: '6px 8px', fontWeight: 700, color: '#334155' }}>{tDynamic('Experimental Observation')}</th>
+                          <th style={{ padding: '6px 8px', fontWeight: 700, color: '#334155' }}>{tDynamic('Final Appearance')}</th>
+                          <th style={{ padding: '6px 8px', fontWeight: 700, color: '#334155' }}>{tDynamic('Chemical Equation')}</th>
+                          <th style={{ padding: '6px 8px', fontWeight: 700, color: '#334155' }}>{tDynamic('Inference')}</th>
+                          <th style={{ padding: '6px 8px', fontWeight: 700, color: '#334155' }}>{tDynamic('Reaction Classification')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {reportData.observationMatrix.map((row, idx) => (
+                          <tr key={idx} style={{ borderBottom: idx < (reportData.observationMatrix?.length ?? 0) - 1 ? '1px solid #f1f5f9' : 'none', verticalAlign: 'top' }}>
+                            <td style={{ padding: '6px 8px', fontWeight: 700, color: '#0369a1' }}>{row.reactionNo}</td>
+                            <td style={{ padding: '6px 8px', color: '#1e293b' }}>{row.chemicalsUsed}</td>
+                            <td style={{ padding: '6px 8px', color: '#475569' }}>{row.initialAppearance}</td>
+                            <td style={{ padding: '6px 8px', color: '#1e293b' }}>{row.experimentalObservation}</td>
+                            <td style={{ padding: '6px 8px', color: '#475569' }}>{row.finalAppearance}</td>
+                            <td style={{ padding: '6px 8px', fontFamily: 'monospace', color: '#0369a1' }}>{row.equation}</td>
+                            <td style={{ padding: '6px 8px', color: '#334155' }}>{row.inference}</td>
+                            <td style={{ padding: '6px 8px', fontWeight: 700, color: '#065f46' }}>{row.classification}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               )}
             </div>
 
@@ -685,6 +771,37 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
                 {reportData.conclusion}
               </p>
             </div>
+
+            {/* Safety Precautions (when provided) */}
+            {reportData.safetyPrecautions && reportData.safetyPrecautions.length > 0 && (
+              <div style={{ marginBottom: 20 }}>
+                <h3
+                  style={{
+                    fontSize: '0.82rem',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.04em',
+                    color: '#b45309',
+                    marginBottom: 6,
+                  }}
+                >
+                  {t('report.safetyPrecautions', 'Safety Precautions')}
+                </h3>
+                <ul
+                  style={{
+                    margin: 0,
+                    paddingLeft: 20,
+                    fontSize: '0.8rem',
+                    lineHeight: 1.55,
+                    color: '#334155',
+                  }}
+                >
+                  {reportData.safetyPrecautions.map((item, i) => (
+                    <li key={i} style={{ marginBottom: 3 }}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Mistakes Made */}
             <div style={{ marginBottom: 20 }}>

@@ -31,13 +31,22 @@ export const phMetricTitration: ExperimentConfig = {
       component: 'Burette',
       label: '50 mL Calibrated Burette',
       icon: '🧪',
-      initialProps: { liquidLevel: 0, width: 90, height: 280, label: '50 mL Burette' },
+      activeInSteps: ['setup-stand'],
+      initialProps: {
+        liquidLevel: 0,
+        width: 116,
+        height: 314,
+        tubeWidth: 22,
+        zeroMarkOffset: 14,
+        label: '50 mL Burette',
+      },
     },
     {
       id: 'naoh-titrant',
       component: 'ReagentBottle',
       label: '0.1 M NaOH Titrant',
       icon: '🧴',
+      activeInSteps: ['fill-burette', 'titrate-naoh'],
       initialProps: { liquidColor: 'rgba(224, 242, 254, 0.7)', label: '0.1 M NaOH' },
     },
     {
@@ -45,34 +54,39 @@ export const phMetricTitration: ExperimentConfig = {
       component: 'MagneticStirrer',
       label: 'Magnetic Stirrer',
       icon: '🔄',
-      initialProps: { width: 140, height: 95, label: 'Magnetic Stirrer' },
+      activeInSteps: ['setup-beaker'],
+      initialProps: { width: 128, height: 86, label: 'Magnetic Stirrer' },
     },
     {
       id: 'beaker',
       component: 'Beaker',
       label: '100 mL Reaction Beaker',
       icon: '🥛',
-      initialProps: { liquidLevel: 0, width: 120, height: 130 },
+      activeInSteps: ['setup-beaker'],
+      initialProps: { liquidLevel: 0, width: 104, height: 112 },
     },
     {
       id: 'ph-meter',
       component: 'PHMeter',
       label: 'Digital pH Meter',
       icon: '📟',
-      initialProps: { width: 170, height: 140 },
+      activeInSteps: ['setup-beaker'],
+      initialProps: { width: 155, height: 128 },
     },
     {
       id: 'glass-electrode',
       component: 'GlassElectrode',
       label: 'Combined Glass Electrode',
       icon: '🦯',
-      initialProps: { width: 55, height: 150, label: 'Glass Electrode' },
+      activeInSteps: ['calibrate-4'],
+      initialProps: { width: 48, height: 130, label: 'Glass Electrode' },
     },
     {
       id: 'buffer-4',
       component: 'ReagentBottle',
       label: 'pH 4.00 Buffer',
       icon: '🧴',
+      activeInSteps: ['calibrate-4'],
       initialProps: { liquidColor: 'rgba(244, 63, 94, 0.65)', label: 'pH 4.0' },
     },
     {
@@ -80,6 +94,7 @@ export const phMetricTitration: ExperimentConfig = {
       component: 'ReagentBottle',
       label: 'pH 9.20 Buffer',
       icon: '🧴',
+      activeInSteps: ['calibrate-9'],
       initialProps: { liquidColor: 'rgba(59, 130, 246, 0.65)', label: 'pH 9.2' },
     },
     {
@@ -87,6 +102,7 @@ export const phMetricTitration: ExperimentConfig = {
       component: 'ReagentBottle',
       label: 'Unknown HCl Sample',
       icon: '🧪',
+      activeInSteps: ['add-hcl'],
       initialProps: { liquidColor: 'rgba(56, 189, 248, 0.55)', label: 'HCl Sample' },
     },
     {
@@ -94,6 +110,7 @@ export const phMetricTitration: ExperimentConfig = {
       component: 'Dropper',
       label: 'Wash Bottle (Distilled H₂O)',
       icon: '💧',
+      activeInSteps: ['calibrate-9', 'add-hcl'],
     },
   ],
 
@@ -103,8 +120,8 @@ export const phMetricTitration: ExperimentConfig = {
       id: 'clamp-zone',
       label: 'Clamp Burette on Retort Stand',
       accepts: ['burette', 'naoh-titrant'],
-      position: { x: 50, y: 30 },
-      size: { width: 22, height: 44 },
+      position: { x: 35.4, y: 37.0 },
+      size: { width: 18, height: 48 },
       rejectMessage: 'Mount the 50 mL burette onto the retort stand clamp.',
       visibleWhen: { type: 'flag', key: 'burettePlaced', equals: false },
     },
@@ -112,8 +129,8 @@ export const phMetricTitration: ExperimentConfig = {
       id: 'burette-top-zone',
       label: 'Fill Burette with 0.1 M NaOH',
       accepts: ['naoh-titrant'],
-      position: { x: 50, y: 5 },
-      size: { width: 10, height: 8 },
+      position: { x: 34.4, y: 13.0 },
+      size: { width: 16, height: 14 },
       rejectMessage: 'Pour 0.1 M NaOH titrant into the top opening of the burette.',
       visibleWhen: {
         type: 'and',
@@ -127,8 +144,8 @@ export const phMetricTitration: ExperimentConfig = {
       id: 'stirrer-zone',
       label: 'Place Magnetic Stirrer Plate',
       accepts: ['stirrer'],
-      position: { x: 50, y: 74 },
-      size: { width: 24, height: 22 },
+      position: { x: 34.5, y: 79.5 },
+      size: { width: 22, height: 20 },
       rejectMessage: 'Place the magnetic stirrer plate on the bench beneath the burette.',
       visibleWhen: { type: 'flag', key: 'stirrerPlaced', equals: false },
     },
@@ -136,13 +153,13 @@ export const phMetricTitration: ExperimentConfig = {
       id: 'stirrer-plate-zone',
       label: 'Place Beaker on Stirrer',
       accepts: ['beaker'],
-      position: { x: 50, y: 62 },
-      size: { width: 24, height: 35 },
+      position: { x: 34.5, y: 66.5 },
+      size: { width: 22, height: 28 },
       rejectMessage: 'Place the reaction beaker onto the magnetic stirrer plate beneath the burette.',
       visibleWhen: {
         type: 'and',
         conditions: [
-          { type: 'apparatusPlaced', apparatusId: 'stirrer' },
+          { type: 'flag', key: 'stirrerPlaced', equals: true },
           { type: 'flag', key: 'beakerPlaced', equals: false },
         ],
       },
@@ -151,8 +168,8 @@ export const phMetricTitration: ExperimentConfig = {
       id: 'ph-meter-zone',
       label: 'Place Digital pH Meter Console',
       accepts: ['ph-meter'],
-      position: { x: 78, y: 64 },
-      size: { width: 24, height: 28 },
+      position: { x: 67, y: 71 },
+      size: { width: 24, height: 26 },
       rejectMessage: 'Place the digital pH meter console on the bench beside the titration assembly.',
       visibleWhen: { type: 'flag', key: 'phMeterPlaced', equals: false },
     },
@@ -160,8 +177,8 @@ export const phMetricTitration: ExperimentConfig = {
       id: 'beaker-zone',
       label: 'Into Reaction Beaker',
       accepts: ['hcl-sample', 'buffer-4', 'buffer-9', 'wash-bottle', 'glass-electrode', 'ph-meter'],
-      position: { x: 50, y: 50 },
-      size: { width: 22, height: 30 },
+      position: { x: 34.5, y: 64 },
+      size: { width: 22, height: 28 },
       rejectMessage: 'Add reagent or immerse electrode into the reaction beaker.',
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'beaker' },
     },
@@ -172,9 +189,9 @@ export const phMetricTitration: ExperimentConfig = {
     backgroundElements: [
       {
         component: 'RetortStand',
-        position: { x: 50, y: 38 },
+        position: { x: 33, y: 51.5 },
         scale: 1.0,
-        props: { label: 'Retort Stand' },
+        props: { width: 170, height: 370, label: 'Retort Stand', hideLowerClamp: true },
       },
     ],
   },
@@ -184,61 +201,158 @@ export const phMetricTitration: ExperimentConfig = {
     {
       id: 'setup-stand',
       label: '1. Mount Burette',
-      instruction: 'Drag the 50 mL Burette from the toolbox and clamp it onto the retort stand.',
+      instruction:
+        'Drag the 50 mL Calibrated Burette from the left toolbox onto the highlighted clamp zone on the Retort Stand.',
       requiredActions: ['place-burette'],
       type: 'lab',
     },
     {
       id: 'fill-burette',
       label: '2. Fill Burette with NaOH',
-      instruction: 'Drag the 0.1 M NaOH bottle to the top of the burette to fill it up to the 0.0 mL mark.',
+      instruction:
+        'Drag the 0.1 M NaOH Titrant bottle to the highlighted top opening of the burette to fill it up to the 0.0 mL mark.',
       requiredActions: ['fill-burette'],
       type: 'lab',
     },
     {
       id: 'setup-beaker',
-      label: '3. Setup Stirrer & Beaker',
-      instruction: 'Place the Magnetic Stirrer and 100 mL Reaction Beaker beneath the burette, and place the Digital pH Meter on the bench.',
-      requiredActions: ['place-beaker'],
+      label: '3. Setup Stirrer, Beaker & pH Meter',
+      instruction:
+        'Place the Magnetic Stirrer beneath the burette, place the 100 mL Reaction Beaker on the stirrer plate, and place the Digital pH Meter on the right side of the bench.',
+      dynamicInstructions: [
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'stirrerPlaced', equals: true },
+              { type: 'flag', key: 'beakerPlaced', equals: true },
+              { type: 'flag', key: 'phMeterPlaced', equals: false },
+            ],
+          },
+          instruction:
+            '✓ Magnetic Stirrer and Reaction Beaker are in position! Now drag the Digital pH Meter onto the highlighted zone on the right side of the bench.',
+        },
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'stirrerPlaced', equals: true },
+              { type: 'flag', key: 'beakerPlaced', equals: false },
+              { type: 'flag', key: 'phMeterPlaced', equals: true },
+            ],
+          },
+          instruction:
+            '✓ Magnetic Stirrer and Digital pH Meter placed! Now drag the 100 mL Reaction Beaker onto the stirrer plate beneath the burette.',
+        },
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'stirrerPlaced', equals: true },
+              { type: 'flag', key: 'beakerPlaced', equals: false },
+              { type: 'flag', key: 'phMeterPlaced', equals: false },
+            ],
+          },
+          instruction:
+            '✓ Magnetic Stirrer placed! Next, drag the 100 mL Reaction Beaker onto the stirrer plate and the Digital pH Meter onto the right console zone.',
+        },
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'stirrerPlaced', equals: false },
+              { type: 'flag', key: 'phMeterPlaced', equals: true },
+            ],
+          },
+          instruction:
+            '✓ Digital pH Meter placed! Next, drag the Magnetic Stirrer beneath the burette, then place the 100 mL Reaction Beaker onto it.',
+        },
+      ],
+      requiredActions: ['place-stirrer', 'place-beaker', 'place-ph-meter'],
       type: 'lab',
     },
     {
       id: 'calibrate-4',
       label: '4. Calibrate pH 4 Buffer',
-      instruction: 'Immerse the Combined Glass Electrode into the beaker and add pH 4.00 buffer. Check that the digital pH meter reads 4.00.',
-      requiredActions: ['cal-4'],
+      instruction:
+        'Drag the Combined Glass Electrode into the reaction beaker, then pour pH 4.00 Buffer into the beaker. Confirm that the Digital pH Meter reads 4.00.',
+      dynamicInstructions: [
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'electrodeImmersed', equals: true },
+              { type: 'flag', key: 'calibrated4', equals: false },
+            ],
+          },
+          instruction:
+            '✓ Combined Glass Electrode immersed in the beaker. Now drag pH 4.00 Buffer into the reaction beaker to standardize the acidic point (pH 4.00).',
+        },
+      ],
+      requiredActions: ['immerse-electrode', 'cal-4'],
       type: 'lab',
     },
     {
       id: 'calibrate-9',
       label: '5. Calibrate pH 9.2 Buffer',
-      instruction: 'Rinse with distilled water wash bottle and add pH 9.20 buffer to complete two-point calibration (reading 9.20).',
-      requiredActions: ['cal-9'],
+      instruction:
+        'Drag the Wash Bottle (Distilled H₂O) onto the beaker to rinse away the pH 4.00 buffer first, then pour pH 9.20 Buffer into the beaker and verify the meter reads 9.20.',
+      dynamicInstructions: [
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'electrodeRinsed', equals: true },
+              { type: 'flag', key: 'calibrated9', equals: false },
+            ],
+          },
+          instruction:
+            '✓ Electrode rinsed with distilled water and pH 4.00 buffer cleared. Now drag pH 9.20 Buffer into the beaker to complete two-point calibration (pH 9.20).',
+        },
+      ],
+      requiredActions: ['rinse-electrode', 'cal-9'],
       type: 'lab',
     },
     {
       id: 'add-hcl',
       label: '6. Add 20 mL HCl Sample',
-      instruction: 'Add 20 mL unknown HCl into the clean beaker on the stirrer. Note initial acidic pH (1.85).',
+      instruction:
+        'Drag the Unknown HCl Sample bottle into the reaction beaker to add 20.0 mL of HCl. Check that the Digital pH Meter drops to pH 1.85.',
       requiredActions: ['add-hcl'],
       type: 'lab',
     },
     {
       id: 'titrate-naoh',
       label: '7. Titrate with 0.1 M NaOH',
-      instruction: 'Click the right wing of the burette cork (or use the tap buttons below) to titrate 0.1 M NaOH drop-by-drop while stirring. Observe the sharp pH jump from ~3.5 to ~10.5 at the 20.0 mL equivalence point.',
+      instruction:
+        'Click Magnetic Stirrer at the bottom to start mixing, then open the burette tap (right wing or Tap button) to titrate 0.1 M NaOH slowly. Use +1 Drop (0.05 mL) near 18–20 mL to capture the sharp pH jump at 20.0 mL.',
       dynamicInstructions: [
         {
           condition: { type: 'flag', key: 'titrationComplete', equals: true },
-          instruction: '✓ Equivalence point reached at 20.0 mL NaOH (pH jumped sharply to ~7–11)! Close the burette stopcock and click Continue to proceed to calculations.',
+          instruction:
+            '✓ Equivalence point reached at V = 20.0 mL NaOH (sharp pH inflection observed)! Close the burette stopcock and click Continue to proceed to calculations.',
         },
         {
           condition: { type: 'variable', key: 'naohVolume', op: '>=', value: 18.0 },
-          instruction: '⚠️ Approaching equivalence point (pH rising quickly)! Slow down the stopcock to drop-by-drop flow to observe the sharp pH jump at 20.0 mL.',
+          instruction:
+            '⚠️ Approaching equivalence point (pH rising sharply)! Switch to Slow Drop or click +1 Drop (0.05 mL) to capture the exact inflection at 20.0 mL.',
+        },
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'variable', key: 'naohVolume', op: '>', value: 0.1 },
+              { type: 'flag', key: 'stirring', equals: false },
+              { type: 'flag', key: 'swirling', equals: false },
+            ],
+          },
+          instruction:
+            '💡 Click Magnetic Stirrer (or Swirl Flask) at the bottom while titrating so the acid and base mix uniformly!',
         },
         {
           condition: { type: 'variable', key: 'naohVolume', op: '>', value: 0.1 },
-          instruction: '💧 Titrating: Adding 0.1 M NaOH drop-by-drop while stirring. Watch the digital pH meter rise as NaOH neutralizes the acid.',
+          instruction:
+            '💧 Titrating: Adding 0.1 M NaOH slowly while stirring. Watch the Digital pH Meter and volume indicator rise as HCl is neutralized.',
         },
       ],
       requiredActions: ['titrate-naoh'],
@@ -248,7 +362,8 @@ export const phMetricTitration: ExperimentConfig = {
     {
       id: 'calculation',
       label: '8. Calculations & Viva',
-      instruction: 'Calculate the normality and concentration strength of the unknown HCl solution.',
+      instruction:
+        'Use N₁V₁ = N₂V₂ with V_HCl = 20.0 mL, V_NaOH = 20.0 mL, and N_NaOH = 0.1 N to calculate the normality and concentration strength (g/L) of HCl, then answer the Viva questions.',
       requiredActions: ['calculation-submitted'],
       advanceMode: 'button',
       type: 'calculation',
@@ -280,12 +395,17 @@ export const phMetricTitration: ExperimentConfig = {
       blockMessage: 'Clamp the burette on the retort stand before filling it.',
       effects: [
         { type: 'setFlag', key: 'buretteFilled', value: true },
+        { type: 'setFlag', key: 'burette-filled', value: true },
+        { type: 'setFlag', key: 'buretteEmpty', value: false },
+        { type: 'setVariable', key: 'naohVolume', value: 0 },
+        { type: 'setVariable', key: 'volumeAdded', value: 0 },
+        { type: 'setVariable', key: 'stopcockOpen', value: 0 },
         { type: 'setApparatusProp', apparatusId: 'burette', prop: 'liquidLevel', value: 1.0 },
         { type: 'setApparatusProp', apparatusId: 'burette', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.7)' },
         { type: 'setApparatusProp', apparatusId: 'burette', prop: 'label', value: '0.1 M NaOH Burette' },
       ],
       completesAction: 'fill-burette',
-      animation: { type: 'pour', durationMs: 2000, animatingFlag: 'isPouring' },
+      animation: { type: 'pour', durationMs: 2000, animatingFlag: 'isPouringNaOH', effectsAfterAnimation: true },
     },
     {
       id: 'inter-fill-burette-clamp',
@@ -294,34 +414,47 @@ export const phMetricTitration: ExperimentConfig = {
       blockMessage: 'Clamp the burette on the retort stand before filling it.',
       effects: [
         { type: 'setFlag', key: 'buretteFilled', value: true },
+        { type: 'setFlag', key: 'burette-filled', value: true },
+        { type: 'setFlag', key: 'buretteEmpty', value: false },
+        { type: 'setVariable', key: 'naohVolume', value: 0 },
+        { type: 'setVariable', key: 'volumeAdded', value: 0 },
+        { type: 'setVariable', key: 'stopcockOpen', value: 0 },
         { type: 'setApparatusProp', apparatusId: 'burette', prop: 'liquidLevel', value: 1.0 },
         { type: 'setApparatusProp', apparatusId: 'burette', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.7)' },
         { type: 'setApparatusProp', apparatusId: 'burette', prop: 'label', value: '0.1 M NaOH Burette' },
       ],
       completesAction: 'fill-burette',
-      animation: { type: 'pour', durationMs: 2000, animatingFlag: 'isPouring' },
+      animation: { type: 'pour', durationMs: 2000, animatingFlag: 'isPouringNaOHClamp', effectsAfterAnimation: true },
     },
     {
       id: 'inter-place-stirrer',
       trigger: { type: 'drop', source: 'stirrer', target: 'stirrer-zone' },
+      conditions: [{ type: 'flag', key: 'buretteFilled', equals: true }],
+      blockMessage: 'Mount and fill the burette with 0.1 M NaOH first.',
       effects: [
         { type: 'placeApparatus', apparatusId: 'stirrer', zoneId: 'stirrer-zone' },
         { type: 'setFlag', key: 'stirrerPlaced', value: true },
+        { type: 'setFlag', key: 'hasMagneticStirrer', value: true },
       ],
       completesAction: 'place-stirrer',
     },
     {
       id: 'inter-place-stirrer-alt',
       trigger: { type: 'drop', source: 'stirrer', target: 'stirrer-plate-zone' },
+      conditions: [{ type: 'flag', key: 'buretteFilled', equals: true }],
+      blockMessage: 'Mount and fill the burette with 0.1 M NaOH first.',
       effects: [
         { type: 'placeApparatus', apparatusId: 'stirrer', zoneId: 'stirrer-zone' },
         { type: 'setFlag', key: 'stirrerPlaced', value: true },
+        { type: 'setFlag', key: 'hasMagneticStirrer', value: true },
       ],
       completesAction: 'place-stirrer',
     },
     {
       id: 'inter-place-beaker',
       trigger: { type: 'drop', source: 'beaker', target: 'stirrer-plate-zone' },
+      conditions: [{ type: 'flag', key: 'stirrerPlaced', equals: true }],
+      blockMessage: 'Place the Magnetic Stirrer beneath the burette first.',
       effects: [
         { type: 'placeApparatus', apparatusId: 'beaker', zoneId: 'stirrer-plate-zone' },
         { type: 'setFlag', key: 'beakerPlaced', value: true },
@@ -331,6 +464,8 @@ export const phMetricTitration: ExperimentConfig = {
     {
       id: 'inter-place-ph-meter',
       trigger: { type: 'drop', source: 'ph-meter', target: 'ph-meter-zone' },
+      conditions: [{ type: 'flag', key: 'buretteFilled', equals: true }],
+      blockMessage: 'Mount and fill the burette with 0.1 M NaOH first.',
       effects: [
         { type: 'placeApparatus', apparatusId: 'ph-meter', zoneId: 'ph-meter-zone' },
         { type: 'setFlag', key: 'phMeterPlaced', value: true },
@@ -340,21 +475,22 @@ export const phMetricTitration: ExperimentConfig = {
     {
       id: 'inter-place-meter-on-beaker',
       trigger: { type: 'drop', source: 'ph-meter', target: 'beaker-zone' },
+      conditions: [{ type: 'flag', key: 'buretteFilled', equals: true }],
+      blockMessage: 'Mount and fill the burette with 0.1 M NaOH first.',
       effects: [
         { type: 'placeApparatus', apparatusId: 'ph-meter', zoneId: 'ph-meter-zone' },
         { type: 'setFlag', key: 'phMeterPlaced', value: true },
-        { type: 'setFlag', key: 'electrodeImmersed', value: true },
-        { type: 'setFlag', key: 'hasGlassElectrode', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'hasGlassElectrode', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'electrodeImmersed', value: true },
       ],
       completesAction: 'place-ph-meter',
     },
     {
       id: 'inter-place-electrode',
       trigger: { type: 'drop', source: 'glass-electrode', target: 'beaker-zone' },
-      conditions: [{ type: 'flag', key: 'beakerPlaced', equals: true }],
-      blockMessage: 'Place the reaction beaker on the magnetic stirrer first before immersing the electrode.',
+      conditions: [
+        { type: 'flag', key: 'beakerPlaced', equals: true },
+        { type: 'flag', key: 'phMeterPlaced', equals: true },
+      ],
+      blockMessage: 'Place the Magnetic Stirrer, Reaction Beaker, and Digital pH Meter first before immersing the electrode.',
       effects: [
         { type: 'setFlag', key: 'electrodeImmersed', value: true },
         { type: 'setFlag', key: 'hasGlassElectrode', value: true },
@@ -364,81 +500,117 @@ export const phMetricTitration: ExperimentConfig = {
       completesAction: 'immerse-electrode',
     },
     {
-      id: 'inter-rinse-electrode',
-      trigger: { type: 'drop', source: 'wash-bottle', target: 'beaker-zone' },
-      conditions: [{ type: 'flag', key: 'beakerPlaced', equals: true }],
-      blockMessage: 'Place the reaction beaker on the magnetic stirrer first.',
-      effects: [
-        { type: 'setFlag', key: 'electrodeRinsed', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'label', value: 'Beaker (Electrode Rinsed with H₂O)' },
-      ],
-      animation: { type: 'drip', durationMs: 1200, animatingFlag: 'isPouring' },
-    },
-    {
       id: 'inter-cal-4',
       trigger: { type: 'drop', source: 'buffer-4', target: 'beaker-zone' },
-      conditions: [{ type: 'flag', key: 'beakerPlaced', equals: true }],
-      blockMessage: 'Place the reaction beaker on the magnetic stirrer first.',
+      conditions: [
+        { type: 'flag', key: 'beakerPlaced', equals: true },
+        { type: 'flag', key: 'phMeterPlaced', equals: true },
+        { type: 'flag', key: 'electrodeImmersed', equals: true },
+      ],
+      blockMessage: 'Immerse the Combined Glass Electrode into the beaker first before adding pH 4.00 buffer.',
       effects: [
-        { type: 'placeApparatus', apparatusId: 'ph-meter', zoneId: 'ph-meter-zone' },
-        { type: 'setFlag', key: 'phMeterPlaced', value: true },
         { type: 'setFlag', key: 'calibrated4', value: true },
-        { type: 'setFlag', key: 'electrodeImmersed', value: true },
-        { type: 'setFlag', key: 'hasGlassElectrode', value: true },
         { type: 'setVariable', key: 'phReading', value: 4.0 },
         { type: 'setVariable', key: 'pH', value: 4.0 },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidLevel', value: 0.35 },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidColor', value: 'rgba(244, 63, 94, 0.65)' },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'label', value: 'pH 4.00 Buffer' },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'hasGlassElectrode', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'electrodeImmersed', value: true },
       ],
       completesAction: 'cal-4',
-      animation: { type: 'pour', durationMs: 1800, animatingFlag: 'isPouring' },
+      animation: { type: 'pour', durationMs: 1800, animatingFlag: 'isPouringCal4', effectsAfterAnimation: true },
+    },
+    {
+      id: 'inter-rinse-electrode',
+      trigger: { type: 'drop', source: 'wash-bottle', target: 'beaker-zone' },
+      conditions: [
+        { type: 'flag', key: 'calibrated4', equals: true },
+        { type: 'flag', key: 'calibrated9', equals: false },
+      ],
+      blockMessage: 'Calibrate at pH 4.00 first before rinsing the electrode.',
+      effects: [
+        { type: 'setFlag', key: 'electrodeRinsed', value: true },
+        { type: 'setVariable', key: 'phReading', value: 7.0 },
+        { type: 'setVariable', key: 'pH', value: 7.0 },
+        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidLevel', value: 0.2 },
+        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.35)' },
+        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'label', value: 'Beaker (Electrode Rinsed with H₂O)' },
+      ],
+      completesAction: 'rinse-electrode',
+      animation: { type: 'drip', durationMs: 1200, animatingFlag: 'isRinsingElectrode', effectsAfterAnimation: true },
+    },
+    {
+      id: 'inter-rinse-electrode-pre-hcl',
+      trigger: { type: 'drop', source: 'wash-bottle', target: 'beaker-zone' },
+      conditions: [
+        { type: 'flag', key: 'calibrated9', equals: true },
+        { type: 'flag', key: 'hclAdded', equals: false },
+      ],
+      blockMessage: 'Complete pH 9.20 buffer calibration first.',
+      effects: [
+        { type: 'setVariable', key: 'phReading', value: 7.0 },
+        { type: 'setVariable', key: 'pH', value: 7.0 },
+        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidLevel', value: 0.2 },
+        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.35)' },
+        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'label', value: 'Clean Beaker (Electrode Rinsed)' },
+      ],
+      animation: { type: 'drip', durationMs: 1200, animatingFlag: 'isRinsingPreHCl', effectsAfterAnimation: true },
     },
     {
       id: 'inter-cal-9',
       trigger: { type: 'drop', source: 'buffer-9', target: 'beaker-zone' },
-      conditions: [{ type: 'flag', key: 'calibrated4', equals: true }],
-      blockMessage: 'Calibrate at pH 4.00 first.',
+      conditions: [
+        { type: 'flag', key: 'calibrated4', equals: true },
+        { type: 'flag', key: 'electrodeRinsed', equals: true },
+      ],
+      blockMessage: 'Rinse the glass electrode with Distilled Water first before adding pH 9.20 buffer.',
       effects: [
-        { type: 'placeApparatus', apparatusId: 'ph-meter', zoneId: 'ph-meter-zone' },
-        { type: 'setFlag', key: 'phMeterPlaced', value: true },
         { type: 'setFlag', key: 'calibrated9', value: true },
-        { type: 'setFlag', key: 'electrodeImmersed', value: true },
-        { type: 'setFlag', key: 'hasGlassElectrode', value: true },
         { type: 'setVariable', key: 'phReading', value: 9.2 },
         { type: 'setVariable', key: 'pH', value: 9.2 },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidLevel', value: 0.35 },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidColor', value: 'rgba(59, 130, 246, 0.65)' },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'label', value: 'pH 9.20 Buffer' },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'hasGlassElectrode', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'electrodeImmersed', value: true },
       ],
       completesAction: 'cal-9',
-      animation: { type: 'pour', durationMs: 1800, animatingFlag: 'isPouring' },
+      animation: { type: 'pour', durationMs: 1800, animatingFlag: 'isPouringCal9', effectsAfterAnimation: true },
     },
     {
       id: 'inter-add-hcl',
       trigger: { type: 'drop', source: 'hcl-sample', target: 'beaker-zone' },
-      conditions: [{ type: 'flag', key: 'calibrated9', equals: true }],
-      blockMessage: 'Complete two-point meter calibration first.',
+      conditions: [
+        { type: 'flag', key: 'calibrated9', equals: true },
+        { type: 'flag', key: 'electrodeImmersed', equals: true },
+      ],
+      blockMessage: 'Complete two-point pH calibration (4.00 and 9.20) with the glass electrode immersed first.',
       effects: [
-        { type: 'placeApparatus', apparatusId: 'ph-meter', zoneId: 'ph-meter-zone' },
-        { type: 'setFlag', key: 'phMeterPlaced', value: true },
         { type: 'setFlag', key: 'hclAdded', value: true },
-        { type: 'setFlag', key: 'electrodeImmersed', value: true },
-        { type: 'setFlag', key: 'hasGlassElectrode', value: true },
         { type: 'setVariable', key: 'phReading', value: 1.85 },
         { type: 'setVariable', key: 'pH', value: 1.85 },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidLevel', value: 0.45 },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidColor', value: 'rgba(56, 189, 248, 0.55)' },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'label', value: '20 mL Unknown HCl (pH 1.85)' },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'hasGlassElectrode', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'electrodeImmersed', value: true },
       ],
       completesAction: 'add-hcl',
-      animation: { type: 'pour', durationMs: 2000, animatingFlag: 'isPouring' },
+      animation: { type: 'pour', durationMs: 2000, animatingFlag: 'isPouringHCl', effectsAfterAnimation: true },
+    },
+    {
+      id: 'inter-stirrer-on',
+      trigger: { type: 'click', elementId: 'magnetic-stirrer' },
+      conditions: [
+        { type: 'flag', key: 'stirrerPlaced', equals: true },
+        { type: 'flag', key: 'stirring', equals: false },
+      ],
+      blockMessage: 'Place the Magnetic Stirrer beneath the burette first.',
+      effects: [{ type: 'setFlag', key: 'stirring', value: true }],
+    },
+    {
+      id: 'inter-stirrer-off',
+      trigger: { type: 'click', elementId: 'magnetic-stirrer' },
+      conditions: [
+        { type: 'flag', key: 'stirrerPlaced', equals: true },
+        { type: 'flag', key: 'stirring', equals: true },
+      ],
+      effects: [{ type: 'setFlag', key: 'stirring', value: false }],
     },
     {
       id: 'inter-titrate-ph',
@@ -447,20 +619,16 @@ export const phMetricTitration: ExperimentConfig = {
         { type: 'flag', key: 'hclAdded', equals: true },
         { type: 'variable', key: 'naohVolume', op: '>=', value: 20.0 },
       ],
-      blockMessage: 'Click the right wing of the burette stopcock to titrate 0.1 M NaOH drop-by-drop until V = 20.0 mL.',
+      blockMessage: 'Open the burette stopcock (or use +1 Drop) to titrate 0.1 M NaOH until the equivalence jump around V = 20.0 mL.',
       guard: {
         condition: { type: 'flag', key: 'titrationComplete', equals: true },
         message: 'Titration is already complete and the equivalence point has been reached.',
       },
       effects: [
         { type: 'setFlag', key: 'titrationComplete', value: true },
-        { type: 'setVariable', key: 'naohVolume', value: 20.0 },
-        { type: 'setVariable', key: 'volumeAdded', value: 20.0 },
-        { type: 'setVariable', key: 'phReading', value: 7.0 },
-        { type: 'setVariable', key: 'pH', value: 7.0 },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidLevel', value: 0.70 },
         { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'liquidColor', value: 'rgba(56, 189, 248, 0.35)' },
-        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'label', value: 'Neutralized NaCl (pH 7.0, 20.0 mL NaOH)' },
+        { type: 'setApparatusProp', apparatusId: 'beaker', prop: 'label', value: 'Titrated HCl + NaOH (Equivalence Reached)' },
       ],
       completesAction: 'titrate-naoh',
       animation: { type: 'titrate', durationMs: 2400, animatingFlag: 'isTitrating' },
@@ -523,7 +691,165 @@ export const phMetricTitration: ExperimentConfig = {
       id: 'fill-before-clamp',
       trigger: 'drop:naoh-titrant→burette-top-zone',
       condition: { type: 'flag', key: 'burettePlaced', equals: false },
-      message: 'Clamp the burette on the retort stand before filling it with NaOH.',
+      message: 'Clamp the 50 mL burette onto the retort stand first before filling it with NaOH.',
+      blocking: true,
+    },
+    {
+      id: 'fill-clamp-before-mount',
+      trigger: 'drop:naoh-titrant→clamp-zone',
+      condition: { type: 'flag', key: 'burettePlaced', equals: false },
+      message: 'Clamp the 50 mL burette onto the retort stand first before filling it with NaOH.',
+      blocking: true,
+    },
+    {
+      id: 'duplicate-fill-burette',
+      trigger: 'drop:naoh-titrant→burette-top-zone',
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'buretteFilled', equals: true },
+          { type: 'flag', key: 'buretteEmpty', equals: false },
+        ],
+      },
+      message: 'The burette is already filled to the 0.0 mL mark with 0.1 M NaOH.',
+      blocking: true,
+    },
+    {
+      id: 'stirrer-before-burette',
+      trigger: 'drop:stirrer→stirrer-zone',
+      condition: { type: 'flag', key: 'buretteFilled', equals: false },
+      message: 'Mount the burette and fill it with 0.1 M NaOH (Steps 1–2) before setting up the bench.',
+      blocking: true,
+    },
+    {
+      id: 'stirrer-plate-before-burette',
+      trigger: 'drop:stirrer→stirrer-plate-zone',
+      condition: { type: 'flag', key: 'buretteFilled', equals: false },
+      message: 'Mount the burette and fill it with 0.1 M NaOH (Steps 1–2) before setting up the bench.',
+      blocking: true,
+    },
+    {
+      id: 'beaker-before-stirrer',
+      trigger: 'drop:beaker→stirrer-plate-zone',
+      condition: { type: 'flag', key: 'stirrerPlaced', equals: false },
+      message: 'Place the Magnetic Stirrer beneath the burette first before placing the 100 mL Reaction Beaker on it.',
+      blocking: true,
+    },
+    {
+      id: 'ph-meter-before-burette',
+      trigger: 'drop:ph-meter→ph-meter-zone',
+      condition: { type: 'flag', key: 'buretteFilled', equals: false },
+      message: 'Mount the burette and fill it with 0.1 M NaOH (Steps 1–2) before placing the Digital pH Meter.',
+      blocking: true,
+    },
+    {
+      id: 'ph-meter-beaker-before-burette',
+      trigger: 'drop:ph-meter→beaker-zone',
+      condition: { type: 'flag', key: 'buretteFilled', equals: false },
+      message: 'Mount the burette and fill it with 0.1 M NaOH (Steps 1–2) before placing the Digital pH Meter.',
+      blocking: true,
+    },
+    {
+      id: 'electrode-before-setup',
+      trigger: 'drop:glass-electrode→beaker-zone',
+      condition: {
+        type: 'not',
+        condition: {
+          type: 'and',
+          conditions: [
+            { type: 'flag', key: 'beakerPlaced', equals: true },
+            { type: 'flag', key: 'phMeterPlaced', equals: true },
+          ],
+        },
+      },
+      message: 'Place the Magnetic Stirrer, Reaction Beaker, and Digital pH Meter first (Step 3) before immersing the Glass Electrode.',
+      blocking: true,
+    },
+    {
+      id: 'duplicate-electrode',
+      trigger: 'drop:glass-electrode→beaker-zone',
+      condition: { type: 'flag', key: 'electrodeImmersed', equals: true },
+      message: 'The Combined Glass Electrode is already immersed in the beaker.',
+      blocking: true,
+    },
+    {
+      id: 'buffer4-before-electrode',
+      trigger: 'drop:buffer-4→beaker-zone',
+      condition: {
+        type: 'not',
+        condition: {
+          type: 'and',
+          conditions: [
+            { type: 'flag', key: 'phMeterPlaced', equals: true },
+            { type: 'flag', key: 'electrodeImmersed', equals: true },
+          ],
+        },
+      },
+      message: 'Place the Digital pH Meter and immerse the Combined Glass Electrode into the beaker first before adding pH 4.00 Buffer.',
+      blocking: true,
+    },
+    {
+      id: 'duplicate-cal4',
+      trigger: 'drop:buffer-4→beaker-zone',
+      condition: { type: 'flag', key: 'calibrated4', equals: true },
+      message: 'pH 4.00 calibration is already complete. Rinse the electrode with Distilled Water and proceed to pH 9.20 calibration.',
+      blocking: true,
+    },
+    {
+      id: 'rinse-before-cal4',
+      trigger: 'drop:wash-bottle→beaker-zone',
+      condition: { type: 'flag', key: 'calibrated4', equals: false },
+      message: 'First immerse the electrode and calibrate with pH 4.00 Buffer before rinsing.',
+      blocking: true,
+    },
+    {
+      id: 'buffer9-before-cal4',
+      trigger: 'drop:buffer-9→beaker-zone',
+      condition: { type: 'flag', key: 'calibrated4', equals: false },
+      message: 'Complete pH 4.00 buffer calibration first (Step 4).',
+      blocking: true,
+    },
+    {
+      id: 'buffer9-before-rinse',
+      trigger: 'drop:buffer-9→beaker-zone',
+      condition: {
+        type: 'and',
+        conditions: [
+          { type: 'flag', key: 'calibrated4', equals: true },
+          { type: 'flag', key: 'electrodeRinsed', equals: false },
+        ],
+      },
+      message: 'Rinse the glass electrode with the Wash Bottle (Distilled H₂O) first to avoid buffer cross-contamination.',
+      blocking: true,
+    },
+    {
+      id: 'duplicate-cal9',
+      trigger: 'drop:buffer-9→beaker-zone',
+      condition: { type: 'flag', key: 'calibrated9', equals: true },
+      message: 'Two-point calibration (pH 4.00 & pH 9.20) is already complete. Add the 20 mL Unknown HCl Sample next.',
+      blocking: true,
+    },
+    {
+      id: 'hcl-before-cal9',
+      trigger: 'drop:hcl-sample→beaker-zone',
+      condition: {
+        type: 'not',
+        condition: {
+          type: 'and',
+          conditions: [
+            { type: 'flag', key: 'calibrated9', equals: true },
+            { type: 'flag', key: 'electrodeImmersed', equals: true },
+          ],
+        },
+      },
+      message: 'Complete both pH 4.00 and pH 9.20 buffer calibrations before adding the 20 mL HCl sample.',
+      blocking: true,
+    },
+    {
+      id: 'duplicate-hcl',
+      trigger: 'drop:hcl-sample→beaker-zone',
+      condition: { type: 'flag', key: 'hclAdded', equals: true },
+      message: '20.0 mL Unknown HCl sample is already in the beaker (pH 1.85). Begin titrating with 0.1 M NaOH.',
       blocking: true,
     },
   ],
@@ -547,6 +873,7 @@ export const phMetricTitration: ExperimentConfig = {
   initialFlags: {
     burettePlaced: false,
     buretteFilled: false,
+    buretteEmpty: false,
     stirrerPlaced: false,
     beakerPlaced: false,
     phMeterPlaced: false,
@@ -556,6 +883,8 @@ export const phMetricTitration: ExperimentConfig = {
     calibrated4: false,
     calibrated9: false,
     hclAdded: false,
+    stirring: false,
+    swirling: false,
     titrationComplete: false,
   },
 

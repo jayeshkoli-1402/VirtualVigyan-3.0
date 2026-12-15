@@ -10,6 +10,7 @@ import type { ExperimentConfig, ExperimentState, ExperimentAction, DropZoneConfi
 import { getApparatusComponent } from '../../apparatus';
 import { getSolutionColor } from '../../engine/chemistryLib';
 import { evaluateCondition, createInitialVesselMixture } from '../../engine/experimentRunner';
+import { validateDrop } from '../../engine/validationEngine';
 import { getChemicalSpecies } from '../../engine/chemicalDatabase';
 import { FluidDynamicsLayer } from './FluidDynamicsLayer';
 import { ChemicalInspectorModal, type VesselInspectionItem } from './ChemicalInspectorModal';
@@ -22,6 +23,9 @@ type GenericBenchProps = {
   dispatch: React.Dispatch<ExperimentAction>;
   activeDropZone: string | null;
   activeDragId?: string | null;
+  selectedToolId?: string | null;
+  onSelectTool?: (id: string) => void;
+  onBenchDropAttempt?: (itemId: string, zoneId: string) => void;
 };
 
 const GenericBench: React.FC<GenericBenchProps> = ({
@@ -30,6 +34,9 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   dispatch,
   activeDropZone,
   activeDragId = null,
+  selectedToolId = null,
+  onSelectTool,
+  onBenchDropAttempt,
 }) => {
   const { t, tDynamic } = useLanguage();
   const [isSwirling, setIsSwirling] = React.useState(false);
@@ -60,7 +67,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
     if (state.variables.stopcockOpen !== undefined && state.variables.stopcockOpen !== stopcockOpen) {
       setStopcockOpen(state.variables.stopcockOpen);
     }
-  }, [state.variables.stopcockOpen]);
+  }, [state.variables.stopcockOpen, stopcockOpen]);
 
   // Sync swirling state to global experiment state flags so engine tracks mixing technique
   const handleToggleSwirling = React.useCallback(() => {
@@ -207,16 +214,63 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   }, [stopcockOpen, dispatch, config.interactions, state, hasBurette, isBuretteFilled]);
 
   // Responsive scale factor for desktop & tablet
+  const benchContainerRef = React.useRef<HTMLDivElement | null>(null);
+  const [benchWidth, setBenchWidth] = React.useState(0);
+  const [benchHeight, setBenchHeight] = React.useState(0);
   const [windowWidth, setWindowWidth] = React.useState(
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
+  const [windowHeight, setWindowHeight] = React.useState(
+    typeof window !== 'undefined' ? window.innerHeight : 760
+  );
   React.useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+      setWindowHeight(window.innerHeight);
+    };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const benchScale = windowWidth < 768 ? 1.15 : windowWidth < 1200 ? 1.45 : 1.7;
+  React.useEffect(() => {
+    const el = benchContainerRef.current;
+    if (!el) return;
+    const updateDimensions = () => {
+      if (el.clientWidth > 0) setBenchWidth(el.clientWidth);
+      if (el.clientHeight > 0) setBenchHeight(el.clientHeight);
+    };
+    updateDimensions();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => updateDimensions());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const fallbackBenchWidth = Math.max(360, windowWidth < 900 ? windowWidth - 24 : windowWidth - 486);
+  const effectiveBenchWidth = benchWidth > 0 ? benchWidth : fallbackBenchWidth;
+  const fallbackBenchHeight = Math.max(420, windowHeight - 160);
+  const effectiveBenchHeight = benchHeight > 0 ? benchHeight : fallbackBenchHeight;
+
+  const benchScale =
+    config.id === 'properties-acids-bases'
+      ? Math.max(0.45, Math.min(2.2, effectiveBenchWidth / 640))
+      : config.id === 'reactivity-of-metals'
+        ? Math.max(0.55, Math.min(1.65, effectiveBenchWidth / 640))
+        : config.id === 'ph-metric-titration'
+          ? Math.max(0.55, Math.min(1.25, Math.min(effectiveBenchWidth / 680, effectiveBenchHeight / 540)))
+      : config.id === 'ph-common-samples'
+        ? windowWidth < 768
+          ? 0.68
+          : windowWidth < 1050
+            ? 1.1
+            : windowWidth < 1280
+              ? 1.45
+              : 1.7
+        : windowWidth < 768
+          ? 1.15
+          : windowWidth < 1200
+            ? 1.45
+            : 1.7;
 
 
 
@@ -320,19 +374,81 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         chemicalSummary = 'Empty vessel.';
         physicalState = 'Clean borosilicate glass.';
       }
+    } else if (config.id === 'reactivity-of-metals' && a.component === 'TestTube') {
+      const immersed = dynamicProps.immersedMetal as 'al' | 'zn' | 'fe' | 'cu' | undefined;
+      const deposited = dynamicProps.depositMetal as 'zn' | 'fe' | 'cu' | undefined;
+      const latestEvent = mixture.recentEvents?.[0];
+      const liqLevel = Number(dynamicProps.liquidLevel ?? 0);
+
+      if (liqLevel <= 0 || mixture.volumeMl <= 0.1) {
+        chemicalSummary = 'Clean, rinsed empty test tube.';
+        physicalState = 'Ready for fresh salt solution.';
+      } else {
+        const aqueousIds = Object.entries(mixture.moles)
+          .filter(([id, m]) => m > 1e-6 && id !== 'h2o' && !['al', 'zn', 'fe', 'cu'].includes(id))
+          .map(([id]) => getChemicalSpecies(id)?.formula ?? id);
+        const stripLabelMap: Record<string, string> = {
+          al: 'Aluminium strip (Al)',
+          zn: 'Zinc strip (Zn)',
+          fe: 'Iron strip/nail (Fe)',
+          cu: 'Copper strip (Cu)',
+        };
+        const depositLabelMap: Record<string, string> = {
+          cu: 'reddish-brown Copper (Cu) metallic deposit',
+          fe: 'dark-grey Iron (Fe) metallic deposit',
+          zn: 'dark-grey Zinc (Zn) metallic deposit',
+        };
+        const aqText = aqueousIds.length > 0 ? aqueousIds.join(' + ') : label;
+        const metalText = immersed ? ` + immersed ${stripLabelMap[immersed]}` : '';
+        const depositText = deposited ? ` with ${depositLabelMap[deposited]}` : '';
+        chemicalSummary = `${aqText} (${mixture.volumeMl.toFixed(0)} mL)${metalText}${depositText}.`;
+        physicalState = latestEvent
+          ? `Displacement completed (${latestEvent.equation}); no gas bubbles.`
+          : immersed
+            ? 'No displacement reaction observed; solution and metal surface unchanged.'
+            : `Fresh aqueous salt solution (${mixture.volumeMl.toFixed(0)} mL), ready for metal testing.`;
+      }
     } else {
       const activeSolutes = Object.entries(mixture.moles)
         .filter(([id, m]) => m > 1e-6 && id !== 'h2o');
-      if (activeSolutes.length > 0) {
-        const descriptions = activeSolutes.map(([id, m]) => {
-          const spec = getChemicalSpecies(id);
-          const name = spec?.name ?? id;
-          const formula = spec?.formula ? `(${spec.formula})` : '';
-          const concM = mixture.volumeMl > 0 ? (m / (mixture.volumeMl / 1000)).toFixed(2) + ' M' : '';
-          return `${name} ${formula} ${concM}`.trim();
-        });
+      const activePrecipitates = Object.entries(mixture.precipitateGrams || {})
+        .filter(([, g]) => g > 0.001);
+      const hasLiquidWater = (mixture.moles['h2o'] ?? 0) > 0.001;
+      const allNonGasSolid = activeSolutes.length > 0 && activeSolutes.every(([id]) => {
+        const s = getChemicalSpecies(id);
+        return s?.stateAtRoomTemp === 'solid' || s?.stateAtRoomTemp === 'gas';
+      });
+
+      if (activeSolutes.length > 0 || activePrecipitates.length > 0) {
+        const descriptions = activeSolutes
+          .filter(([id]) => {
+            const s = getChemicalSpecies(id);
+            return !(s?.stateAtRoomTemp === 'solid' && mixture.precipitateGrams?.[id]);
+          })
+          .map(([id, m]) => {
+            const spec = getChemicalSpecies(id);
+            const name = spec?.name ?? id;
+            const formula = spec?.formula ? `(${spec.formula})` : '';
+            if (spec?.stateAtRoomTemp === 'solid' && !hasLiquidWater) {
+              const grams = (m * spec.molarMass).toFixed(2);
+              return `${name} ${formula} ${grams} g`.trim();
+            }
+            if (spec?.stateAtRoomTemp === 'gas') {
+              return `${name} ${formula} (evolved gas)`.trim();
+            }
+            const concM = mixture.volumeMl > 0 ? (m / (mixture.volumeMl / 1000)).toFixed(2) + ' M' : '';
+            return `${name} ${formula} ${concM}`.trim();
+          });
+
+        for (const [pptId, pptGrams] of activePrecipitates) {
+          const pptSpec = getChemicalSpecies(pptId);
+          const pptName = pptSpec?.name ?? pptId;
+          const pptFormula = pptSpec?.formula ? `(${pptSpec.formula})` : '';
+          descriptions.push(`${pptName} ${pptFormula} ${pptGrams.toFixed(2)} g↓`.trim());
+        }
+
         chemicalSummary = descriptions.join(' + ');
-        if (mixture.volumeMl > 0) {
+        if (mixture.volumeMl > 0 && hasLiquidWater) {
           chemicalSummary += ` (${mixture.volumeMl.toFixed(0)} mL)`;
         }
       } else if (mixture.volumeMl > 0) {
@@ -341,7 +457,14 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         chemicalSummary = 'Clean, dry apparatus. Ready for reagents.';
       }
 
-      if (mixture.volumeMl > 0) {
+      if (hasLiquidWater && mixture.volumeMl > 0) {
+        const ph = mixture.pH;
+        const phDesc = ph < 6.9 ? 'Acidic' : ph > 7.1 ? 'Alkaline' : 'Neutral';
+        const pptDesc = activePrecipitates.length > 0 ? ', solid precipitate present' : '';
+        physicalState = `Aqueous liquid phase (pH ${ph.toFixed(2)} ${phDesc}, ${mixture.temperatureC.toFixed(1)} °C${pptDesc})`;
+      } else if (allNonGasSolid || activePrecipitates.length > 0) {
+        physicalState = `Solid crystalline/powder phase (Dry, ${mixture.temperatureC.toFixed(1)} °C)`;
+      } else if (mixture.volumeMl > 0) {
         const ph = mixture.pH;
         const phDesc = ph < 6.9 ? 'Acidic' : ph > 7.1 ? 'Alkaline' : 'Neutral';
         physicalState = `Aqueous liquid phase (pH ${ph.toFixed(2)} ${phDesc}, ${mixture.temperatureC.toFixed(1)} °C)`;
@@ -375,6 +498,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
   return (
     <div
+      ref={benchContainerRef}
       style={{
         flex: 1,
         position: 'relative',
@@ -382,7 +506,14 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         background: 'radial-gradient(ellipse at 50% 30%, var(--bg-card) 0%, var(--bg-inset) 60%, var(--bg-secondary) 100%)',
         border: '1px solid var(--border)',
         overflow: 'hidden',
-        minHeight: 520,
+        minHeight:
+          config.id === 'reactivity-of-metals' && windowWidth < 768
+            ? 380
+            : config.id === 'ph-metric-titration'
+              ? windowWidth < 768
+                ? 420
+                : 0
+              : 520,
       }}
     >
       {/* ── Realistic Lab Workbench Table Surface ── */}
@@ -1244,7 +1375,28 @@ const GenericBench: React.FC<GenericBenchProps> = ({
           return null;
         }
 
-        const isDragCompatible = Boolean(activeDragId && zone.accepts?.includes(activeDragId));
+        let isDragCompatible = Boolean(activeDragId && zone.accepts?.includes(activeDragId));
+
+        if (isDragCompatible && activeDragId && config.id === 'properties-acids-bases') {
+          const dropValidation = validateDrop(config, state, activeDragId, zone.id);
+          if (dropValidation && !dropValidation.allowed) {
+            isDragCompatible = false;
+          } else {
+            const matchingInteractions = config.interactions.filter(
+              inter => inter.trigger.type === 'drop' && inter.trigger.source === activeDragId && inter.trigger.target === zone.id
+            );
+            if (matchingInteractions.length > 0) {
+              const hasRunnableInteraction = matchingInteractions.some(inter => {
+                const condOk = !inter.conditions || inter.conditions.every(c => evaluateCondition(c, state));
+                const guardBlocked = inter.guard ? evaluateCondition(inter.guard.condition, state) : false;
+                return condOk && !guardBlocked;
+              });
+              if (!hasRunnableInteraction) {
+                isDragCompatible = false;
+              }
+            }
+          }
+        }
 
         return (
           <DropZone
@@ -1257,6 +1409,11 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             config={config}
             solutionColor={solutionColor}
             benchScale={benchScale}
+            onZoneClick={
+              selectedToolId === 'glass-rod' && onBenchDropAttempt && zone.accepts?.includes('glass-rod')
+                ? () => onBenchDropAttempt('glass-rod', zone.id)
+                : undefined
+            }
           />
         );
       })}
@@ -1301,12 +1458,21 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             key={`placed-${apparatusId}`}
             onMouseEnter={() => setHoveredApparatusId(apparatusId)}
             onMouseLeave={() => setHoveredApparatusId(null)}
+            onClick={() => {
+              if (selectedToolId === 'glass-rod' && onBenchDropAttempt) {
+                if (apparatusId === 'white-tile') {
+                  onBenchDropAttempt('glass-rod', 'tile-zone');
+                } else if (apparatusId.startsWith('tube-')) {
+                  onBenchDropAttempt('glass-rod', `${apparatusId}-mouth`);
+                }
+              }
+            }}
             style={{
               position: 'absolute',
               left: `${zone.position.x}%`,
               top: `${zone.position.y}%`,
               transform: `translate(-50%, -50%) scale(${benchScale})`,
-              animation: 'fadeIn 0.3s ease-out',
+              animation: config.id === 'properties-acids-bases' ? 'apparatusDropIn 0.32s cubic-bezier(0.22, 1, 0.36, 1)' : 'fadeIn 0.3s ease-out',
               filter: isVessel
                 ? 'drop-shadow(0 14px 18px rgba(0,0,0,0.30)) drop-shadow(0 2px 8px rgba(59,130,246,0.18))'
                 : 'drop-shadow(0 14px 14px rgba(0,0,0,0.25))',
@@ -1359,7 +1525,15 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                   },
                 }}
                 {...dynamicProps}
-                label=""
+                label={
+                  typeof dynamicProps.shortLabel === 'string' && dynamicProps.shortLabel.length > 0
+                    ? dynamicProps.shortLabel
+                    : apparatusConfig.component === 'TestTube' &&
+                        typeof dynamicProps.label === 'string' &&
+                        dynamicProps.label.length <= 3
+                      ? dynamicProps.label
+                      : ''
+                }
               />
             </div>
 
@@ -1407,6 +1581,82 @@ const GenericBench: React.FC<GenericBenchProps> = ({
           </div>
         );
       })}
+
+      {/* ── CO₂ Gas Delivery Tube Bridge (Tube E → Lime Water Beaker in Properties of Acids & Bases) ── */}
+      {config.id === 'properties-acids-bases' && Boolean(state.flags['co2PassedToLimewater'] || state.animations['isPassingCO2']) && (
+        <svg
+          width="100%"
+          height="100%"
+          viewBox="0 0 1000 600"
+          preserveAspectRatio="none"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            zIndex: 22,
+            animation: 'fadeIn 0.25s ease-out',
+          }}
+        >
+          {/* Rubber cork on Tube E */}
+          <rect x="484" y="264" width="22" height="12" rx="3" fill="#475569" stroke="#1e293b" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Bent glass delivery tube outer wall from Tube E (49.48%) into Lime Water Beaker (76%) */}
+          <path
+            d="M 495 270 L 495 165 Q 495 150 510 150 L 745 150 Q 760 150 760 165 L 760 412"
+            fill="none"
+            stroke="rgba(148, 163, 184, 0.85)"
+            strokeWidth="7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d="M 495 270 L 495 165 Q 495 150 510 150 L 745 150 Q 760 150 760 165 L 760 412"
+            fill="none"
+            stroke="rgba(224, 242, 254, 0.72)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          {/* Travelling CO₂ gas bubbles along the delivery tube while CO₂ is bubbling into lime water */}
+          {Boolean(state.animations['isPassingCO2']) && (
+            <g>
+              {[0, 0.32, 0.64, 0.96, 1.28].map((delay, idx) => (
+                <circle key={idx} r="4.2" fill="rgba(255, 255, 255, 0.95)" stroke="#38bdf8" strokeWidth="1.2">
+                  <animateMotion
+                    dur="1.5s"
+                    begin={`${delay}s`}
+                    repeatCount="indefinite"
+                    path="M 495 270 L 495 165 Q 495 150 510 150 L 745 150 Q 760 150 760 165 L 760 412"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values="0;1;1;0.2"
+                    keyTimes="0;0.1;0.88;1"
+                    dur="1.5s"
+                    begin={`${delay}s`}
+                    repeatCount="indefinite"
+                  />
+                </circle>
+              ))}
+            </g>
+          )}
+        </svg>
+      )}
+      {config.id === 'properties-acids-bases' && (
+        <style>{`
+          @keyframes apparatusDropIn {
+            0% {
+              opacity: 0;
+              transform: translate(-50%, calc(-50% - 18px)) scale(${benchScale * 0.94});
+            }
+            100% {
+              opacity: 1;
+              transform: translate(-50%, -50%) scale(${benchScale});
+            }
+          }
+        `}</style>
+      )}
 
       {/* ── Fluid Dynamics & Pouring Physics Simulation Layer ── */}
       <FluidDynamicsLayer
@@ -1708,6 +1958,141 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       </div>
       )}
 
+      {/* Single-Click Rinse-All Button (reactivity-of-metals between metal rounds) */}
+      {config.id === 'reactivity-of-metals' && (() => {
+        const stepId = currentStep?.id;
+        const needsRinse =
+          (stepId === 'test-zinc' && !state.flags['round2Rinsed']) ||
+          (stepId === 'test-iron' && !state.flags['round3Rinsed']) ||
+          (stepId === 'test-copper' && !state.flags['round4Rinsed']);
+        if (!needsRinse) return null;
+        const isAnimatingNow = Object.values(state.animations).some(Boolean);
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              top: '7%',
+              left: '64%',
+              transform: 'translate(-50%, 0)',
+              zIndex: 28,
+            }}
+          >
+            <button
+              type="button"
+              id="btn-rinse-all-tubes"
+              disabled={isAnimatingNow}
+              onClick={() => {
+                if (isAnimatingNow) return;
+                dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'rinse-all-tubes' } });
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '9px 18px',
+                borderRadius: 999,
+                border: '1.5px solid #0284c7',
+                background: isAnimatingNow
+                  ? 'linear-gradient(135deg, #0369a1, #075985)'
+                  : 'linear-gradient(135deg, #0284c7, #0369a1)',
+                color: '#ffffff',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: isAnimatingNow ? 'not-allowed' : 'pointer',
+                opacity: isAnimatingNow ? 0.78 : 1,
+                boxShadow: '0 6px 18px rgba(2, 132, 199, 0.38)',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span>🚿</span>
+              <span>{tDynamic(isAnimatingNow ? 'Rinsing All Four Test Tubes...' : 'Rinse All Four Test Tubes')}</span>
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* Glass Rod Status & Selection HUD for pH of Common Samples */}
+      {config.id === 'ph-common-samples' && currentStep?.id === 'test-samples-ph' && (() => {
+        const activeSampleLetter = (['A', 'B', 'C', 'D', 'E', 'F'] as const).find(
+          (l) => state.flags[`rodHas${l}`]
+        );
+        const needsRinse = Boolean(state.flags['rodNeedsRinse']);
+        const sampleNames: Record<string, string> = {
+          A: 'dil. HCl',
+          B: 'Lemon Juice',
+          C: 'CH₃COOH',
+          D: 'Dist. Water',
+          E: 'dil. NaHCO₃',
+          F: 'dil. NaOH',
+        };
+        const isRodSelected = selectedToolId === 'glass-rod';
+        const testedCount = (['A', 'B', 'C', 'D', 'E', 'F'] as const).filter(
+          (l) => Boolean(state.flags[`tested${l}`])
+        ).length;
+
+        const statusText = needsRinse
+          ? 'Used — Rinse in Rinse Water Beaker'
+          : activeSampleLetter
+          ? `Carrying Sample ${activeSampleLetter} (${sampleNames[activeSampleLetter]}) → Drop on White Tile`
+          : testedCount === 6
+          ? 'All 6 samples tested! Compare with pH Chart'
+          : 'Clean & Ready — Dip in a filled tube (A–F)';
+
+        return (
+          <div
+            id="ph-glass-rod-hud"
+            style={{
+              position: 'absolute',
+              top: 12,
+              left: 12,
+              zIndex: 25,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              flexWrap: 'wrap',
+              maxWidth: '46%',
+              padding: '6px 10px',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--bg-card)',
+              border: `1.5px solid ${needsRinse ? '#f59e0b' : activeSampleLetter ? '#0284c7' : isRodSelected ? 'var(--accent)' : 'var(--border)'}`,
+              boxShadow: 'var(--shadow-sm)',
+              fontSize: '0.72rem',
+            }}
+          >
+            <button
+              type="button"
+              id="btn-select-glass-rod"
+              onClick={() => onSelectTool?.('glass-rod')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                padding: '3px 8px',
+                borderRadius: 6,
+                border: `1px solid ${isRodSelected ? 'var(--accent)' : 'var(--border)'}`,
+                background: isRodSelected ? 'var(--accent)' : 'var(--bg-secondary)',
+                color: isRodSelected ? '#ffffff' : 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.7rem',
+                cursor: 'pointer',
+              }}
+            >
+              <span>🥢</span>
+              <span>{isRodSelected ? 'Glass Rod Selected' : 'Select Glass Rod'}</span>
+            </button>
+            <span
+              style={{
+                fontWeight: 600,
+                color: needsRinse ? '#d97706' : activeSampleLetter ? '#0284c7' : testedCount === 6 ? '#059669' : 'var(--text-secondary)',
+              }}
+            >
+              {statusText}
+            </span>
+          </div>
+        );
+      })()}
+
       {/* Quick Workbench Table Surface Corner Toggle */}
       <button
         type="button"
@@ -1830,6 +2215,7 @@ type DropZoneProps = {
   config: ExperimentConfig;
   solutionColor: string;
   benchScale?: number;
+  onZoneClick?: () => void;
 };
 
 const DropZone: React.FC<DropZoneProps> = ({
@@ -1839,12 +2225,16 @@ const DropZone: React.FC<DropZoneProps> = ({
   activeDragId = null,
   state,
   config,
+  onZoneClick,
 }) => {
   const { tDynamic } = useLanguage();
 
   // Helper to determine if an apparatus is a reagent, tool, or consumable rather than stationary bench equipment
   const isReagentOrConsumable = (app: ApparatusConfig) => {
     const comp = app.component;
+    if (['TestTube', 'Beaker'].includes(comp)) {
+      return false;
+    }
     if (
       [
         'ReagentBottle',
@@ -1989,12 +2379,22 @@ const DropZone: React.FC<DropZoneProps> = ({
     disabled: Boolean(hasItem && isBenchPlacementZone && !acceptsAnyReagents),
   });
 
-  const isTargetOfCurrentDrag = Boolean(activeDragId && zone.accepts?.includes(activeDragId) && !hasItem);
+  const isDraggingAcceptedTool = Boolean(
+    activeDragId &&
+    zone.accepts?.includes(activeDragId) &&
+    acceptedApparatuses.some(app => app.id === activeDragId && isReagentOrConsumable(app))
+  );
+
+  const isTargetOfCurrentDrag = Boolean(
+    activeDragId &&
+    (config?.id === 'properties-acids-bases' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
+    (!hasItem || isDraggingAcceptedTool)
+  );
 
   // When an apparatus or chemical has already been placed in its place, the indication border is hidden!
   // When idle (not dragging), chemical zones never show indication borders; only unplaced bench equipment zones show faint placement guides.
   const isZoneVisible =
-    !hasItem &&
+    (!hasItem || isDraggingAcceptedTool) &&
     (
       isOver ||
       isActive ||
@@ -2006,9 +2406,11 @@ const DropZone: React.FC<DropZoneProps> = ({
     <div
       ref={setNodeRef}
       id={`dropzone-${zone.id}`}
+      onClick={onZoneClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
+        cursor: onZoneClick ? 'pointer' : undefined,
         position: 'absolute',
         left: `${zone.position.x - zone.size.width / 2}%`,
         top: `${zone.position.y - zone.size.height / 2}%`,
@@ -2053,7 +2455,7 @@ const DropZone: React.FC<DropZoneProps> = ({
       }}
     >
       {/* Drop Zone Label: Dedicated opaque pill pinned above the zone, visible ONLY on hover or when dragging over */}
-      {!hasItem && isZoneVisible && (isHovered || isOver || isActive) && (
+      {(!hasItem || isDraggingAcceptedTool) && isZoneVisible && (isHovered || isOver || isActive) && (
         <div
           style={{
             position: 'absolute',

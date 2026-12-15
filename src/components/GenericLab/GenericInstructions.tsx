@@ -11,12 +11,14 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { EXPERIMENT_TRANSLATIONS } from '../../i18n/experimentTranslations';
 import { getStepWhyExplanation } from '../../data/experimentWhyData';
 import ContextualWhyModal from '../common/ContextualWhyModal';
+import LabCompletionConfirmModal from '../common/LabCompletionConfirmModal';
 
 type GenericInstructionsProps = {
   config: ExperimentConfig;
   state: ExperimentState;
   dispatch: React.Dispatch<ExperimentAction>;
   mistakeMessage: string | null;
+  statusMessage?: string | null;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   hideProcedure?: boolean;
@@ -27,12 +29,14 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
   state,
   dispatch,
   mistakeMessage,
+  statusMessage = null,
   isCollapsed,
   onToggleCollapse,
   hideProcedure = false,
 }) => {
   const { t, language, tDynamic } = useLanguage();
   const [whyModalOpen, setWhyModalOpen] = useState<boolean>(false);
+  const [completionModalOpen, setCompletionModalOpen] = useState<boolean>(false);
   const currentStep = config.steps[state.currentStepIndex];
 
   // Get dynamic instruction text
@@ -54,15 +58,70 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
     a => state.completedActions.includes(a)
   ) ?? true;
 
+  const isPropertiesActionStep =
+    config.id === 'properties-acids-bases' &&
+    currentStep?.advanceMode === 'button' &&
+    hasActions;
+
+  const propertiesStepVerified = (() => {
+    if (!isPropertiesActionStep) return true;
+    if (!stepActionsCompleted) return false;
+    if (Object.values(state.animations).some(Boolean)) return false;
+    if (currentStep.id === 'test-litmus') {
+      return (
+        Boolean(state.flags['litmusTestedHCl']) &&
+        Boolean(state.flags['litmusTestedNaOH']) &&
+        !state.animations['isLitmusHCl'] &&
+        !state.animations['isLitmusNaOH']
+      );
+    }
+    if (currentStep.id === 'test-zinc') {
+      return (
+        Boolean(state.flags['zincInHCl']) &&
+        Boolean(state.flags['splinterTestedHCl']) &&
+        Boolean(state.flags['zincInNaOH']) &&
+        Boolean(state.flags['naohWarmed']) &&
+        Boolean(state.flags['splinterTestedNaOH']) &&
+        !state.animations['isWarmingNaOH']
+      );
+    }
+    if (currentStep.id === 'test-carbonate') {
+      return (
+        Boolean(state.flags['na2co3InHCl']) &&
+        Boolean(state.flags['co2PassedToLimewater']) &&
+        Boolean(state.flags['limewaterMilky']) &&
+        Boolean(state.flags['na2co3InNaOH'])
+      );
+    }
+    return true;
+  })();
+
   // Button is shown only if step is button-advance and all required actions are done
-  const showAdvanceButton = currentStep?.advanceMode === 'button' && (!hasActions || stepActionsCompleted);
+  // (for properties-acids-bases lab steps, keep the button visibly disabled until all required tests complete)
+  const showAdvanceButton =
+    isPropertiesActionStep ||
+    (currentStep?.advanceMode === 'button' && (!hasActions || stepActionsCompleted));
+  const isAdvanceDisabled = isPropertiesActionStep && !propertiesStepVerified;
 
 
-  const handleAdvance = () => {
+  const confirmAndAdvance = () => {
+    setCompletionModalOpen(false);
     // Notify element click for any registered interaction triggers
     dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'advance-step' } });
     // Advance to next experiment step
     dispatch({ type: 'ADVANCE_STEP' });
+  };
+
+  const handleAdvance = () => {
+    const nextStep = config.steps[state.currentStepIndex + 1];
+    if (config.id === 'properties-acids-bases' && nextStep?.type === 'calculation') {
+      if (isAdvanceDisabled || !stepActionsCompleted || !propertiesStepVerified) {
+        return;
+      }
+      setCompletionModalOpen(true);
+      return;
+    }
+    confirmAndAdvance();
   };
 
   if (isCollapsed) {
@@ -109,7 +168,11 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
       {(() => {
         const localized = EXPERIMENT_TRANSLATIONS[config.id]?.[language]?.steps[currentStep?.id];
         const stepTitle = localized?.title || (currentStep?.label ? tDynamic(currentStep.label) : t('common.step', 'Step'));
-        const stepInstruction = localized?.instruction || tDynamic(getInstruction());
+        const dynamicMatch = currentStep?.dynamicInstructions?.find((di) => evaluateCondition(di.condition, state));
+        const stepInstruction =
+          (config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'ph-metric-titration') && dynamicMatch
+            ? tDynamic(dynamicMatch.instruction)
+            : (localized?.instruction || tDynamic(getInstruction()));
         const whyExplanation = currentStep ? getStepWhyExplanation(config.id, currentStep.id, language) : null;
 
         return (
@@ -202,6 +265,99 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
         );
       })()}
 
+      {/* Metal-Specific Observation / What to Observe Callout (shown only after testing actions complete) */}
+      {config.id === 'reactivity-of-metals' && !hideProcedure && !Object.values(state.animations).some(Boolean) && (() => {
+        type ObsGuide = { lead: string; items: Array<{ tube: string; detail: string }>; note?: string };
+        const guideMap: Record<string, { ready: boolean; guide: ObsGuide }> = {
+          'test-aluminium': {
+            ready: Boolean(state.flags.alInZnSO4 && state.flags.alInFeSO4 && state.flags.alInCuSO4 && state.flags.alInAlSO4),
+            guide: {
+              lead: 'Inspect Tubes A–D carefully for solution colour changes and any metallic deposit formed on the aluminium strip:',
+              items: [
+                { tube: 'Tube A (Al + ZnSO₄)', detail: 'Look for a dark-grey zinc deposit on the strip while the solution stays colourless.' },
+                { tube: 'Tube B (Al + FeSO₄)', detail: 'Observe the pale-green solution fading toward colourless with a dark-grey iron deposit.' },
+                { tube: 'Tube C (Al + CuSO₄)', detail: 'Observe the fading blue colour and reddish-brown copper deposit on the strip.' },
+                { tube: 'Tube D (Al + Al₂(SO₄)₃)', detail: 'Same-metal control — observe that there is no significant visible change in the solution or strip.' },
+              ],
+              note: 'Idealized expected observations: Aluminium’s protective Al₂O₃ oxide film can reform in water and delay or hinder visible reactions in ordinary aqueous conditions.',
+            },
+          },
+          'test-zinc': {
+            ready: Boolean(state.flags.znInZnSO4 && state.flags.znInFeSO4 && state.flags.znInCuSO4 && state.flags.znInAlSO4),
+            guide: {
+              lead: 'Compare all four tubes (A–D) to see where displacement took place:',
+              items: [
+                { tube: 'Tube A (Zn + ZnSO₄)', detail: 'Same-metal control — observe that there is no significant visible change in the solution or zinc strip.' },
+                { tube: 'Tube B (Zn + FeSO₄)', detail: 'Observe the pale-green solution fading toward colourless and dark-grey iron deposition on zinc.' },
+                { tube: 'Tube C (Zn + CuSO₄)', detail: 'Observe the fading blue colour and reddish-brown copper deposit on the zinc strip.' },
+                { tube: 'Tube D (Zn + Al₂(SO₄)₃)', detail: 'Observe no significant visible change in the colourless solution or zinc strip.' },
+              ],
+            },
+          },
+          'test-iron': {
+            ready: Boolean(state.flags.feInZnSO4 && state.flags.feInFeSO4 && state.flags.feInCuSO4 && state.flags.feInAlSO4),
+            guide: {
+              lead: 'Examine Tubes A–D carefully for solution colour shifts or surface deposits on iron:',
+              items: [
+                { tube: 'Tube A (Fe + ZnSO₄)', detail: 'Observe that there is no significant visible change in the colourless solution or iron strip.' },
+                { tube: 'Tube B (Fe + FeSO₄)', detail: 'Same-metal control — observe that the pale-green solution and iron surface remain unchanged.' },
+                { tube: 'Tube C (Fe + CuSO₄)', detail: 'Observe the blue solution changing towards pale green and the reddish-brown copper deposit on iron.' },
+                { tube: 'Tube D (Fe + Al₂(SO₄)₃)', detail: 'Observe no significant visible change in the colourless solution or iron strip.' },
+              ],
+            },
+          },
+          'test-copper': {
+            ready: Boolean(state.flags.cuInZnSO4 && state.flags.cuInFeSO4 && state.flags.cuInCuSO4 && state.flags.cuInAlSO4),
+            guide: {
+              lead: 'Inspect all four tubes (A–D) carefully and check whether any displacement occurred:',
+              items: [
+                { tube: 'Tube A (Cu + ZnSO₄)', detail: 'Observe no significant visible change in the colourless solution or copper strip.' },
+                { tube: 'Tube B (Cu + FeSO₄)', detail: 'Observe that the pale-green solution and copper surface remain unchanged.' },
+                { tube: 'Tube C (Cu + CuSO₄)', detail: 'Same-metal control — observe that the blue solution and copper strip remain unchanged.' },
+                { tube: 'Tube D (Cu + Al₂(SO₄)₃)', detail: 'Observe no significant visible change in the colourless solution or copper strip.' },
+              ],
+            },
+          },
+        };
+
+        const entry = currentStep ? guideMap[currentStep.id] : undefined;
+        if (!entry || !entry.ready) return null;
+
+        return (
+          <div
+            id={`observation-guide-${currentStep.id}`}
+            style={{
+              padding: '12px 14px',
+              borderRadius: 'var(--radius-md)',
+              background: 'rgba(245, 158, 11, 0.08)',
+              border: '1.5px solid rgba(217, 119, 6, 0.35)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b45309', letterSpacing: '0.02em' }}>
+              👁️ {tDynamic('Observation / What to Observe')}
+            </div>
+            <div style={{ fontSize: '0.77rem', lineHeight: 1.45, color: 'var(--text-primary)', fontWeight: 500 }}>
+              {tDynamic(entry.guide.lead)}
+            </div>
+            <ul style={{ margin: '2px 0 0 0', paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.74rem', lineHeight: 1.4, color: 'var(--text-secondary)' }}>
+              {entry.guide.items.map((item) => (
+                <li key={item.tube}>
+                  <strong style={{ color: 'var(--text-primary)' }}>{tDynamic(item.tube)}:</strong> {tDynamic(item.detail)}
+                </li>
+              ))}
+            </ul>
+            {entry.guide.note && (
+              <div style={{ fontSize: '0.71rem', lineHeight: 1.4, color: '#92400e', background: 'rgba(254, 243, 199, 0.65)', padding: '6px 8px', borderRadius: 6, marginTop: 2 }}>
+                {tDynamic(entry.guide.note)}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Interactive Settling Action for Mixture Stability step */}
       {currentStep?.id === 'observe-stability' && !state.flags['stabilityObserved'] && (
         <button
@@ -232,14 +388,26 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
         <button
           id="btn-instructions-advance"
           className="btn-primary animate-fade-in"
+          disabled={isAdvanceDisabled}
+          title={
+            isAdvanceDisabled
+              ? tDynamic('Complete all required practical tests in this step to continue.')
+              : undefined
+          }
           onClick={handleAdvance}
           style={{
             fontSize: '0.85rem',
             fontWeight: 700,
             width: '100%',
             padding: '10px 16px',
-            background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
-            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
+            background: isAdvanceDisabled
+              ? 'var(--bg-secondary)'
+              : 'linear-gradient(135deg, #2563eb, #1d4ed8)',
+            color: isAdvanceDisabled ? 'var(--text-muted)' : '#ffffff',
+            border: isAdvanceDisabled ? '1px solid var(--border)' : undefined,
+            boxShadow: isAdvanceDisabled ? 'none' : '0 4px 14px rgba(37, 99, 235, 0.35)',
+            opacity: isAdvanceDisabled ? 0.65 : 1,
+            cursor: isAdvanceDisabled ? 'not-allowed' : 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -300,6 +468,26 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
             })}
         </div>
       </div>
+
+      {/* Success / status message toast */}
+      {statusMessage && (
+        <div
+          id="generic-status-toast"
+          style={{
+            padding: '8px 12px',
+            borderRadius: 'var(--radius-md)',
+            background: '#ecfdf5',
+            border: '1px solid #a7f3d0',
+            color: '#047857',
+            fontSize: '0.75rem',
+            lineHeight: 1.4,
+            fontWeight: 600,
+            animation: 'slideInUp 0.2s ease-out',
+          }}
+        >
+          ✓ {tDynamic(statusMessage)}
+        </div>
+      )}
 
       {/* Mistake message toast */}
       {mistakeMessage && (
@@ -362,13 +550,20 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
         const stepTitle = localized?.title || (currentStep?.label ? tDynamic(currentStep.label) : t('common.step', 'Step'));
 
         return (
-          <ContextualWhyModal
-            isOpen={whyModalOpen}
-            onClose={() => setWhyModalOpen(false)}
-            stepTitle={stepTitle}
-            conceptTitle={whyExplanation?.conceptTitle}
-            explanation={whyExplanation?.explanation || ''}
-          />
+          <>
+            <ContextualWhyModal
+              isOpen={whyModalOpen}
+              onClose={() => setWhyModalOpen(false)}
+              stepTitle={stepTitle}
+              conceptTitle={whyExplanation?.conceptTitle}
+              explanation={whyExplanation?.explanation || ''}
+            />
+            <LabCompletionConfirmModal
+              isOpen={completionModalOpen}
+              onContinue={confirmAndAdvance}
+              onStayInLab={() => setCompletionModalOpen(false)}
+            />
+          </>
         );
       })()}
     </div>

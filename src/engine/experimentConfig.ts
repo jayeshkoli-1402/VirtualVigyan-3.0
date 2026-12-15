@@ -89,6 +89,9 @@ export type ExperimentConfig = {
   /** Calculation form shown after experiment actions are complete */
   calculation?: CalculationConfig;
 
+  /** Scientific conclusion summary shown in results and generated reports */
+  conclusion?: string;
+
   /** Viva questions for post-lab testing */
   viva?: {
     title?: string;
@@ -318,7 +321,7 @@ export type InteractionEffect =
 
 export type AnimationConfig = {
   /** Animation type from the built-in library */
-  type: 'pour' | 'fill' | 'dispense' | 'drip' | 'titrate' | 'suction' | 'mix' | 'stir' | 'heat' | 'bubble' | 'precipitate' | 'color-change' | 'settle';
+  type: 'pour' | 'fill' | 'dispense' | 'drip' | 'titrate' | 'suction' | 'mix' | 'stir' | 'heat' | 'bubble' | 'precipitate' | 'color-change' | 'settle' | 'collect' | 'rinse';
 
   /** Duration in milliseconds */
   durationMs: number;
@@ -459,6 +462,22 @@ export type CalculationConfig = {
 
   /** Optional list of variable keys to display in Recorded Values without revealing their numeric values */
   hideRecordedValueKeys?: string[];
+
+  /** Optional structured observation & inference matrix table */
+  observationMatrix?: ObservationMatrixRow[];
+};
+
+export type ObservationMatrixRow = {
+  reactionNo: string;
+  chemicalsUsed: string;
+  initialAppearance: string;
+  experimentalObservation: string;
+  finalAppearance: string;
+  equation: string;
+  inference: string;
+  classification: string;
+  /** Calculation field ID linked to this row so classification stays hidden before submission */
+  relatedFieldId?: string;
 };
 
 export type CalculationField = {
@@ -479,6 +498,9 @@ export type CalculationField = {
 
   /** Optional scientific explanation shown after assessment submission */
   explanation?: string;
+
+  /** Optional misconception-focused guidance shown when the student's submitted answer is incorrect */
+  incorrectExplanation?: string;
 
   /** Unit label shown after the input */
   unit: string;
@@ -745,6 +767,7 @@ export type ExperimentAction =
   | { type: 'TICK_FLOW'; payload: { deltaMs: number } }
   | { type: 'TICK'; payload: { deltaMs: number } }
   | { type: 'ADVANCE_STEP' }
+  | { type: 'RETURN_TO_LAB' }
   | { type: 'SUBMIT_CALCULATION'; payload: { answers: Record<string, number> } }
   | { type: 'ANIMATION_COMPLETE'; payload: { animationFlag: string; interactionId: string } }
   | { type: 'ADD_MISTAKE'; payload: { message: string } }

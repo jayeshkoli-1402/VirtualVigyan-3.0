@@ -453,6 +453,7 @@ export const hi: TranslationDictionary = {
 
   // Calculations & Results extra
   'calc.recordedValues': 'दर्ज किए गए मान',
+  'calc.observationMatrixTitle': 'अवलोकन और निष्कर्ष सारणी',
   'calc.recordedByStudent': '— (छात्र द्वारा दर्ज किया गया)',
   'calc.yourCalculation': 'आपकी गणना',
   'calc.enterValue': 'मान दर्ज करें...',
@@ -655,6 +656,9 @@ export const hi: TranslationDictionary = {
   'report.chemicals': 'रसायन',
   'report.procedure': 'कार्यविधि',
   'report.observations': 'अवलोकन',
+  'report.observationMatrix': 'अवलोकन और निष्कर्ष सारणी',
+  'report.balancedEquations': 'संतुलित रासायनिक समीकरण',
+  'report.safetyPrecautions': 'सुरक्षा सावधानियां',
   'report.calculations': 'गणना',
   'report.result': 'परिणाम',
   'report.conclusion': 'निष्कर्ष',

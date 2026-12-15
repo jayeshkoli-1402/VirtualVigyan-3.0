@@ -101,6 +101,10 @@ export function detectChemicalAddition(
 
   // Carbonates & Bicarbonates
   if (norm.includes('na2co3') || (norm.includes('sodium') && norm.includes('carbonate')) || norm.includes('washing-soda')) {
+    if (config?.id === 'properties-acids-bases' || norm.includes('powder') || config?.chemistry?.constants?.carbonateMass !== undefined) {
+      const massGrams = (config?.chemistry?.constants?.carbonateMass as number | undefined) ?? 0.5;
+      return { substanceId: 'na2co3', massGrams };
+    }
     return { substanceId: 'na2co3', volumeMl: 10, molarity: 0.05 };
   }
   if (norm.includes('nahco3') || norm.includes('bicarbonate') || norm.includes('baking-soda')) {
@@ -119,6 +123,9 @@ export function detectChemicalAddition(
   }
   if (norm.includes('cuso4') || norm.includes('copper-sulfate') || norm.includes('blue-vitriol')) {
     return { substanceId: 'cuso4', volumeMl: 25, molarity: 0.1 };
+  }
+  if (norm.includes('feso4-crystals') || (config?.id === 'types-of-reactions' && norm.includes('feso4'))) {
+    return { substanceId: 'feso4_7h2o', massGrams: 2.0 };
   }
   if (norm.includes('feso4') || norm.includes('iron-sulfate')) {
     return { substanceId: 'feso4', volumeMl: 25, molarity: 0.1 };
@@ -152,20 +159,20 @@ export function detectChemicalAddition(
   }
 
   // Metals
-  if (norm.includes('zinc') || norm === 'zn') {
+  if (norm.includes('zinc') || norm === 'zn' || norm === 'reagent-zn') {
     const massGrams = (config?.chemistry?.constants?.zincMass as number | undefined) ?? 2.0;
     return { substanceId: 'zn', massGrams };
   }
-  if (norm.includes('copper-turnings') || norm === 'cu' || norm.includes('copper-metal')) {
+  if (norm.includes('copper-turnings') || norm === 'cu' || norm === 'reagent-cu' || norm.includes('copper-metal')) {
     return { substanceId: 'cu', massGrams: 2.0 };
   }
-  if (norm.includes('iron-nail') || norm.includes('iron-filings') || norm === 'fe') {
+  if (norm.includes('iron-nail') || norm.includes('iron-filings') || norm === 'fe' || norm === 'reagent-fe') {
     return { substanceId: 'fe', massGrams: 2.5 };
   }
   if (norm.includes('magnesium') || norm === 'mg') {
     return { substanceId: 'mg', massGrams: 0.5 };
   }
-  if (norm.includes('aluminium') || norm.includes('aluminum') || norm === 'al') {
+  if (norm.includes('aluminium') || norm.includes('aluminum') || norm === 'al' || norm === 'reagent-al') {
     return { substanceId: 'al', massGrams: 1.0 };
   }
 
@@ -308,10 +315,14 @@ export function findTargetVesselId(
     return null;
   }
 
-  // 1. Check if the dropZone explicitly specifies which apparatus it belongs to via visibleWhen
+  // 1. Check if the dropZone explicitly specifies which reaction vessel apparatus it belongs to via visibleWhen
   const targetDropZone = config.dropZones.find(z => z.id === zoneId);
   if (targetDropZone?.visibleWhen?.type === 'apparatusPlaced' && targetDropZone.visibleWhen.apparatusId) {
-    return targetDropZone.visibleWhen.apparatusId;
+    const visApparatusId = targetDropZone.visibleWhen.apparatusId;
+    const visApp = config.apparatus.find(a => a.id === visApparatusId);
+    if (visApp && REACTION_VESSEL_COMPONENTS.includes(visApp.component)) {
+      return visApp.id;
+    }
   }
 
   // 2. Spatial matching: if a reaction vessel is placed directly beneath/at this drop zone (same x coordinate)
@@ -652,12 +663,16 @@ function advanceToNextStep(
   }
 
   const nextStep = config.steps[nextIndex];
+  const prevStepId = config.steps[state.currentStepIndex].id;
+  const stepAction = `_step_${prevStepId}`;
   return {
     ...state,
     currentStepIndex: nextIndex,
     currentStepId: nextStep.id,
     variables: { ...state.variables, stopcockOpen: 0 },
-    completedActions: [...state.completedActions, `_step_${config.steps[state.currentStepIndex].id}`],
+    completedActions: state.completedActions.includes(stepAction)
+      ? state.completedActions
+      : [...state.completedActions, stepAction],
   };
 }
 
@@ -1064,8 +1079,11 @@ export function createExperimentReducer(
         const emptiesVessel = interaction.effects?.some(
           e => e.type === 'setApparatusProp' && e.apparatusId === targetVessel && e.prop === 'liquidLevel' && e.value === 0
         );
+        const deferChemForProperties =
+          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals') &&
+          Boolean(interaction.animation?.effectsAfterAnimation);
 
-        if (!emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
+        if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
           const mixtures = { ...(newState.vesselMixtures ?? {}) };
           const currentMix = mixtures[targetVessel] ?? createEmptyMixture(targetVessel, 0);
           const updatedMix = mixChemicals(currentMix, chemAddition);
@@ -1101,6 +1119,15 @@ export function createExperimentReducer(
                 effervescenceRate: updatedMix.effervescenceRate,
               },
             },
+          };
+        } else if (!deferChemForProperties && config.id === 'properties-acids-bases' && interaction.id === 'act-pass-co2-limewater') {
+          const mixtures = { ...(newState.vesselMixtures ?? {}) };
+          const currentLime = mixtures['tube-limewater'] ?? createEmptyMixture('tube-limewater', 20);
+          const updatedLime = mixChemicals(currentLime, { substanceId: 'co2', volumeMl: 10, molarity: 0.05 });
+          mixtures['tube-limewater'] = updatedLime;
+          newState = {
+            ...newState,
+            vesselMixtures: mixtures,
           };
         }
 
@@ -1153,13 +1180,28 @@ export function createExperimentReducer(
 
         if (interaction.animation?.effectsAfterAnimation) {
           const animFlag = interaction.animation.animatingFlag ?? `_anim_${interaction.id}`;
-          newState = { ...state, animations: { ...state.animations, [animFlag]: true } };
+          newState = {
+            ...state,
+            animations: { ...state.animations, [animFlag]: true },
+            activeAnimationInteractionId: interaction.id,
+            activeAnimation: {
+              type: interaction.animation.type,
+              sourceApparatusId: elementId,
+              targetZoneId: 'boiling-tube-zone',
+            },
+          };
         } else {
           newState = applyEffects(state, interaction.effects);
           if (interaction.animation?.animatingFlag) {
             newState = {
               ...newState,
               animations: { ...newState.animations, [interaction.animation.animatingFlag]: true },
+              activeAnimationInteractionId: interaction.id,
+              activeAnimation: {
+                type: interaction.animation.type,
+                sourceApparatusId: elementId,
+                targetZoneId: 'boiling-tube-zone',
+              },
             };
           }
         }
@@ -1208,6 +1250,17 @@ export function createExperimentReducer(
           };
         }
 
+        if (config.id === 'ph-metric-titration' && action.payload.openAmount > 0 && (!state.flags['hclAdded'] || state.currentStepId !== 'titrate-naoh')) {
+          return {
+            ...state,
+            variables: { ...state.variables, stopcockOpen: 0 },
+            mistakes: [
+              ...state.mistakes,
+              'Complete setup, two-point calibration (pH 4.00 & 9.20), and add the 20 mL HCl sample (Step 6) before opening the burette stopcock.',
+            ],
+          };
+        }
+
         const openAmount = isBuretteFilled ? Math.max(0, Math.min(1, action.payload.openAmount)) : 0;
         return {
           ...state,
@@ -1226,6 +1279,14 @@ export function createExperimentReducer(
 
         const stopcockOpen = state.variables['stopcockOpen'] ?? 0;
         if (stopcockOpen <= 0) return state;
+
+        if (config.id === 'ph-metric-titration' && (!state.flags['hclAdded'] || state.currentStepId !== 'titrate-naoh')) {
+          return {
+            ...state,
+            variables: { ...state.variables, stopcockOpen: 0 },
+            flags: { ...state.flags, isDropAnimating: false },
+          };
+        }
 
         const currentBuretteLevel = (state.apparatusProps['burette']?.liquidLevel as number) ?? (state.flags.buretteFilled ? 1.0 : 0);
         const currentVolAdded = (state.variables['volumeAdded'] as number) ?? 0;
@@ -1516,6 +1577,16 @@ export function createExperimentReducer(
           };
         }
 
+        if (config.id === 'ph-metric-titration' && (!state.flags['hclAdded'] || state.currentStepId !== 'titrate-naoh')) {
+          return {
+            ...state,
+            mistakes: [
+              ...state.mistakes,
+              'Complete setup, two-point calibration (pH 4.00 & 9.20), and add the 20 mL HCl sample (Step 6) before dispensing NaOH drops.',
+            ],
+          };
+        }
+
         const dropVol = action.payload?.dropVolumeMl ?? 0.05; // 0.05 mL standard analytical drop
         const newVariables = { ...state.variables };
         const currentVolume = newVariables['volumeAdded'] ?? 0;
@@ -1779,7 +1850,51 @@ export function createExperimentReducer(
             if (interaction.trigger.type === 'drop') {
               const chemAddition = detectChemicalAddition(interaction.trigger.source, config, newState);
               const targetVessel = findTargetVesselId(interaction.trigger.target, config, newState);
-              if (chemAddition && targetVessel) {
+              if (config.id === 'properties-acids-bases' && interaction.id === 'act-warm-zinc-naoh') {
+                const mixtures = { ...(newState.vesselMixtures ?? {}) };
+                const curTubeD = mixtures['tube-d-naoh'] ?? createEmptyMixture('tube-d-naoh', 10);
+                const naohRem = Math.max(0, (curTubeD.moles['naoh'] ?? 0.01) - 0.005);
+                const znRem = Math.max(0, (curTubeD.moles['zn'] ?? 0.0076) - 0.0025);
+                mixtures['tube-d-naoh'] = {
+                  ...curTubeD,
+                  temperatureC: 65,
+                  effervescenceRate: 0.7,
+                  effervescenceGas: 'Hydrogen Gas',
+                  moles: {
+                    ...curTubeD.moles,
+                    naoh: naohRem,
+                    zn: znRem,
+                    na2zno2: (curTubeD.moles['na2zno2'] ?? 0) + 0.0025,
+                  },
+                  recentEvents: [
+                    {
+                      id: `zn-naoh-warm-${Date.now()}`,
+                      timestamp: Date.now(),
+                      reactionName: 'Zinc with Warm Sodium Hydroxide',
+                      equation: 'Zn(s) + 2NaOH(aq) → Na₂ZnO₂(aq) + H₂(g)↑',
+                      limitingReagent: 'Sodium Hydroxide',
+                      limitingMoles: 0.0025,
+                      excessReagents: znRem > 1e-6 ? [{ name: 'Zinc Granules', remainingMoles: znRem }] : [],
+                      productsFormed: [
+                        { name: 'Sodium Zincate (Na₂ZnO₂)', moles: 0.0025 },
+                        { name: 'Hydrogen Gas (H₂)', moles: 0.0025 },
+                      ],
+                      deltaT: 40,
+                      gasEvolvedMl: 0.0025 * 24450,
+                      gasName: 'Hydrogen Gas',
+                      explanation: 'On gentle warming, amphoteric zinc dissolves in aqueous NaOH to form sodium zincate and hydrogen gas bubbles.',
+                    },
+                    ...curTubeD.recentEvents,
+                  ].slice(0, 10),
+                };
+                newState = { ...newState, vesselMixtures: mixtures };
+              } else if (config.id === 'properties-acids-bases' && interaction.id === 'act-pass-co2-limewater') {
+                const mixtures = { ...(newState.vesselMixtures ?? {}) };
+                const currentLime = mixtures['tube-limewater'] ?? createEmptyMixture('tube-limewater', 20);
+                const updatedLime = mixChemicals(currentLime, { substanceId: 'co2', volumeMl: 10, molarity: 0.05 });
+                mixtures['tube-limewater'] = updatedLime;
+                newState = { ...newState, vesselMixtures: mixtures };
+              } else if (chemAddition && targetVessel) {
                 const mixtures = { ...(newState.vesselMixtures ?? {}) };
                 const currentMix = mixtures[targetVessel] ?? createEmptyMixture(targetVessel, 0);
                 const updatedMix = mixChemicals(currentMix, chemAddition);
@@ -1817,6 +1932,86 @@ export function createExperimentReducer(
                 };
               }
             }
+
+            if (config.id === 'types-of-reactions' && interaction.id === 'act-heat-dehydrate-feso4') {
+              const mixtures = { ...(newState.vesselMixtures ?? {}) };
+              const curTube = mixtures['boiling-tube'] ?? createEmptyMixture('boiling-tube', 0);
+              const hydratedMoles = curTube.moles['feso4_7h2o'] ?? (2.0 / 278.01);
+              mixtures['boiling-tube'] = {
+                ...curTube,
+                temperatureC: 110,
+                effervescenceRate: 0,
+                moles: {
+                  ...curTube.moles,
+                  feso4_7h2o: 0,
+                  feso4_anhydrous: (curTube.moles['feso4_anhydrous'] ?? 0) + hydratedMoles,
+                },
+                recentEvents: [
+                  {
+                    id: `feso4-dehydrate-${Date.now()}`,
+                    timestamp: Date.now(),
+                    reactionName: 'Dehydration of Ferrous Sulphate Crystals',
+                    equation: 'FeSO₄·7H₂O(s) → FeSO₄(s) + 7H₂O(g)↑',
+                    limitingReagent: 'Ferrous Sulphate Heptahydrate',
+                    limitingMoles: hydratedMoles,
+                    excessReagents: [],
+                    productsFormed: [
+                      { name: 'Anhydrous Ferrous Sulphate (FeSO₄)', moles: hydratedMoles },
+                      { name: 'Water Vapour (H₂O)', moles: hydratedMoles * 7 },
+                    ],
+                    deltaT: 85,
+                    gasName: 'Water Vapour',
+                    explanation: 'On gentle heating, pale green FeSO₄·7H₂O crystals lost their water of crystallization, turning white (anhydrous FeSO₄) with water droplets condensing on the cooler upper walls of the boiling tube.',
+                  },
+                  ...curTube.recentEvents,
+                ].slice(0, 10),
+              };
+              newState = { ...newState, vesselMixtures: mixtures };
+            } else if (config.id === 'types-of-reactions' && interaction.id === 'act-heat-decompose-feso4') {
+              const mixtures = { ...(newState.vesselMixtures ?? {}) };
+              const curTube = mixtures['boiling-tube'] ?? createEmptyMixture('boiling-tube', 0);
+              const anhMoles = curTube.moles['feso4_anhydrous'] ?? (2.0 / 278.01);
+              const fe2o3Moles = anhMoles / 2;
+              const fe2o3Grams = fe2o3Moles * 159.69;
+              mixtures['boiling-tube'] = {
+                ...curTube,
+                temperatureC: 320,
+                effervescenceRate: 0,
+                moles: {
+                  ...curTube.moles,
+                  feso4_anhydrous: 0,
+                  fe2o3: (curTube.moles['fe2o3'] ?? 0) + fe2o3Moles,
+                  so2: (curTube.moles['so2'] ?? 0) + fe2o3Moles,
+                  so3: (curTube.moles['so3'] ?? 0) + fe2o3Moles,
+                },
+                precipitateGrams: {
+                  ...curTube.precipitateGrams,
+                  fe2o3: (curTube.precipitateGrams['fe2o3'] ?? 0) + fe2o3Grams,
+                },
+                recentEvents: [
+                  {
+                    id: `feso4-decompose-${Date.now()}`,
+                    timestamp: Date.now(),
+                    reactionName: 'Thermal Decomposition of Ferrous Sulphate',
+                    equation: '2FeSO₄(s) → Fe₂O₃(s) + SO₂(g)↑ + SO₃(g)↑',
+                    limitingReagent: 'Anhydrous Ferrous Sulphate',
+                    limitingMoles: anhMoles,
+                    excessReagents: [],
+                    productsFormed: [
+                      { name: 'Ferric Oxide Residue (Fe₂O₃)', moles: fe2o3Moles, grams: fe2o3Grams },
+                      { name: 'Sulfur Dioxide Gas (SO₂)', moles: fe2o3Moles },
+                      { name: 'Sulfur Trioxide Gas (SO₃)', moles: fe2o3Moles },
+                    ],
+                    deltaT: 210,
+                    gasEvolvedMl: fe2o3Moles * 2 * 24450,
+                    gasName: 'SO₂ and SO₃ Gases',
+                    explanation: 'Upon strong heating, white anhydrous FeSO₄ decomposed into reddish-brown solid ferric oxide (Fe₂O₃) residue while releasing SO₂ and SO₃ gas wisps.',
+                  },
+                  ...curTube.recentEvents,
+                ].slice(0, 10),
+              };
+              newState = { ...newState, vesselMixtures: mixtures };
+            }
           }
 
           if (interaction.completesAction &&
@@ -1833,7 +2028,7 @@ export function createExperimentReducer(
         return newState;
       }
 
-      // ── Manual Step Advance ──
+      // ── Manual Step Advance & Return to Lab ──
       case 'ADVANCE_STEP': {
         const currentStep = config.steps[state.currentStepIndex];
         if (currentStep && currentStep.requiredActions.length > 0) {
@@ -1850,15 +2045,43 @@ export function createExperimentReducer(
             };
           }
         }
-        return advanceToNextStep(config, state);
+        const advancedState = advanceToNextStep(config, state);
+        if (config.id === 'ph-metric-titration') {
+          return {
+            ...advancedState,
+            variables: { ...advancedState.variables, stopcockOpen: 0 },
+            flags: { ...advancedState.flags, isDropAnimating: false },
+          };
+        }
+        return advancedState;
+      }
+
+      case 'RETURN_TO_LAB': {
+        const lastLabIndex = [...config.steps]
+          .reverse()
+          .findIndex(s => s.type !== 'calculation' && s.type !== 'results');
+        if (lastLabIndex === -1) return state;
+        const targetIndex = config.steps.length - 1 - lastLabIndex;
+        const targetStep = config.steps[targetIndex];
+        if (!targetStep) return state;
+        return {
+          ...state,
+          currentStepIndex: targetIndex,
+          currentStepId: targetStep.id,
+          finished: false,
+          activeVesselInspectionId: null,
+        };
       }
 
       // ── Calculation Submission ──
       case 'SUBMIT_CALCULATION': {
+        const nextCompleted = state.completedActions.includes('calculation-submitted')
+          ? state.completedActions
+          : [...state.completedActions, 'calculation-submitted'];
         return {
           ...state,
           studentAnswers: { ...state.studentAnswers, ...action.payload.answers },
-          completedActions: [...state.completedActions, 'calculation-submitted'],
+          completedActions: nextCompleted,
         };
       }
 

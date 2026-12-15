@@ -14,6 +14,15 @@ type GenericCalculationProps = {
   state: ExperimentState;
   dispatch: React.Dispatch<ExperimentAction>;
   hideFormulas?: boolean;
+  onBackToLab?: () => void;
+  persistedAnswers?: Record<string, string>;
+  onPersistedAnswersChange?: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+  persistedVivaAnswers?: Record<string, number>;
+  onPersistedVivaAnswersChange?: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+  persistedResults?: ReturnType<typeof validateCalculation> | null;
+  onPersistedResultsChange?: React.Dispatch<React.SetStateAction<ReturnType<typeof validateCalculation> | null>>;
+  persistedSubmitted?: boolean;
+  onPersistedSubmittedChange?: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const GenericCalculation: React.FC<GenericCalculationProps> = ({
@@ -21,12 +30,31 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
   state,
   dispatch,
   hideFormulas = false,
+  onBackToLab,
+  persistedAnswers,
+  onPersistedAnswersChange,
+  persistedVivaAnswers,
+  onPersistedVivaAnswersChange,
+  persistedResults,
+  onPersistedResultsChange,
+  persistedSubmitted,
+  onPersistedSubmittedChange,
 }) => {
   const { t, tDynamic } = useLanguage();
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [vivaAnswers, setVivaAnswers] = useState<Record<string, number>>({});
-  const [results, setResults] = useState<ReturnType<typeof validateCalculation> | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [localAnswers, setLocalAnswers] = useState<Record<string, string>>({});
+  const [localVivaAnswers, setLocalVivaAnswers] = useState<Record<string, number>>({});
+  const [localResults, setLocalResults] = useState<ReturnType<typeof validateCalculation> | null>(null);
+  const [localSubmitted, setLocalSubmitted] = useState(false);
+
+  const answers = persistedAnswers ?? localAnswers;
+  const setAnswers = onPersistedAnswersChange ?? setLocalAnswers;
+  const vivaAnswers = persistedVivaAnswers ?? localVivaAnswers;
+  const setVivaAnswers = onPersistedVivaAnswersChange ?? setLocalVivaAnswers;
+  const results = persistedResults !== undefined ? persistedResults : localResults;
+  const setResults = onPersistedResultsChange ?? setLocalResults;
+  const submitted = persistedSubmitted ?? localSubmitted;
+  const setSubmitted = onPersistedSubmittedChange ?? setLocalSubmitted;
+
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const calcConfig = config.calculation;
@@ -81,6 +109,45 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
       padding: '16px 12px 100px 12px',
       animation: 'fadeIn 0.3s ease-out',
     }}>
+      {onBackToLab && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <button
+            type="button"
+            id="btn-back-to-lab"
+            onClick={onBackToLab}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '8px 14px',
+              borderRadius: 'var(--radius-md)',
+              border: '1.5px solid var(--border)',
+              background: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              fontSize: '0.82rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              boxShadow: 'var(--shadow-xs)',
+              transition: 'all 0.15s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'var(--accent)';
+              e.currentTarget.style.color = 'var(--accent)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border)';
+              e.currentTarget.style.color = 'var(--text-primary)';
+            }}
+          >
+            <span>←</span>
+            <span>{t('lab.backToLab', 'Back to Lab')}</span>
+          </button>
+          <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+            {t('lab.progressPreservedHint', 'Your lab observations & progress are preserved')}
+          </span>
+        </div>
+      )}
+
       {/* Title */}
       <div className="glass-card" style={{ padding: '20px 24px', marginBottom: 16 }}>
         <h2 style={{
@@ -243,7 +310,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
               if (typeof rawVal === 'number') {
                 formattedVal = item.decimals !== undefined ? rawVal.toFixed(item.decimals) : rawVal.toString();
               } else if (rawVal !== undefined && rawVal !== null) {
-                formattedVal = String(rawVal);
+                formattedVal = tDynamic(String(rawVal));
               } else {
                 formattedVal = '—';
               }
@@ -288,6 +355,87 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
         </div>
       </div>
 
+      {/* Observation & Inference Matrix (when configured on the experiment; omitted on reactivity-of-metals Calculation page) */}
+      {config.id !== 'reactivity-of-metals' && calcConfig.observationMatrix && calcConfig.observationMatrix.length > 0 && (
+        <div className="glass-card" style={{ padding: '16px 20px', marginBottom: 16 }}>
+          <div style={{
+            fontSize: '0.7rem',
+            fontWeight: 600,
+            color: 'var(--text-muted)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.05em',
+            marginBottom: 10,
+          }}>
+            {t('calc.observationMatrixTitle', 'Observation & Inference Matrix')}
+          </div>
+          <div style={{ overflowX: 'auto', border: '1px solid var(--border)', borderRadius: 8 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.73rem', textAlign: 'left', minWidth: 780 }}>
+              <thead>
+                <tr style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border)' }}>
+                  <th style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{tDynamic('Reaction #')}</th>
+                  <th style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--text-secondary)' }}>{tDynamic('Chemicals Used')}</th>
+                  <th style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--text-secondary)' }}>{tDynamic('Initial Appearance')}</th>
+                  <th style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--text-secondary)' }}>{tDynamic('Experimental Observation')}</th>
+                  <th style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--text-secondary)' }}>{tDynamic('Final Appearance')}</th>
+                  <th style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--text-secondary)' }}>{tDynamic('Chemical Equation')}</th>
+                  <th style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--text-secondary)' }}>{tDynamic('Inference')}</th>
+                  <th style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--text-secondary)' }}>{tDynamic('Reaction Classification')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {calcConfig.observationMatrix.map((row, idx) => {
+                  const linkedResult = submitted && row.relatedFieldId
+                    ? results?.find((r) => r.fieldId === row.relatedFieldId)
+                    : undefined;
+                  return (
+                    <tr
+                      key={row.reactionNo || idx}
+                      style={{
+                        borderBottom: idx < (calcConfig.observationMatrix?.length ?? 0) - 1 ? '1px solid var(--border)' : 'none',
+                        verticalAlign: 'top',
+                      }}
+                    >
+                      <td style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--accent-blue, #2563eb)', whiteSpace: 'nowrap' }}>
+                        {tDynamic(row.reactionNo)}
+                      </td>
+                      <td style={{ padding: '8px 10px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                        {tDynamic(row.chemicalsUsed)}
+                      </td>
+                      <td style={{ padding: '8px 10px', color: 'var(--text-secondary)' }}>
+                        {tDynamic(row.initialAppearance)}
+                      </td>
+                      <td style={{ padding: '8px 10px', color: 'var(--text-primary)' }}>
+                        {tDynamic(row.experimentalObservation)}
+                      </td>
+                      <td style={{ padding: '8px 10px', color: 'var(--text-secondary)' }}>
+                        {tDynamic(row.finalAppearance)}
+                      </td>
+                      <td style={{ padding: '8px 10px', fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#0369a1' }}>
+                        {row.equation}
+                      </td>
+                      <td style={{ padding: '8px 10px', color: 'var(--text-secondary)' }}>
+                        {tDynamic(row.inference)}
+                      </td>
+                      <td style={{ padding: '8px 10px', fontWeight: 600 }}>
+                        {submitted ? (
+                          <span style={{ color: linkedResult?.correct ? '#059669' : '#0284c7' }}>
+                            {tDynamic(row.classification)}
+                          </span>
+                        ) : (
+                          <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontWeight: 400 }}>
+                            {tDynamic('Identify below first')}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* Input fields */}
       <div className="glass-card" style={{ padding: '16px 20px', marginBottom: 16 }}>
         <div style={{
@@ -300,6 +448,18 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
           {calcConfig.fields.map((field, fIdx) => {
             const result = results?.find(r => r.fieldId === field.id);
             const isFirstInSection = field.section && (fIdx === 0 || calcConfig.fields[fIdx - 1]?.section !== field.section);
+            const fieldMaxMarks = (() => {
+              for (const cat of config.scoring) {
+                if (cat.evaluator.type === 'calculationCorrect' && cat.evaluator.fieldId === field.id) {
+                  return cat.maxPoints;
+                }
+                if (cat.evaluator.type === 'multiCheck') {
+                  const hit = cat.evaluator.checks.find(c => c.calcFieldId === field.id);
+                  if (hit) return hit.points;
+                }
+              }
+              return 5;
+            })();
 
             return (
               <div key={field.id}>
@@ -340,6 +500,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                     {field.options.map((opt, optIdx) => {
                       const optVal = (optIdx + 1).toString();
                       const isSelected = answers[field.id] === optVal;
+                      const isLeftAlignedOptions = config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals';
                       return (
                         <button
                           key={optIdx}
@@ -352,8 +513,8 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                           style={{
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 8,
+                            justifyContent: isLeftAlignedOptions ? 'flex-start' : 'center',
+                            gap: isLeftAlignedOptions ? 10 : 8,
                             padding: '10px 14px',
                             borderRadius: 'var(--radius-md)',
                             border: `1.5px solid ${
@@ -361,7 +522,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                             }`,
                             background: isSelected ? 'rgba(37, 99, 235, 0.12)' : 'var(--bg-card)',
                             color: isSelected ? '#1d4ed8' : 'var(--text-primary)',
-                            textAlign: 'center',
+                            textAlign: isLeftAlignedOptions ? 'left' : 'center',
                             fontSize: '0.8rem',
                             fontWeight: isSelected ? 700 : 500,
                             cursor: submitted ? 'default' : 'pointer',
@@ -462,7 +623,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                             <span>✓</span>
                             <span>
                               {field.options && field.options.length > 0
-                                ? `${t('common.correct', 'Correct!')} (${field.options[Math.round(result.expectedValue) - 1] || `Option ${result.expectedValue}`})`
+                                ? `${t('common.correct', 'Correct!')} (${tDynamic(field.options[Math.round(result.expectedValue) - 1] || `Option ${result.expectedValue}`)})`
                                 : field.expectedRangeLabel
                                 ? t('calc.correctRange', 'Correct — within acceptable experimental range')
                                 : `${t('common.correct', 'Correct!')} (${result.expectedValue.toFixed(2)} ${field.unit})`}
@@ -476,12 +637,12 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                             padding: '2px 6px',
                             borderRadius: 4,
                           }}>
-                            +5 / 5 Marks
+                            +{fieldMaxMarks} / {fieldMaxMarks} {tDynamic('Marks')}
                           </span>
                         </div>
                         {result.explanation && (
                           <div style={{ fontSize: '0.75rem', marginTop: 4, color: '#065f46', lineHeight: 1.4 }}>
-                            {result.explanation}
+                            {tDynamic(result.explanation)}
                           </div>
                         )}
                         {field.expectedRangeLabel && (
@@ -497,7 +658,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                             <span>✗</span>
                             <span>
                               {field.options && field.options.length > 0
-                                ? `${t('common.incorrect', 'Incorrect')} (${answers[field.id] ? `${field.options[parseInt(answers[field.id], 10) - 1] || `Option ${answers[field.id]}`}` : 'No answer'} — Expected: ${field.options[Math.round(result.expectedValue) - 1] || `Option ${result.expectedValue}`})`
+                                ? `${t('common.incorrect', 'Incorrect')} (${answers[field.id] ? `${tDynamic(field.options[parseInt(answers[field.id], 10) - 1] || `Option ${answers[field.id]}`)}` : tDynamic('No answer')} — ${tDynamic('Expected')}: ${tDynamic(field.options[Math.round(result.expectedValue) - 1] || `Option ${result.expectedValue}`)})`
                                 : field.expectedRangeLabel
                                 ? t('calc.outsideRange', 'Outside acceptable experimental range')
                                 : `${t('common.incorrect', 'Incorrect')} (${answers[field.id] || '0'} ${field.unit} — ${t('calc.expectedRange', 'Expected')}: ${result.expectedValue.toFixed(2)} ${field.unit})`}
@@ -511,12 +672,12 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                             padding: '2px 6px',
                             borderRadius: 4,
                           }}>
-                            0 / 5 Marks
+                            0 / {fieldMaxMarks} {tDynamic('Marks')}
                           </span>
                         </div>
-                        {result.explanation ? (
+                        {(result.incorrectExplanation || result.explanation) ? (
                           <div style={{ fontSize: '0.75rem', marginTop: 4, color: '#991b1b', lineHeight: 1.4 }}>
-                            {result.explanation}
+                            {tDynamic(result.incorrectExplanation || result.explanation)}
                           </div>
                         ) : (
                           <div style={{
@@ -615,7 +776,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                     <span style={{ color: 'var(--accent-blue, #2563eb)', fontWeight: 700, marginRight: 6 }}>
                       Q{qIdx + 1}.
                     </span>
-                    {q.question}
+                    {tDynamic(q.question)}
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -662,7 +823,11 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                             fontSize: '0.78rem',
                             display: 'flex',
                             alignItems: 'center',
+                            justifyContent: 'flex-start',
+                            textAlign: 'left',
                             gap: 8,
+                            boxSizing: 'border-box',
+                            width: '100%',
                             transition: 'all 0.15s ease',
                           }}
                         >
@@ -681,7 +846,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                           }}>
                             {String.fromCharCode(65 + optIdx)}
                           </span>
-                          <span style={{ flex: 1 }}>{opt}</span>
+                          <span style={{ flex: 1 }}>{tDynamic(opt)}</span>
                           {isSubmitted && isOptionCorrect && <span style={{ color: '#059669', fontWeight: 700 }}>✓</span>}
                           {isSubmitted && isChosen && !isOptionCorrect && <span style={{ color: '#dc2626', fontWeight: 700 }}>✗</span>}
                         </button>
@@ -700,8 +865,14 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                       border: `1px solid ${isCorrect ? 'rgba(5, 150, 105, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`,
                       lineHeight: 1.4,
                     }}>
-                      <strong>{isCorrect ? '✓ Correct! ' : isUnanswered ? '⚠️ Unanswered! ' : '✗ Incorrect. '}</strong>
-                      {q.explanation}
+                      <strong>
+                        {isCorrect
+                          ? `✓ ${t('common.correct', 'Correct!')} `
+                          : isUnanswered
+                          ? `⚠️ ${tDynamic('Unanswered!')} `
+                          : `✗ ${t('common.incorrect', 'Incorrect')}. `}
+                      </strong>
+                      {tDynamic(q.explanation)}
                     </div>
                   )}
                 </div>

@@ -1152,6 +1152,121 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
       ],
     },
   },
+
+  // ── 13. Types of Chemical Reactions (CBSE Class 10) ──
+  'types-of-reactions': {
+    en: {
+      ppe: ['Safety Goggles', 'Nitrile Protective Gloves', 'Laboratory Coat / Apron', 'Closed-Toe Shoes'],
+      hazards: [
+        {
+          chemical: 'Quicklime (CaO) & Slaked Lime Ca(OH)₂',
+          hazard: 'Corrosive alkaline oxide; reacts exothermically with moisture/water and can cause skin or eye irritation and heat burns.',
+          icon: '🔥',
+        },
+        {
+          chemical: 'Ferrous Sulphate (FeSO₄·7H₂O) & SO₂ / SO₃ Gases',
+          hazard: 'Thermal decomposition releases pungent, toxic sulphur dioxide (SO₂) and corrosive sulphur trioxide (SO₃) acidic gases.',
+          icon: '💨',
+        },
+        {
+          chemical: 'Barium Chloride (BaCl₂) & Copper Sulphate (CuSO₄)',
+          hazard: 'Barium salts are toxic if ingested; copper sulphate is harmful and an eye/skin irritant.',
+          icon: '☠️',
+        },
+      ],
+      precautions: [
+        'Handle solid quicklime (CaO) with a dry spatula — never touch quicklime or slaked lime with bare hands, and add water gradually because the reaction releases intense heat.',
+        'Heat FeSO₄·7H₂O crystals only in a dry hard-glass boiling tube securely fixed in a clamp, strictly under teacher supervision.',
+        'Always point the open mouth of the boiling tube away from yourself and neighbouring students while heating.',
+        'Do NOT smell or inhale SO₂ and SO₃ gases directly; keep your face away from the boiling tube mouth and conduct heating in a well-ventilated lab or fume hood.',
+        'Inspect glassware for cracks before heating, handle hot vessels with tongs/holders, and turn off the Bunsen burner immediately once decomposition is observed.',
+        'Wear gloves and wash hands thoroughly after handling BaCl₂ and CuSO₄ solutions.',
+      ],
+      spillGuidance: [
+        'Quicklime / Alkali Spill: Brush dry CaO powder onto a tray before wiping; rinse skin splashes with plenty of cold water.',
+        'CuSO₄ / BaCl₂ Liquid Spill: Wear gloves, absorb with paper towels or sand, and wash the bench surface thoroughly.',
+        'Gas Release discomfort: Extinguish the Bunsen burner immediately and move to fresh air.',
+      ],
+      disposal: [
+        'Allow the Ca(OH)₂ beaker and heated Fe₂O₃ boiling tube to cool completely to room temperature before cleaning.',
+        'Dispose of barium sulphate (BaSO₄) precipitate, copper sulphate / ferrous sulphate mixtures, and solid Fe₂O₃ residues into labelled inorganic/heavy-metal chemical waste containers — never pour barium or copper salts down the sink.',
+      ],
+    },
+    hi: {
+      ppe: ['सुरक्षा चश्मा (Safety Goggles)', 'नाइट्राइल सुरक्षा दस्ताने', 'लैब कोट / एप्रन', 'बंद जूते'],
+      hazards: [
+        {
+          chemical: 'बिना बुझा चूना (CaO) और बुझा चूना Ca(OH)₂',
+          hazard: 'संक्षारक क्षारीय ऑक्साइड; पानी के साथ तीव्र ऊष्माक्षेपी अभिक्रिया करता है और त्वचा व आंखों में जलन या तापीय झुलसन कर सकता है।',
+          icon: '🔥',
+        },
+        {
+          chemical: 'फेरस सल्फेट (FeSO₄·7H₂O) तथा SO₂ / SO₃ गैसें',
+          hazard: 'ऊष्मीय वियोजन के दौरान तीखी, विषैली सल्फर डाइऑक्साइड (SO₂) और संक्षारक सल्फर ट्राइऑक्साइड (SO₃) अम्लीय गैसें निकलती हैं।',
+          icon: '💨',
+        },
+        {
+          chemical: 'बेरियम क्लोराइड (BaCl₂) और कॉपर सल्फेट (CuSO₄)',
+          hazard: 'बेरियम लवण निगलने पर विषैले होते हैं; कॉपर सल्फेट आंखों और त्वचा के लिए हानिकारक है।',
+          icon: '☠️',
+        },
+      ],
+      precautions: [
+        'ठोस बिना बुझे चूने (CaO) को स्पैचुला से लें — इसे कभी नंगे हाथों से न छुएं और तीव्र ऊष्मा के कारण पानी सावधानी से मिलाएं।',
+        'FeSO₄·7H₂O क्रिस्टल को केवल सूखी कठोर कांच की क्वथन नली (Boiling Tube) को क्लैंप में सुरक्षित बांधकर और शिक्षक की देखरेख में ही गर्म करें।',
+        'गर्म करते समय क्वथन नली का मुंह हमेशा अपने और सहपाठियों के चेहरे से दूर रखें।',
+        'SO₂ और SO₃ गैसों को सीधे सूंघने या सांस लेने से बचें; नली के मुंह के पास नाक न लाएं और हवादार प्रयोगशाला में कार्य करें।',
+        'गर्म करने से पहले कांच के उपकरणों में दरारें जांच लें, गर्म उपकरणों को चिमटे/होल्डर से पकड़ें और प्रयोग पूरा होते ही बंसन बर्नर बंद कर दें।',
+        'BaCl₂ और CuSO₄ विलयनों के उपयोग के बाद दस्ताने उतारकर हाथ अच्छी तरह धोएं।',
+      ],
+      spillGuidance: [
+        'चूना / क्षार रिसाव: सूखे CaO पाउडर को पहले झाड़कर हटाएं और त्वचा पर लगने पर खूब ठंडे पानी से धोएं।',
+        'CuSO₄ / BaCl₂ विलयन रिसाव: दस्ताने पहनकर शोषक कागज से पोंछें और बेंच को पानी से साफ करें।',
+        'गैस से असहजता होने पर तुरंत बर्नर बंद करें और ताजी हवा में जाएं।',
+      ],
+      disposal: [
+        'सफाई करने से पहले Ca(OH)₂ बीकर और गर्म Fe₂O₃ क्वथन नली को कमरे के तापमान तक ठंडा होने दें।',
+        'बेरियम सल्फेट (BaSO₄) अवक्षेप, CuSO₄ / FeSO₄ मिश्रण और Fe₂O₃ अवशेष को निर्धारित अकार्बनिक/भारी-धातु अपशिष्ट पात्र में डालें — बेरियम या कॉपर लवण को सिंक में न बहाएं।',
+      ],
+    },
+    mr: {
+      ppe: ['सुरक्षा चष्मा (Safety Goggles)', 'नायट्राइल संरक्षक हातमोजे', 'लॅब कोट / अ‍ॅप्रन', 'बंद बूट'],
+      hazards: [
+        {
+          chemical: 'कळीचा चुना (CaO) आणि निवळलेला चुना Ca(OH)₂',
+          hazard: 'दाहक अल्कधर्मी ऑक्साईड; पाण्याशी तीव्र उष्मादायी अभिक्रिया होऊन त्वचा व डोळ्यांची जळजळ किंवा भाजणे होऊ शकते.',
+          icon: '🔥',
+        },
+        {
+          chemical: 'फेरस सल्फेट (FeSO₄·7H₂O) व SO₂ / SO₃ वायू',
+          hazard: 'औष्णिक अपघटनादरम्यान उग्र, विषारी सल्फर डायऑक्साइड (SO₂) आणि दाहक सल्फर ट्रायऑक्साइड (SO₃) आम्लधर्मी वायू बाहेर पडतात.',
+          icon: '💨',
+        },
+        {
+          chemical: 'बेरियम क्लोराइड (BaCl₂) आणि कॉपर सल्फेट (CuSO₄)',
+          hazard: 'बेरियम क्षार पोटात गेल्यास विषारी असतात; कॉपर सल्फेट त्वचा व डोळ्यांसाठी त्रासदायक आहे.',
+          icon: '☠️',
+        },
+      ],
+      precautions: [
+        'स्थायू कळीचा चुना (CaO) चमच्यानेच घ्या — उघड्या हातांनी कधीही स्पर्श करू नका आणि तीव्र उष्णतेमुळे पाणी सावकाश मिसळा.',
+        'FeSO₄·7H₂O स्फटिक फक्त क्लॅम्पमध्ये घट्ट बसवलेल्या कोरड्या कठीण काचेच्या उकळण नळीत आणि शिक्षकांच्या देखरेखीखालीच गरम करा.',
+        'गरम करताना उकळण नळीचे तोंड नेहमी स्वतःपासून आणि शेजारील विद्यार्थ्यांपासून दूर ठेवा.',
+        'SO₂ व SO₃ वायू थेट हुंगू नका किंवा श्वासावाटे आत घेऊ नका; हवा खेळत्या प्रयोगशाळेत किंवा फ्युम हुडमध्ये काम करा.',
+        'गरम करण्यापूर्वी काचेची उपकरणे तडकलेली नाहीत याची खात्री करा, गरम नळी चिमट्याने धरा आणि निरीक्षण पूर्ण होताच बुन्सेन बर्नर बंद करा.',
+        'BaCl₂ व CuSO₄ द्रावणे हाताळल्यानंतर हातमोजे काढून हात स्वच्छ धुवा.',
+      ],
+      spillGuidance: [
+        'चुन्याचा थेंब/पावडर सांडल्यास: कोरडी CaO पावडर ब्रशने गोळा करा; त्वचेला लागल्यास भरपूर थंड पाण्याने धुवा.',
+        'CuSO₄ / BaCl₂ सांडल्यास: हातमोजे घालून शोषक कागदाने पुसा आणि पृष्ठभाग स्वच्छ धुवा.',
+        'वायूचा त्रास जाणवल्यास त्वरित बर्नर विझवा आणि मोकळ्या हवेत जा.',
+      ],
+      disposal: [
+        'स्वच्छ करण्यापूर्वी Ca(OH)₂ बीकर आणि गरम Fe₂O₃ उकळण नळी पूर्णपणे थंड होऊ द्या.',
+        'बेरियम सल्फेट (BaSO₄) अवक्षेप, CuSO₄ / FeSO₄ द्रावण आणि Fe₂O₃ अवशेष स्वतंत्र असेंद्रिय/जड-धातू कचरा डब्यात टाका — बेरियम किंवा तांब्याचे क्षार सिंकमध्ये ओतू नका.',
+      ],
+    },
+  },
 };
 
 /**

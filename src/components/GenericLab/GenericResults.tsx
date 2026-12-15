@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import type { ExperimentConfig, ExperimentState, ExperimentAction } from '../../engine/experimentConfig';
-import { computeScore } from '../../engine/scoringEngine';
+import { computeScore, validateCalculation } from '../../engine/scoringEngine';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useAuth } from '../../auth/AuthContext';
 import { recordPrivateLabSubmission } from '../../services/privateLabService';
@@ -15,6 +15,7 @@ import type { PrivateLabContext } from '../../types/privateLab';
 import { buildReportData } from '../../services/reportService';
 import { LabReportModal } from '../report/LabReportModal';
 import { LabResultsLeaderboardCard } from '../leaderboard/LabResultsLeaderboardCard';
+import { PhCommonSamplesResults } from './PhCommonSamplesResults';
 
 type GenericResultsProps = {
   config: ExperimentConfig;
@@ -113,6 +114,33 @@ const GenericResults: React.FC<GenericResultsProps> = ({
   }, [scoreResult.totalScore]);
 
   if (!scoreResult) return null;
+
+  if (config.id === 'ph-common-samples') {
+    return (
+      <>
+        <PhCommonSamplesResults
+          config={config}
+          state={state}
+          scoreResult={scoreResult}
+          animatedScore={animatedScore}
+          hasReport={Boolean(reportData)}
+          onOpenReport={() => setShowReportModal(true)}
+          onRepeat={() => dispatch({ type: 'RESET' })}
+          onBackToSelector={onBackToSelector}
+          privateLabContext={privateLabContext}
+          userEmail={user?.email}
+          userRole={user?.role}
+        />
+        {reportData && (
+          <LabReportModal
+            isOpen={showReportModal}
+            onClose={() => setShowReportModal(false)}
+            reportData={reportData}
+          />
+        )}
+      </>
+    );
+  }
 
   const gradeColors: Record<string, string> = {
     'Excellent': '#059669',
@@ -280,53 +308,232 @@ const GenericResults: React.FC<GenericResultsProps> = ({
       <div className="glass-card" style={{ padding: '20px 24px', marginBottom: 20 }}>
         <h3 style={{
           fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)',
-          textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 12,
+          textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 14,
         }}>
-          {t('results.rubricBreakdown', 'Score Breakdown')}
+          {config.id === 'reactivity-of-metals'
+            ? t('results.pedagogicalBreakdown', 'Pedagogical Rubric Breakdown')
+            : t('results.rubricBreakdown', 'Score Breakdown')}
         </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {scoreResult.breakdown.map((cat, i) => (
-            <div key={i}>
-              <div style={{
-                display: 'flex', justifyContent: 'space-between',
-                alignItems: 'center', marginBottom: 4,
-              }}>
-                <span style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-primary)' }}>
-                  {tDynamic(cat.name)}
-                </span>
-                <span style={{
-                  fontSize: '0.78rem', fontWeight: 600,
-                  fontFamily: 'var(--font-mono)',
-                  color: cat.points >= cat.maxPoints * 0.7 ? '#059669' :
-                         cat.points >= cat.maxPoints * 0.4 ? '#d97706' : '#dc2626',
-                }}>
-                  {cat.points}/{cat.maxPoints}
-                </span>
-              </div>
-              {/* Progress bar */}
-              <div style={{
-                height: 4,
-                borderRadius: 2,
-                background: 'rgba(148, 163, 184, 0.15)',
-                overflow: 'hidden',
-              }}>
+
+        {config.id === 'reactivity-of-metals' ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {scoreResult.breakdown.map((cat, i) => {
+              const pct = cat.maxPoints > 0 ? Math.round((cat.points / cat.maxPoints) * 100) : 0;
+              const barColor = cat.points >= cat.maxPoints * 0.7 ? '#059669' :
+                               cat.points >= cat.maxPoints * 0.4 ? '#d97706' : '#dc2626';
+              const aDone = (id: string) => state.completedActions.includes(id);
+
+              let summaryText = '';
+              const highlights: Array<{ ok: boolean; text: string }> = [];
+
+              if (i === 0) {
+                const setupOk = ['place-prep-dish', 'place-tube-a', 'place-tube-b', 'place-tube-c', 'place-tube-d'].every(aDone);
+                const initFillOk = ['fill-a-r1', 'fill-b-r1', 'fill-c-r1', 'fill-d-r1'].every(aDone);
+                const cleanedOk = Boolean(state.flags.metalsCleaned && state.flags.alCleaned);
+                if (cat.points === cat.maxPoints) {
+                  summaryText = 'All four test tubes were prepared correctly. Metal strips were cleaned and the initial salt solutions were added successfully.';
+                } else {
+                  const missingParts: string[] = [];
+                  if (!setupOk) missingParts.push('test tube stand arrangement');
+                  if (!initFillOk) missingParts.push('initial salt solutions');
+                  if (!cleanedOk) missingParts.push('sandpaper surface cleaning');
+                  summaryText = `Partially completed setup (${cat.points}/${cat.maxPoints} marks). Missing or incomplete: ${missingParts.join(', ')}.`;
+                }
+                highlights.push(
+                  { ok: setupOk, text: setupOk ? 'Test tubes A–D and preparation dish arranged correctly' : 'Complete arranging Tubes A–D and Preparation Dish' },
+                  { ok: initFillOk, text: initFillOk ? 'All four initial salt solutions prepared (ZnSO₄, FeSO₄, CuSO₄, Al₂(SO₄)₃)' : 'Ensure all four initial salt solutions are poured' },
+                  { ok: cleanedOk, text: cleanedOk ? 'Metal strips cleaned (Al₂O₃ oxide passivation removed)' : 'Clean all four metal strips with sandpaper' }
+                );
+              } else if (i === 1) {
+                const alCount = ['alInZnSO4', 'alInFeSO4', 'alInCuSO4', 'alInAlSO4'].filter((f) => Boolean(state.flags[f])).length;
+                const znCount = ['znInZnSO4', 'znInFeSO4', 'znInCuSO4', 'znInAlSO4'].filter((f) => Boolean(state.flags[f])).length;
+                const feCount = ['feInZnSO4', 'feInFeSO4', 'feInCuSO4', 'feInAlSO4'].filter((f) => Boolean(state.flags[f])).length;
+                const cuCount = ['cuInZnSO4', 'cuInFeSO4', 'cuInCuSO4', 'cuInAlSO4'].filter((f) => Boolean(state.flags[f])).length;
+                const rinsesDone = ['rinse-all-r2', 'rinse-all-r3', 'rinse-all-r4'].filter(aDone).length;
+                const refillsDone = [
+                  'refill-a-r2', 'refill-b-r2', 'refill-c-r2', 'refill-d-r2',
+                  'refill-a-r3', 'refill-b-r3', 'refill-c-r3', 'refill-d-r3',
+                  'refill-a-r4', 'refill-b-r4', 'refill-c-r4', 'refill-d-r4',
+                ].filter(aDone).length;
+
+                if (cat.points === cat.maxPoints) {
+                  summaryText = 'All four metals were tested sequentially (Al → Zn → Fe → Cu). Tubes were rinsed and refilled with fresh solutions between testing rounds.';
+                } else {
+                  const totalTested = alCount + znCount + feCount + cuCount;
+                  summaryText = `Completed ${totalTested} of 16 metal–solution tests (${rinsesDone}/3 round rinses and ${refillsDone}/12 fresh refills completed).`;
+                }
+                highlights.push(
+                  { ok: alCount === 4, text: alCount === 4 ? 'Aluminium tested in all four salt solutions' : `Aluminium tested in ${alCount}/4 solutions` },
+                  { ok: znCount === 4, text: znCount === 4 ? 'Zinc tested in all four fresh salt solutions' : `Zinc tested in ${znCount}/4 solutions` },
+                  { ok: feCount === 4, text: feCount === 4 ? 'Iron tested in all four fresh salt solutions' : `Iron tested in ${feCount}/4 solutions` },
+                  { ok: cuCount === 4, text: cuCount === 4 ? 'Copper tested in all four fresh salt solutions' : `Copper tested in ${cuCount}/4 solutions` },
+                  {
+                    ok: rinsesDone === 3 && refillsDone === 12,
+                    text: rinsesDone === 3 && refillsDone === 12
+                      ? 'All four tubes rinsed and refilled cleanly between rounds'
+                      : `Rinsed ${rinsesDone}/3 rounds and refilled ${refillsDone}/12 fresh solutions`,
+                  }
+                );
+              } else if (i === 2) {
+                const calcResults = validateCalculation(config, state, state.studentAnswers);
+                const correctCalc = calcResults.filter((r) => r.correct).length;
+                const totalCalc = calcResults.length;
+                const topicMap: Record<string, string> = {
+                  calc_displace_copper: 'Metals displacing copper from CuSO₄',
+                  calc_zn_feso4: 'Zinc reaction with FeSO₄',
+                  calc_fe_znso4: 'Iron non-reaction with ZnSO₄',
+                  calc_passivation_controls: 'Aluminium oxide passivation & rinsing',
+                  calc_reactivity_order: 'Final reactivity order (Al > Zn > Fe > Cu)',
+                };
+                const missedTopics = calcResults.filter((r) => !r.correct).map((r) => topicMap[r.fieldId] || r.fieldId);
+                if (correctCalc === totalCalc && totalCalc > 0) {
+                  summaryText = 'All displacement, non-displacement, and reactivity-series questions were answered accurately.';
+                } else if (correctCalc > 0) {
+                  summaryText = `${correctCalc} out of ${totalCalc} observation analysis questions answered correctly. Review the remaining concepts below.`;
+                } else {
+                  summaryText = 'Observation analysis questions were not answered correctly. Review what displacement vs no-displacement shows in each salt solution.';
+                }
+                if (missedTopics.length > 0) {
+                  highlights.push(...missedTopics.map((topic) => ({ ok: false, text: `Review: ${topic}` })));
+                } else {
+                  highlights.push({ ok: true, text: `All ${totalCalc}/${totalCalc} conceptual analysis items verified` });
+                }
+              } else if (i === 3) {
+                const qs = config.viva?.questions ?? [];
+                const correctViva = qs.filter((q) => state.studentAnswers[`viva_${q.id}`] === q.correctIndex).length;
+                const missedQs = qs
+                  .map((q, idx) => (state.studentAnswers[`viva_${q.id}`] === q.correctIndex ? null : `Q${idx + 1}`))
+                  .filter(Boolean) as string[];
+                if (correctViva === qs.length && qs.length > 0) {
+                  summaryText = `All ${qs.length} out of ${qs.length} viva voce questions answered correctly.`;
+                  highlights.push({ ok: true, text: 'Strong conceptual grasp of displacement reactions and reactivity order' });
+                } else {
+                  summaryText = `${correctViva} out of ${qs.length} viva voce questions answered correctly.`;
+                  if (missedQs.length > 0) {
+                    highlights.push({ ok: false, text: `Questions needing review: ${missedQs.join(', ')}` });
+                  }
+                }
+              } else {
+                summaryText = cat.explanation;
+              }
+
+              return (
+                <div
+                  key={i}
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--bg-inset, rgba(148, 163, 184, 0.06))',
+                    border: '1px solid var(--border)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      {tDynamic(cat.name)}
+                    </span>
+                    <span style={{
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      fontFamily: 'var(--font-mono)',
+                      color: barColor,
+                    }}>
+                      {cat.points}/{cat.maxPoints}
+                    </span>
+                  </div>
+
+                  {/* Progress bar */}
+                  <div style={{
+                    height: 6,
+                    borderRadius: 999,
+                    background: 'rgba(148, 163, 184, 0.18)',
+                    overflow: 'hidden',
+                  }}>
+                    <div style={{
+                      height: '100%',
+                      width: `${pct}%`,
+                      borderRadius: 999,
+                      background: barColor,
+                      transition: 'width 0.8s ease-out',
+                    }} />
+                  </div>
+
+                  <p style={{ margin: 0, fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    {tDynamic(summaryText)}
+                  </p>
+
+                  {highlights.length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 2 }}>
+                      {highlights.map((item, idx) => (
+                        <div
+                          key={idx}
+                          style={{
+                            fontSize: '0.74rem',
+                            fontWeight: 500,
+                            lineHeight: 1.4,
+                            color: item.ok ? '#047857' : '#b45309',
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: 6,
+                          }}
+                        >
+                          <span style={{ fontWeight: 700 }}>{item.ok ? '✓' : '•'}</span>
+                          <span>{tDynamic(item.text)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {scoreResult.breakdown.map((cat, i) => (
+              <div key={i}>
                 <div style={{
-                  height: '100%',
-                  width: `${(cat.points / cat.maxPoints) * 100}%`,
+                  display: 'flex', justifyContent: 'space-between',
+                  alignItems: 'center', marginBottom: 4,
+                }}>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-primary)' }}>
+                    {tDynamic(cat.name)}
+                  </span>
+                  <span style={{
+                    fontSize: '0.78rem', fontWeight: 600,
+                    fontFamily: 'var(--font-mono)',
+                    color: cat.points >= cat.maxPoints * 0.7 ? '#059669' :
+                           cat.points >= cat.maxPoints * 0.4 ? '#d97706' : '#dc2626',
+                  }}>
+                    {cat.points}/{cat.maxPoints}
+                  </span>
+                </div>
+                {/* Progress bar */}
+                <div style={{
+                  height: 4,
                   borderRadius: 2,
-                  background: cat.points >= cat.maxPoints * 0.7 ? '#059669' :
-                              cat.points >= cat.maxPoints * 0.4 ? '#d97706' : '#dc2626',
-                  transition: 'width 0.8s ease-out',
-                }} />
+                  background: 'rgba(148, 163, 184, 0.15)',
+                  overflow: 'hidden',
+                }}>
+                  <div style={{
+                    height: '100%',
+                    width: `${(cat.points / cat.maxPoints) * 100}%`,
+                    borderRadius: 2,
+                    background: cat.points >= cat.maxPoints * 0.7 ? '#059669' :
+                                cat.points >= cat.maxPoints * 0.4 ? '#d97706' : '#dc2626',
+                    transition: 'width 0.8s ease-out',
+                  }} />
+                </div>
+                <div style={{
+                  fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 2,
+                }}>
+                  {tDynamic(cat.explanation)}
+                </div>
               </div>
-              <div style={{
-                fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 2,
-              }}>
-                {tDynamic(cat.explanation)}
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Mistakes summary */}

@@ -15,6 +15,7 @@ import type { ScoreResult } from '../engine/scoringEngine';
 import type { User } from '../auth/types';
 import type { Language } from '../i18n/types';
 import { EXPERIMENT_TRANSLATIONS } from '../i18n/experimentTranslations';
+import { EXPERIMENT_SAFETY_DATA } from '../data/experimentSafetyData';
 import type { ConservationState } from '../engine/conservationState';
 import { calculateExpectedDeltaM, calculateExpectedDeviation, REACTION_EQUATION } from '../engine/conservationRules';
 import { computeScore as computeConservationScore } from '../engine/conservationValidation';
@@ -49,14 +50,28 @@ export interface ReportCalculationItem {
   notes?: string;
 }
 
+export interface ReportObservationMatrixRow {
+  reactionNo: string;
+  chemicalsUsed: string;
+  initialAppearance: string;
+  experimentalObservation: string;
+  finalAppearance: string;
+  equation: string;
+  inference: string;
+  classification: string;
+}
+
 export interface ReportData {
   student: ReportStudentInfo;
   experimentTitle: string;
   objective: string;
   apparatus: string[];
   chemicals: string[];
+  chemicalEquations?: Array<{ label: string; equation: string }>;
+  safetyPrecautions?: string[];
   procedure: ReportProcedureStep[];
   observations: ReportObservation[];
+  observationMatrix?: ReportObservationMatrixRow[];
   calculations: ReportCalculationItem[];
   result: string;
   conclusion: string;
@@ -159,7 +174,8 @@ export function buildReportData(
 
   const chemicalKeywords = [
     'reagent', 'acid', 'sample', 'water', 'solution', 'indicator', 'powder',
-    'granule', 'buffer', 'naoh', 'hcl', 'kmno4', 'edta', 'salt', 'acetone',
+    'granule', 'crystal', 'crystals', 'quicklime', 'nail',
+    'buffer', 'naoh', 'hcl', 'kmno4', 'edta', 'salt', 'acetone',
     'chromic', 'iodine', 'thiosulphate', 'starch', 'zinc', 'dye', 'base',
   ];
 
@@ -249,28 +265,70 @@ export function buildReportData(
     // Add student answers
     config.calculation.fields.forEach((field) => {
       const studentAns = state.studentAnswers[field.id];
+      const formattedStudentVal =
+        studentAns !== undefined && field.options && field.options.length > 0
+          ? tDynamic(field.options[Math.round(studentAns) - 1] || String(studentAns))
+          : studentAns !== undefined
+          ? studentAns
+          : notProvided;
+      const formattedExpectedVal =
+        field.expectedValue !== undefined && field.options && field.options.length > 0
+          ? tDynamic(field.options[Math.round(field.expectedValue) - 1] || String(field.expectedValue))
+          : field.expectedValue;
       calculations.push({
         label: tDynamic(field.label),
-        studentValue: studentAns !== undefined ? studentAns : notProvided,
-        expectedValue: field.expectedValue,
+        studentValue: formattedStudentVal,
+        expectedValue: formattedExpectedVal,
         unit: field.unit,
-        notes: field.helperText ? tDynamic(field.helperText) : undefined,
+        notes: field.explanation
+          ? tDynamic(field.explanation)
+          : field.helperText
+          ? tDynamic(field.helperText)
+          : undefined,
       });
     });
   }
+
+  // 6b. Optional Balanced Chemical Equations, Observation Matrix, Safety Precautions
+  const observationMatrix: ReportObservationMatrixRow[] | undefined =
+    config.calculation?.observationMatrix?.map((row) => ({
+      reactionNo: tDynamic(row.reactionNo),
+      chemicalsUsed: tDynamic(row.chemicalsUsed),
+      initialAppearance: tDynamic(row.initialAppearance),
+      experimentalObservation: tDynamic(row.experimentalObservation),
+      finalAppearance: tDynamic(row.finalAppearance),
+      equation: row.equation,
+      inference: tDynamic(row.inference),
+      classification: tDynamic(row.classification),
+    }));
+
+  const chemicalEquations: Array<{ label: string; equation: string }> | undefined =
+    observationMatrix && observationMatrix.length > 0
+      ? observationMatrix.map((row) => ({ label: row.reactionNo, equation: row.equation }))
+      : undefined;
+
+  const safetyPrecautions: string[] | undefined =
+    EXPERIMENT_SAFETY_DATA[config.id]?.[language]?.precautions ||
+    EXPERIMENT_SAFETY_DATA[config.id]?.['en']?.precautions;
 
   // 7. Result
   let resultSummary = '';
   if (Object.keys(state.studentAnswers).length > 0) {
     const answersList = Object.entries(state.studentAnswers)
+      .filter(([k]) => !k.startsWith('viva_'))
       .map(([k, v]) => {
         const fld = config.calculation?.fields.find((f) => f.id === k);
         const label = fld ? tDynamic(fld.label) : k;
-        const unit = fld?.unit ? ` ${fld.unit}` : '';
-        return `${label}: ${v}${unit}`;
+        const formattedAns =
+          fld?.options && fld.options.length > 0
+            ? tDynamic(fld.options[Math.round(v) - 1] || String(v))
+            : `${v}${fld?.unit ? ` ${fld.unit}` : ''}`;
+        return `${label}: ${formattedAns}`;
       })
       .join('; ');
-    resultSummary = `${answersList}. ${t('report.experimentCompletedSuccess', 'The practical was successfully executed following standardized laboratory protocols.')}`;
+    resultSummary = answersList
+      ? `${answersList}. ${t('report.experimentCompletedSuccess', 'The practical was successfully executed following standardized laboratory protocols.')}`
+      : t('report.experimentCompletedSuccess', 'The practical was successfully executed following standardized laboratory protocols.');
   } else {
     resultSummary = t('report.experimentCompletedSuccess', 'The laboratory practical was successfully performed and completed in accordance with standard operating procedures.');
   }
@@ -321,8 +379,11 @@ export function buildReportData(
     objective,
     apparatus: apparatusList,
     chemicals: chemicalsList,
+    chemicalEquations,
+    safetyPrecautions,
     procedure,
     observations,
+    observationMatrix,
     calculations,
     result: resultSummary,
     conclusion,

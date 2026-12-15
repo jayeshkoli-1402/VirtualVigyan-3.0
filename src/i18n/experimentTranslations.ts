@@ -677,14 +677,14 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       title: 'pH-Metric Titration (Acid–Base)',
       description: 'Determine the strength of an unknown hydrochloric acid solution using a standardized pH meter and glass electrode.',
       steps: {
-        'setup-stand': { title: '1. Mount Burette', instruction: 'Drag the 50 mL Burette from the toolbox and clamp it onto the retort stand.' },
-        'fill-burette': { title: '2. Fill Burette with NaOH', instruction: 'Drag the 0.1 M NaOH bottle to the top of the burette to fill it up to the 0.0 mL mark.' },
-        'setup-beaker': { title: '3. Setup Stirrer & Beaker', instruction: 'Drag the 100 mL reaction beaker onto the magnetic stirrer plate beneath the burette.' },
-        'calibrate-4': { title: '4. Calibrate pH 4 Buffer', instruction: 'Add pH 4.00 buffer to standardize the glass electrode. Check pH meter display.' },
-        'calibrate-9': { title: '5. Calibrate pH 9.2 Buffer', instruction: 'Rinse with distilled water and calibrate at pH 9.20. The instrument is now standardized.' },
-        'add-hcl': { title: '6. Add 20 mL HCl Sample', instruction: 'Add 20 mL unknown HCl into the clean beaker on the stirrer. Note initial acidic pH.' },
-        'titrate-naoh': { title: '7. Titrate with 0.1 M NaOH', instruction: 'Titrate with 0.1 M NaOH while stirring. Observe the sharp pH jump from ~3.5 to ~10.5 at the 20.0 mL equivalence point.' },
-        'calculation': { title: '8. Calculations & Viva', instruction: 'Calculate the normality and concentration strength of the unknown HCl solution.' },
+        'setup-stand': { title: '1. Mount Burette', instruction: 'Drag the 50 mL Calibrated Burette from the left toolbox onto the highlighted clamp zone on the Retort Stand.' },
+        'fill-burette': { title: '2. Fill Burette with NaOH', instruction: 'Drag the 0.1 M NaOH Titrant bottle to the highlighted top opening of the burette to fill it up to the 0.0 mL mark.' },
+        'setup-beaker': { title: '3. Setup Stirrer, Beaker & pH Meter', instruction: 'Place the Magnetic Stirrer beneath the burette, place the 100 mL Reaction Beaker on the stirrer plate, and place the Digital pH Meter on the right side of the bench.' },
+        'calibrate-4': { title: '4. Calibrate pH 4 Buffer', instruction: 'Drag the Combined Glass Electrode into the beaker, then pour pH 4.00 Buffer into the beaker. Confirm that the Digital pH Meter reads 4.00.' },
+        'calibrate-9': { title: '5. Calibrate pH 9.2 Buffer', instruction: 'Drag the Wash Bottle (Distilled H₂O) onto the beaker to rinse the electrode first, then pour pH 9.20 Buffer into the beaker and verify the meter reads 9.20.' },
+        'add-hcl': { title: '6. Add 20 mL HCl Sample', instruction: 'Drag the Unknown HCl Sample bottle into the reaction beaker to add 20.0 mL of HCl. Check that the Digital pH Meter drops to pH 1.85.' },
+        'titrate-naoh': { title: '7. Titrate with 0.1 M NaOH', instruction: 'Turn ON the Magnetic Stirrer button at the bottom, then open the burette tap (right wing or Tap button) to titrate 0.1 M NaOH slowly. Use +1 Drop (0.05 mL) near 18–20 mL to capture the sharp pH jump at 20.0 mL.' },
+        'calculation': { title: '8. Calculations & Viva', instruction: 'Calculate the normality and concentration strength (g/L) of the unknown HCl solution, then answer the Viva questions.' },
         'results': { title: '9. Score Breakdown', instruction: 'Review your potentiometric titration precision and answers.' },
       },
     },
@@ -694,11 +694,11 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       steps: {
         'setup-stand': { title: '1. ब्यूरेट स्थापित करें', instruction: 'टूलबॉक्स से 50 mL ब्यूरेट को रिटॉर्ट स्टैंड के क्लैंप पर लगाएं।' },
         'fill-burette': { title: '2. ब्यूरेट में NaOH भरें', instruction: '0.1 M NaOH की बोतल को ब्यूरेट के शीर्ष पर ले जाकर 0.0 mL निशान तक भरें।' },
-        'setup-beaker': { title: '3. स्टिरर और बीकर लगाएं', instruction: '100 mL बीकर को चुंबकीय स्टिरर प्लेट पर ब्यूरेट के नीचे रखें।' },
-        'calibrate-4': { title: '4. pH 4 बफर से अंशांकन करें', instruction: 'ग्लास इलेक्ट्रोड को मानकीकृत करने के लिए pH 4.00 बफर डालें। pH मीटर डिस्प्ले जांचें।' },
-        'calibrate-9': { title: '5. pH 9.2 बफर से अंशांकन करें', instruction: 'आसुत जल से धोएं और pH 9.20 पर अंशांकित करें। उपकरण अब मानकीकृत है।' },
-        'add-hcl': { title: '6. 20 mL HCl का नमूना डालें', instruction: 'स्टिरर पर रखे साफ बीकर में 20 mL अज्ञात HCl डालें। प्रारंभिक अम्लीय pH दर्ज करें।' },
-        'titrate-naoh': { title: '7. 0.1 M NaOH से अनुमापन करें', instruction: 'हिलाते हुए 0.1 M NaOH से अनुमापन करें। 20.0 mL तुल्यता बिंदु पर pH का ~3.5 से ~10.5 तक का तीव्र उछाल देखें।' },
+        'setup-beaker': { title: '3. स्टिरर, बीकर और pH मीटर लगाएं', instruction: 'ब्यूरेट के नीचे चुंबकीय स्टिरर रखें, उसके ऊपर 100 mL बीकर रखें, और दाईं ओर डिजिटल pH मीटर रखें।' },
+        'calibrate-4': { title: '4. pH 4 बफर से अंशांकन करें', instruction: 'बीकर में ग्लास इलेक्ट्रोड डुबोएं और फिर pH 4.00 बफर डालें। जांचें कि pH मीटर 4.00 दर्शाता है।' },
+        'calibrate-9': { title: '5. pH 9.2 बफर से अंशांकन करें', instruction: 'पहले आसुत जल की बोतल से इलेक्ट्रोड धोएं, फिर pH 9.20 बफर डालकर दो-बिंदु अंशांकन पूरा करें।' },
+        'add-hcl': { title: '6. 20 mL HCl का नमूना डालें', instruction: 'स्टिरर पर रखे बीकर में 20 mL अज्ञात HCl डालें। प्रारंभिक अम्लीय pH (1.85) नोट करें।' },
+        'titrate-naoh': { title: '7. 0.1 M NaOH से अनुमापन करें', instruction: 'नीचे स्थित मैग्नेटिक स्टिरर चालू करें और ब्यूरेट टैप से धीरे-धीरे 0.1 M NaOH मिलाएं। 20.0 mL तुल्यता बिंदु पर pH का तीव्र उछाल देखें।' },
         'calculation': { title: '8. गणना एवं प्रश्नोत्तर', instruction: 'अज्ञात HCl विलयन की सामान्यता और सांद्रता सामर्थ्य की गणना करें।' },
         'results': { title: '9. अंक विवरण', instruction: 'अपनी प्रयोगशाला परिशुद्धता और स्कोर की समीक्षा करें।' },
       },
@@ -709,11 +709,11 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       steps: {
         'setup-stand': { title: '1. ब्युरेट लावा', instruction: 'टूलबॉक्समधून 50 mL ब्युरेट रिटॉर्ट स्टँडच्या क्लॅम्पवर लावा.' },
         'fill-burette': { title: '2. ब्युरेटमध्ये NaOH भरा', instruction: '0.1 M NaOH बाटली ब्युरेटच्या वरच्या तोंडावर नेऊन 0.0 mL खुणेपर्यंत भरा.' },
-        'setup-beaker': { title: '3. स्टिरर आणि बीकर ठेवा', instruction: '100 mL अभिक्रिया बीकर चुंबकीय स्टिररवर ब्युरेटखाली ठेवा.' },
-        'calibrate-4': { title: '4. pH 4 बफरने कॅलिब्रेट करा', instruction: 'काच इलेक्ट्रोड प्रमाणित करण्यासाठी pH 4.00 बफर घाला. pH मीटर डिस्प्ले तपासा.' },
-        'calibrate-9': { title: '5. pH 9.2 बफरने कॅलिब्रेट करा', instruction: 'डिस्टिल्ड पाण्याने धुवा आणि pH 9.20 वर कॅलिब्रेट करा. उपकरण आता प्रमाणित झाले आहे.' },
-        'add-hcl': { title: '6. 20 mL HCl नमुना घाला', instruction: 'बीकरमध्ये 20 mL अज्ञात HCl घाला. सुरुवातीचा आम्लीय pH नोंदवा.' },
-        'titrate-naoh': { title: '7. 0.1 M NaOH सह अनुमापन करा', instruction: 'द्रावण ढवळत 0.1 M NaOH घाला. 20.0 mL ला pH मध्ये ~3.5 वरून ~10.5 असा होणारा मोठा बदल पहा.' },
+        'setup-beaker': { title: '3. स्टिरर, बीकर आणि pH मीटर ठेवा', instruction: 'ब्युरेटखाली मॅग्नेटिक स्टिरर ठेवा, त्यावर 100 mL बीकर ठेवा आणि उजव्या बाजूला डिजिटल pH मीटर ठेवा.' },
+        'calibrate-4': { title: '4. pH 4 बफरने कॅलिब्रेट करा', instruction: 'बीकरमध्ये काच इलेक्ट्रोड बुडवा आणि त्यानंतर pH 4.00 बफर घाला. मीटरवर pH 4.00 दाखवत असल्याची खात्री करा.' },
+        'calibrate-9': { title: '5. pH 9.2 बफरने कॅलिब्रेट करा', instruction: 'प्रथम डिस्टिल्ड वॉटरने इलेक्ट्रोड धुवा, नंतर pH 9.20 बफर घालून कॅलिब्रेशन पूर्ण करा.' },
+        'add-hcl': { title: '6. 20 mL HCl नमुना घाला', instruction: 'बीकरमध्ये 20 mL अज्ञात HCl घाला. सुरुवातीचा आम्लीय pH (1.85) नोंदवा.' },
+        'titrate-naoh': { title: '7. 0.1 M NaOH सह अनुमापन करा', instruction: 'खालील मॅग्नेटिक स्टिरर सुरू करा आणि ब्युरेटच्या टॅपने हळूहळू 0.1 M NaOH घाला. 20.0 mL जवळ pH मधील तीव्र बदल पहा.' },
         'calculation': { title: '8. गणना आणि प्रश्नोत्तरे', instruction: 'अज्ञात HCl द्रावणाची नॉर्मॅलिटी आणि संहती निश्चित करा.' },
         'results': { title: '9. गुण आणि निकाल', instruction: 'आपल्या प्रयोगाचे मूल्यांकन आणि अचूकता तपासा.' },
       },
@@ -765,6 +765,133 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
         'titrate-koh': { title: '7. 0.1 N KOH सह अनुमापन करा', instruction: '२ थेंब फेनॉल्फथलीन घाला. फिकट कायमस्वरूपी गुलाबी रंग येईपर्यंत (V = 3.5 mL) अनुमापन करा.' },
         'calculation': { title: '8. गणना आणि प्रश्नोत्तरे', instruction: 'तेलाच्या आम्ल मूल्याची mg KOH / g मध्ये गणना करा.' },
         'results': { title: '9. गुण आणि निकाल', instruction: 'आपल्या प्रयोगाचे मूल्यांकन आणि अचूकता तपासा.' },
+      },
+    },
+  },
+
+  // ── Types of Chemical Reactions (CBSE Class 10) ──
+  'types-of-reactions': {
+    en: {
+      title: 'Types of Chemical Reactions',
+      description:
+        'Perform four classic chemical transformations: slaking of quicklime, thermal breakdown of ferrous sulphate, displacement of copper by iron, and precipitation of barium sulphate. Classify each reaction type.',
+      steps: {
+        'setup-apparatus': {
+          title: '1. Setup Workstation',
+          instruction:
+            'Place the Reaction Beaker on the left, the Bunsen Burner in the center, and the two test tubes into the stand on the right.',
+        },
+        'reaction-combination': {
+          title: '2. Reaction 1: Combination (CaO + H₂O)',
+          instruction:
+            'Add solid quicklime lumps (CaO) to the beaker, then pour distilled water. Observe vigorous hissing, exothermic heat release, and formation of slaked lime Ca(OH)₂.',
+        },
+        'reaction-decomposition': {
+          title: '3. Reaction 2: Thermal Decomposition (FeSO₄)',
+          instruction:
+            'Clamp the Hard Glass Boiling Tube above the Bunsen burner, add green FeSO₄·7H₂O crystals, ignite the burner, and heat in two stages (dehydration → thermal decomposition).',
+        },
+        'reaction-displacement': {
+          title: '4. Reaction 3: Displacement (Fe + CuSO₄)',
+          instruction:
+            'Add blue CuSO₄(aq) solution to the displacement tube, then immerse the clean iron nail. Observe the solution turn pale green (FeSO₄) and reddish-brown copper coat the nail.',
+        },
+        'reaction-doubledisplacement': {
+          title: '5. Reaction 4: Double Displacement (Na₂SO₄ + BaCl₂)',
+          instruction:
+            'Add Na₂SO₄(aq) solution to the precipitation tube, then pour BaCl₂(aq) solution. Observe rapid formation of white BaSO₄(s)↓ precipitate settling beneath clearer NaCl(aq) supernatant.',
+        },
+        'calculation': {
+          title: '6. Classification & Observation Matrix',
+          instruction:
+            'Review your recorded observations and classify each of the four reactions into its correct chemical reaction category.',
+        },
+        'results': {
+          title: '7. Lab Evaluation & Score',
+          instruction: 'Review your laboratory scores, observations, and viva voce quiz performance.',
+        },
+      },
+    },
+    hi: {
+      title: 'रासायनिक अभिक्रियाओं के प्रकार',
+      description:
+        'चार प्रमुख रासायनिक परिवर्तनों का प्रयोग करें: बिना बुझा चूना बुझाना, फेरस सल्फेट का ऊष्मीय अपघटन, लोहे द्वारा तांबे का विस्थापन, तथा बेरियम सल्फेट का अवक्षेपण। प्रत्येक अभिक्रिया को वर्गीकृत करें।',
+      steps: {
+        'setup-apparatus': {
+          title: '1. कार्यक्षेत्र और उपकरण व्यवस्थित करें',
+          instruction:
+            'बाईं ओर अभिक्रिया बीकर, बीच में बंसन बर्नर और दाईं ओर स्टैंड में दोनों परखनलियां रखें।',
+        },
+        'reaction-combination': {
+          title: '2. अभिक्रिया 1: संयोजन (CaO + H₂O)',
+          instruction:
+            'बीकर में बिना बुझे चूने (CaO) के टुकड़े डालें और फिर आसुत जल डालें। तीव्र सनसनाहट, ऊष्मा उत्सर्जन और बुझा चूना Ca(OH)₂ बनते हुए देखें।',
+        },
+        'reaction-decomposition': {
+          title: '3. अभिक्रिया 2: ऊष्मीय वियोजन (FeSO₄)',
+          instruction:
+            'बंसन बर्नर के ऊपर कठोर कांच की क्वथन नली क्लैंप करें, हरे FeSO₄·7H₂O क्रिस्टल डालें, बर्नर जलाएं और दो चरणों (निर्जलीकरण → ऊष्मीय वियोजन) में गर्म करें।',
+        },
+        'reaction-displacement': {
+          title: '4. अभिक्रिया 3: विस्थापन (Fe + CuSO₄)',
+          instruction:
+            'विस्थापन परखनली में नीला CuSO₄ विलयन डालें और साफ लोहे की कील डुबोएं। विलयन को हल्का हरा (FeSO₄) होते और कील पर लाल-भूरा तांबा जमता देखें।',
+        },
+        'reaction-doubledisplacement': {
+          title: '5. अभिक्रिया 4: द्वि-विस्थापन (Na₂SO₄ + BaCl₂)',
+          instruction:
+            'अवक्षेपण परखनली में Na₂SO₄ विलयन डालें और फिर BaCl₂ विलयन डालें। तली में सफेद BaSO₄(s)↓ अवक्षेप बैठते और ऊपर स्वच्छ NaCl(aq) रहते हुए देखें।',
+        },
+        'calculation': {
+          title: '6. वर्गीकरण और अवलोकन सारणी',
+          instruction:
+            'अपने दर्ज अवलोकनों की समीक्षा करें और चारों अभिक्रियाओं को उनके सही प्रकार में वर्गीकृत करें।',
+        },
+        'results': {
+          title: '7. प्रयोग मूल्यांकन और अंक',
+          instruction: 'अपने प्रयोगशाला अंक, अवलोकन और मौखिक प्रश्नोत्तरी प्रदर्शन की समीक्षा करें।',
+        },
+      },
+    },
+    mr: {
+      title: 'रासायनिक अभिक्रियांचे प्रकार',
+      description:
+        'चार प्रमुख रासायनिक अभिक्रिया करून पहा: कळीचा चुना निवळणे, फेरस सल्फेटचे औष्णिक अपघटन, लोखंडाने तांब्याचे विस्थापन, आणि बेरियम सल्फेटचे अवक्षेपण. प्रत्येक अभिक्रियेचे वर्गीकरण करा.',
+      steps: {
+        'setup-apparatus': {
+          title: '1. कार्यक्षेत्र व उपकरणे मांडा',
+          instruction:
+            'डाव्या बाजूला अभिक्रिया बीकर, मध्यभागी बुन्सेन बर्नर आणि उजवीकडील स्टँडमध्ये दोन्ही चाचणी नळ्या ठेवा.',
+        },
+        'reaction-combination': {
+          title: '2. अभिक्रिया 1: संयोग (CaO + H₂O)',
+          instruction:
+            'बीकरमध्ये कळीचा चुना (CaO) खडे टाका आणि त्यानंतर शुद्ध पाणी ओता. फसफसणे, उष्णता बाहेर पडणे आणि निवळलेला चुना Ca(OH)₂ तयार होणे निरीक्षण करा.',
+        },
+        'reaction-decomposition': {
+          title: '3. अभिक्रिया 2: औष्णिक अपघटन (FeSO₄)',
+          instruction:
+            'बुन्सेन बर्नरवर कठीण काचेची उकळण नळी क्लॅम्पने बांधा, हिरवे FeSO₄·7H₂O स्फटिक टाका, बर्नर पेटवा आणि दोन टप्प्यांत (निर्जलीकरण → औष्णिक अपघटन) गरम करा.',
+        },
+        'reaction-displacement': {
+          title: '4. अभिक्रिया 3: विस्थापन (Fe + CuSO₄)',
+          instruction:
+            'विस्थापन चाचणी नळीत निळे CuSO₄ द्रावण टाका आणि स्वच्छ लोखंडी खिळा बुडवा. द्रावण फिकट हिरवे (FeSO₄) होताना आणि खिळ्यावर तांब्याचा थर साचताना पहा.',
+        },
+        'reaction-doubledisplacement': {
+          title: '5. अभिक्रिया 4: दुहेरी विस्थापन (Na₂SO₄ + BaCl₂)',
+          instruction:
+            'अवक्षेपण चाचणी नळीत Na₂SO₄ द्रावण ओता आणि त्यानंतर BaCl₂ द्रावण टाका. तळाशी पांढरा BaSO₄(s)↓ अवक्षेप साचताना व वर स्वच्छ NaCl(aq) द्रावण राहताना पहा.',
+        },
+        'calculation': {
+          title: '6. वर्गीकरण आणि निरीक्षण तक्ता',
+          instruction:
+            'तुमच्या नोंदी तपासा आणि चारही रासायनिक अभिक्रियांचे अचूक वर्गीकरण निवडा.',
+        },
+        'results': {
+          title: '7. प्रयोग मूल्यांकन व गुण',
+          instruction: 'तुमचे प्रयोगशाळेतील गुण, निरीक्षणे आणि तोंडी प्रश्नोत्तरी कामगिरी तपासा.',
+        },
       },
     },
   },

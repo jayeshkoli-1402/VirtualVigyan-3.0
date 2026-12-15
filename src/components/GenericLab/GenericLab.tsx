@@ -9,7 +9,7 @@
  * ═══════════════════════════════════════════════════════════════════
  */
 
-import React, { useReducer, useState, useCallback, useEffect } from 'react';
+import React, { useReducer, useState, useCallback, useEffect, useRef } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -22,7 +22,9 @@ import type { DragStartEvent, DragEndEvent, DragOverEvent } from '@dnd-kit/core'
 import type { ExperimentConfig } from '../../engine/experimentConfig';
 import { createExperiment } from '../../engine/experimentRunner';
 import { validateDrop } from '../../engine/validationEngine';
-import GenericToolbox from './GenericToolbox';
+import type { validateCalculation } from '../../engine/scoringEngine';
+import { getApparatusComponent } from '../../apparatus';
+import GenericToolbox, { SolidReagentBadge } from './GenericToolbox';
 import GenericBench from './GenericBench';
 import GenericInstructions from './GenericInstructions';
 import GenericCalculation from './GenericCalculation';
@@ -42,11 +44,19 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
   const [state, dispatch] = useReducer(reducer, initialState);
 
   const [mistakeMessage, setMistakeMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [activeDropZone, setActiveDropZone] = useState<string | null>(null);
 
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
+
+  // Lifted calculation form draft state so returning from Calculation to Lab and back preserves student entries
+  const [calcAnswers, setCalcAnswers] = useState<Record<string, string>>({});
+  const [vivaAnswers, setVivaAnswers] = useState<Record<string, number>>({});
+  const [calcResults, setCalcResults] = useState<ReturnType<typeof validateCalculation> | null>(null);
+  const [calcSubmitted, setCalcSubmitted] = useState(false);
 
   // DnD sensors
   const pointerSensor = useSensor(PointerSensor, {
@@ -113,7 +123,7 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     return () => clearInterval(interval);
   }, [config.continuousUpdates, config.id]);
 
-  // Clear mistake messages after delay
+  // Clear mistake and status messages after delay
   useEffect(() => {
     if (mistakeMessage) {
       const timer = setTimeout(() => setMistakeMessage(null), 5000);
@@ -121,14 +131,125 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     }
   }, [mistakeMessage]);
 
+  useEffect(() => {
+    if (statusMessage) {
+      const timer = setTimeout(() => setStatusMessage(null), 4500);
+      return () => clearTimeout(timer);
+    }
+  }, [statusMessage]);
+
+  // Emit clear observation messages when properties-acids-bases deferred animations complete
+  const prevFlagsRef = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    if (config.id !== 'properties-acids-bases') return;
+    const prev = prevFlagsRef.current;
+    const f = state.flags;
+
+    const flagMessages: Array<[string, string]> = [
+      ['litmusTestedHCl', 'Tube A (HCl): Blue litmus turns red in acidic solution.'],
+      ['litmusTestedNaOH', 'Tube B (NaOH): Red litmus turns blue in basic solution.'],
+      ['zincInHCl', 'Tube C (HCl): Zinc granules settled and brisk H₂ gas bubbles are evolving! Test with the Burning Splinter.'],
+      ['splinterTestedHCl', 'Tube C (HCl): Hydrogen gas confirmed! Burns with a squeaky pop sound.'],
+      ['zincInNaOH', 'Tube D (NaOH): Zinc granules added. Gently warm Tube D using the Bunsen Burner to start H₂ evolution.'],
+      ['naohWarmed', 'Tube D (Zn + NaOH): Gently warmed — H₂ gas bubbles are now evolving! Test with the Burning Splinter.'],
+      ['splinterTestedNaOH', 'Tube D (NaOH): Hydrogen gas confirmed after gentle warming — burns with a squeaky pop sound!'],
+      ['na2co3InHCl', 'Tube E (HCl): White Na₂CO₃ added — brisk CO₂ effervescence! Drag the Gas Delivery Tube onto the Lime Water beaker.'],
+      ['limewaterMilky', 'Lime Water Beaker: CO₂ gas bubbled in — lime water turned MILKY (CaCO₃↓)!'],
+      ['na2co3InNaOH', 'Tube F (Na₂CO₃ + NaOH): Solid settled with NO gas bubbles — both are basic, so no characteristic reaction occurs.'],
+    ];
+
+    for (const [key, msg] of flagMessages) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevFlagsRef.current = { ...f };
+  }, [config.id, state.flags]);
+
+  // Emit clear observation messages for types-of-reactions
+  const prevReactionFlagsRef = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    if (config.id !== 'types-of-reactions') return;
+    const prev = prevReactionFlagsRef.current;
+    const f = state.flags;
+
+    const flagMessages: Array<[string, string]> = [
+      ['hasCaO', 'Quicklime (CaO) lumps placed in the beaker. Pour Distilled Water onto CaO to observe the combination reaction.'],
+      ['slakedLimeFormed', 'Reaction 1 (Combination, Exothermic): Vigorous hissing and heat released! Slaked lime Ca(OH)₂ formed.'],
+      ['boilingTubePlaced', 'Hard glass boiling tube clamped securely above the Bunsen burner. Now add FeSO₄·7H₂O crystals.'],
+      ['hasFeSO4Crystals', 'Pale-green FeSO₄·7H₂O crystals added. Ignite the Bunsen burner to begin heating.'],
+      ['feso4Dehydrated', 'Gentle heating complete: Green crystals turned white (anhydrous FeSO₄) with water droplets condensed on the cooler upper walls.'],
+      ['feso4Decomposed', 'Thermal decomposition complete: Reddish-brown Fe₂O₃ residue formed with visual SO₂/SO₃ gas wisps. Turn off the Bunsen burner.'],
+      ['hasCuSO4', 'Blue CuSO₄(aq) solution added. Immerse the Clean Iron Nail into the test tube.'],
+      ['ironDisplacedCu', 'Reaction 3 (Displacement): Blue CuSO₄ shifted to pale green FeSO₄ and reddish-brown Cu deposited on the iron nail.'],
+      ['hasNa2SO4', 'Clear Na₂SO₄(aq) solution added. Pour BaCl₂(aq) solution into the precipitation tube.'],
+      ['baSO4Precipitated', 'Reaction 4 (Double Displacement): Dense white BaSO₄(s)↓ precipitate settled beneath clearer NaCl(aq) supernatant.'],
+    ];
+
+    for (const [key, msg] of flagMessages) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevReactionFlagsRef.current = { ...f };
+  }, [config.id, state.flags]);
+
+  // Emit completion feedback for reactivity-of-metals round rinses
+  const prevMetalsRinseRef = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    if (config.id !== 'reactivity-of-metals') return;
+    const prev = prevMetalsRinseRef.current;
+    const f = state.flags;
+    for (const key of ['round2Rinsed', 'round3Rinsed', 'round4Rinsed']) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage('All four test tubes (A–D) rinsed and emptied cleanly! Pour fresh salt solutions before testing the next metal.');
+      }
+    }
+    prevMetalsRinseRef.current = { ...f };
+  }, [config.id, state.flags]);
+
+  // Emit clear completion feedback for ph-metric-titration steps & surface reducer mistakes
+  const prevPhMetricFlagsRef = useRef<Record<string, boolean>>({});
+  const prevPhMetricMistakesLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'ph-metric-titration') return;
+    const prev = prevPhMetricFlagsRef.current;
+    const f = state.flags;
+
+    const msgs: Array<[string, string]> = [
+      ['burettePlaced', '50 mL Burette clamped securely on the Retort Stand. Next, fill it to the 0.0 mL mark with 0.1 M NaOH.'],
+      ['buretteFilled', 'Burette filled with 0.1 M NaOH to the 0.0 mL mark. Place the Magnetic Stirrer, Beaker, and Digital pH Meter next.'],
+      ['electrodeImmersed', 'Combined Glass Electrode immersed in the reaction beaker. Now pour pH 4.00 Buffer to standardize the acidic point.'],
+      ['calibrated4', 'pH 4.00 calibration recorded! Next, rinse the electrode with the Wash Bottle (Distilled H₂O) before pH 9.20 calibration.'],
+      ['electrodeRinsed', 'Electrode rinsed with Distilled Water and previous buffer cleared. Now pour pH 9.20 Buffer into the beaker.'],
+      ['calibrated9', 'Two-point pH calibration complete (pH 4.00 & 9.20)! Now add 20.0 mL of the Unknown HCl Sample into the beaker.'],
+      ['hclAdded', '20.0 mL Unknown HCl added (initial reading pH 1.85). Turn ON the Magnetic Stirrer and titrate slowly with 0.1 M NaOH.'],
+      ['titrationComplete', 'Equivalence point reached near 20.0 mL NaOH! Close the burette tap and click Continue to enter your calculations.'],
+    ];
+    for (const [key, msg] of msgs) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevPhMetricFlagsRef.current = { ...f };
+
+    if (state.mistakes.length > prevPhMetricMistakesLenRef.current) {
+      const latest = state.mistakes[state.mistakes.length - 1];
+      if (latest) setMistakeMessage(latest);
+    }
+    prevPhMetricMistakesLenRef.current = state.mistakes.length;
+  }, [config.id, state.flags, state.mistakes]);
+
   // Animation timers: when an animation starts, schedule its completion
   useEffect(() => {
     const activeAnims = Object.entries(state.animations).filter(([, v]) => v);
     for (const [flag] of activeAnims) {
-      // Find the exact interaction that started this animation
-      const interaction = state.activeAnimationInteractionId
-        ? config.interactions.find(i => i.id === state.activeAnimationInteractionId)
-        : config.interactions.find(i => i.animation?.animatingFlag === flag);
+      // Prefer the exact interaction ID that started the animation before falling back to animatingFlag
+      const interaction =
+        (state.activeAnimationInteractionId
+          ? config.interactions.find(i => i.id === state.activeAnimationInteractionId)
+          : undefined) ??
+        config.interactions.find(i => i.animation?.animatingFlag === flag);
 
       const duration = interaction?.animation?.durationMs ?? 2000;
       const interId = interaction?.id ?? state.activeAnimationInteractionId ?? 'anim';
@@ -142,6 +263,161 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
       return () => clearTimeout(timer);
     }
   }, [state.animations, state.activeAnimationInteractionId, config.interactions, dispatch]);
+
+  const handleSelectTool = useCallback((toolId: string) => {
+    setSelectedToolId((prev) => (prev === toolId ? null : toolId));
+    setMistakeMessage(null);
+  }, []);
+
+  const attemptDrop = useCallback(
+    (itemId: string, zoneId: string) => {
+      setMistakeMessage(null);
+
+      // Validate the drop
+      const validation = validateDrop(config, state, itemId, zoneId);
+      if (validation && !validation.allowed) {
+        setStatusMessage(null);
+        setMistakeMessage(validation.message);
+        return;
+      }
+      if (validation?.message) {
+        setMistakeMessage(validation.message);
+      }
+
+      // Block concurrent animations and emit action feedback for ph-metric-titration
+      if (config.id === 'ph-metric-titration') {
+        if (Object.values(state.animations).some(Boolean)) {
+          setMistakeMessage('Please wait for the current pouring/rinsing animation to finish.');
+          return;
+        }
+        if (itemId === 'naoh-titrant' && (zoneId === 'burette-top-zone' || zoneId === 'clamp-zone')) {
+          setStatusMessage('Pouring 0.1 M NaOH Titrant into the burette up to the 0.0 mL mark...');
+        } else if (itemId === 'buffer-4' && zoneId === 'beaker-zone') {
+          setStatusMessage('Adding pH 4.00 Buffer to standardize the Glass Electrode...');
+        } else if (itemId === 'wash-bottle' && zoneId === 'beaker-zone') {
+          setStatusMessage('Rinsing the Glass Electrode with Distilled Water...');
+        } else if (itemId === 'buffer-9' && zoneId === 'beaker-zone') {
+          setStatusMessage('Adding pH 9.20 Buffer to complete two-point pH calibration...');
+        } else if (itemId === 'hcl-sample' && zoneId === 'beaker-zone') {
+          setStatusMessage('Adding 20.0 mL Unknown HCl Sample into the reaction beaker...');
+        }
+      }
+
+      // Block concurrent animations and emit clear step/action feedback for reactivity-of-metals
+      if (config.id === 'reactivity-of-metals') {
+        if (Object.values(state.animations).some(Boolean)) {
+          setMistakeMessage('Please wait for the current laboratory action animation to complete.');
+          return;
+        }
+        if (itemId === 'sandpaper' && zoneId === 'prep-surface-mouth') {
+          setStatusMessage('Rubbing metal strips with Abrasive Sandpaper to remove surface Al₂O₃ oxide...');
+        } else if (itemId === 'wash-bottle') {
+          setStatusMessage('Rinsing and emptying spent mixture with Distilled Water to prevent cross-contamination...');
+        } else if (itemId.startsWith('bottle-')) {
+          setStatusMessage(`Pouring fresh ${itemId.replace('bottle-', '').toUpperCase()} solution into ${zoneId.replace('-mouth', '').toUpperCase()}...`);
+        } else if (itemId.startsWith('reagent-') && zoneId.endsWith('-mouth') && zoneId !== 'prep-surface-mouth') {
+          const metalUpper = itemId.replace('reagent-', '').toUpperCase();
+          setStatusMessage(`Immersing cleaned ${metalUpper} strip into ${zoneId.replace('-mouth', '').toUpperCase()}...`);
+        }
+      }
+
+      // Compute clear step/action success feedback for properties-acids-bases
+      if (config.id === 'properties-acids-bases') {
+        if (Object.values(state.animations).some(Boolean)) {
+          setMistakeMessage('Please wait for the current laboratory action animation to complete.');
+          return;
+        }
+        if (itemId === 'blue-litmus' && zoneId === 'tube-a-hcl-mouth') {
+          setStatusMessage('Pouring Blue Litmus Solution into Tube A (HCl)...');
+        } else if (itemId === 'red-litmus' && zoneId === 'tube-b-naoh-mouth') {
+          setStatusMessage('Pouring Red Litmus Solution into Tube B (NaOH)...');
+        } else if (itemId === 'zinc-granules' && zoneId === 'tube-c-hcl-mouth') {
+          setStatusMessage('Adding metallic Zinc granules to Tube C (HCl)...');
+        } else if (itemId === 'burning-splinter' && zoneId === 'tube-c-hcl-mouth') {
+          setStatusMessage('Testing evolved gas at Tube C mouth with Burning Splinter...');
+        } else if (itemId === 'zinc-granules' && zoneId === 'tube-d-naoh-mouth') {
+          setStatusMessage('Adding metallic Zinc granules to Tube D (NaOH)...');
+        } else if (itemId === 'bunsen-burner' && zoneId === 'tube-d-naoh-mouth') {
+          setStatusMessage('Gently warming Tube D (Zn + NaOH) with the Bunsen Burner...');
+        } else if (itemId === 'burning-splinter' && zoneId === 'tube-d-naoh-mouth') {
+          setStatusMessage('Testing evolved gas at Tube D mouth with Burning Splinter...');
+        } else if (itemId === 'na2co3-powder' && zoneId === 'tube-e-hcl-mouth') {
+          setStatusMessage('Adding solid Sodium Carbonate (Na₂CO₃) to Tube E (HCl)...');
+        } else if (itemId === 'delivery-tube' && zoneId === 'limewater-mouth') {
+          setStatusMessage('Passing evolved CO₂ gas through the delivery tube into Lime Water...');
+        } else if (itemId === 'na2co3-powder' && zoneId === 'tube-f-naoh-mouth') {
+          setStatusMessage('Adding solid Sodium Carbonate (Na₂CO₃) to Tube F (NaOH)...');
+        }
+      }
+
+      // Compute clear step/action success feedback for ph-common-samples
+      if (config.id === 'ph-common-samples') {
+        const sampleNames: Record<string, string> = {
+          A: 'Dilute HCl',
+          B: 'Lemon Juice',
+          C: 'Dilute Ethanoic Acid',
+          D: 'Distilled Water',
+          E: 'Dilute NaHCO₃',
+          F: 'Dilute NaOH',
+        };
+        if (itemId === 'test-tube-stand' && zoneId === 'stand-zone') {
+          setStatusMessage('Test Tube Stand placed. Now place Clean Test Tubes A–F into slots A–F.');
+        } else if (itemId.startsWith('tube-') && zoneId.startsWith('stand-slot-')) {
+          const letter = itemId.slice(-1).toUpperCase();
+          const placedCount = (['A', 'B', 'C', 'D', 'E', 'F'] as const).filter(
+            (l) => l === letter || Boolean(state.flags[`tube${l}Placed`])
+          ).length;
+          setStatusMessage(
+            placedCount === 6
+              ? 'Step 1 complete! All 6 test tubes placed. Now add 2 mL of each sample solution.'
+              : `Placed Test Tube ${letter} in slot ${letter} (${placedCount}/6).`
+          );
+        } else if (itemId.startsWith('bottle-')) {
+          const letter = zoneId.match(/-(a|b|c|d|e|f)(?:-|$)/)?.[1]?.toUpperCase();
+          if (letter) {
+            const filledCount = (['A', 'B', 'C', 'D', 'E', 'F'] as const).filter(
+              (l) => l === letter || Boolean(state.flags[`filled${l}`])
+            ).length;
+            setStatusMessage(
+              filledCount === 6
+                ? 'Step 2 complete! All 6 samples added. Place the White Glazed Tile on the bench.'
+                : `Added ${sampleNames[letter]} to Test Tube ${letter} (${filledCount}/6).`
+            );
+          }
+        } else if (itemId === 'white-tile' && zoneId === 'tile-zone') {
+          setStatusMessage('Step 3 complete! White Glazed Tile prepared. Use the Glass Rod to test Samples A–F.');
+        } else if (itemId === 'glass-rod' && zoneId === 'rinse-station-zone') {
+          setStatusMessage('Glass rod rinsed in clean water and ready for the next sample.');
+        } else if (itemId === 'glass-rod' && zoneId === 'tile-zone') {
+          const activeLetter = (['A', 'B', 'C', 'D', 'E', 'F'] as const).find(
+            (l) => Boolean(state.flags[`rodHas${l}`])
+          );
+          if (activeLetter) {
+            const testedCount = (['A', 'B', 'C', 'D', 'E', 'F'] as const).filter(
+              (l) => l === activeLetter || Boolean(state.flags[`tested${l}`])
+            ).length;
+            setStatusMessage(
+              testedCount === 6
+                ? 'All 6 pH strips tested! Compare colors with the Standard pH Chart, then click Proceed to Calculation.'
+                : `Sample ${activeLetter} (${sampleNames[activeLetter]}) tested on Strip ${activeLetter} (${testedCount}/6). Rinse glass rod before next sample.`
+            );
+          }
+        } else if (itemId === 'glass-rod') {
+          const letter = zoneId.match(/-(a|b|c|d|e|f)(?:-|$)/)?.[1]?.toUpperCase();
+          if (letter) {
+            setStatusMessage(`Collected drop of Sample ${letter} (${sampleNames[letter]}) on glass rod. Transfer it to the White Glazed Tile.`);
+          }
+        }
+      }
+
+      // Dispatch to the generic reducer
+      dispatch({
+        type: 'DROP_ITEM',
+        payload: { itemId, zoneId },
+      });
+    },
+    [config, state],
+  );
 
   // ── Drag handlers ──
   const handleDragStart = useCallback((event: DragStartEvent) => {
@@ -163,24 +439,9 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
 
       const itemId = active.id as string;
       const zoneId = over.id as string;
-
-      // Validate the drop
-      const validation = validateDrop(config, state, itemId, zoneId);
-      if (validation && !validation.allowed) {
-        setMistakeMessage(validation.message);
-        return;
-      }
-      if (validation?.message) {
-        setMistakeMessage(validation.message);
-      }
-
-      // Dispatch to the generic reducer
-      dispatch({
-        type: 'DROP_ITEM',
-        payload: { itemId, zoneId },
-      });
+      attemptDrop(itemId, zoneId);
     },
-    [config, state],
+    [attemptDrop],
   );
 
   const handleDragCancel = useCallback(() => {
@@ -198,8 +459,12 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
   const getDragLabel = (id: string) => {
     const apparatus = config.apparatus.find(a => a.id === id);
     return apparatus
-      ? { icon: apparatus.icon, label: tDynamic(apparatus.label) }
-      : { icon: '📦', label: id };
+      ? {
+          icon: apparatus.icon,
+          label: tDynamic(apparatus.label),
+          solidVariant: apparatus.initialProps?.solidVariant as 'granules' | 'powder' | undefined,
+        }
+      : { icon: '📦', label: id, solidVariant: undefined };
   };
 
   const isMixtureCompound = config.id === 'mixture-compound-iron-sulphur';
@@ -247,7 +512,7 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               <span><strong>Under Development:</strong> This experiment is visible strictly to administrators for testing.</span>
             </div>
             <span style={{ fontSize: '0.72rem', background: 'rgba(0,0,0,0.2)', padding: '2px 8px', borderRadius: 4 }}>
-              CBSE Class 9 Beta
+              {typeof config.class === 'number' ? `CBSE Class ${config.class} Beta` : `${config.class} Beta`}
             </span>
           </div>
         )}
@@ -335,6 +600,21 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               state={state}
               dispatch={dispatch}
               hideFormulas={privateLabContext?.lab.restrictions.hideFormulas}
+              onBackToLab={
+                config.id === 'properties-acids-bases' ||
+                config.id === 'types-of-reactions' ||
+                config.id === 'ph-metric-titration'
+                  ? () => dispatch({ type: 'RETURN_TO_LAB' })
+                  : undefined
+              }
+              persistedAnswers={calcAnswers}
+              onPersistedAnswersChange={setCalcAnswers}
+              persistedVivaAnswers={vivaAnswers}
+              onPersistedVivaAnswersChange={setVivaAnswers}
+              persistedResults={calcResults}
+              onPersistedResultsChange={setCalcResults}
+              persistedSubmitted={calcSubmitted}
+              onPersistedSubmittedChange={setCalcSubmitted}
             />
           </div>
         )}
@@ -370,8 +650,11 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               gridTemplateColumns: isMobile
                 ? '1fr'
                 : `${leftCollapsed ? '48px' : '210px'} 1fr ${rightCollapsed ? '48px' : '260px'}`,
+              gridTemplateRows: isMobile ? undefined : 'minmax(0, 1fr)',
               gap: 0,
+              height: '100%',
               minHeight: 0,
+              overflow: isMobile ? 'auto' : 'hidden',
               transition: 'grid-template-columns 0.2s ease',
             }}
           >
@@ -383,6 +666,12 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 borderBottom: isMobile ? '1px solid var(--border)' : 'none',
                 background: 'var(--bg-card)',
                 order: isMobile ? 1 : 0,
+                display: 'flex',
+                flexDirection: 'column',
+                height: isMobile ? 'auto' : '100%',
+                maxHeight: isMobile ? '42vh' : '100%',
+                minHeight: 0,
+                overflow: 'hidden',
               }}
             >
               <GenericToolbox
@@ -390,6 +679,8 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 state={state}
                 isCollapsed={leftCollapsed}
                 onToggleCollapse={() => setLeftCollapsed(!leftCollapsed)}
+                selectedToolId={selectedToolId}
+                onSelectTool={handleSelectTool}
               />
             </div>
 
@@ -409,6 +700,9 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 dispatch={dispatch}
                 activeDropZone={activeDropZone}
                 activeDragId={activeDragId}
+                selectedToolId={selectedToolId}
+                onSelectTool={handleSelectTool}
+                onBenchDropAttempt={attemptDrop}
               />
             </div>
 
@@ -427,6 +721,7 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 state={state}
                 dispatch={dispatch}
                 mistakeMessage={mistakeMessage}
+                statusMessage={statusMessage}
                 isCollapsed={rightCollapsed}
                 onToggleCollapse={() => setRightCollapsed(!rightCollapsed)}
                 hideProcedure={privateLabContext?.lab.restrictions.hideProcedure}
@@ -436,21 +731,74 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
         )}
 
         {/* Drag overlay */}
-        <DragOverlay>
-          {activeDragId ? (
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 8,
-              padding: '8px 14px', borderRadius: 'var(--radius-md)',
-              background: 'var(--bg-card)', border: '1.5px solid var(--accent)',
-              opacity: 0.95, cursor: 'grabbing',
-              boxShadow: 'var(--shadow-lg)',
-            }}>
-              <span style={{ fontSize: 18 }}>{getDragLabel(activeDragId).icon}</span>
-              <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--accent)' }}>
-                {getDragLabel(activeDragId).label}
-              </span>
-            </div>
-          ) : null}
+        <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }}>
+          {activeDragId ? (() => {
+            const apparatus = config.apparatus.find(a => a.id === activeDragId);
+            const dragInfo = getDragLabel(activeDragId);
+            const dynProps = (apparatus ? state.apparatusProps[apparatus.id] : undefined) ?? {};
+            const PreviewComponent = apparatus ? getApparatusComponent(apparatus.component) : null;
+            const mergedProps = { ...(apparatus?.initialProps ?? {}), ...dynProps };
+            const previewSize =
+              apparatus?.component === 'TestTube'
+                ? { width: 26, height: 56 }
+                : apparatus?.component === 'Beaker'
+                  ? { width: 42, height: 48 }
+                  : apparatus?.component === 'BunsenBurner'
+                    ? { width: 34, height: 52 }
+                    : apparatus?.component === 'Matchstick'
+                      ? { width: 20, height: 52 }
+                      : { width: 30, height: 50 };
+
+            return (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '8px 14px',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--bg-card)',
+                border: '2px solid var(--accent)',
+                opacity: 0.96,
+                cursor: 'grabbing',
+                transform: 'scale(1.06)',
+                boxShadow: '0 14px 30px rgba(15, 23, 42, 0.28), 0 0 0 3px rgba(37, 99, 235, 0.18)',
+                pointerEvents: 'none',
+              }}>
+                {dragInfo.solidVariant && !PreviewComponent ? (
+                  <SolidReagentBadge variant={dragInfo.solidVariant} size={28} />
+                ) : activeDragId === 'delivery-tube' ? (
+                  <svg width="30" height="28" viewBox="0 0 28 24" fill="none" style={{ flexShrink: 0 }} aria-hidden="true">
+                    <path d="M 6 20 L 6 8 Q 6 5 9 5 L 19 5 Q 22 5 22 8 L 22 20" stroke="#475569" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+                    <path d="M 6 20 L 6 8 Q 6 5 9 5 L 19 5 Q 22 5 22 8 L 22 20" stroke="#e0f2fe" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+                    <rect x="3.5" y="16" width="5" height="4" rx="1" fill="#334155" />
+                  </svg>
+                ) : PreviewComponent && (config.id === 'properties-acids-bases' || (config.id === 'reactivity-of-metals' && ['MetalStrip', 'Sandpaper', 'WashBottle', 'ReagentBottle', 'TestTube', 'WatchGlass'].includes(apparatus?.component ?? ''))) ? (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <PreviewComponent
+                      id={`drag-preview-${activeDragId}`}
+                      {...mergedProps}
+                      flags={state.flags}
+                      width={previewSize.width}
+                      height={previewSize.height}
+                      label={
+                        typeof mergedProps.shortLabel === 'string' && mergedProps.shortLabel.length <= 3
+                          ? mergedProps.shortLabel
+                          : ''
+                      }
+                      highlighted
+                    />
+                  </div>
+                ) : dragInfo.solidVariant ? (
+                  <SolidReagentBadge variant={dragInfo.solidVariant} size={26} />
+                ) : (
+                  <span style={{ fontSize: 18 }}>{dragInfo.icon}</span>
+                )}
+                <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--accent)', whiteSpace: 'nowrap' }}>
+                  {dragInfo.label}
+                </span>
+              </div>
+            );
+          })() : null}
         </DragOverlay>
       </div>
     </DndContext>

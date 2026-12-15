@@ -321,7 +321,14 @@ const Beaker: React.FC<ApparatusProps> = ({
   const effRate = typeof effervescenceRate === 'number'
     ? effervescenceRate
     : (typeof extraProps?.effervescenceRate === 'number' ? (extraProps.effervescenceRate as number) : 0);
-  const isEvolvingGas = Boolean(flags?.gasEvolving || flags?.reactionStarted || effRate > 0 || flags?.waterBoiled || flags?.isReacting);
+  const isEvolvingGas = Boolean(
+    flags?.gasEvolving ||
+    flags?.reactionStarted ||
+    effRate > 0 ||
+    flags?.waterBoiled ||
+    flags?.isReacting ||
+    (id === 'tube-limewater' && flags?.isPassingCO2)
+  );
   // Solid crushed ice in Beaker (Melting Point of Ice experiment)
   const meltProgress = typeof variables?.iceMeltProgress === 'number'
     ? Math.max(0, Math.min(1, variables.iceMeltProgress))
@@ -477,9 +484,39 @@ const Beaker: React.FC<ApparatusProps> = ({
         </clipPath>
 
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.75" />
-          <stop offset="40%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.88" />
-          <stop offset="100%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.98" />
+          <stop offset="0%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.75">
+            {id === 'tube-limewater' && Boolean(flags?.isPassingCO2) && (
+              <animate
+                attributeName="stop-color"
+                values="rgba(224, 242, 254, 0.72);rgba(224, 242, 254, 0.78);rgba(241, 245, 249, 0.90);rgba(248, 250, 252, 0.96)"
+                keyTimes="0;0.3;0.68;1"
+                dur="2.4s"
+                fill="freeze"
+              />
+            )}
+          </stop>
+          <stop offset="40%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.88">
+            {id === 'tube-limewater' && Boolean(flags?.isPassingCO2) && (
+              <animate
+                attributeName="stop-color"
+                values="rgba(224, 242, 254, 0.72);rgba(224, 242, 254, 0.78);rgba(241, 245, 249, 0.90);rgba(248, 250, 252, 0.96)"
+                keyTimes="0;0.3;0.68;1"
+                dur="2.4s"
+                fill="freeze"
+              />
+            )}
+          </stop>
+          <stop offset="100%" stopColor={displayLiquidColor} style={{ stopColor: displayLiquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.98">
+            {id === 'tube-limewater' && Boolean(flags?.isPassingCO2) && (
+              <animate
+                attributeName="stop-color"
+                values="rgba(224, 242, 254, 0.72);rgba(224, 242, 254, 0.78);rgba(241, 245, 249, 0.90);rgba(248, 250, 252, 0.96)"
+                keyTimes="0;0.3;0.68;1"
+                dur="2.4s"
+                fill="freeze"
+              />
+            )}
+          </stop>
         </linearGradient>
 
         <linearGradient id={`mudGradient-${id || 'def'}`} x1="0" y1="0" x2="0" y2="1">
@@ -721,7 +758,7 @@ const Beaker: React.FC<ApparatusProps> = ({
         )}
 
         {/* ── Immersed Glass Electrode (pH sensor) ── */}
-        {(Boolean(flags.electrodeImmersed) || Boolean(flags.phMeterPlaced) || Boolean(flags.hasGlassElectrode) || Boolean(extraProps?.hasGlassElectrode)) && (
+        {(Boolean(flags.electrodeImmersed) || Boolean(flags.hasGlassElectrode) || Boolean(extraProps?.hasGlassElectrode)) && (
           <g id={`beaker-glass-electrode-${id || 'def'}`}>
             {/* Top BNC shielded lead cable leading to pH meter */}
             <path d="M 66 -22 C 78 -10 66 0 66 12" stroke="#1e293b" strokeWidth="3" fill="none" />
@@ -745,6 +782,48 @@ const Beaker: React.FC<ApparatusProps> = ({
             {/* Blue sensitive glass membrane bulb submerged in solution */}
             <ellipse cx="66" cy="98" rx="6" ry="7" fill="#0284c7" stroke="#0369a1" strokeWidth="1.2" />
             <circle cx="64.5" cy="96.5" r="2" fill="rgba(255, 255, 255, 0.7)" />
+          </g>
+        )}
+
+        {/* ── Quicklime (CaO) Solid Lumps & Exothermic Slaking Visuals (Combination Reaction) ── */}
+        {id === 'beaker-cao' && Boolean(flags?.hasCaO) && !flags?.slakedLimeFormed && (
+          <g id="beaker-cao-lumps" clipPath={`url(#beakerInnerClip-${id || 'def'})`}>
+            <polygon points="32,109 36,101 44,102 47,109" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.8" />
+            <polygon points="44,109 49,99 58,101 60,109" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="0.8" />
+            <polygon points="56,109 61,102 68,103 70,109" fill="#fefce8" stroke="#cbd5e1" strokeWidth="0.8" />
+            <circle cx="40" cy="106" r="1.4" fill="#ffffff" />
+            <circle cx="52" cy="105" r="1.6" fill="#ffffff" />
+            <circle cx="63" cy="106" r="1.3" fill="#ffffff" />
+          </g>
+        )}
+
+        {id === 'beaker-cao' && Boolean(flags?.slakedLimeFormed) && (
+          <g id="beaker-slaked-lime-state">
+            {/* Settled white Ca(OH)2 suspension layer at bottom */}
+            <g clipPath={`url(#beakerInnerClip-${id || 'def'})`}>
+              <path
+                d="M 18 96 Q 34 93 50 95 T 82 95 L 82 110 L 18 110 Z"
+                fill="rgba(255, 255, 255, 0.94)"
+                stroke="#cbd5e1"
+                strokeWidth="0.7"
+              />
+              <ellipse cx="50" cy="95" rx="31" ry="2.6" fill="rgba(248, 250, 252, 0.9)" />
+            </g>
+            {/* Subtle steam wisps & exothermic temperature indicator */}
+            <path d="M 38 16 Q 32 6 42 -2" stroke="rgba(255,255,255,0.65)" strokeWidth="2" strokeDasharray="3 3" fill="none">
+              <animate attributeName="stroke-dashoffset" values="6;0" dur="1.1s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.25;0.75;0.25" dur="1.5s" repeatCount="indefinite" />
+            </path>
+            <path d="M 60 16 Q 66 5 56 -3" stroke="rgba(255,255,255,0.65)" strokeWidth="2" strokeDasharray="3 3" fill="none">
+              <animate attributeName="stroke-dashoffset" values="6;0" dur="1.3s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.25;0.75;0.25" dur="1.7s" repeatCount="indefinite" />
+            </path>
+            <g transform="translate(14, -18)">
+              <rect x="0" y="0" width="72" height="15" rx="5" fill="#fff7ed" stroke="#ea580c" strokeWidth="0.9" />
+              <text x="36" y="10.2" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#c2410c" fontFamily="var(--font-sans)">
+                🔥 Hot (~52 °C)
+              </text>
+            </g>
           </g>
         )}
 
@@ -1025,8 +1104,25 @@ const Beaker: React.FC<ApparatusProps> = ({
       {/* Glass right specular edge */}
       <line x1="78" y1="24" x2="78" y2="100" stroke="rgba(255,255,255,0.25)" strokeWidth="1" strokeLinecap="round" />
 
-      {/* Beaker Rim */}
-      <line x1="18" y1="16" x2="82" y2="16" stroke="#64748b" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Open Elliptical Beaker Rim & Spout */}
+      <ellipse
+        cx="50"
+        cy="16"
+        rx="32"
+        ry="3.6"
+        fill="rgba(241, 245, 249, 0.25)"
+        stroke={highlighted ? '#2563eb' : '#64748b'}
+        strokeWidth="2"
+      />
+      <ellipse
+        cx="50"
+        cy="16"
+        rx="28"
+        ry="2.2"
+        fill="none"
+        stroke="rgba(255, 255, 255, 0.55)"
+        strokeWidth="0.9"
+      />
 
       {/* Volume Graduations */}
       {[25, 50, 75, 100].map((ml, i) => {
@@ -1044,17 +1140,29 @@ const Beaker: React.FC<ApparatusProps> = ({
 
       {/* Label */}
       {label && (
-        <text
-          x="50"
-          y="118"
-          textAnchor="middle"
-          fontSize="9"
-          fontWeight="600"
-          fill="var(--text-secondary, #475569)"
-          fontFamily="var(--font-sans)"
-        >
-          {label}
-        </text>
+        <g>
+          <rect
+            x={50 - Math.min(44, Math.max(24, label.length * 3.1))}
+            y="111.5"
+            width={Math.min(88, Math.max(48, label.length * 6.2))}
+            height="14"
+            rx="4"
+            fill="rgba(255, 255, 255, 0.94)"
+            stroke="#475569"
+            strokeWidth="0.7"
+          />
+          <text
+            x="50"
+            y="121"
+            textAnchor="middle"
+            fontSize="8.2"
+            fontWeight="700"
+            fill="#0f172a"
+            fontFamily="var(--font-sans)"
+          >
+            {label}
+          </text>
+        </g>
       )}
     </svg>
   );
@@ -1142,6 +1250,10 @@ const TestTube: React.FC<ApparatusProps> = ({
     (flags?.nailDipped && !isDisplacing)
   );
 
+  // Scoped immersed metal strip + surface deposit props (reactivity-of-metals)
+  const immersedMetal = (p.immersedMetal ?? extraProps?.immersedMetal ?? null) as 'al' | 'zn' | 'fe' | 'cu' | null;
+  const depositMetal = (p.depositMetal ?? extraProps?.depositMetal ?? null) as 'zn' | 'fe' | 'cu' | null;
+
   const gradId = `ttLiquidGrad-${id || 'def'}`;
 
   // ── Heating Station: Compact Support Stand & Angled Boiling Tube ──
@@ -1151,11 +1263,17 @@ const TestTube: React.FC<ApparatusProps> = ({
     const fillH = 75 * effLevel;
     const liqTopY = 128 - fillH;
 
-    // Optional powder solid support for Fe+S heating
+    // Optional powder solid support for Fe+S heating & FeSO4 thermal decomposition
     const powderType = (p.powderType as string | undefined) ?? (extraProps?.powderType as string | undefined);
     const hasPowder = Boolean(p.hasPowder || extraProps?.['hasPowder'] || powderType);
     const isFeS = powderType === 'fes' || powderType === 'compound';
     const isGlowing = powderType === 'glowing' || powderType === 'hot' || Boolean(flags?.reactionGlowing || flags?.isGlowing);
+
+    const isFeSO4Tube =
+      id === 'boiling-tube' &&
+      (Boolean(flags?.hasFeSO4Crystals) || Boolean(flags?.feso4Dehydrated) || Boolean(flags?.feso4Decomposed));
+    const isFeSO4Dehydrated = isFeSO4Tube && Boolean(flags?.feso4Dehydrated) && !flags?.feso4Decomposed;
+    const isFeSO4Decomposed = isFeSO4Tube && Boolean(flags?.feso4Decomposed);
 
     return (
       <svg
@@ -1281,6 +1399,61 @@ const TestTube: React.FC<ApparatusProps> = ({
                   <circle cx="21" cy="113" r="1.2" fill="#3f3f46" />
                   <circle cx="11" cy="126" r="1.3" fill="#27272a" />
                   <circle cx="18" cy="108" r="1.1" fill="#71717a" />
+                </g>
+              )}
+            </g>
+          )}
+
+          {/* FeSO4·7H2O Thermal Decomposition Progression (Green Crystals → White Anhydrous + Condensation → Reddish-Brown Fe2O3 + SO2/SO3 Wisps) */}
+          {isFeSO4Tube && (
+            <g id="feso4-thermal-decomposition">
+              {/* Solid bed at bottom of boiling tube */}
+              <path
+                d="M 1.5 104 Q 14 98 26.5 104 L 26.5 125 Q 26.5 133.5 14 133.5 Q 1.5 133.5 1.5 125 Z"
+                fill={isFeSO4Decomposed ? '#7c2d12' : isFeSO4Dehydrated ? '#e2e8f0' : '#4ade80'}
+                stroke={isFeSO4Decomposed ? '#431407' : isFeSO4Dehydrated ? '#94a3b8' : '#16a34a'}
+                strokeWidth="1.1"
+                style={{ transition: 'fill 1.0s ease, stroke 1.0s ease' }}
+              />
+              <ellipse
+                cx="14"
+                cy={104}
+                rx="12.5"
+                ry="3.2"
+                fill={isFeSO4Decomposed ? '#9a3412' : isFeSO4Dehydrated ? '#f8fafc' : '#86efac'}
+                stroke={isFeSO4Decomposed ? '#7c2d12' : isFeSO4Dehydrated ? '#cbd5e1' : '#15803d'}
+                strokeWidth="0.8"
+                style={{ transition: 'fill 1.0s ease' }}
+              />
+              {/* Crystal/oxide texture */}
+              <circle cx="8" cy="114" r="1.5" fill={isFeSO4Decomposed ? '#b45309' : isFeSO4Dehydrated ? '#ffffff' : '#22c55e'} />
+              <circle cx="15" cy="120" r="1.8" fill={isFeSO4Decomposed ? '#431407' : isFeSO4Dehydrated ? '#cbd5e1' : '#bbf7d0'} />
+              <circle cx="20" cy="112" r="1.4" fill={isFeSO4Decomposed ? '#c2410c' : isFeSO4Dehydrated ? '#f1f5f9' : '#16a34a'} />
+              <circle cx="11" cy="126" r="1.4" fill={isFeSO4Decomposed ? '#7c2d12' : isFeSO4Dehydrated ? '#ffffff' : '#4ade80'} />
+
+              {/* Water condensation droplets on cooler upper inner wall (after dehydration) */}
+              {(isFeSO4Dehydrated || isFeSO4Decomposed) && (
+                <g id="feso4-water-condensation" opacity={isFeSO4Decomposed ? 0.55 : 0.95}>
+                  <ellipse cx="4.5" cy="24" rx="1.6" ry="2.4" fill="rgba(186, 230, 253, 0.9)" stroke="#38bdf8" strokeWidth="0.5" />
+                  <ellipse cx="22.5" cy="30" rx="1.8" ry="2.8" fill="rgba(224, 242, 254, 0.92)" stroke="#38bdf8" strokeWidth="0.5" />
+                  <ellipse cx="6.5" cy="40" rx="1.5" ry="2.2" fill="rgba(186, 230, 253, 0.88)" stroke="#0284c7" strokeWidth="0.5" />
+                  <ellipse cx="20.5" cy="48" rx="1.4" ry="2.0" fill="rgba(224, 242, 254, 0.88)" stroke="#38bdf8" strokeWidth="0.5" />
+                  <circle cx="11.5" cy="28" r="1.2" fill="rgba(224, 242, 254, 0.85)" />
+                  <circle cx="17.5" cy="37" r="1.1" fill="rgba(186, 230, 253, 0.85)" />
+                </g>
+              )}
+
+              {/* Controlled SO2/SO3 gas wisps during/after decomposition */}
+              {isFeSO4Decomposed && (
+                <g id="feso4-sox-wisps">
+                  <path d="M 10 2 Q 6 -12 14 -24" stroke="rgba(226, 232, 240, 0.85)" strokeWidth="2.0" strokeDasharray="3 3" fill="none">
+                    <animate attributeName="stroke-dashoffset" values="6;0" dur="0.9s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.2;0.75;0.2" dur="1.4s" repeatCount="indefinite" />
+                  </path>
+                  <path d="M 18 2 Q 24 -10 15 -26" stroke="rgba(203, 213, 225, 0.8)" strokeWidth="1.8" strokeDasharray="3 3" fill="none">
+                    <animate attributeName="stroke-dashoffset" values="6;0" dur="1.1s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.25;0.7;0.2" dur="1.6s" repeatCount="indefinite" />
+                  </path>
                 </g>
               )}
             </g>
@@ -1536,6 +1709,133 @@ const TestTube: React.FC<ApparatusProps> = ({
           </foreignObject>
         )}
 
+        {/* ── Interactive Action Pills for FeSO4 Thermal Decomposition (types-of-reactions) ── */}
+        {isFeSO4Tube && !flags?.burnerLit && !flags?.feso4Decomposed && (
+          <foreignObject x="28" y="146" width="150" height="36" style={{ overflow: 'visible' }}>
+            <button
+              type="button"
+              id="btn-feso4-ignite"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'SET_FLAG', payload: { flag: 'burnerLit', value: true } });
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'ignite-burner' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#ea580c',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(234, 88, 12, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🔥</span>
+              <span>Ignite Burner</span>
+            </button>
+          </foreignObject>
+        )}
+
+        {isFeSO4Tube && flags?.burnerLit && !flags?.feso4Dehydrated && !flags?.isDehydratingFeSO4 && (
+          <foreignObject x="16" y="146" width="175" height="36" style={{ overflow: 'visible' }}>
+            <button
+              type="button"
+              id="btn-feso4-dehydrate"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'heat-dehydrate-feso4-btn' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#0284c7',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(2, 132, 199, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🌡️</span>
+              <span>Heat Gently (Dehydrate)</span>
+            </button>
+          </foreignObject>
+        )}
+
+        {isFeSO4Tube && flags?.burnerLit && flags?.feso4Dehydrated && !flags?.feso4Decomposed && !flags?.isDecomposingFeSO4 && (
+          <foreignObject x="14" y="146" width="180" height="36" style={{ overflow: 'visible' }}>
+            <button
+              type="button"
+              id="btn-feso4-decompose"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'heat-decompose-feso4-btn' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#dc2626',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(220, 38, 38, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🔥</span>
+              <span>Heat Strongly (Decompose)</span>
+            </button>
+          </foreignObject>
+        )}
+
+        {isFeSO4Tube && flags?.burnerLit && flags?.feso4Decomposed && (
+          <foreignObject x="32" y="146" width="140" height="36" style={{ overflow: 'visible' }}>
+            <button
+              type="button"
+              id="btn-feso4-stop-burner"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'SET_FLAG', payload: { flag: 'burnerLit', value: false } });
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'stop-burner' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#334155',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(51, 65, 85, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🛑</span>
+              <span>Stop Burner</span>
+            </button>
+          </foreignObject>
+        )}
+
         {label && (
           <text
             x="100"
@@ -1598,10 +1898,39 @@ const TestTube: React.FC<ApparatusProps> = ({
 
         {/* Liquid depth gradient with progressive color shift */}
         <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }} stopOpacity="0.85" />
-          <stop offset="35%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }} stopOpacity="0.92" />
-          <stop offset="85%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }} stopOpacity="0.96" />
-          <stop offset="100%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }} stopOpacity="1" />
+          {[0, 0.35, 0.85, 1].map((off, idx) => {
+            const opacities = ['0.85', '0.92', '0.96', '1'];
+            const isLitmusHClAnim = id === 'tube-a-hcl' && Boolean(flags?.isLitmusHCl);
+            const isLitmusNaOHAnim = id === 'tube-b-naoh' && Boolean(flags?.isLitmusNaOH);
+            return (
+              <stop
+                key={idx}
+                offset={`${Math.round(off * 100)}%`}
+                stopColor={liquidColor}
+                style={{ stopColor: liquidColor, transition: 'stop-color 1.5s ease' }}
+                stopOpacity={opacities[idx]}
+              >
+                {isLitmusHClAnim && (
+                  <animate
+                    attributeName="stop-color"
+                    values="rgba(224, 242, 254, 0.72);#2563eb;#9333ea;rgba(239, 68, 68, 0.85)"
+                    keyTimes="0;0.28;0.62;1"
+                    dur="2.2s"
+                    fill="freeze"
+                  />
+                )}
+                {isLitmusNaOHAnim && (
+                  <animate
+                    attributeName="stop-color"
+                    values="rgba(241, 245, 249, 0.76);#dc2626;#9333ea;rgba(37, 99, 235, 0.85)"
+                    keyTimes="0;0.28;0.62;1"
+                    dur="2.2s"
+                    fill="freeze"
+                  />
+                )}
+              </stop>
+            );
+          })}
         </linearGradient>
 
         {/* Zinc metallic gradient */}
@@ -1709,6 +2038,24 @@ const TestTube: React.FC<ApparatusProps> = ({
         </g>
       )}
 
+      {/* ── Solid Powder / Salt Settled in Filled Tube (e.g. Na₂CO₃ in Step 4) ── */}
+      {hasPowder && effectiveLevel > 0 && !isFeSTest && (
+        <g id="submerged-solid-powder">
+          <path
+            d="M 24 202 Q 38 197 52 202 Q 52 213 38 213 Q 24 213 24 202 Z"
+            fill={(p.powderColor as string | undefined) || '#f8fafc'}
+            stroke="#cbd5e1"
+            strokeWidth="0.7"
+            opacity="0.92"
+          />
+          <circle cx="31" cy="204" r="1.2" fill="#ffffff" />
+          <circle cx="38" cy="202" r="1.4" fill="#ffffff" />
+          <circle cx="44" cy="205" r="1.2" fill="#e2e8f0" />
+          <circle cx="35" cy="208" r="1.1" fill="#f1f5f9" />
+          <circle cx="41" cy="209" r="1.1" fill="#ffffff" />
+        </g>
+      )}
+
       {/* ── Dry Fe + S Powder Sample at bottom (before CS2 solvent) ── */}
       {hasPowder && !hasSediment && effectiveLevel === 0 && (
         <g id="dry-sample-powder">
@@ -1777,6 +2124,33 @@ const TestTube: React.FC<ApparatusProps> = ({
           <circle cx="30" cy="196" r="0.6" fill="#94a3b8" />
           <circle cx="42" cy="200" r="0.6" fill="#94a3b8" />
           <circle cx="36" cy="208" r="0.5" fill="#94a3b8" />
+        </g>
+      )}
+
+      {/* ── Settled Chalky-White BaSO₄ Precipitate Bed (Double Displacement) ── */}
+      {(Boolean(p.hasWhitePrecipitate) || Boolean(extraProps?.hasWhitePrecipitate) || (id === 'tube-double-disp' && Boolean(flags?.baSO4Precipitated))) && (
+        <g id={`white-baso4-precipitate-${id || 'def'}`}>
+          <path
+            d="M 23 186 Q 38 183 53 186 L 53 192 Q 53 213 38 213 Q 23 213 23 192 Z"
+            fill="#ffffff"
+            stroke="#cbd5e1"
+            strokeWidth="0.8"
+          />
+          <ellipse cx="38" cy="186" rx="14.8" ry="3.2" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.7" />
+          <circle cx="30" cy="193" r="1.4" fill="#e2e8f0" />
+          <circle cx="38" cy="196" r="1.6" fill="#f1f5f9" />
+          <circle cx="45" cy="192" r="1.3" fill="#e2e8f0" />
+          <circle cx="34" cy="203" r="1.5" fill="#f1f5f9" />
+          <circle cx="42" cy="205" r="1.4" fill="#cbd5e1" />
+          {/* Slowly settling micro-particles in clearer supernatant */}
+          <circle cx="31" cy="160" r="1.1" fill="#ffffff" opacity="0.75">
+            <animate attributeName="cy" values="145;184" dur="2.2s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.85;0.15" dur="2.2s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="44" cy="152" r="1.0" fill="#ffffff" opacity="0.7">
+            <animate attributeName="cy" values="138;184" dur="2.6s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.8;0.1" dur="2.6s" repeatCount="indefinite" />
+          </circle>
         </g>
       )}
 
@@ -1959,6 +2333,91 @@ const TestTube: React.FC<ApparatusProps> = ({
         </g>
       )}
 
+      {/* ── Immersed Metallic Strip & Metallic Surface Coating (Reactivity of Metals, no bubbles) ── */}
+      {immersedMetal && (() => {
+        const metalColors: Record<'al' | 'zn' | 'fe' | 'cu', { fill: string; stroke: string; sheen: string }> = {
+          al: { fill: '#e2e8f0', stroke: '#475569', sheen: '#ffffff' },
+          zn: { fill: '#94a3b8', stroke: '#334155', sheen: '#e0f2fe' },
+          fe: { fill: '#475569', stroke: '#0f172a', sheen: '#cbd5e1' },
+          cu: { fill: '#c2410c', stroke: '#431407', sheen: '#fed7aa' },
+        };
+        const depositColors: Record<'zn' | 'fe' | 'cu', { base: string; grain: string; stroke: string }> = {
+          cu: { base: '#c2410c', grain: '#ea580c', stroke: '#5c1d0a' },
+          fe: { base: '#334155', grain: '#1e293b', stroke: '#020617' },
+          zn: { base: '#64748b', grain: '#475569', stroke: '#1e293b' },
+        };
+        const mc = metalColors[immersedMetal];
+        const dc = depositMetal ? depositColors[depositMetal] : null;
+        const stripTopY = 74;
+        const splitY = effectiveLevel > 0 ? Math.max(stripTopY + 8, Math.min(198, liquidTopY)) : 198;
+        const slopeX = (y: number) => 44 - (y - stripTopY) * 0.1;
+
+        const topL = slopeX(stripTopY) - 3.2;
+        const topR = slopeX(stripTopY) + 3.2;
+        const midL = slopeX(splitY) - 3.2;
+        const midR = slopeX(splitY) + 3.2;
+        const botL = slopeX(204) - 3.2;
+        const botR = slopeX(204) + 3.2;
+
+        return (
+          <g id={`immersed-metal-strip-${id}-${immersedMetal}`}>
+            {/* Upper strip segment above solution meniscus */}
+            <polygon
+              points={`${topL},${stripTopY} ${topR},${stripTopY} ${midR},${splitY} ${midL},${splitY}`}
+              fill={mc.fill}
+              stroke={mc.stroke}
+              strokeWidth="0.7"
+            />
+            <line
+              x1={slopeX(stripTopY) - 1.4}
+              y1={stripTopY + 2}
+              x2={slopeX(splitY) - 1.4}
+              y2={splitY}
+              stroke={mc.sheen}
+              strokeWidth="1.0"
+              opacity="0.85"
+            />
+            <circle cx={slopeX(stripTopY + 4)} cy={stripTopY + 4} r="1.2" fill="#f8fafc" stroke={mc.stroke} strokeWidth="0.5" />
+
+            {/* Lower strip segment immersed in aqueous salt solution */}
+            <polygon
+              points={`${midL},${splitY} ${midR},${splitY} ${botR},204 ${botL},204`}
+              fill={mc.fill}
+              stroke={mc.stroke}
+              strokeWidth="0.7"
+            />
+
+            {/* Displaced metallic surface coating (only on displacement reactions) */}
+            {dc && (
+              <g id={`metallic-deposit-${depositMetal}`}>
+                <polygon
+                  points={`${midL - 0.5},${splitY} ${midR + 0.5},${splitY} ${botR + 0.6},204.5 ${botL - 0.6},204.5`}
+                  fill={dc.base}
+                  stroke={dc.stroke}
+                  strokeWidth="0.7"
+                  opacity="0.94"
+                />
+                {[0.18, 0.36, 0.54, 0.72, 0.88].map((t, idx) => {
+                  const cy = splitY + (204 - splitY) * t;
+                  const cx = slopeX(cy) + (idx % 2 === 0 ? -1.4 : 1.5);
+                  return (
+                    <circle
+                      key={idx}
+                      cx={cx}
+                      cy={cy}
+                      r={1.45}
+                      fill={dc.grain}
+                      stroke={dc.stroke}
+                      strokeWidth="0.45"
+                    />
+                  );
+                })}
+              </g>
+            )}
+          </g>
+        );
+      })()}
+
       {/* ── Effervescence / Hydrogen Bubbles (when reacting) ── */}
       {isEvolvingGas && (
         <g id="effervescence-bubbles">
@@ -2112,17 +2571,29 @@ const TestTube: React.FC<ApparatusProps> = ({
               </text>
             </g>
           ) : (
-            <text
-              x="38"
-              y="226"
-              textAnchor="middle"
-              fontSize="9"
-              fontWeight="600"
-              fill="var(--text-secondary)"
-              fontFamily="var(--font-sans)"
-            >
-              {label}
-            </text>
+            <g>
+              <rect
+                x={38 - Math.min(34, Math.max(20, label.length * 2.9))}
+                y="217"
+                width={Math.min(68, Math.max(40, label.length * 5.8))}
+                height="13"
+                rx="4"
+                fill="rgba(255, 255, 255, 0.94)"
+                stroke="#475569"
+                strokeWidth="0.7"
+              />
+              <text
+                x="38"
+                y="226"
+                textAnchor="middle"
+                fontSize="8"
+                fontWeight="700"
+                fill="#0f172a"
+                fontFamily="var(--font-sans)"
+              >
+                {label}
+              </text>
+            </g>
           )}
         </g>
       )}
@@ -2259,6 +2730,7 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
   flags = {},
   variables = {},
   extraProps = {},
+  ...rest
 }) => {
   const hasSpecificVar =
     variables.buretteReading !== undefined ||
@@ -2433,12 +2905,19 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
   }, [stepUpFlow, stepDownFlow]);
 
   // Visual parameters matching Class 11 Burette (scaled for 90x280 viewBox)
+  const restRecord = rest as Record<string, unknown>;
+  const extraRecord = extraProps as Record<string, unknown>;
   const buretteX = 40;
-  const buretteWidth = 18;
+  const buretteWidth = Number(extraRecord.tubeWidth ?? restRecord.tubeWidth ?? 18);
+  const zeroMarkOffset = Number(extraRecord.zeroMarkOffset ?? restRecord.zeroMarkOffset ?? 0);
+  const bottomScaleMargin = zeroMarkOffset > 0 ? 6 : 0;
   const buretteTop = 20;
   const buretteHeight = 180;
   const buretteBottom = buretteTop + buretteHeight; // y = 200
-  const liquidTop = buretteBottom - buretteHeight * effectiveLevel;
+  const scaleTop = buretteTop + zeroMarkOffset;
+  const scaleHeight = buretteHeight - zeroMarkOffset - bottomScaleMargin;
+  const scaleBottom = scaleTop + scaleHeight;
+  const liquidTop = scaleBottom - scaleHeight * effectiveLevel;
   const tapAngle = stopcockOpen * 90;
 
   const getFlowText = () => {
@@ -2452,7 +2931,7 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
   // Graduation marks: 1 mL, 5 mL, and 10 mL bold
   const graduations = [];
   for (let ml = 0; ml <= 50; ml += 5) {
-    const y = buretteTop + (ml / 50) * buretteHeight;
+    const y = scaleTop + (ml / 50) * scaleHeight;
     const isLarge = ml % 10 === 0;
     graduations.push(
       <g key={ml}>
@@ -2483,7 +2962,7 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
 
   for (let ml = 0; ml <= 50; ml += 1) {
     if (ml % 5 !== 0) {
-      const y = buretteTop + (ml / 50) * buretteHeight;
+      const y = scaleTop + (ml / 50) * scaleHeight;
       graduations.push(
         <line
           key={`s-${ml}`}
@@ -3305,7 +3784,9 @@ const ReagentBottle: React.FC<ApparatusProps> = ({
   highlighted = false,
   width = 50,
   height = 90,
+  ...rest
 }) => {
+  const solidVariant = (rest as Record<string, unknown>).solidVariant as 'granules' | 'powder' | undefined;
   const effectiveLevel = Math.min(1, Math.max(0, liquidLevel));
   const fillHeight = 40 * effectiveLevel;
   const fillY = 73 - fillHeight;
@@ -3319,6 +3800,16 @@ const ReagentBottle: React.FC<ApparatusProps> = ({
           <stop offset="50%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.88" />
           <stop offset="100%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.98" />
         </linearGradient>
+        <linearGradient id={`solidZnGrad-${id || 'def'}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#cbd5e1" />
+          <stop offset="50%" stopColor="#64748b" />
+          <stop offset="100%" stopColor="#334155" />
+        </linearGradient>
+        <linearGradient id={`solidPowderGrad-${id || 'def'}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="55%" stopColor="#f1f5f9" />
+          <stop offset="100%" stopColor="#cbd5e1" />
+        </linearGradient>
       </defs>
 
       {/* Body Back Wall */}
@@ -3326,32 +3817,82 @@ const ReagentBottle: React.FC<ApparatusProps> = ({
         stroke={highlighted ? '#2563eb' : '#94a3b8'} strokeWidth="1.5"
         fill="rgba(241,245,249,0.2)" />
 
-      {/* Liquid with Meniscus */}
-      {effectiveLevel > 0 && (
-        <g id="reagent-liquid">
-          <rect x="9.5" y={fillY} width="31" height={fillHeight}
-            rx="4" fill={`url(#${gradId})`}
-            style={{ transition: 'height 0.3s ease' }} />
-          <ellipse cx="25" cy={fillY} rx="15" ry="2.2" fill="rgba(255,255,255,0.3)" stroke={liquidColor} strokeWidth="0.6" />
+      {/* Solid Reagent Contents (Metallic Granules or White Powder Mound) vs Liquid Fill */}
+      {solidVariant === 'granules' ? (
+        <g id="reagent-solid-granules">
+          {/* Separated irregular solid metallic zinc granules inside reagent jar */}
+          <polygon points="10.5,72 13,65 18.5,66.5 17,73 11.5,73.5" fill={`url(#solidZnGrad-${id || 'def'})`} stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="20.5,73 22.5,64 28.5,65.5 27,73.5" fill="#94a3b8" stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="30.5,73 32.5,65 39,67.5 37.5,73.5" fill={`url(#solidZnGrad-${id || 'def'})`} stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="12.5,62.5 16,56 21.5,58 19.5,63.5 14,63.5" fill="#cbd5e1" stroke="#334155" strokeWidth="0.85" />
+          <polygon points="24,62 27.5,55.5 34.5,57.5 32,63.5 25.5,63.5" fill="#64748b" stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="18,54 22.5,48 28.5,50.5 26,55.5 19.5,55.5" fill={`url(#solidZnGrad-${id || 'def'})`} stroke="#1e293b" strokeWidth="0.85" />
+          <polygon points="32,54.5 35.5,49.5 39,53 36.5,57" fill="#cbd5e1" stroke="#334155" strokeWidth="0.8" />
+          {/* Distinct metallic facet edges & glints */}
+          <line x1="15.5" y1="58" x2="19.5" y2="59" stroke="#ffffff" strokeWidth="1" strokeLinecap="round" />
+          <line x1="22" y1="50" x2="25.5" y2="51.5" stroke="#ffffff" strokeWidth="1" strokeLinecap="round" />
+          <line x1="23.5" y1="66" x2="26.5" y2="66.5" stroke="#f8fafc" strokeWidth="0.9" strokeLinecap="round" />
+          <line x1="33" y1="67" x2="36.5" y2="68.5" stroke="#f8fafc" strokeWidth="0.9" strokeLinecap="round" />
+          <circle cx="14.5" cy="68.5" r="0.9" fill="#f8fafc" />
         </g>
+      ) : solidVariant === 'powder' ? (
+        <g id="reagent-solid-powder">
+          {/* Heaped fine white crystalline powder mound */}
+          <path
+            d="M 10 73 L 10 62 Q 16 55 25 49 Q 34 55 40 62 L 40 73 Q 25 75 10 73 Z"
+            fill={`url(#solidPowderGrad-${id || 'def'})`}
+            stroke="#cbd5e1"
+            strokeWidth="0.8"
+          />
+          <path d="M 13 64 Q 25 56 37 64" stroke="#ffffff" strokeWidth="1" fill="none" opacity="0.9" />
+          {/* Fine powder crystal specks */}
+          <circle cx="25" cy="53" r="0.9" fill="#ffffff" />
+          <circle cx="20" cy="58" r="0.8" fill="#e2e8f0" />
+          <circle cx="30" cy="58" r="0.8" fill="#ffffff" />
+          <circle cx="16" cy="65" r="0.9" fill="#cbd5e1" />
+          <circle cx="24" cy="67" r="0.8" fill="#ffffff" />
+          <circle cx="33" cy="66" r="0.9" fill="#cbd5e1" />
+          <circle cx="28" cy="70" r="0.8" fill="#e2e8f0" />
+        </g>
+      ) : (
+        effectiveLevel > 0 && (
+          <g id="reagent-liquid">
+            <rect x="9.5" y={fillY} width="31" height={fillHeight}
+              rx="4" fill={`url(#${gradId})`}
+              style={{ transition: 'height 0.3s ease' }} />
+            <ellipse cx="25" cy={fillY} rx="15" ry="2.2" fill="rgba(255,255,255,0.3)" stroke={liquidColor} strokeWidth="0.6" />
+          </g>
+        )
       )}
 
       {/* Front Glass Highlights */}
       <line x1="11" y1="34" x2="11" y2="70" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeLinecap="round" />
       <line x1="39" y1="34" x2="39" y2="70" stroke="rgba(255,255,255,0.2)" strokeWidth="0.8" strokeLinecap="round" />
 
-      {/* Neck */}
-      <rect x="18" y="20" width="14" height="12" rx="2"
-        stroke="#94a3b8" strokeWidth="1.5" fill="rgba(241,245,249,0.2)" />
+      {/* Neck (wider mouth for solid reagent jars) */}
+      {solidVariant ? (
+        <rect x="14" y="20" width="22" height="11" rx="2"
+          stroke="#94a3b8" strokeWidth="1.5" fill="rgba(241,245,249,0.22)" />
+      ) : (
+        <rect x="18" y="20" width="14" height="12" rx="2"
+          stroke="#94a3b8" strokeWidth="1.5" fill="rgba(241,245,249,0.2)" />
+      )}
 
       {/* Stopper / Cap (removed when unstoppered/pouring) */}
       {!id?.startsWith('pouring-') ? (
-        <g id="bottle-stopper">
-          <rect x="16" y="14" width="18" height="8" rx="2.5" fill="#475569" stroke="#334155" strokeWidth="1" />
-          <rect x="19" y="16" width="12" height="4" rx="1.5" fill="#64748b" />
-        </g>
+        solidVariant ? (
+          <g id="bottle-stopper">
+            <rect x="12" y="13" width="26" height="8" rx="2.5" fill="#334155" stroke="#1e293b" strokeWidth="1" />
+            <rect x="15" y="15" width="20" height="4" rx="1.5" fill="#475569" />
+          </g>
+        ) : (
+          <g id="bottle-stopper">
+            <rect x="16" y="14" width="18" height="8" rx="2.5" fill="#475569" stroke="#334155" strokeWidth="1" />
+            <rect x="19" y="16" width="12" height="4" rx="1.5" fill="#64748b" />
+          </g>
+        )
       ) : (
-        <ellipse cx="25" cy="20" rx="6.5" ry="2" fill="rgba(241,245,249,0.35)" stroke="#94a3b8" strokeWidth="1.2" />
+        <ellipse cx="25" cy="20" rx={solidVariant ? 9 : 6.5} ry="2" fill="rgba(241,245,249,0.35)" stroke="#94a3b8" strokeWidth="1.2" />
       )}
 
       {/* Label Plaque */}
@@ -6111,6 +6652,88 @@ const WatchGlass: React.FC<ApparatusProps> = ({
               <circle cx="34" cy="19" r="0.9" fill="#27272a" />
             </g>
           )}
+        </g>
+      )}
+
+      {/* ── Reactivity of Metals: Placed Metal Strips on Preparation Dish ── */}
+      {(flags?.alInspected || flags?.znInspected || flags?.feInspected || flags?.cuInspected) && (
+        <g id={`wg-metal-strips-${id || 'def'}`}>
+          {flags?.alInspected && (
+            <g transform="translate(21, 13.5) rotate(-5)">
+              <rect
+                x="-8"
+                y="-0.5"
+                width="17"
+                height="7"
+                rx="1.2"
+                fill={flags?.alCleaned ? '#f1f5f9' : '#9ca3af'}
+                stroke={flags?.alCleaned ? '#475569' : '#44403c'}
+                strokeWidth="0.7"
+              />
+              {flags?.alCleaned ? (
+                <line x1="-5" y1="1.5" x2="7" y2="1.5" stroke="#ffffff" strokeWidth="1.2" />
+              ) : (
+                <text x="0.5" y="4.5" textAnchor="middle" fontSize="3.8" fontWeight="800" fill="#292524">
+                  Al₂O₃
+                </text>
+              )}
+              <text x="0.5" y="-2.5" textAnchor="middle" fontSize="4.8" fontWeight="800" fill="#334155">
+                Al
+              </text>
+            </g>
+          )}
+          {flags?.znInspected && (
+            <g transform="translate(41, 15.5) rotate(2)">
+              <rect x="-8" y="-0.5" width="17" height="7" rx="1.2" fill="#94a3b8" stroke="#334155" strokeWidth="0.7" />
+              <line x1="-5" y1="1.5" x2="7" y2="1.5" stroke="#e0f2fe" strokeWidth="1.1" />
+              <text x="0.5" y="-2.5" textAnchor="middle" fontSize="4.8" fontWeight="800" fill="#334155">
+                Zn
+              </text>
+            </g>
+          )}
+          {flags?.feInspected && (
+            <g transform="translate(60, 15.5) rotate(-2)">
+              <rect x="-8" y="-0.5" width="17" height="7" rx="1.2" fill="#475569" stroke="#0f172a" strokeWidth="0.7" />
+              <line x1="-5" y1="1.5" x2="7" y2="1.5" stroke="#cbd5e1" strokeWidth="1.0" />
+              <text x="0.5" y="-2.5" textAnchor="middle" fontSize="4.8" fontWeight="800" fill="#1e293b">
+                Fe
+              </text>
+            </g>
+          )}
+          {flags?.cuInspected && (
+            <g transform="translate(79, 13.5) rotate(5)">
+              <rect x="-8" y="-0.5" width="17" height="7" rx="1.2" fill="#c2410c" stroke="#431407" strokeWidth="0.7" />
+              <line x1="-5" y1="1.5" x2="7" y2="1.5" stroke="#fed7aa" strokeWidth="1.1" />
+              <text x="0.5" y="-2.5" textAnchor="middle" fontSize="4.8" fontWeight="800" fill="#7c2d12">
+                Cu
+              </text>
+            </g>
+          )}
+
+          {/* Status badge clarifying Al₂O₃ oxide passivation vs polished surface */}
+          <g transform="translate(50, -10.5)">
+            <rect
+              x="-42"
+              y="0"
+              width="84"
+              height="11"
+              rx="3"
+              fill={flags?.alCleaned ? 'rgba(236, 253, 245, 0.96)' : 'rgba(254, 243, 199, 0.96)'}
+              stroke={flags?.alCleaned ? '#059669' : '#d97706'}
+              strokeWidth="0.7"
+            />
+            <text
+              x="0"
+              y="7.4"
+              textAnchor="middle"
+              fontSize="4.7"
+              fontWeight="800"
+              fill={flags?.alCleaned ? '#065f46' : '#92400e'}
+              fontFamily="var(--font-sans)"
+            >
+              {flags?.alCleaned ? 'Polished (Al₂O₃ removed)' : 'Dull Al₂O₃ coating — sand strips'}
+            </text>
+          </g>
         </g>
       )}
 
@@ -9081,6 +9704,303 @@ const FilterPaper: React.FC<ApparatusProps> = ({
 );
 
 
+// ── Metallic Reagent Strips (Copper, Zinc, Iron, Aluminium) ───────
+
+type MetalStripKind = 'al' | 'zn' | 'fe' | 'cu';
+
+function inferMetalKind(id?: string, label?: string, propMetal?: unknown): MetalStripKind {
+  if (propMetal === 'al' || propMetal === 'zn' || propMetal === 'fe' || propMetal === 'cu') {
+    return propMetal;
+  }
+  const src = `${id ?? ''} ${label ?? ''}`.toLowerCase();
+  if (src.includes('cu') || src.includes('copper')) return 'cu';
+  if (src.includes('zn') || src.includes('zinc')) return 'zn';
+  if (src.includes('fe') || src.includes('iron')) return 'fe';
+  return 'al';
+}
+
+const MetalStrip: React.FC<ApparatusProps> = ({
+  id = 'metal-strip',
+  highlighted = false,
+  width = 48,
+  height = 104,
+  label,
+  flags = {},
+  extraProps = {},
+  ...props
+}) => {
+  const p = props as Record<string, unknown>;
+  const metalKind = inferMetalKind(id, label, p.metal ?? extraProps?.metal);
+  const isOxidizedAl =
+    metalKind === 'al' &&
+    !Boolean(flags?.alCleaned) &&
+    p.oxidized !== false &&
+    extraProps?.oxidized !== false;
+
+  const paletteMap: Record<
+    MetalStripKind,
+    {
+      symbol: string;
+      stops: [string, string, string, string];
+      stroke: string;
+      badgeBg: string;
+      badgeText: string;
+      sheen: string;
+    }
+  > = {
+    cu: {
+      symbol: 'Cu',
+      stops: ['#7c2d12', '#c2410c', '#ea580c', '#9a3412'],
+      stroke: '#431407',
+      badgeBg: '#ffedd5',
+      badgeText: '#9a3412',
+      sheen: 'rgba(254, 215, 170, 0.72)',
+    },
+    zn: {
+      symbol: 'Zn',
+      stops: ['#64748b', '#94a3b8', '#c7d9ea', '#475569'],
+      stroke: '#334155',
+      badgeBg: '#e0f2fe',
+      badgeText: '#1e3a8a',
+      sheen: 'rgba(224, 242, 254, 0.78)',
+    },
+    fe: {
+      symbol: 'Fe',
+      stops: ['#1e293b', '#334155', '#64748b', '#0f172a'],
+      stroke: '#020617',
+      badgeBg: '#e2e8f0',
+      badgeText: '#1e293b',
+      sheen: 'rgba(203, 213, 225, 0.55)',
+    },
+    al: isOxidizedAl
+      ? {
+          symbol: 'Al',
+          stops: ['#6b7280', '#9ca3af', '#78716c', '#57534e'],
+          stroke: '#44403c',
+          badgeBg: '#f3f4f6',
+          badgeText: '#4b5563',
+          sheen: 'rgba(229, 231, 235, 0.25)',
+        }
+      : {
+          symbol: 'Al',
+          stops: ['#94a3b8', '#e2e8f0', '#ffffff', '#cbd5e1'],
+          stroke: '#475569',
+          badgeBg: '#f8fafc',
+          badgeText: '#0f172a',
+          sheen: 'rgba(255, 255, 255, 0.92)',
+        },
+  };
+
+  const pal = paletteMap[metalKind];
+  const gradId = `metalStripGrad-${id}-${metalKind}-${isOxidizedAl ? 'ox' : 'clean'}`;
+
+  return (
+    <svg width={width} height={height} viewBox="0 0 60 112" fill="none" style={{ overflow: 'visible' }}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0.3">
+          <stop offset="0%" stopColor={pal.stops[0]} />
+          <stop offset="32%" stopColor={pal.stops[1]} />
+          <stop offset="68%" stopColor={pal.stops[2]} />
+          <stop offset="100%" stopColor={pal.stops[3]} />
+        </linearGradient>
+      </defs>
+
+      {highlighted && (
+        <rect x="14" y="4" width="32" height="94" rx="6" stroke="#3b82f6" strokeWidth="3.5" opacity="0.55" filter="blur(2px)" />
+      )}
+
+      {/* Metallic drop shadow */}
+      <rect x="20" y="10" width="22" height="84" rx="2.5" fill="rgba(15, 23, 42, 0.16)" />
+
+      {/* Main machined metal strip */}
+      <rect
+        x="18"
+        y="8"
+        width="22"
+        height="84"
+        rx="2.5"
+        fill={`url(#${gradId})`}
+        stroke={pal.stroke}
+        strokeWidth="1.2"
+      />
+
+      {/* Bevel side rim */}
+      <line x1="38.5" y1="9" x2="38.5" y2="91" stroke="rgba(0,0,0,0.22)" strokeWidth="1.1" />
+
+      {/* Specular sheen streak */}
+      <line x1="22.5" y1="12" x2="22.5" y2="87" stroke={pal.sheen} strokeWidth="2.2" strokeLinecap="round" />
+
+      {/* Dull Al₂O₃ mottled oxide patina when oxidized */}
+      {isOxidizedAl && (
+        <g id="al-oxide-patina" opacity="0.65">
+          <rect x="19" y="12" width="20" height="76" rx="1.5" fill="rgba(120, 113, 108, 0.35)" />
+          <circle cx="25" cy="28" r="2.2" fill="#78716c" opacity="0.5" />
+          <circle cx="33" cy="44" r="2.6" fill="#a8a29e" opacity="0.55" />
+          <circle cx="24" cy="64" r="2.0" fill="#78716c" opacity="0.45" />
+          <circle cx="34" cy="76" r="2.4" fill="#a8a29e" opacity="0.5" />
+          <text x="29" y="54" textAnchor="middle" fontSize="5.5" fontWeight="800" fill="#292524">
+            Al₂O₃
+          </text>
+        </g>
+      )}
+
+      {/* Clean silver sparkle highlight on cleaned Al */}
+      {metalKind === 'al' && !isOxidizedAl && (
+        <g opacity="0.9">
+          <path d="M 33 24 L 34.2 21 L 35.4 24 L 38 25 L 35.4 26 L 34.2 29 L 33 26 L 30.4 25 Z" fill="#ffffff" />
+          <path d="M 24 68 L 24.8 66 L 25.6 68 L 27.5 68.8 L 25.6 69.6 L 24.8 71.6 L 24 69.6 L 22.1 68.8 Z" fill="#ffffff" />
+        </g>
+      )}
+
+      {/* Punch hole at top of strip for suspension/handling */}
+      <circle cx="29" cy="14" r="2.4" fill="#f8fafc" stroke={pal.stroke} strokeWidth="0.9" />
+
+      {/* Stamped chemical identity badge */}
+      <rect x="20.5" y="29" width="17" height="12" rx="2" fill={pal.badgeBg} stroke={pal.stroke} strokeWidth="0.7" opacity="0.94" />
+      <text x="29" y="37.5" textAnchor="middle" fontSize="7.8" fontWeight="800" fill={pal.badgeText} fontFamily="var(--font-sans)">
+        {pal.symbol}
+      </text>
+
+      {label && (
+        <text x="29" y="106" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#475569" fontFamily="var(--font-sans)">
+          {label}
+        </text>
+      )}
+    </svg>
+  );
+};
+
+
+// ── Abrasive Sandpaper (Silicon Carbide / Emery Sheet) ───────────
+
+const Sandpaper: React.FC<ApparatusProps> = ({
+  id = 'sandpaper',
+  highlighted = false,
+  width = 86,
+  height = 68,
+  label,
+}) => {
+  const gradId = `sandpaperGritGrad-${id}`;
+  const gritDots: Array<[number, number, number, string]> = [
+    [16, 16, 1.1, '#d6d3d1'], [25, 19, 1.3, '#292524'], [34, 15, 1.0, '#a8a29e'], [44, 21, 1.4, '#292524'],
+    [54, 16, 1.2, '#e7e5e4'], [64, 20, 1.1, '#292524'], [72, 17, 1.2, '#a8a29e'],
+    [19, 27, 1.2, '#292524'], [29, 29, 1.1, '#d6d3d1'], [39, 26, 1.4, '#44403c'], [49, 31, 1.0, '#e7e5e4'],
+    [59, 28, 1.3, '#292524'], [69, 30, 1.1, '#a8a29e'], [75, 25, 1.0, '#292524'],
+    [15, 38, 1.3, '#a8a29e'], [24, 41, 1.1, '#292524'], [35, 37, 1.2, '#e7e5e4'], [46, 42, 1.3, '#292524'],
+    [56, 39, 1.0, '#d6d3d1'], [65, 43, 1.2, '#44403c'], [74, 38, 1.3, '#a8a29e'],
+    [18, 49, 1.0, '#292524'], [28, 51, 1.3, '#d6d3d1'], [38, 48, 1.1, '#292524'], [48, 52, 1.2, '#a8a29e'],
+    [58, 49, 1.4, '#292524'], [68, 51, 1.0, '#e7e5e4'], [73, 47, 1.2, '#292524'],
+  ];
+
+  return (
+    <svg width={width} height={height} viewBox="0 0 90 70" fill="none" style={{ overflow: 'visible' }}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#78350f" />
+          <stop offset="45%" stopColor="#5c4033" />
+          <stop offset="100%" stopColor="#451a03" />
+        </linearGradient>
+      </defs>
+
+      {highlighted && (
+        <rect x="6" y="6" width="78" height="54" rx="5" stroke="#3b82f6" strokeWidth="3.5" opacity="0.6" filter="blur(2px)" />
+      )}
+
+      {/* Kraft paper backing shadow & curled corner */}
+      <polygon points="10,12 80,10 83,56 12,58" fill="#d97706" stroke="#78350f" strokeWidth="1" />
+      <polygon points="73,56 83,56 82,47" fill="#fef3c7" stroke="#92400e" strokeWidth="0.7" />
+
+      {/* Main silicon-carbide/garnet abrasive surface */}
+      <rect x="9" y="10" width="71" height="46" rx="2" fill={`url(#${gradId})`} stroke="#292524" strokeWidth="1.2" />
+
+      {/* Abrasive grit texture grains */}
+      {gritDots.map(([cx, cy, r, fill], idx) => (
+        <circle key={idx} cx={cx} cy={cy} r={r} fill={fill} opacity="0.88" />
+      ))}
+
+      {/* Subtle abrasion diagonal striations */}
+      <line x1="14" y1="22" x2="74" y2="20" stroke="rgba(255,255,255,0.12)" strokeWidth="0.8" />
+      <line x1="13" y1="34" x2="75" y2="33" stroke="rgba(0,0,0,0.22)" strokeWidth="0.9" />
+      <line x1="14" y1="45" x2="73" y2="44" stroke="rgba(255,255,255,0.10)" strokeWidth="0.8" />
+
+      {/* Grit stamp label */}
+      <rect x="23" y="26" width="43" height="14" rx="2.5" fill="rgba(254, 243, 199, 0.92)" stroke="#78350f" strokeWidth="0.8" />
+      <text x="44.5" y="35.5" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#451a03" fontFamily="var(--font-sans)">
+        EMERY P120
+      </text>
+
+      {label && (
+        <text x="45" y="67" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#57534e" fontFamily="var(--font-sans)">
+          {label}
+        </text>
+      )}
+    </svg>
+  );
+};
+
+
+// ── Distilled Water Wash Bottle (Squirt Rinse Bottle) ────────────
+
+const WashBottle: React.FC<ApparatusProps> = ({
+  id = 'wash-bottle',
+  highlighted = false,
+  width = 58,
+  height = 104,
+  label,
+}) => {
+  const gradId = `washWaterGrad-${id}`;
+  return (
+    <svg width={width} height={height} viewBox="0 0 60 110" fill="none" style={{ overflow: 'visible' }}>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="rgba(56, 189, 248, 0.55)" />
+          <stop offset="50%" stopColor="rgba(186, 230, 253, 0.72)" />
+          <stop offset="100%" stopColor="rgba(14, 165, 233, 0.5)" />
+        </linearGradient>
+      </defs>
+
+      {highlighted && (
+        <rect x="10" y="28" width="38" height="72" rx="8" stroke="#3b82f6" strokeWidth="3.5" opacity="0.6" filter="blur(2px)" />
+      )}
+
+      {/* Angled swan-neck squirt nozzle */}
+      <path d="M 29 28 L 29 14 Q 29 7 37 7 L 48 11" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M 29 28 L 29 14 Q 29 7 37 7 L 48 11" stroke="#e0f2fe" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+
+      {/* Screw cap */}
+      <rect x="21" y="27" width="16" height="8" rx="2" fill="#0284c7" stroke="#0369a1" strokeWidth="1" />
+
+      {/* Translucent squeeze bottle body */}
+      <path
+        d="M 22 35 L 15 44 L 15 94 Q 15 99 20 99 L 38 99 Q 43 99 43 94 L 43 44 L 36 35 Z"
+        fill="rgba(241, 245, 249, 0.85)"
+        stroke="#64748b"
+        strokeWidth="1.3"
+      />
+
+      {/* Distilled water level inside */}
+      <rect x="16" y="54" width="26" height="43" rx="3" fill={`url(#${gradId})`} />
+      <ellipse cx="29" cy="54" rx="13" ry="2.2" fill="rgba(224, 242, 254, 0.8)" />
+
+      {/* Internal dip tube */}
+      <line x1="29" y1="35" x2="29" y2="95" stroke="rgba(255,255,255,0.85)" strokeWidth="1.5" />
+
+      {/* Safety label */}
+      <rect x="18" y="64" width="22" height="14" rx="2" fill="#ffffff" stroke="#0284c7" strokeWidth="0.8" />
+      <text x="29" y="73.5" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#0369a1" fontFamily="var(--font-sans)">
+        H₂O
+      </text>
+
+      {label && (
+        <text x="29" y="108" textAnchor="middle" fontSize="5.8" fontWeight="600" fill="#475569" fontFamily="var(--font-sans)">
+          {label}
+        </text>
+      )}
+    </svg>
+  );
+};
+
+
 
 // ── White Glazed Tile with pH Paper Strips ───────────────────────
 
@@ -9103,6 +10023,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'A',
       name: 'dil. HCl',
       tested: testedA,
+      wetting: Boolean(flags?.isTestingA),
       color: '#dc2626',
       ph: 'pH ≈ 1',
       desc: 'Acidic (Red)',
@@ -9111,6 +10032,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'B',
       name: 'Lemon Juice',
       tested: testedB,
+      wetting: Boolean(flags?.isTestingB),
       color: '#ea580c',
       ph: 'pH ≈ 2.5',
       desc: 'Acidic (Orange-Red)',
@@ -9119,7 +10041,8 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'C',
       name: 'CH₃COOH',
       tested: testedC,
-      color: '#f59e0b',
+      wetting: Boolean(flags?.isTestingC),
+      color: '#f97316',
       ph: 'pH ≈ 3.5',
       desc: 'Acidic (Orange)',
     },
@@ -9127,6 +10050,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'D',
       name: 'Dist. Water',
       tested: testedD,
+      wetting: Boolean(flags?.isTestingD),
       color: '#22c55e',
       ph: 'pH ≈ 7',
       desc: 'Neutral (Green)',
@@ -9135,6 +10059,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'E',
       name: 'dil. NaHCO₃',
       tested: testedE,
+      wetting: Boolean(flags?.isTestingE),
       color: '#06b6d4',
       ph: 'pH ≈ 8.5',
       desc: 'Basic (Blue-Green)',
@@ -9143,6 +10068,7 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       id: 'F',
       name: 'dil. NaOH',
       tested: testedF,
+      wetting: Boolean(flags?.isTestingF),
       color: '#7c3aed',
       ph: 'pH ≈ 13',
       desc: 'Basic (Dark Violet)',
@@ -9250,36 +10176,41 @@ const WhiteTile: React.FC<ApparatusProps> = ({
               rx="2"
               fill={s.tested ? s.color : 'url(#cleanPHPaperGrad)'}
               stroke={s.tested ? '#00000033' : '#ca8a04'}
-              strokeWidth="0.8"
-              style={{ transition: 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)' }}
+              strokeWidth={s.wetting ? '1.4' : '0.8'}
+              style={{ transition: 'fill 0.9s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.6s ease' }}
             />
 
             {/* Reaction Spot / Wet Droplet when tested */}
             {s.tested ? (
               <g>
-                {/* Wet liquid diffusion spot */}
+                {/* Expanding wet capillary diffusion ring */}
                 <circle
                   cx={stripX + stripW / 2}
-                  cy={stripY + 28}
-                  r="6.5"
-                  fill="rgba(255,255,255,0.25)"
-                />
+                  cy={stripY + 32}
+                  r="8.5"
+                  fill="rgba(255,255,255,0.22)"
+                >
+                  <animate attributeName="r" from="2" to="8.5" dur="0.85s" fill="freeze" />
+                  <animate attributeName="opacity" values="0.9;0.26" dur="0.85s" fill="freeze" />
+                </circle>
                 <circle
                   cx={stripX + stripW / 2}
-                  cy={stripY + 28}
-                  r="3.5"
-                  fill="rgba(255,255,255,0.45)"
-                />
-                {/* Result Tag */}
+                  cy={stripY + 32}
+                  r="4.2"
+                  fill="rgba(255,255,255,0.42)"
+                >
+                  <animate attributeName="r" from="0.5" to="4.2" dur="0.45s" fill="freeze" />
+                </circle>
+                {/* Tested badge */}
                 <text
                   x={stripX + stripW / 2}
                   y={stripY + stripH - 3}
                   textAnchor="middle"
-                  fontSize="5.5"
+                  fontSize="5.4"
                   fontWeight="700"
                   fill={s.color}
                 >
-                  {s.ph}
+                  Tested ✓
                 </text>
               </g>
             ) : (
@@ -9287,9 +10218,9 @@ const WhiteTile: React.FC<ApparatusProps> = ({
                 {/* Clean strip subtle texture line */}
                 <line
                   x1={stripX + 8}
-                  y1={stripY + 28}
+                  y1={stripY + 32}
                   x2={stripX + stripW - 8}
-                  y2={stripY + 28}
+                  y2={stripY + 32}
                   stroke="#eab308"
                   strokeWidth="0.5"
                   strokeDasharray="1,1"
@@ -9496,8 +10427,10 @@ export const APPARATUS_REGISTRY: Record<string, React.FC<ApparatusProps>> = {
   Pipette: PipetteSVG,
   Dropper: DropperBottle,
   ReagentBottle,
+  WashBottle,
   GlassRod,
   IronNail,
+  MetalStrip,
   MagnesiumRibbon,
   MgRibbon: MagnesiumRibbon,
   Matchstick,
@@ -9507,6 +10440,7 @@ export const APPARATUS_REGISTRY: Record<string, React.FC<ApparatusProps>> = {
   FilterFunnel,
   Funnel: FilterFunnel,
   FilterPaper,
+  Sandpaper,
   OstwaldViscometer,
 
   // Magnetic & Physical Testing

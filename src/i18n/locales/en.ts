@@ -514,6 +514,7 @@ export const en: TranslationDictionary = {
 
   // Calculations & Results extra
   'calc.recordedValues': 'Recorded Values',
+  'calc.observationMatrixTitle': 'Observation & Inference Matrix',
   'calc.recordedByStudent': '— (Recorded by student)',
   'calc.yourCalculation': 'Your Calculation',
   'calc.enterValue': 'Enter value...',
@@ -718,6 +719,9 @@ export const en: TranslationDictionary = {
   'report.chemicals': 'Chemicals',
   'report.procedure': 'Procedure',
   'report.observations': 'Observations',
+  'report.observationMatrix': 'Observation & Inference Matrix',
+  'report.balancedEquations': 'Balanced Chemical Equations',
+  'report.safetyPrecautions': 'Safety Precautions',
   'report.calculations': 'Calculations',
   'report.result': 'Result',
   'report.conclusion': 'Conclusion',

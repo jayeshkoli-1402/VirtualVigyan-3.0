@@ -548,6 +548,94 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
       },
     },
   },
+
+  // ── Types of Chemical Reactions (CBSE Class 10) ──
+  'types-of-reactions': {
+    'setup-apparatus': {
+      en: {
+        conceptTitle: 'Isolating Vessels for Distinct Reaction Types',
+        explanation: 'Using a separate beaker for slaking quicklime, a heat-station burner for decomposition, and clean individual test tubes for displacement and precipitation prevents chemical cross-contamination and keeps high-heat glassware isolated.',
+      },
+      hi: {
+        conceptTitle: 'विभिन्न अभिक्रियाओं के लिए पृथक उपकरण व्यवस्था',
+        explanation: 'चूने के लिए बीकर, वियोजन के लिए बर्नर स्टेशन, तथा विस्थापन व अवक्षेपण के लिए अलग-अलग परखनलियाँ रखने से रसायनों का परस्पर संदूषण नहीं होता और तापीय सुरक्षा बनी रहती है।',
+      },
+      mr: {
+        conceptTitle: 'वेगवेगळ्या अभिक्रियांसाठी स्वतंत्र उपकरणे',
+        explanation: 'कळीच्या चुन्यासाठी बीकर, औष्णिक अपघटनासाठी बर्नर आणि विस्थापन व अवक्षेपणासाठी स्वतंत्र चाचणी नळ्या वापरल्याने रसायनांची भेसळ टळते आणि सुरक्षितता राहते.',
+      },
+    },
+    'reaction-combination': {
+      en: {
+        conceptTitle: 'Why Quicklime + Water Releases Heat (Exothermic Combination)',
+        explanation: 'Calcium oxide (CaO) combines directly with water (H₂O) to form a single product, calcium hydroxide [Ca(OH)₂]. Forming strong O–H and hydration bonds releases more energy than is needed to break the reactant bonds, raising the beaker temperature noticeably.',
+      },
+      hi: {
+        conceptTitle: 'बिना बुझा चूना और पानी मिलाने पर ऊष्मा क्यों निकलती है?',
+        explanation: 'कैल्शियम ऑक्साइड (CaO) और जल (H₂O) आपस में जुड़कर एक एकल उत्पाद कैल्शियम हाइड्रॉक्साइड [Ca(OH)₂] बनाते हैं। नए रासायनिक बंध बनने में अधिक ऊर्जा मुक्त होती है, इसलिए यह ऊष्माक्षेपी संयोजन अभिक्रिया है और बीकर गर्म हो जाता है।',
+      },
+      mr: {
+        conceptTitle: 'कळीचा चुना आणि पाण्याच्या अभिक्रियेत उष्णता का बाहेर पडते?',
+        explanation: 'कॅल्शियम ऑक्साईड (CaO) पाण्यासोबत थेट संयोग होऊन कॅल्शियम हायड्रॉक्साईड [Ca(OH)₂] हा एकच पदार्थ तयार होतो. नवीन बंध तयार होताना जादा ऊर्जा बाहेर पडत असल्याने बीकर गरम होतो (उष्मादायी संयोग अभिक्रिया).',
+      },
+    },
+    'reaction-decomposition': {
+      en: {
+        conceptTitle: 'Why Ferrous Sulphate Crystals Change Colour on Heating',
+        explanation: 'Pale-green FeSO₄·7H₂O first loses its seven water molecules of crystallization on heating, condensing droplets on the cooler upper tube wall and leaving dirty-white anhydrous FeSO₄. Continued heating decomposes anhydrous FeSO₄ into reddish-brown ferric oxide (Fe₂O₃) solid and SO₂ + SO₃ gases.',
+      },
+      hi: {
+        conceptTitle: 'गर्म करने पर फेरस सल्फेट क्रिस्टल का रंग क्यों बदलता है?',
+        explanation: 'हल्के हरे रंग के FeSO₄·7H₂O क्रिस्टल को गर्म करने पर पहले क्रिस्टलन जल (7H₂O) निकल जाता है जिससे ऊपरी ठंडी दीवार पर जल-बूंदें जमती हैं और सफेद निर्जल FeSO₄ बनता है। अधिक गर्म करने पर यह टूटकर लाल-भूरा फेरिक ऑक्साइड (Fe₂O₃) तथा SO₂ व SO₃ गैसें बनाता है।',
+      },
+      mr: {
+        conceptTitle: 'फेरस सल्फेट स्फटिक गरम केल्यावर रंग का बदलतो?',
+        explanation: 'फिकट हिरवे FeSO₄·7H₂O स्फटिक गरम केल्यावर प्रथम त्यातील स्फटिकजल बाहेर पडते (नळीच्या वरच्या भागावर पाण्याचे थेंब दिसतात) व पांढरे निर्जल FeSO₄ तयार होते. पुढे तीव्र उष्णतेमुळे त्याचे लालसर-तपकिरी फेरिक ऑक्साईड (Fe₂O₃) आणि SO₂ + SO₃ वायूंमध्ये अपघटन होते.',
+      },
+    },
+    'reaction-displacement': {
+      en: {
+        conceptTitle: 'Why Iron Displaces Copper from Copper Sulphate Solution',
+        explanation: 'Iron lies higher than copper in the metal reactivity series, so iron atoms oxidize more readily to Fe²⁺ ions than copper. Iron displaces Cu²⁺ from blue CuSO₄(aq) to form pale-green FeSO₄(aq) while copper metal plates as a reddish-brown coating on the iron nail.',
+      },
+      hi: {
+        conceptTitle: 'लोहा कॉपर सल्फेट से तांबे को क्यों विस्थापित करता है?',
+        explanation: 'धातुओं की सक्रियता श्रेणी में लोहा (Fe), तांबे (Cu) से अधिक अभिक्रियाशील है। इसलिए लोहे की कील नीले CuSO₄ विलयन से Cu²⁺ आयनों को विस्थापित कर हल्के हरे रंग का FeSO₄ विलयन बनाती है और तांबा कील पर लाल-भूरे रंग की परत के रूप में जम जाता है।',
+      },
+      mr: {
+        conceptTitle: 'लोखंड कॉपर सल्फेटमधून तांब्याला विस्थापित का करते?',
+        explanation: 'धातूंच्या अभिक्रियाशीलता श्रेणीत लोखंड (Fe) हे तांब्यापेक्षा (Cu) अधिक अभिक्रियाशील आहे. त्यामुळे लोखंड निळ्या CuSO₄ द्रावणातून Cu²⁺ आयनांना विस्थापित करून फिकट हिरवे FeSO₄ द्रावण तयार करते आणि विस्थापित तांबे खिळ्यावर लालसर-तपकिरी थराच्या रूपात जमा होते.',
+      },
+    },
+    'reaction-doubledisplacement': {
+      en: {
+        conceptTitle: 'Why a White Precipitate Forms When Na₂SO₄ and BaCl₂ Mix',
+        explanation: 'Mixing two clear aqueous solutions allows mutual exchange of ions: Ba²⁺ ions react immediately with SO₄²⁻ ions to form barium sulphate (BaSO₄), an ionic salt virtually insoluble in water. It separates as a dense white precipitate settling beneath a clearer NaCl(aq) supernatant.',
+      },
+      hi: {
+        conceptTitle: 'Na₂SO₄ और BaCl₂ मिलाने पर सफेद अवक्षेप क्यों बनता है?',
+        explanation: 'दोनों पारदर्शी विलयनों को मिलाने पर आयनों का परस्पर विनिमय (द्वि-विस्थापन) होता है। Ba²⁺ आयन SO₄²⁻ आयनों से जुड़कर जल में अविलेय बेरियम सल्फेट (BaSO₄) का घना सफेद अवक्षेप बनाते हैं जो तली में बैठ जाता है और ऊपर स्पष्ट NaCl विलयन रहता है।',
+      },
+      mr: {
+        conceptTitle: 'Na₂SO₄ आणि BaCl₂ मिसळल्यावर पांढरा अवक्षेप का तयार होतो?',
+        explanation: 'दोन स्वच्छ द्रावणे मिसळल्यावर आयनांची अदलाबदल (दुहेरी विस्थापन) होते. Ba²⁺ आणि SO₄²⁻ आयनांच्या संयोगाने पाण्यात अविद्राव्य असणारे बेरियम सल्फेट (BaSO₄) तयार होते, जे पांढऱ्या अवक्षेपाच्या रूपात तळाशी साचते व वर स्वच्छ NaCl द्रावण राहते.',
+      },
+    },
+    'calculation': {
+      en: {
+        conceptTitle: 'Connecting Macroscopic Evidence to Reaction Classes',
+        explanation: 'Each reaction leaves a clear experimental signature: heat + single product indicates Combination; heat breaking one reactant into new solid + gases indicates Thermal Decomposition; a more reactive metal replacing a less reactive ion indicates Displacement; ion exchange yielding an insoluble solid indicates Double Displacement & Precipitation.',
+      },
+      hi: {
+        conceptTitle: 'प्रायोगिक प्रेक्षणों से अभिक्रिया के प्रकार की पहचान',
+        explanation: 'प्रत्येक अभिक्रिया का अपना स्पष्ट प्रमाण होता है: ऊष्मा के साथ एकल उत्पाद = संयोजन; ऊष्मा से एक पदार्थ का टूटना = ऊष्मीय वियोजन; अधिक सक्रिय धातु द्वारा प्रतिस्थापन = विस्थापन; और आयनों के आदान-प्रदान से अविलेय अवक्षेप = द्वि-विस्थापन अभिक्रिया।',
+      },
+      mr: {
+        conceptTitle: 'निरीक्षणांवरून रासायनिक अभिक्रियेचा प्रकार ओळखणे',
+        explanation: 'प्रत्येक अभिक्रियेची स्पष्ट ओळख असते: उष्णतेसह एकच उत्पादन = संयोग; उष्णतेने एका संयुगाचे तुकडे होणे = औष्णिक अपघटन; अधिक सक्रिय धातूने केलेले प्रतिस्थापन = विस्थापन; आणि आयन अदलाबदलीतून अविद्राव्य अवक्षेप = दुहेरी विस्थापन व अवक्षेपण अभिक्रिया.',
+      },
+    },
+  },
 };
 
 /**

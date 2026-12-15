@@ -670,17 +670,21 @@ export const ChemicalInspectorModal: React.FC<ChemicalInspectorModalProps> = ({
                 )}
               </div>
 
-              {/* Insoluble Solid Precipitates */}
-              {precipitateList.length > 0 && (
+              {/* Insoluble Solid Precipitates or Metallic Deposits */}
+              {precipitateList.length > 0 && (() => {
+                const onlyMetallicDeposits = precipitateList.every((p) =>
+                  ['cu', 'fe', 'zn', 'al', 'ag'].includes(p.id)
+                );
+                return (
                 <div>
                   <h4 style={{ margin: '0 0 10px 0', fontSize: '0.9rem', color: '#d97706', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    Insoluble Solid Precipitates (Sediment)
+                    {onlyMetallicDeposits ? 'Displaced Solid Metallic Deposits' : 'Insoluble Solid Precipitates (Sediment)'}
                   </h4>
                   <div style={{ overflowX: 'auto', border: '1px solid rgba(217, 119, 6, 0.3)', borderRadius: '10px' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', textAlign: 'left' }}>
                       <thead>
                         <tr style={{ backgroundColor: 'rgba(254, 243, 199, 0.6)', borderBottom: '1px solid rgba(217, 119, 6, 0.2)' }}>
-                          <th style={{ padding: '8px 12px' }}>Precipitate Name</th>
+                          <th style={{ padding: '8px 12px' }}>{onlyMetallicDeposits ? 'Metallic Deposit' : 'Precipitate Name'}</th>
                           <th style={{ padding: '8px 12px' }}>Formula</th>
                           <th style={{ padding: '8px 12px' }}>Mass Formed (g)</th>
                         </tr>
@@ -704,7 +708,8 @@ export const ChemicalInspectorModal: React.FC<ChemicalInspectorModalProps> = ({
                     </table>
                   </div>
                 </div>
-              )}
+                );
+              })()}
             </div>
           )}
 

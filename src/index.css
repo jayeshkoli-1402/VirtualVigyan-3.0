@@ -462,6 +462,30 @@ body {
   background: var(--text-muted);
 }
 
+/* Dedicated visible scrollbar for the left Apparatus toolbox list */
+.vv-apparatus-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+  overscroll-behavior: contain;
+}
+
+.vv-apparatus-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.vv-apparatus-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vv-apparatus-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: 9999px;
+}
+
+.vv-apparatus-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
 /* ══════════════════════════════════════════════════════
    Toast Notifications
    ══════════════════════════════════════════════════════ */

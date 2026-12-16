@@ -296,6 +296,38 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevPhMetricMistakesLenRef.current = state.mistakes.length;
   }, [config.id, state.flags, state.mistakes]);
 
+  // Emit clear completion feedback for conductometric-titration steps & surface reducer mistakes
+  const prevCondFlagsRef = useRef<Record<string, boolean>>({});
+  const prevCondMistakesLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'conductometric-titration') return;
+    const prev = prevCondFlagsRef.current;
+    const f = state.flags;
+
+    const msgs: Array<[string, string]> = [
+      ['burettePlaced', '50 mL Burette clamped securely on the Retort Stand. Fill it to the 0.0 mL mark with 0.1 N NaOH next.'],
+      ['buretteFilled', 'Burette filled with 0.1 N NaOH to the 0.0 mL mark. Place the Magnetic Stirrer and Digital Conductometer next.'],
+      ['bathPlaced', '25°C Water Bath positioned on the stirrer plate. Place the 100 mL Conductivity Vessel inside the water bath.'],
+      ['cellImmersed', 'Platinum Conductivity Cell immersed in the vessel. Pour 10 mL Unknown HCl followed by 40 mL Conductivity Water.'],
+      ['hclAdded', '10 mL Unknown HCl added. Now pour 40 mL Conductivity Water to submerge the Platinum Cell plates completely.'],
+      ['condWaterAdded', '40 mL Conductivity Water added (8.52 mS/cm at 25°C). Turn ON the Magnetic Stirrer and record the initial conductance!'],
+      ['initialCondRecorded', 'Initial conductance (0.0 mL → 8.52 mS/cm) recorded! Click Next Step to begin incremental 0.1 N NaOH additions.'],
+      ['vCurveDone', 'V-Curve complete across both H⁺ falling and OH⁻ rising branches! Click Next Step for Calculations & Graph.'],
+    ];
+    for (const [key, msg] of msgs) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevCondFlagsRef.current = { ...f };
+
+    if (state.mistakes.length > prevCondMistakesLenRef.current) {
+      const latest = state.mistakes[state.mistakes.length - 1];
+      if (latest) setMistakeMessage(latest);
+    }
+    prevCondMistakesLenRef.current = state.mistakes.length;
+  }, [config.id, state.flags, state.mistakes]);
+
   // Emit clear observation feedback & block alerts for melting-ice-boiling-water
   const prevMeltingFlagsRef = useRef<Record<string, boolean>>({});
   const prevMeltingMistakesLenRef = useRef<number>(0);
@@ -385,6 +417,21 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
           setStatusMessage('Adding pH 9.20 Buffer to complete two-point pH calibration...');
         } else if (itemId === 'hcl-sample' && zoneId === 'beaker-zone') {
           setStatusMessage('Adding 20.0 mL Unknown HCl Sample into the reaction beaker...');
+        }
+      }
+
+      // Block concurrent animations and emit action feedback for conductometric-titration
+      if (config.id === 'conductometric-titration') {
+        if (Object.values(state.animations).some(Boolean)) {
+          setMistakeMessage('Please wait for the current pouring/titration animation to finish.');
+          return;
+        }
+        if (itemId === 'naoh-titrant' && (zoneId === 'burette-top-zone' || zoneId === 'clamp-zone')) {
+          setStatusMessage('Pouring 0.1 N NaOH Titrant into the burette up to the 0.0 mL mark...');
+        } else if (itemId === 'hcl-sample' && zoneId === 'beaker-zone') {
+          setStatusMessage('Adding 10.0 mL Unknown HCl Sample into the conductivity vessel...');
+        } else if (itemId === 'cond-water' && zoneId === 'beaker-zone') {
+          setStatusMessage('Adding 40 mL Conductivity Water (25°C) to submerge the Platinum Cell...');
         }
       }
 
@@ -736,7 +783,8 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 config.id === 'properties-acetic-acid' ||
                 config.id === 'soap-cleaning-action' ||
                 config.id === 'types-of-reactions' ||
-                config.id === 'ph-metric-titration'
+                config.id === 'ph-metric-titration' ||
+                config.id === 'conductometric-titration'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }
@@ -768,6 +816,11 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               state={state}
               dispatch={dispatch}
               onBackToSelector={onBackToSelector}
+              onBackToLab={
+                config.id === 'conductometric-titration' || config.id === 'ph-metric-titration'
+                  ? () => dispatch({ type: 'RETURN_TO_LAB' })
+                  : undefined
+              }
               privateLabContext={privateLabContext}
             />
           </div>

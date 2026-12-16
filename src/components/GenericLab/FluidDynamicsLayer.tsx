@@ -39,10 +39,10 @@ function getVesselOpeningAnchor(
 ): VesselOpeningAnchor | null {
   if (!targetZoneId) return null;
   let targetVesselId = findTargetVesselId(targetZoneId, config, state);
-  if (config.id === 'ph-metric-titration') {
+  if (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration') {
     if (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone') {
       targetVesselId = state.placedApparatus['burette'] ? 'burette' : targetVesselId;
-    } else if (targetZoneId === 'beaker-zone') {
+    } else if (targetZoneId === 'beaker-zone' || targetZoneId === 'stirrer-plate-zone' || targetZoneId === 'bath-zone') {
       targetVesselId = state.placedApparatus['beaker'] ? 'beaker' : targetVesselId;
     }
   }
@@ -57,9 +57,9 @@ function getVesselOpeningAnchor(
 
   const placedZoneId = state.placedApparatus[targetVesselId];
   const allowAliasZone =
-    (config.id === 'ph-metric-titration' &&
+    ((config.id === 'ph-metric-titration' || config.id === 'conductometric-titration') &&
       ((targetVesselId === 'burette' && (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone')) ||
-        (targetVesselId === 'beaker' && targetZoneId === 'beaker-zone'))) ||
+        (targetVesselId === 'beaker' && (targetZoneId === 'beaker-zone' || targetZoneId === 'stirrer-plate-zone' || targetZoneId === 'bath-zone')))) ||
     (config.id === 'soap-cleaning-action' &&
       ((targetVesselId === 'tube-soft' && targetZoneId === 'tube-soft-mouth') ||
         (targetVesselId === 'tube-hard' && targetZoneId === 'tube-hard-mouth')));
@@ -74,7 +74,7 @@ function getVesselOpeningAnchor(
     ...(state.apparatusProps[vesselApp.id] ?? {}),
   };
 
-  if (config.id === 'ph-metric-titration' && vesselApp.component === 'Burette') {
+  if ((config.id === 'ph-metric-titration' || config.id === 'conductometric-titration') && vesselApp.component === 'Burette') {
     const w = Number(mergedProps.width ?? 90);
     const h = Number(mergedProps.height ?? 280);
     const zeroMarkOffset = Number(mergedProps.zeroMarkOffset ?? 0);
@@ -557,7 +557,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           ? svgOpeningX - (vesselAnchor.isBeaker ? 18 : 14)
           : (isTubeOpening ? 110 : 104);
         const streamStartY = vesselAnchor
-          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : config.id === 'ph-metric-titration' && isBurette ? 16 : 24)
+          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration') && isBurette ? 16 : 24)
           : (isTubeOpening ? 88 : 80);
         const streamEndY = vesselAnchor
           ? svgOpeningY + vesselAnchor.dropDepth

@@ -256,7 +256,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       ? Math.max(0.45, Math.min(2.2, effectiveBenchWidth / 640))
       : config.id === 'reactivity-of-metals'
         ? Math.max(0.55, Math.min(1.65, effectiveBenchWidth / 640))
-        : config.id === 'ph-metric-titration'
+        : config.id === 'ph-metric-titration' || config.id === 'conductometric-titration'
           ? Math.max(0.55, Math.min(1.25, Math.min(effectiveBenchWidth / 680, effectiveBenchHeight / 540)))
       : config.id === 'ph-common-samples'
         ? windowWidth < 768
@@ -509,7 +509,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         minHeight:
           config.id === 'reactivity-of-metals' && windowWidth < 768
             ? 380
-            : config.id === 'ph-metric-titration'
+            : config.id === 'ph-metric-titration' || config.id === 'conductometric-titration'
               ? windowWidth < 768
                 ? 420
                 : 0
@@ -1381,7 +1381,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
         let isDragCompatible = Boolean(activeDragId && zone.accepts?.includes(activeDragId));
 
-        if (isDragCompatible && activeDragId && (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action')) {
+        if (isDragCompatible && activeDragId && (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'conductometric-titration')) {
           const dropValidation = validateDrop(config, state, activeDragId, zone.id);
           if (dropValidation && !dropValidation.allowed) {
             isDragCompatible = false;
@@ -1440,10 +1440,27 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         // Glassware and reaction vessels (Beakers, Flasks, Evaporating Dish) have priority foreground z-index over stands
         const isBurette = apparatusConfig.component === 'Burette' || apparatusConfig.component === 'BuretteStand';
         const isVessel = ['ConicalFlask', 'Beaker', 'BODBottle', 'TestTube', 'VolumetricFlask', 'EvaporatingDish'].includes(apparatusConfig.component);
-        const isTool = ['Dropper', 'Pipette', 'Matchstick', 'ReagentBottle', 'GlassRod', 'IronNail', 'Thermometer'].includes(apparatusConfig.component);
-        const isHardware = ['RetortStand', 'Tripod', 'WireGauze', 'TestTubeStand', 'DigitalBalance', 'MagneticStirrer'].includes(apparatusConfig.component);
+        const isTool = ['Dropper', 'Pipette', 'Matchstick', 'ReagentBottle', 'GlassRod', 'IronNail', 'Thermometer', 'ConductivityCell', 'GlassElectrode'].includes(apparatusConfig.component);
+        const isInstrument = ['ConductivityBridge', 'PHMeter'].includes(apparatusConfig.component);
+        const isBath = apparatusConfig.component === 'WaterBath';
+        const isStirrer = apparatusConfig.component === 'MagneticStirrer';
+        const isHardware = ['RetortStand', 'Tripod', 'WireGauze', 'TestTubeStand', 'DigitalBalance'].includes(apparatusConfig.component);
         const isBurner = apparatusConfig.component === 'BunsenBurner';
-        const apparatusZIndex = isTool ? 25 : isBurette ? 20 : isVessel ? 18 : isHardware ? 14 : isBurner ? 12 : 10;
+        const apparatusZIndex = isTool
+          ? 25
+          : isBurette
+            ? 20
+            : isVessel
+              ? 18
+              : isInstrument
+                ? 15
+                : isBath
+                  ? 14
+                  : isHardware
+                    ? 13
+                    : isStirrer || isBurner
+                      ? 12
+                      : 10;
 
         const isAnimationTarget =
           !state.activeAnimation?.targetZoneId ||
@@ -2330,6 +2347,186 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         );
       })()}
 
+      {/* Conductometric Titration Live Conductance HUD & Incremental NaOH Controls */}
+      {config.id === 'conductometric-titration' && (() => {
+        const stepId = currentStep?.id;
+        if (stepId !== 'initial-conductance' && stepId !== 'titrate-naoh') return null;
+        if (!state.flags['condWaterAdded'] || !state.flags['cellImmersed']) return null;
+
+        const curCond = Number(state.variables['conductance'] ?? 8.52);
+        const curVol = Number(state.variables['naohVolume'] ?? state.variables['volumeAdded'] ?? 0);
+        const initialRecorded = Boolean(state.flags['initialCondRecorded']);
+        const vCurveDone = Boolean(state.flags['vCurveDone']);
+        const bridgeProps = state.apparatusProps['conductivity-bridge'] ?? {};
+        const readings = (bridgeProps.readings as Array<{ v: number; g: number }>) ?? [];
+        const phaseLabel =
+          vCurveDone
+            ? tDynamic('✓ V-Curve Complete')
+            : curVol >= 10.2
+              ? tDynamic('OH⁻ Excess (Rising)')
+              : curVol >= 9.6
+                ? tDynamic('Equivalence Minimum')
+                : tDynamic('H⁺ Neutralizing (Falling)');
+
+        const isNarrow = windowWidth < 640;
+
+        return (
+          <div
+            id="conductometric-hud"
+            style={{
+              position: 'absolute',
+              top: isNarrow ? 48 : 52,
+              ...(isNarrow
+                ? { left: '50%', transform: 'translateX(-50%)', maxWidth: '94%', alignItems: 'center' }
+                : { right: 14, maxWidth: 'min(330px, 46%)', alignItems: 'flex-end' }),
+              zIndex: 28,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: isNarrow ? 'center' : 'flex-end',
+                gap: 7,
+                padding: '7px 12px',
+                borderRadius: 12,
+                background: 'rgba(15, 23, 42, 0.92)',
+                backdropFilter: 'blur(8px)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
+                color: '#f8fafc',
+                fontSize: '0.73rem',
+              }}
+            >
+              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: '#60a5fa', fontVariantNumeric: 'tabular-nums' }}>
+                G: {curCond.toFixed(2)} mS/cm
+              </span>
+              <span style={{ color: '#64748b' }}>|</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#e2e8f0', fontVariantNumeric: 'tabular-nums' }}>
+                V: {curVol.toFixed(1)} mL
+              </span>
+              <span style={{ color: '#64748b' }}>|</span>
+              <span style={{ color: vCurveDone ? '#6ee7b7' : '#fcd34d', fontWeight: 700 }}>
+                {phaseLabel} ({readings.length})
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: isNarrow ? 'center' : 'flex-end',
+                gap: 6,
+                padding: '5px 10px',
+                borderRadius: 999,
+                background: 'rgba(15, 23, 42, 0.90)',
+                backdropFilter: 'blur(8px)',
+                border: '1px solid rgba(59, 130, 246, 0.38)',
+                boxShadow: '0 6px 16px rgba(0,0,0,0.20)',
+              }}
+            >
+              {stepId === 'initial-conductance' && !initialRecorded && (
+                <button
+                  type="button"
+                  id="btn-cond-record-initial"
+                  onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'record-cond-reading' } })}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: 999,
+                    border: '1px solid #10b981',
+                    background: 'linear-gradient(135deg, #10b981, #059669)',
+                    color: '#ffffff',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {tDynamic('Record Initial Conductance (0.0 mL)')}
+                </button>
+              )}
+
+              {stepId === 'titrate-naoh' && (
+                <>
+                  <button
+                    type="button"
+                    id="btn-cond-add-05"
+                    disabled={!isBuretteFilled || curVol >= 30}
+                    onClick={() => {
+                      if (!isBuretteFilled) {
+                        window.dispatchEvent(new CustomEvent('burette_empty_click'));
+                        return;
+                      }
+                      dispatch({ type: 'ADD_SINGLE_DROP', payload: { dropVolumeMl: 0.5 } });
+                    }}
+                    style={{
+                      padding: '5px 11px',
+                      borderRadius: 999,
+                      border: '1px solid #38bdf8',
+                      background: 'linear-gradient(135deg, #0284c7, #0369a1)',
+                      color: '#ffffff',
+                      fontSize: '0.73rem',
+                      fontWeight: 700,
+                      cursor: !isBuretteFilled || curVol >= 30 ? 'not-allowed' : 'pointer',
+                      opacity: !isBuretteFilled || curVol >= 30 ? 0.55 : 1,
+                    }}
+                  >
+                    +0.5 mL NaOH
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-cond-add-10"
+                    disabled={!isBuretteFilled || curVol >= 30}
+                    onClick={() => {
+                      if (!isBuretteFilled) {
+                        window.dispatchEvent(new CustomEvent('burette_empty_click'));
+                        return;
+                      }
+                      dispatch({ type: 'ADD_SINGLE_DROP', payload: { dropVolumeMl: 1.0 } });
+                    }}
+                    style={{
+                      padding: '5px 11px',
+                      borderRadius: 999,
+                      border: '1px solid #818cf8',
+                      background: 'linear-gradient(135deg, #4f46e5, #4338ca)',
+                      color: '#ffffff',
+                      fontSize: '0.73rem',
+                      fontWeight: 700,
+                      cursor: !isBuretteFilled || curVol >= 30 ? 'not-allowed' : 'pointer',
+                      opacity: !isBuretteFilled || curVol >= 30 ? 0.55 : 1,
+                    }}
+                  >
+                    +1.0 mL NaOH
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-cond-record-pt"
+                    onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'record-cond-reading' } })}
+                    style={{
+                      padding: '5px 11px',
+                      borderRadius: 999,
+                      border: '1px solid #10b981',
+                      background: 'linear-gradient(135deg, #059669, #047857)',
+                      color: '#ffffff',
+                      fontSize: '0.73rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {tDynamic('Record Point')}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Single-Click Rinse-All Button (reactivity-of-metals between metal rounds) */}
       {config.id === 'reactivity-of-metals' && (() => {
         const stepId = currentStep?.id;
@@ -2616,6 +2813,8 @@ const DropZone: React.FC<DropZoneProps> = ({
         'RubberCork',
         'Spatula',
         'WashBottle',
+        'ConductivityCell',
+        'GlassElectrode',
         'TestPaper',
         'LitmusPaper',
         'UniversalIndicatorPaper',
@@ -2759,7 +2958,7 @@ const DropZone: React.FC<DropZoneProps> = ({
 
   const isTargetOfCurrentDrag = Boolean(
     activeDragId &&
-    (config?.id === 'properties-acids-bases' || config?.id === 'properties-acetic-acid' || config?.id === 'soap-cleaning-action' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
+    (config?.id === 'properties-acids-bases' || config?.id === 'properties-acetic-acid' || config?.id === 'soap-cleaning-action' || config?.id === 'conductometric-titration' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
     (!hasItem || isDraggingAcceptedTool)
   );
 

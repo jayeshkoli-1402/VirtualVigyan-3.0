@@ -374,17 +374,21 @@ function phTitrationCurve(variables: Record<string, number>): number {
 
 /**
  * Conductometric Titration Curve (Strong Acid + Strong Base)
- * G = Σ (c_i * λ_i) / 1000  (mS/cm approximation)
- * λ_H = 350, λ_OH = 199, λ_Na = 50, λ_Cl = 76
+ * G = Σ (c_i * λ°_i) in mS/cm (cell constant K ≈ 1.0 cm⁻¹)
+ * λ°(H⁺) = 349.8, λ°(OH⁻) = 198.3, λ°(Na⁺) = 50.1, λ°(Cl⁻) = 76.3 S·cm²/mol
  */
 function conductometricCurve(variables: Record<string, number>): number {
   const vAdded = variables['naohVolume'] ?? variables['volumeAdded'] ?? 0;
   const vAnalyte = variables['analyteVolume'] ?? variables['hclVolume'] ?? 10;
-  const mTitrant = variables['titrantMolarity'] ?? variables['naohNormality'] ?? 0.1;
-  const mAnalyte = variables['analyteMolarity'] ?? variables['hclNormality'] ?? 0.1;
-  const vH2O = variables['waterVolume'] ?? 40; // dilution water
+  const mTitrant = (variables['titrantMolarity'] && variables['titrantMolarity'] > 0)
+    ? variables['titrantMolarity']
+    : (variables['naohNormality'] && variables['naohNormality'] > 0 ? variables['naohNormality'] : 0.1);
+  const mAnalyte = (variables['analyteMolarity'] && variables['analyteMolarity'] > 0)
+    ? variables['analyteMolarity']
+    : (variables['hclNormality'] && variables['hclNormality'] > 0 ? variables['hclNormality'] : 0.1);
+  const vH2O = variables['waterVolume'] ?? 40; // conductivity dilution water
 
-  const totalVolML = vAnalyte + vAdded + vH2O;
+  const totalVolML = Math.max(1, vAnalyte + vAdded + vH2O);
   const totalVolL = totalVolML / 1000;
 
   const nInitialH = (vAnalyte * mAnalyte) / 1000;
@@ -399,15 +403,15 @@ function conductometricCurve(variables: Record<string, number>): number {
   g += (nAddedNa / totalVolL) * 50.1;
 
   if (nAddedOH < nInitialH) {
-    // Before equivalence: H+ remaining
+    // Before equivalence: H+ remaining (rapid fall as H+ replaces with slower Na+)
     g += ((nInitialH - nAddedOH) / totalVolL) * 349.8;
   } else {
-    // After equivalence: OH- excess
+    // After equivalence: OH- excess (sharp rise)
     g += ((nAddedOH - nInitialH) / totalVolL) * 198.3;
   }
 
-  // Adjust scale to match target mS/cm ranges (approx factor)
-  return Math.round(g * 0.1 * 100) / 100;
+  // Exact Kohlrausch conductance in mS/cm (cell constant K = 1.0 cm⁻¹: 8.52 -> 2.11 -> 6.48 mS/cm)
+  return Math.round(g * 100) / 100;
 }
 
 /** Molar mass of Hydrogen gas H2 (2.016 g/mol) */

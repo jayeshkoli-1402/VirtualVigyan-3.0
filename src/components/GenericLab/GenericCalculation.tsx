@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import type { ExperimentConfig, ExperimentState, ExperimentAction } from '../../engine/experimentConfig';
 import { validateCalculation } from '../../engine/scoringEngine';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { TitrationGraph } from '../common/TitrationGraph';
 
 type GenericCalculationProps = {
   config: ExperimentConfig;
@@ -103,7 +104,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
 
   return (
     <div style={{
-      maxWidth: 560,
+      maxWidth: config.id === 'conductometric-titration' ? 880 : 560,
       width: '100%',
       margin: '0 auto',
       padding: '16px 12px 100px 12px',
@@ -446,6 +447,104 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                   : tDynamic('Soft water forms stable lather with far fewer soap drops and zero scum, whereas hard water consumes extra soap to precipitate Ca²⁺ ions as insoluble calcium stearate before lather forms.')}
               </div>
             </div>
+          </div>
+        );
+      })()}
+
+      {/* Conductometric Titration Observation Table, Live V-Curve Graph & Summary */}
+      {config.id === 'conductometric-titration' && (() => {
+        const readings = ((state.apparatusProps['conductivity-bridge']?.readings as Array<{ v: number; g: number }>) ?? [])
+          .slice()
+          .sort((a, b) => a.v - b.v);
+        const minPt = readings.length > 0
+          ? readings.reduce((best, cur) => (cur.g < best.g ? cur : best), readings[0])
+          : null;
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 16 }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+                gap: 14,
+                alignItems: 'start',
+              }}
+            >
+              <div className="glass-card" style={{ padding: '16px 18px' }}>
+                <div style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  color: 'var(--text-muted)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  marginBottom: 10,
+                }}>
+                  {tDynamic('Observation Table: Conductance vs Volume of 0.1 N NaOH Added')}
+                </div>
+
+                {readings.length === 0 ? (
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '8px 0' }}>
+                    {tDynamic('No conductance readings recorded yet. Return to the lab to record initial and incremental titration readings.')}
+                  </div>
+                ) : (
+                  <div style={{ overflowX: 'auto', maxHeight: 280, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 8 }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem', textAlign: 'left', minWidth: 320 }}>
+                      <thead style={{ position: 'sticky', top: 0, zIndex: 2 }}>
+                        <tr style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border)' }}>
+                          <th style={{ padding: '7px 8px', fontWeight: 700 }}>#</th>
+                          <th style={{ padding: '7px 8px', fontWeight: 700 }}>{tDynamic('Volume (mL)')}</th>
+                          <th style={{ padding: '7px 8px', fontWeight: 700 }}>{tDynamic('G (mS/cm)')}</th>
+                          <th style={{ padding: '7px 8px', fontWeight: 700 }}>{tDynamic('Trend')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {readings.map((pt, idx) => {
+                          const isMin = minPt !== null && pt.v === minPt.v && pt.g === minPt.g;
+                          const ionicNote = isMin
+                            ? tDynamic('Equivalence Minimum')
+                            : minPt && pt.v < minPt.v
+                              ? tDynamic('H⁺ → Na⁺ (Falling)')
+                              : tDynamic('Excess OH⁻ (Rising)');
+                          return (
+                            <tr
+                              key={idx}
+                              style={{
+                                borderBottom: '1px solid var(--border)',
+                                background: isMin ? 'rgba(16, 185, 129, 0.10)' : undefined,
+                              }}
+                            >
+                              <td style={{ padding: '6px 8px', fontFamily: 'var(--font-mono)' }}>{idx + 1}</td>
+                              <td style={{ padding: '6px 8px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{pt.v.toFixed(1)}</td>
+                              <td style={{ padding: '6px 8px', fontFamily: 'var(--font-mono)', fontWeight: 700, color: isMin ? '#059669' : '#2563eb' }}>
+                                {pt.g.toFixed(2)}
+                              </td>
+                              <td style={{ padding: '6px 8px', color: isMin ? '#059669' : 'var(--text-secondary)', fontWeight: isMin ? 700 : 500 }}>
+                                {ionicNote}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {readings.length >= 2 && (
+                <TitrationGraph type="conductometric" dataPoints={readings} width={440} height={260} />
+              )}
+            </div>
+
+            {minPt && (
+              <div className="glass-card" style={{ padding: '14px 18px', borderLeft: '4px solid #3b82f6' }}>
+                <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong style={{ color: 'var(--text-primary)' }}>{tDynamic('Equivalence Summary')}:</strong>{' '}
+                  {tDynamic(
+                    `Recorded minimum conductance is ${minPt.g.toFixed(2)} mS/cm near V_NaOH = ${minPt.v.toFixed(1)} mL, dividing the fast-H⁺ falling arm from the excess-OH⁻ rising arm.`
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         );
       })()}

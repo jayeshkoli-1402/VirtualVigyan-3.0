@@ -16,12 +16,14 @@ import { buildReportData } from '../../services/reportService';
 import { LabReportModal } from '../report/LabReportModal';
 import { LabResultsLeaderboardCard } from '../leaderboard/LabResultsLeaderboardCard';
 import { PhCommonSamplesResults } from './PhCommonSamplesResults';
+import { TitrationGraph } from '../common/TitrationGraph';
 
 type GenericResultsProps = {
   config: ExperimentConfig;
   state: ExperimentState;
   dispatch: React.Dispatch<ExperimentAction>;
   onBackToSelector: () => void;
+  onBackToLab?: () => void;
   privateLabContext?: PrivateLabContext;
 };
 
@@ -30,6 +32,7 @@ const GenericResults: React.FC<GenericResultsProps> = ({
   state,
   dispatch,
   onBackToSelector,
+  onBackToLab,
   privateLabContext,
 }) => {
   const { t, language, tDynamic } = useLanguage();
@@ -160,7 +163,7 @@ const GenericResults: React.FC<GenericResultsProps> = ({
 
   return (
     <div style={{
-      maxWidth: 600,
+      maxWidth: config.id === 'conductometric-titration' ? 740 : 600,
       width: '100%',
       margin: '0 auto',
       padding: 24,
@@ -303,6 +306,77 @@ const GenericResults: React.FC<GenericResultsProps> = ({
           </div>
         </div>
       )}
+
+      {/* Concise Conductometric V-Curve & Experimental Result Summary */}
+      {config.id === 'conductometric-titration' && (() => {
+        const readings = ((state.apparatusProps['conductivity-bridge']?.readings as Array<{ v: number; g: number }>) ?? [])
+          .slice()
+          .sort((a, b) => a.v - b.v);
+        const minPt = readings.length > 0
+          ? readings.reduce((best, cur) => (cur.g < best.g ? cur : best), readings[0])
+          : null;
+        const eqVol = state.studentAnswers['naohVolume'] ?? minPt?.v ?? 0;
+        const calcN = state.studentAnswers['hclNormality'] ?? 0;
+        const calcStr = state.studentAnswers['hclStrength'] ?? 0;
+
+        return (
+          <div className="glass-card" style={{ padding: '18px 20px', marginBottom: 20 }}>
+            <h3 style={{
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              color: 'var(--text-secondary)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+              marginBottom: 12,
+            }}>
+              {tDynamic('Conductometric Result & V-Curve Graph')}
+            </h3>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+              gap: 10,
+              marginBottom: 14,
+            }}>
+              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--bg-inset)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 700 }}>{tDynamic('Equivalence Vol')}</div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#2563eb' }}>
+                  {eqVol > 0 ? `${eqVol.toFixed(1)} mL` : '—'}
+                </div>
+              </div>
+              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--bg-inset)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 700 }}>{tDynamic('Min Conductance')}</div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#059669' }}>
+                  {minPt ? `${minPt.g.toFixed(2)} mS/cm` : '—'}
+                </div>
+              </div>
+              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--bg-inset)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 700 }}>{tDynamic('Normality (HCl)')}</div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>
+                  {calcN > 0 ? `${calcN.toFixed(3)} N` : '—'}
+                </div>
+              </div>
+              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--bg-inset)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 700 }}>{tDynamic('Strength (HCl)')}</div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>
+                  {calcStr > 0 ? `${calcStr.toFixed(3)} g/L` : '—'}
+                </div>
+              </div>
+            </div>
+
+            {readings.length >= 2 && (
+              <TitrationGraph type="conductometric" dataPoints={readings} width={540} height={220} />
+            )}
+
+            {config.conclusion && (
+              <p style={{ margin: '10px 0 0', fontSize: '0.76rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>{tDynamic('Conclusion')}:</strong>{' '}
+                {tDynamic(config.conclusion)}
+              </p>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Score breakdown */}
       <div className="glass-card" style={{ padding: '20px 24px', marginBottom: 20 }}>
@@ -600,18 +674,28 @@ const GenericResults: React.FC<GenericResultsProps> = ({
       )}
 
       {/* Action buttons */}
-      <div style={{ display: 'flex', gap: 10 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        {onBackToLab && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onBackToLab}
+            style={{ flex: 1, minWidth: 140 }}
+          >
+            ← {t('lab.backToLab', 'Back to Lab')}
+          </button>
+        )}
         <button
           className="btn-secondary"
           onClick={() => dispatch({ type: 'RESET' })}
-          style={{ flex: 1 }}
+          style={{ flex: 1, minWidth: 140 }}
         >
           {t('results.tryAgain', 'Try Again')}
         </button>
         <button
           className="btn-primary"
           onClick={onBackToSelector}
-          style={{ flex: 1 }}
+          style={{ flex: 1, minWidth: 150 }}
         >
           {t('results.backToExperiments', 'Back to Experiments')}
         </button>

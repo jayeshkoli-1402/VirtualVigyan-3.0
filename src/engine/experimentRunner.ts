@@ -1229,6 +1229,27 @@ export function createExperimentReducer(
           };
         }
 
+        if (config.id === 'conductometric-titration' && action.payload.elementId === 'record-cond-reading') {
+          const curVol = Math.round(((newState.variables['naohVolume'] as number) ?? 0) * 100) / 100;
+          const curG = computeFormula('conductometricCurve', newState.variables);
+          const curBridge = newState.apparatusProps['conductivity-bridge'] ?? {};
+          const prevReadings = (curBridge.readings as Array<{ v: number; g: number }>) ?? [];
+          const nextReadings = recordCondPointList(prevReadings, curVol, curG);
+          const minG = Math.min(...nextReadings.map((p) => p.g));
+          newState = {
+            ...newState,
+            variables: { ...newState.variables, conductance: curG, minConductance: minG },
+            apparatusProps: {
+              ...newState.apparatusProps,
+              'conductivity-bridge': {
+                ...curBridge,
+                variables: { conductance: curG },
+                readings: nextReadings,
+              },
+            },
+          };
+        }
+
         newState = checkStepAdvancement(config, newState);
         return newState;
       }
@@ -1277,6 +1298,17 @@ export function createExperimentReducer(
           };
         }
 
+        if (config.id === 'conductometric-titration' && action.payload.openAmount > 0 && (!state.flags['condWaterAdded'] || !state.flags['cellImmersed'] || state.currentStepId !== 'titrate-naoh')) {
+          return {
+            ...state,
+            variables: { ...state.variables, stopcockOpen: 0 },
+            mistakes: [
+              ...state.mistakes,
+              'Complete apparatus setup, add 10 mL HCl + 40 mL conductivity water, and record initial conductance (Step 5) before titrating with NaOH.',
+            ],
+          };
+        }
+
         const openAmount = isBuretteFilled ? Math.max(0, Math.min(1, action.payload.openAmount)) : 0;
         return {
           ...state,
@@ -1297,6 +1329,14 @@ export function createExperimentReducer(
         if (stopcockOpen <= 0) return state;
 
         if (config.id === 'ph-metric-titration' && (!state.flags['hclAdded'] || state.currentStepId !== 'titrate-naoh')) {
+          return {
+            ...state,
+            variables: { ...state.variables, stopcockOpen: 0 },
+            flags: { ...state.flags, isDropAnimating: false },
+          };
+        }
+
+        if (config.id === 'conductometric-titration' && (!state.flags['condWaterAdded'] || state.currentStepId !== 'titrate-naoh')) {
           return {
             ...state,
             variables: { ...state.variables, stopcockOpen: 0 },
@@ -1430,11 +1470,33 @@ export function createExperimentReducer(
           config.apparatus.find(a => ['ConicalFlask', 'Beaker'].includes(a.component))?.id ??
           'flask';
 
-        if (receivingVesselId === 'beaker' && apparatusProps['beaker'] && state.flags['hclAdded']) {
+        if (receivingVesselId === 'beaker' && apparatusProps['beaker'] && (state.flags['hclAdded'] || state.flags['condWaterAdded'])) {
           const currentNaOH = (newVariables['naohVolume'] as number) ?? (newVariables['volumeAdded'] as number) ?? 0;
           apparatusProps['beaker'] = {
             ...apparatusProps['beaker'],
-            liquidLevel: Math.min(0.70, 0.45 + (currentNaOH / 40) * 0.25),
+            liquidLevel: Math.min(0.75, 0.45 + (currentNaOH / 40) * 0.28),
+          };
+        }
+
+        if (config.id === 'conductometric-titration' && state.flags['condWaterAdded'] && newVariables['conductance'] !== undefined) {
+          const curVol = Math.round(((newVariables['naohVolume'] as number) ?? newVolume) * 100) / 100;
+          const prevVol = Math.round(((state.variables['naohVolume'] as number) ?? currentVolume) * 100) / 100;
+          const curG = newVariables['conductance'] as number;
+          const curBridge = apparatusProps['conductivity-bridge'] ?? {};
+          const existingReadings = ((curBridge.readings as Array<{ v: number; g: number }>) ?? []);
+          let nextReadings = existingReadings;
+          // Auto-record every 2.0 mL milestone cleanly during continuous burette flow
+          if (Math.floor(curVol / 2) > Math.floor(prevVol / 2) || (prevVol < 10.0 && curVol >= 10.0)) {
+            const milestoneV = prevVol < 10.0 && curVol >= 10.0 ? 10.0 : Math.floor(curVol / 2) * 2;
+            const milestoneG = computeFormula('conductometricCurve', { ...newVariables, naohVolume: milestoneV });
+            nextReadings = recordCondPointList(existingReadings, milestoneV, milestoneG);
+          }
+          const minG = nextReadings.length > 0 ? Math.min(...nextReadings.map((p) => p.g)) : curG;
+          newVariables['minConductance'] = minG;
+          apparatusProps['conductivity-bridge'] = {
+            ...curBridge,
+            variables: { conductance: curG },
+            readings: nextReadings,
           };
         }
 
@@ -1512,7 +1574,7 @@ export function createExperimentReducer(
               let updatedFlags = { ...newStateResult.flags };
               let updatedVars = { ...newStateResult.variables };
 
-              if (overshootMl > 0 || isFastFlow) {
+              if (config.id !== 'conductometric-titration' && (overshootMl > 0 || isFastFlow)) {
                 const finalOvershoot = overshootMl || 0.25;
                 updatedFlags['titrationOvershot'] = true;
                 updatedVars['titrationOvershootMl'] = finalOvershoot;
@@ -1599,6 +1661,16 @@ export function createExperimentReducer(
             mistakes: [
               ...state.mistakes,
               'Complete setup, two-point calibration (pH 4.00 & 9.20), and add the 20 mL HCl sample (Step 6) before dispensing NaOH drops.',
+            ],
+          };
+        }
+
+        if (config.id === 'conductometric-titration' && (!state.flags['condWaterAdded'] || !state.flags['cellImmersed'] || state.currentStepId !== 'titrate-naoh')) {
+          return {
+            ...state,
+            mistakes: [
+              ...state.mistakes,
+              'Complete apparatus setup, add 10 mL HCl + 40 mL conductivity water, and record initial conductance (Step 5) before dispensing NaOH.',
             ],
           };
         }
@@ -1708,7 +1780,26 @@ export function createExperimentReducer(
           const currentVesselLevel = (apparatusProps[receivingVesselId].liquidLevel as number) ?? 0.35;
           apparatusProps[receivingVesselId] = {
             ...apparatusProps[receivingVesselId],
-            liquidLevel: Math.min(0.95, Math.round((currentVesselLevel + (dropVol / 80)) * 1000) / 1000),
+            liquidLevel: Math.min(0.82, Math.round((currentVesselLevel + (dropVol / 80)) * 1000) / 1000),
+          };
+        }
+
+        if (config.id === 'conductometric-titration' && state.flags['condWaterAdded'] && newVariables['conductance'] !== undefined) {
+          const curVol = Math.round(((newVariables['naohVolume'] as number) ?? newVolume) * 100) / 100;
+          const prevVol = Math.round(((state.variables['naohVolume'] as number) ?? currentVolume) * 100) / 100;
+          const curG = newVariables['conductance'] as number;
+          const curBridge = apparatusProps['conductivity-bridge'] ?? {};
+          const existingReadings = ((curBridge.readings as Array<{ v: number; g: number }>) ?? []);
+          let nextReadings = existingReadings;
+          if (dropVol >= 0.49 || Math.floor(curVol / 2) > Math.floor(prevVol / 2)) {
+            nextReadings = recordCondPointList(existingReadings, curVol, curG);
+          }
+          const minG = nextReadings.length > 0 ? Math.min(...nextReadings.map((p) => p.g)) : curG;
+          newVariables['minConductance'] = minG;
+          apparatusProps['conductivity-bridge'] = {
+            ...curBridge,
+            variables: { conductance: curG },
+            readings: nextReadings,
           };
         }
 
@@ -2066,7 +2157,7 @@ export function createExperimentReducer(
           }
         }
         const advancedState = advanceToNextStep(config, state);
-        if (config.id === 'ph-metric-titration') {
+        if (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration') {
           return {
             ...advancedState,
             variables: { ...advancedState.variables, stopcockOpen: 0 },
@@ -2159,6 +2250,18 @@ export function createExperimentReducer(
   };
 }
 
+
+function recordCondPointList(
+  existing: Array<{ v: number; g: number }>,
+  vRaw: number,
+  gRaw: number,
+): Array<{ v: number; g: number }> {
+  const v = Math.round(vRaw * 100) / 100;
+  const g = Math.round(gRaw * 100) / 100;
+  const bucket = Math.round(v * 10);
+  const filtered = existing.filter((p) => Math.round(p.v * 10) !== bucket);
+  return [...filtered, { v, g }].sort((a, b) => a.v - b.v);
+}
 
 function syncSoapCleaningState(
   state: ExperimentState,

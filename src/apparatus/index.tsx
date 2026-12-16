@@ -785,6 +785,36 @@ const Beaker: React.FC<ApparatusProps> = ({
           </g>
         )}
 
+        {/* ── Immersed Platinum Conductivity Cell (parallel platinized Pt plates) ── */}
+        {(Boolean(flags.cellImmersed) || Boolean(flags.hasConductivityCell) || Boolean(extraProps?.hasConductivityCell)) && (
+          <g id={`beaker-conductivity-cell-${id || 'def'}`}>
+            {/* Shielded twin-core bridge lead */}
+            <path d="M 68 -20 C 82 -8 68 2 68 14" stroke="#0f172a" strokeWidth="3" fill="none" />
+            <path d="M 68 -20 C 82 -8 68 2 68 14" stroke="#38bdf8" strokeWidth="1" fill="none" />
+            {/* Bakelite head cap */}
+            <rect x="61" y="10" width="14" height="14" rx="2.5" fill="#1e293b" stroke="#38bdf8" strokeWidth="1" />
+            {/* Glass dip-cell cylindrical shroud */}
+            <rect
+              x="60"
+              y="24"
+              width="16"
+              height="74"
+              rx="3"
+              fill="rgba(224, 242, 254, 0.42)"
+              stroke="#94a3b8"
+              strokeWidth="1.2"
+            />
+            {/* Twin internal glass-sealed Pt leads */}
+            <line x1="65" y1="22" x2="65" y2="79" stroke="#64748b" strokeWidth="1.1" />
+            <line x1="71" y1="22" x2="71" y2="79" stroke="#64748b" strokeWidth="1.1" />
+            {/* Parallel Platinized Platinum Foil Plates (1 cm × 1 cm nominal) */}
+            <rect x="63" y="79" width="3.5" height="14" rx="0.6" fill="#0f172a" stroke="#475569" strokeWidth="0.7" />
+            <rect x="69.5" y="79" width="3.5" height="14" rx="0.6" fill="#0f172a" stroke="#475569" strokeWidth="0.7" />
+            {/* Bottom perforated solution port */}
+            <line x1="63" y1="98" x2="73" y2="98" stroke="#64748b" strokeWidth="1.2" strokeDasharray="2 2" />
+          </g>
+        )}
+
         {/* ── Quicklime (CaO) Solid Lumps & Exothermic Slaking Visuals (Combination Reaction) ── */}
         {id === 'beaker-cao' && Boolean(flags?.hasCaO) && !flags?.slakedLimeFormed && (
           <g id="beaker-cao-lumps" clipPath={`url(#beakerInnerClip-${id || 'def'})`}>
@@ -8477,6 +8507,69 @@ const GlassElectrode: React.FC<ApparatusProps> = ({
   );
 };
 
+// ── Platinum Conductivity Cell Dip Electrode ────────────────────
+
+const ConductivityCell: React.FC<ApparatusProps> = ({
+  label = 'Conductivity Cell',
+  highlighted = false,
+  width = 52,
+  height = 142,
+}) => {
+  return (
+    <svg width={width} height={height} viewBox="0 0 52 142" fill="none" style={{ overflow: 'visible' }}>
+      <defs>
+        <linearGradient id="condCellBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="rgba(224, 242, 254, 0.55)" />
+          <stop offset="50%" stopColor="rgba(255, 255, 255, 0.92)" />
+          <stop offset="100%" stopColor="rgba(186, 230, 253, 0.65)" />
+        </linearGradient>
+      </defs>
+      {/* Shielded bridge cable */}
+      <path d="M 26 14 C 26 -6 40 -14 36 -26" stroke="#0f172a" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+      <path d="M 26 14 C 26 -6 40 -14 36 -26" stroke="#38bdf8" strokeWidth="1" strokeLinecap="round" fill="none" />
+      {/* Upper cap */}
+      <rect x="17" y="10" width="18" height="16" rx="2.5" fill="#1e293b" stroke="#38bdf8" strokeWidth="1" />
+      {/* Outer protective glass sleeve */}
+      <rect
+        x="16"
+        y="26"
+        width="20"
+        height="96"
+        rx="4"
+        fill="url(#condCellBodyGrad)"
+        stroke={highlighted ? '#2563eb' : '#94a3b8'}
+        strokeWidth={highlighted ? 2 : 1.2}
+      />
+      {/* Twin internal wire leads */}
+      <line x1="22" y1="26" x2="22" y2="92" stroke="#475569" strokeWidth="1.2" />
+      <line x1="30" y1="26" x2="30" y2="92" stroke="#475569" strokeWidth="1.2" />
+      {/* Twin platinized black Pt electrode plates */}
+      <rect x="19.5" y="92" width="5" height="20" rx="0.8" fill="#0f172a" stroke="#334155" strokeWidth="0.8" />
+      <rect x="27.5" y="92" width="5" height="20" rx="0.8" fill="#0f172a" stroke="#334155" strokeWidth="0.8" />
+      {/* Cell constant label on sleeve */}
+      <text x="26" y="64" textAnchor="middle" fontSize="6" fontWeight="700" fill="#0369a1">K=1.0</text>
+      {/* Identification Label */}
+      {label && (
+        <g transform="translate(26, 136)">
+          <rect
+            x={-Math.min(54, Math.max(32, (label.length * 3.0) + 4))}
+            y="-6"
+            width={Math.min(108, Math.max(64, (label.length * 6.0) + 8))}
+            height="12"
+            rx="4"
+            fill="var(--bg-card, rgba(255, 255, 255, 0.96))"
+            stroke="var(--border, rgba(203, 213, 225, 0.85))"
+            strokeWidth="0.8"
+          />
+          <text x="0" y="2.5" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#334155">
+            {label}
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+};
+
 // ── Conductivity Bridge & Cell ───────────────────────────────────
 
 const ConductivityBridge: React.FC<ApparatusProps> = ({
@@ -8485,91 +8578,108 @@ const ConductivityBridge: React.FC<ApparatusProps> = ({
   width = 160,
   height = 140,
   variables = {},
+  flags = {},
 }) => {
-  const conductance = variables.conductance !== undefined ? variables.conductance.toFixed(2) : '3.80';
+  const hasReading = Boolean(flags.cellImmersed && (flags.condWaterAdded || flags.hclAdded || flags.acidAdded));
+  const conductance =
+    variables.conductance !== undefined
+      ? Number(variables.conductance).toFixed(2)
+      : hasReading
+        ? '8.52'
+        : '0.00';
   const unit = variables.condUnit || 'mS/cm';
 
   return (
-    <svg width={width} height={height} viewBox="0 0 160 140" fill="none">
+    <svg width={width} height={height} viewBox="0 0 160 140" fill="none" style={{ overflow: 'visible' }}>
       <defs>
-        <linearGradient id="condBodyGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#1e293b" />
+        <linearGradient id="condBodyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#334155" />
+          <stop offset="55%" stopColor="#1e293b" />
           <stop offset="100%" stopColor="#0f172a" />
+        </linearGradient>
+        <linearGradient id="condScreenGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#061229" />
+          <stop offset="100%" stopColor="#0a1f44" />
         </linearGradient>
       </defs>
 
-      {/* Main console body with perspective */}
+      {/* Left-side Shielded Electrode Jack & Cord toward Vessel */}
+      <rect x="9" y="69" width="7" height="12" rx="2" fill="#475569" stroke="#64748b" strokeWidth="1" />
+      <path d="M 9 75 C -8 75 -12 52 -4 34" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M 9 75 C -8 75 -12 52 -4 34" stroke="#38bdf8" strokeWidth="1" strokeLinecap="round" fill="none" />
+
+      {/* Main console housing with subtle top highlight */}
       <rect
         x="15"
-        y="32"
+        y="28"
         width="130"
-        height="90"
-        rx="8"
+        height="94"
+        rx="9"
         fill="url(#condBodyGrad)"
-        stroke={highlighted ? '#3b82f6' : '#38bdf8'}
-        strokeWidth="2.5"
+        stroke={highlighted ? '#60a5fa' : '#475569'}
+        strokeWidth="2.2"
       />
-      {/* Front bezel */}
-      <rect x="22" y="38" width="116" height="48" rx="4" fill="#111827" stroke="#1e293b" strokeWidth="1.2" />
+      <rect x="17" y="30" width="126" height="2" rx="1" fill="rgba(255,255,255,0.16)" />
 
-      {/* LED Readout - blue digital look */}
-      <rect x="30" y="45" width="80" height="34" rx="3" fill="#081431" stroke="#2563eb" strokeWidth="1" />
+      {/* Recessed front instrument bezel */}
+      <rect x="22" y="36" width="116" height="50" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1.2" />
+
+      {/* Backlit Digital LCD Screen */}
+      <rect x="28" y="41" width="76" height="40" rx="4" fill="url(#condScreenGrad)" stroke="#2563eb" strokeWidth="1.2" />
+      <text x="33" y="49.5" fontSize="6.2" fill="#93c5fd" fontWeight="800" letterSpacing="0.04em">CONDUCTANCE</text>
+      <circle cx="96" cy="47.5" r="2.3" fill={hasReading ? '#10b981' : '#64748b'} />
       <text
-        x="70"
-        y="70"
+        x="66"
+        y="69"
         textAnchor="middle"
         fontFamily="var(--font-mono, monospace)"
-        fontSize="18"
+        fontSize="17"
         fontWeight="900"
         fill="#60a5fa"
-        style={{ textShadow: '0 0 5px rgba(96, 165, 250, 0.5)' }}
+        style={{ textShadow: '0 0 6px rgba(96, 165, 250, 0.55)' }}
       >
         {conductance}
       </text>
-      <text x="106" y="76" textAnchor="end" fontSize="6.5" fill="#93c5fd" fontWeight="800">{unit}</text>
-      <text x="35" y="52" fontSize="7" fill="#bfdbfe" fontWeight="800">CONDUCTANCE</text>
+      <text x="33" y="77.5" fontSize="5.8" fill="#6ee7b7" fontWeight="700">25.0°C</text>
+      <text x="99" y="77.5" textAnchor="end" fontSize="6.5" fill="#93c5fd" fontWeight="800">{unit}</text>
 
-      {/* Range switch & knob - detailed */}
-      <g transform="translate(122, 62)">
-        <circle r="11" fill="#334155" stroke="#475569" strokeWidth="2" />
-        <line y1="-11" y2="-7" stroke="#cbd5e1" strokeWidth="1.5" />
-        <line x1="11" x2="7" transform="rotate(45)" stroke="#cbd5e1" strokeWidth="1" />
-        <line x1="11" x2="7" transform="rotate(90)" stroke="#cbd5e1" strokeWidth="1" />
-        <path d="M 0 0 L 8 -5" stroke="#60a5fa" strokeWidth="2.5" strokeLinecap="round" />
-        <text y="18" textAnchor="middle" fontSize="6.5" fill="#94a3b8" fontWeight="700">RANGE</text>
+      {/* Precision Range Rotary Dial */}
+      <g transform="translate(121, 61)">
+        <circle r="11" fill="#1e293b" stroke="#64748b" strokeWidth="1.6" />
+        <line y1="-11" y2="-8" stroke="#cbd5e1" strokeWidth="1.4" />
+        <line y1="-11" y2="-8" transform="rotate(45)" stroke="#94a3b8" strokeWidth="1" />
+        <line y1="-11" y2="-8" transform="rotate(90)" stroke="#94a3b8" strokeWidth="1" />
+        <line y1="-11" y2="-8" transform="rotate(-45)" stroke="#94a3b8" strokeWidth="1" />
+        <circle r="5" fill="#334155" />
+        <path d="M 0 0 L 6 -5" stroke="#38bdf8" strokeWidth="2.2" strokeLinecap="round" />
+        <text y="19" textAnchor="middle" fontSize="6.2" fill="#94a3b8" fontWeight="700">RANGE</text>
       </g>
 
-      {/* Bottom tuning dials */}
-      <g transform="translate(45, 105)">
-        <circle r="8" fill="#1e293b" stroke="#475569" strokeWidth="1.5" />
-        <rect x="-1" y="-6" width="2" height="4" fill="#60a5fa" />
-        <text y="14" textAnchor="middle" fontSize="6.5" fill="#94a3b8" fontWeight="700">NULL</text>
+      {/* Bottom Calibration & Constant Controls */}
+      <g transform="translate(46, 103)">
+        <circle r="7.5" fill="#334155" stroke="#64748b" strokeWidth="1.4" />
+        <rect x="-1" y="-5.5" width="2" height="4" fill="#38bdf8" rx="0.5" />
+        <text y="13.5" textAnchor="middle" fontSize="6" fill="#94a3b8" fontWeight="700">NULL</text>
       </g>
 
-      <g transform="translate(90, 105)">
-        <circle r="8" fill="#1e293b" stroke="#475569" strokeWidth="1.5" />
-        <rect x="-1" y="-6" width="2" height="4" fill="#60a5fa" />
-        <text y="14" textAnchor="middle" fontSize="6.5" fill="#94a3b8" fontWeight="700">CONST</text>
+      <g transform="translate(86, 103)">
+        <circle r="7.5" fill="#334155" stroke="#64748b" strokeWidth="1.4" />
+        <rect x="-1" y="-5.5" width="2" height="4" fill="#38bdf8" rx="0.5" />
+        <text y="13.5" textAnchor="middle" fontSize="6" fill="#94a3b8" fontWeight="700">K=1.0</text>
       </g>
 
-      {/* Conductivity Cell - more accurate structure */}
-      <path d="M 140 75 C 160 75 160 100 152 115" stroke="#334155" strokeWidth="3" fill="none" />
-      <g transform="translate(148, 115)">
-        {/* Glass envelope */}
-        <rect width="10" height="28" rx="2" fill="rgba(255,255,255,0.15)" stroke="#475569" strokeWidth="1" />
-        {/* Platinum electrodes */}
-        <line x1="3" y1="20" x2="7" y2="20" stroke="#1e293b" strokeWidth="3" />
-        <line x1="3" y1="25" x2="7" y2="25" stroke="#1e293b" strokeWidth="3" />
-        <line x1="5" y1="2" x2="5" y2="20" stroke="#475569" strokeWidth="0.8" />
+      <g transform="translate(121, 103)">
+        <circle r="4" fill={hasReading ? '#10b981' : '#f59e0b'} />
+        <text y="13.5" textAnchor="middle" fontSize="6" fill="#94a3b8" fontWeight="700">MEAS</text>
       </g>
 
       {/* Label Badge */}
       {label && (
-        <g transform="translate(80, 133)">
+        <g transform="translate(80, 134)">
           <rect
-            x={-Math.min(70, Math.max(40, (label.length * 3.4) + 8))}
+            x={-Math.min(72, Math.max(42, (label.length * 3.4) + 8))}
             y="-7.5"
-            width={Math.min(140, Math.max(80, (label.length * 6.8) + 16))}
+            width={Math.min(144, Math.max(84, (label.length * 6.8) + 16))}
             height="15"
             rx="5"
             fill="var(--bg-card, rgba(255, 255, 255, 0.96))"
@@ -8606,63 +8716,79 @@ const MagneticStirrer: React.FC<ApparatusProps> = ({
   const isStirring = flags.stirring ?? false;
 
   return (
-    <svg width={width} height={height} viewBox="0 0 130 95" fill="none">
+    <svg width={width} height={height} viewBox="0 0 130 95" fill="none" style={{ overflow: 'visible' }}>
       <defs>
         <linearGradient id="stirBodyGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#475569" />
+          <stop offset="50%" stopColor="#334155" />
           <stop offset="100%" stopColor="#1e293b" />
         </linearGradient>
       </defs>
 
-      {/* Ceramic top plate with highlight */}
+      {/* Ceramic top plate with bevel highlight */}
       <rect
         x="15"
         y="18"
         width="100"
-        height="20"
-        rx="3"
-        fill="#ffffff"
+        height="18"
+        rx="4"
+        fill="#f8fafc"
         stroke={highlighted ? '#3b82f6' : '#cbd5e1'}
         strokeWidth="2"
       />
-      <rect x="17" y="20" width="96" height="3" rx="1" fill="#f8fafc" />
+      <rect x="17" y="20" width="96" height="3" rx="1" fill="#ffffff" />
 
       {/* Magnetic stir bar with spin animation visual hint */}
-      <g transform="translate(65, 28)">
-        <rect x="-8" y="-3" width="16" height="6" rx="3" fill="#ffffff" stroke="#94a3b8" strokeWidth="1" />
+      <g transform="translate(65, 27)">
+        <rect x="-8" y="-2.5" width="16" height="5" rx="2.5" fill="#ffffff" stroke="#94a3b8" strokeWidth="1" />
         {isStirring && (
           <g>
-            <circle r="12" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.6">
+            <circle r="11" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.65">
               <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="0.5s" repeatCount="indefinite" />
             </circle>
-            <circle r="6" fill="#38bdf8" opacity="0.2">
+            <circle r="6" fill="#38bdf8" opacity="0.22">
               <animate attributeName="r" values="5;8;5" dur="1s" repeatCount="indefinite" />
             </circle>
           </g>
         )}
       </g>
 
-      {/* Heavy base body */}
-      <rect x="18" y="38" width="94" height="45" rx="4" fill="url(#stirBodyGrad)" stroke="#0f172a" strokeWidth="2" />
+      {/* Brushed Metallic Chassis */}
+      <rect x="17" y="36" width="96" height="45" rx="5" fill="url(#stirBodyGrad)" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="19" y="37.5" width="92" height="1.5" rx="0.8" fill="rgba(255,255,255,0.18)" />
 
-      {/* Speed control knob - textured */}
-      <g transform="translate(45, 60)">
-        <circle r="10" fill="#334155" stroke="#64748b" strokeWidth="1.5" />
-        <path d="M 0 0 L 0 -8" stroke={isStirring ? '#38bdf8' : '#cbd5e1'} strokeWidth="2.5" strokeLinecap="round" transform={isStirring ? "rotate(135)" : "rotate(0)"} />
-        <text y="18" textAnchor="middle" fontSize="7" fontWeight="700" fill="#cbd5e1">SPEED</text>
+      {/* Speed control dial */}
+      <g transform="translate(46, 56)">
+        <circle r="9.5" fill="#1e293b" stroke="#64748b" strokeWidth="1.5" />
+        <circle r="6" fill="#334155" />
+        <path d="M 0 0 L 0 -7" stroke={isStirring ? '#38bdf8' : '#cbd5e1'} strokeWidth="2.2" strokeLinecap="round" transform={isStirring ? "rotate(135)" : "rotate(0)"} />
+        <text y="17" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#cbd5e1">SPEED</text>
       </g>
 
-      {/* Heat switch & pilot indicator */}
-      <g transform="translate(85, 60)">
-        <circle r="4" fill={isStirring ? '#10b981' : '#ef4444'} style={{ filter: isStirring ? 'drop-shadow(0 0 3px #10b981)' : 'none' }} />
-        <text y="18" textAnchor="middle" fontSize="7" fontWeight="700" fill="#cbd5e1">POWER</text>
+      {/* Power indicator & status */}
+      <g transform="translate(86, 56)">
+        <circle r="7" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+        <circle r="4" fill={isStirring ? '#10b981' : '#ef4444'} style={{ filter: isStirring ? 'drop-shadow(0 0 4px #10b981)' : 'none' }} />
+        <text y="17" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#cbd5e1">{isStirring ? 'ON' : 'OFF'}</text>
       </g>
 
-      {/* Label */}
+      {/* Clean Pill Label */}
       {label && (
-        <text x="65" y="92" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569" letterSpacing="0.02em">
-          {label}
-        </text>
+        <g transform="translate(65, 90)">
+          <rect
+            x={-Math.min(58, Math.max(36, (label.length * 3.1) + 6))}
+            y="-6.5"
+            width={Math.min(116, Math.max(72, (label.length * 6.2) + 12))}
+            height="13"
+            rx="4.5"
+            fill="var(--bg-card, rgba(255, 255, 255, 0.96))"
+            stroke="var(--border, rgba(203, 213, 225, 0.85))"
+            strokeWidth="0.9"
+          />
+          <text x="0" y="3" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="var(--text-secondary, #334155)">
+            {label}
+          </text>
+        </g>
       )}
     </svg>
   );
@@ -8953,26 +9079,43 @@ const WaterBath: React.FC<ApparatusProps> = ({
   highlighted = false,
   width = 130,
   height = 90,
+  extraProps = {},
+  ...rest
 }) => {
   const strokeColor = highlighted ? '#2563eb' : '#64748b';
+  const restProps = rest as Record<string, unknown>;
+  const tempLabel = String(extraProps.tempLabel ?? restProps.tempLabel ?? '30°C');
 
   return (
     <svg width={width} height={height} viewBox="0 0 130 90" fill="none" style={{ overflow: 'visible' }}>
-      {/* Outer Basin */}
-      <rect x="10" y="25" width="110" height="55" rx="6" fill="#e2e8f0" stroke={strokeColor} strokeWidth="2" />
-      {/* Inner Chamber with Water */}
-      <rect x="15" y="30" width="100" height="46" rx="4" fill="rgba(56, 189, 248, 0.25)" stroke="#94a3b8" strokeWidth="1" />
+      {/* Outer Glass Bath Basin */}
+      <rect x="8" y="26" width="114" height="54" rx="7" fill="rgba(226, 232, 240, 0.42)" stroke={strokeColor} strokeWidth="2" />
+      {/* Inner Water Jacket */}
+      <rect x="13" y="31" width="104" height="44" rx="4.5" fill="rgba(56, 189, 248, 0.14)" stroke="rgba(148, 163, 184, 0.75)" strokeWidth="1" />
       {/* Water line shimmer */}
-      <line x1="16" y1="36" x2="114" y2="36" stroke="rgba(255,255,255,0.7)" strokeWidth="1.5" strokeDasharray="6 3" />
-      {/* Thermometer / Heater Well */}
-      <rect x="22" y="10" width="6" height="60" rx="2" fill="#ef4444" opacity="0.85" />
-      <text x="32" y="20" fontSize="7" fontWeight="700" fill="#ef4444">30°C</text>
+      <line x1="15" y1="36" x2="115" y2="36" stroke="rgba(255,255,255,0.8)" strokeWidth="1.5" strokeDasharray="6 3" />
+      {/* Compact Thermostat Thermometer on side */}
+      <rect x="16" y="13" width="5" height="54" rx="2.5" fill="#ef4444" opacity="0.85" />
+      <rect x="23" y="12" width="24" height="11" rx="3" fill="rgba(15, 23, 42, 0.88)" />
+      <text x="35" y="20" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#fde68a">{tempLabel}</text>
 
-      {/* Label */}
+      {/* Pill Label */}
       {label && (
-        <text x="65" y="75" textAnchor="middle" fontSize="8" fontWeight="600" fill="#334155" fontFamily="var(--font-sans)">
-          {label}
-        </text>
+        <g transform="translate(65, 88)">
+          <rect
+            x={-Math.min(54, Math.max(34, (label.length * 3.0) + 6))}
+            y="-6"
+            width={Math.min(108, Math.max(68, (label.length * 6.0) + 12))}
+            height="12"
+            rx="4"
+            fill="var(--bg-card, rgba(255, 255, 255, 0.96))"
+            stroke="var(--border, rgba(203, 213, 225, 0.85))"
+            strokeWidth="0.8"
+          />
+          <text x="0" y="2.5" textAnchor="middle" fontSize="7" fontWeight="700" fill="var(--text-secondary, #334155)">
+            {label}
+          </text>
+        </g>
       )}
     </svg>
   );
@@ -10682,6 +10825,7 @@ export const APPARATUS_REGISTRY: Record<string, React.FC<ApparatusProps>> = {
   Stopwatch,
   PHMeter,
   GlassElectrode,
+  ConductivityCell,
   ConductivityBridge,
 
   // Mechanical / Support

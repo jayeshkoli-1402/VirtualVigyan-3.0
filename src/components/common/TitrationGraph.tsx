@@ -12,16 +12,18 @@ interface TitrationGraphProps {
   type: GraphType;
   width?: number;
   height?: number;
+  dataPoints?: Array<{ v: number; g: number }>;
 }
 
 /**
- * Pure SVG graphs for experiment theory notes.
- * No charting library needed — hand-drawn curves for clarity.
+ * Pure SVG graphs for experiment theory notes and live data plots.
+ * No charting library needed — deterministic SVG rendering for clarity.
  */
 export const TitrationGraph: React.FC<TitrationGraphProps> = ({
   type,
   width = 420,
   height = 260,
+  dataPoints,
 }) => {
   const pad = { top: 30, right: 30, bottom: 44, left: 54 };
   const w = width - pad.left - pad.right;
@@ -109,7 +111,7 @@ export const TitrationGraph: React.FC<TitrationGraphProps> = ({
 
         {/* Curve */}
         <g transform={`translate(${pad.left}, ${pad.top})`}>
-          {renderCurve(type, w, h)}
+          {renderCurve(type, w, h, dataPoints)}
         </g>
       </svg>
     </div>
@@ -154,12 +156,17 @@ function yLabel(type: GraphType): string {
   return map[type];
 }
 
-function renderCurve(type: GraphType, w: number, h: number): React.ReactNode {
+function renderCurve(
+  type: GraphType,
+  w: number,
+  h: number,
+  dataPoints?: Array<{ v: number; g: number }>,
+): React.ReactNode {
   switch (type) {
     case 'ph-titration':
       return <PhTitrationCurve w={w} h={h} />;
     case 'conductometric':
-      return <ConductometricCurve w={w} h={h} />;
+      return <ConductometricCurve w={w} h={h} dataPoints={dataPoints} />;
     case 'viscosity-comparison':
       return <ViscosityBars w={w} h={h} />;
     case 'do-titration':
@@ -221,8 +228,86 @@ const PhTitrationCurve: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   );
 };
 
-const ConductometricCurve: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  // V-shape: conductance falls until equivalence (~45%), then rises
+const ConductometricCurve: React.FC<{ w: number; h: number; dataPoints?: Array<{ v: number; g: number }> }> = ({
+  w,
+  h,
+  dataPoints,
+}) => {
+  if (dataPoints && dataPoints.length >= 2) {
+    const sorted = [...dataPoints].sort((a, b) => a.v - b.v);
+    const maxV = Math.max(20, Math.ceil(sorted[sorted.length - 1].v / 5) * 5);
+    const maxG = Math.max(10, Math.ceil(Math.max(...sorted.map((p) => p.g)) / 2) * 2);
+    const toX = (v: number) => Math.max(0, Math.min(w, (v / maxV) * w));
+    const toY = (g: number) => Math.max(4, Math.min(h - 4, h - (g / maxG) * (h - 8)));
+
+    const minPt = sorted.reduce((best, cur) => (cur.g < best.g ? cur : best), sorted[0]);
+    const path = sorted.map((p, i) => `${i === 0 ? 'M' : 'L'}${toX(p.v).toFixed(1)},${toY(p.g).toFixed(1)}`).join(' ');
+    const eqX = toX(minPt.v);
+    const eqY = toY(minPt.g);
+
+    return (
+      <>
+        <defs>
+          <linearGradient id="condLiveGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={`${path} L${toX(sorted[sorted.length - 1].v).toFixed(1)},${h} L${toX(sorted[0].v).toFixed(1)},${h} Z`} fill="url(#condLiveGrad)" />
+        <path d={path} fill="none" stroke="#2563eb" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+
+        {/* Equivalence Minimum Intersection Marker */}
+        <line x1={eqX} y1={0} x2={eqX} y2={h} stroke="#ef4444" strokeDasharray="4 3" strokeWidth={1.2} />
+        <circle cx={eqX} cy={eqY} r={5} fill="#ef4444" stroke="#ffffff" strokeWidth={1.5} />
+        <text
+          x={Math.min(w - 92, eqX + 8)}
+          y={Math.max(14, eqY - 8)}
+          style={{ fontSize: 9.5, fill: '#ef4444', fontWeight: 700 }}
+        >
+          V_eq ≈ {minPt.v.toFixed(1)} mL ({minPt.g.toFixed(2)} mS)
+        </text>
+
+        {/* Plotted experimental points */}
+        {sorted.map((p, idx) => (
+          <circle
+            key={idx}
+            cx={toX(p.v)}
+            cy={toY(p.g)}
+            r={3.2}
+            fill={p === minPt ? '#ef4444' : '#38bdf8'}
+            stroke="#0f172a"
+            strokeWidth={1}
+          />
+        ))}
+
+        {/* Numeric axis ticks */}
+        {[0, Math.round(maxV * 0.25), Math.round(maxV * 0.5), Math.round(maxV * 0.75), maxV].map((vTick) => (
+          <text
+            key={vTick}
+            x={toX(vTick)}
+            y={h + 13}
+            textAnchor="middle"
+            style={{ fontSize: 9, fill: 'var(--text-muted)' }}
+          >
+            {vTick}
+          </text>
+        ))}
+        {[0, Math.round(maxG / 2), maxG].map((gTick) => (
+          <text
+            key={gTick}
+            x={-6}
+            y={toY(gTick) + 3}
+            textAnchor="end"
+            style={{ fontSize: 9, fill: 'var(--text-muted)' }}
+          >
+            {gTick}
+          </text>
+        ))}
+      </>
+    );
+  }
+
+  // Fallback reference V-shape for Theory Notes: conductance falls until equivalence (~45%), then rises
   const pts: [number, number][] = [];
   const eqFrac = 0.45;
   for (let i = 0; i <= 100; i++) {

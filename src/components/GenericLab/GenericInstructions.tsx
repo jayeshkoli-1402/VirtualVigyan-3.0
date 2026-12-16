@@ -59,7 +59,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
   ) ?? true;
 
   const isPropertiesActionStep =
-    (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid') &&
+    (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action') &&
     currentStep?.advanceMode === 'button' &&
     hasActions;
 
@@ -67,6 +67,22 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
     if (!isPropertiesActionStep) return true;
     if (!stepActionsCompleted) return false;
     if (Object.values(state.animations).some(Boolean)) return false;
+    if (config.id === 'soap-cleaning-action') {
+      if (currentStep.id === 'fill-water') {
+        return Boolean(state.flags['softWaterFilled']) && Boolean(state.flags['hardWaterFilled']);
+      }
+      if (currentStep.id === 'test-soft-water') {
+        return Boolean(state.flags['softLatherComplete']) && !state.flags['softCorked'];
+      }
+      if (currentStep.id === 'test-hard-water') {
+        return (
+          Boolean(state.flags['scumObserved']) &&
+          Boolean(state.flags['hardLatherComplete']) &&
+          !state.flags['hardCorked']
+        );
+      }
+      return true;
+    }
     if (config.id === 'properties-acetic-acid') {
       if (currentStep.id === 'test-odour') {
         return Boolean(state.flags['odourNoted']) && !state.animations['isWaftingOdour'];
@@ -138,7 +154,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
 
   const handleAdvance = () => {
     const nextStep = config.steps[state.currentStepIndex + 1];
-    if ((config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid') && nextStep?.type === 'calculation') {
+    if ((config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action') && nextStep?.type === 'calculation') {
       if (isAdvanceDisabled || !stepActionsCompleted || !propertiesStepVerified) {
         return;
       }
@@ -194,7 +210,7 @@ const GenericInstructions: React.FC<GenericInstructionsProps> = ({
         const stepTitle = localized?.title || (currentStep?.label ? tDynamic(currentStep.label) : t('common.step', 'Step'));
         const dynamicMatch = currentStep?.dynamicInstructions?.find((di) => evaluateCondition(di.condition, state));
         const stepInstruction =
-          (config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'ph-metric-titration') && dynamicMatch
+          (config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'ph-metric-titration' || config.id === 'soap-cleaning-action') && dynamicMatch
             ? tDynamic(dynamicMatch.instruction)
             : (localized?.instruction || tDynamic(getInstruction()));
         const whyExplanation = currentStep ? getStepWhyExplanation(config.id, currentStep.id, language) : null;

@@ -1212,13 +1212,26 @@ const TestTube: React.FC<ApparatusProps> = ({
     (typeof p.label === 'string' && p.label.toLowerCase().includes('fes'))
   );
 
+  const isSoapTube = id === 'tube-soft' || id === 'tube-hard';
+
   const hasCork = isFeSTest
     ? Boolean(flags?.feSCS2Corked)
+    : isSoapTube
+    ? Boolean(p.hasCork || (id === 'tube-soft' ? flags?.softCorked : flags?.hardCorked))
     : Boolean(flags?.cs2Corked && !flags?.feSPowderReady);
 
   const isShakingCS2 = isFeSTest
     ? Boolean(flags?.isShakingCS2Tube || (flags?.feSCS2Shaken && !flags?.feSCS2Settled && flags?.isShaking))
+    : isSoapTube
+    ? Boolean(id === 'tube-soft' ? flags?.isShakingSoft : flags?.isShakingHard)
     : Boolean(flags?.isShakingCS2Tube || extraProps?.isShaking || flags?.isShaking);
+
+  const foamLevel = typeof p.foamLevel === 'number'
+    ? Math.min(1, Math.max(0, p.foamLevel))
+    : (typeof extraProps?.foamLevel === 'number' ? Math.min(1, Math.max(0, extraProps.foamLevel as number)) : 0);
+  const scumLevel = typeof p.scumLevel === 'number'
+    ? Math.min(1, Math.max(0, p.scumLevel))
+    : (typeof extraProps?.scumLevel === 'number' ? Math.min(1, Math.max(0, extraProps.scumLevel as number)) : 0);
 
   const hasSediment = isFeSTest
     ? Boolean(flags?.feSCS2Settled)
@@ -1872,9 +1885,17 @@ const TestTube: React.FC<ApparatusProps> = ({
         overflow: 'visible',
         animation: isShakingCS2 ? 'testTubeShake 0.12s ease-in-out infinite alternate' : undefined,
         transformOrigin: '50% 85%',
-        cursor: (hasCork && !flags?.cs2Shaken) || (flags?.cs2Shaken && !flags?.cs2Settled) ? 'pointer' : undefined,
+        cursor: isSoapTube
+          ? (hasCork && !isShakingCS2 ? 'pointer' : undefined)
+          : ((hasCork && !flags?.cs2Shaken) || (flags?.cs2Shaken && !flags?.cs2Settled) ? 'pointer' : undefined),
       }}
       onClick={() => {
+        if (isSoapTube) {
+          if (hasCork && !isShakingCS2) {
+            dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: id === 'tube-soft' ? 'shake-soft-tube' : 'shake-hard-tube' } });
+          }
+          return;
+        }
         if (hasCork && !flags?.cs2Shaken && !flags?.isShakingCS2Tube) {
           dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'shake-cs2-tube' } });
         } else if (flags?.cs2Shaken && !flags?.cs2Settled && !flags?.isSettlingCS2Tube) {
@@ -2037,6 +2058,108 @@ const TestTube: React.FC<ApparatusProps> = ({
           />
         </g>
       )}
+
+      {/* ── White Curdy Calcium Stearate Scum Flocs (Hard Water + Soap) ── */}
+      {scumLevel > 0 && effectiveLevel > 0 && (
+        <g id={`curdy-scum-${id || 'def'}`}>
+          {/* Suspended white curdy flocs inside turbid hard water */}
+          {[
+            { cx: 29, cy: Math.min(204, liquidTopY + 14), rx: 3.4, ry: 2.0, minScum: 0.05 },
+            { cx: 43, cy: Math.min(204, liquidTopY + 20), rx: 3.8, ry: 2.2, minScum: 0.12 },
+            { cx: 36, cy: Math.min(204, liquidTopY + 28), rx: 4.2, ry: 2.4, minScum: 0.22 },
+            { cx: 31, cy: Math.min(204, liquidTopY + 38), rx: 3.6, ry: 2.1, minScum: 0.35 },
+            { cx: 45, cy: Math.min(204, liquidTopY + 44), rx: 3.5, ry: 2.0, minScum: 0.5 },
+            { cx: 38, cy: Math.min(204, liquidTopY + 54), rx: 4.0, ry: 2.3, minScum: 0.65 },
+            { cx: 32, cy: 201, rx: 4.4, ry: 2.4, minScum: 0.78 },
+            { cx: 43, cy: 202, rx: 4.1, ry: 2.2, minScum: 0.88 },
+          ]
+            .filter(floc => scumLevel >= floc.minScum)
+            .map((floc, idx) => (
+              <g key={idx}>
+                <ellipse
+                  cx={floc.cx}
+                  cy={floc.cy}
+                  rx={floc.rx}
+                  ry={floc.ry}
+                  fill="#ffffff"
+                  stroke="#cbd5e1"
+                  strokeWidth="0.65"
+                  opacity="0.94"
+                >
+                  {isShakingCS2 && (
+                    <animate
+                      attributeName="cy"
+                      values={`${floc.cy};${Math.max(liquidTopY + 6, floc.cy - 10)};${floc.cy}`}
+                      dur="0.45s"
+                      repeatCount="indefinite"
+                    />
+                  )}
+                </ellipse>
+                <circle cx={floc.cx - 1.2} cy={floc.cy - 0.6} r="1.1" fill="#f1f5f9" />
+              </g>
+            ))}
+
+          {/* Floating curdy scum ring at water surface */}
+          <path
+            d={`M 23.5 ${liquidTopY + 1} Q 30 ${liquidTopY - 2.5} 38 ${liquidTopY + 0.5} Q 46 ${liquidTopY - 2} 52.5 ${liquidTopY + 1} L 52.5 ${liquidTopY + 5 + scumLevel * 4} Q 38 ${liquidTopY + 7 + scumLevel * 4} 23.5 ${liquidTopY + 5 + scumLevel * 4} Z`}
+            fill="rgba(255, 255, 255, 0.92)"
+            stroke="#cbd5e1"
+            strokeWidth="0.7"
+          />
+        </g>
+      )}
+
+      {/* ── Soapy Foam / Lather Column Above Meniscus ── */}
+      {foamLevel > 0 && effectiveLevel > 0 && (() => {
+        const foamHeight = Math.max(6, Math.round(foamLevel * 54));
+        const foamTopY = Math.max(24, liquidTopY - foamHeight);
+        const bubbleRows = Math.max(1, Math.round(foamHeight / 10));
+        return (
+          <g id={`soap-lather-foam-${id || 'def'}`}>
+            {/* Translucent aerated white foam body */}
+            <path
+              d={`M 23 ${foamTopY + 5}
+                  Q 30 ${foamTopY - 2} 38 ${foamTopY + 1}
+                  Q 46 ${foamTopY - 2} 53 ${foamTopY + 5}
+                  L 53 ${liquidTopY + 1}
+                  Q 38 ${liquidTopY + 3.5} 23 ${liquidTopY + 1}
+                  Z`}
+              fill="rgba(255, 255, 255, 0.92)"
+              stroke="#bae6fd"
+              strokeWidth="0.8"
+              style={{ transition: 'd 0.6s ease' }}
+            />
+            {/* Layered soap bubble spheres inside the lather */}
+            {Array.from({ length: bubbleRows }).map((_, rIdx) => {
+              const rowY = liquidTopY - 4 - rIdx * 9.5;
+              if (rowY < foamTopY + 2) return null;
+              return (
+                <g key={rIdx}>
+                  <circle cx={27 + (rIdx % 2) * 2.5} cy={rowY} r="3.1" fill="rgba(255,255,255,0.96)" stroke="#bae6fd" strokeWidth="0.6" />
+                  <circle cx={35.5 - (rIdx % 2) * 1.5} cy={rowY - 1.5} r="3.6" fill="rgba(240,249,255,0.98)" stroke="#93c5fd" strokeWidth="0.55" />
+                  <circle cx={44.5 - (rIdx % 2) * 2} cy={rowY + 0.5} r="3.2" fill="rgba(255,255,255,0.96)" stroke="#bae6fd" strokeWidth="0.6" />
+                  <circle cx={49.5} cy={rowY - 1} r="2.2" fill="rgba(255,255,255,0.9)" stroke="#e0f2fe" strokeWidth="0.45" />
+                </g>
+              );
+            })}
+            {/* Shimmering top froth bubbles */}
+            <circle cx="31" cy={foamTopY + 3} r="2.8" fill="#ffffff" stroke="#bae6fd" strokeWidth="0.6" />
+            <circle cx="39" cy={foamTopY + 1.5} r="3.3" fill="#ffffff" stroke="#93c5fd" strokeWidth="0.6" />
+            <circle cx="46" cy={foamTopY + 3.5} r="2.6" fill="#ffffff" stroke="#bae6fd" strokeWidth="0.6" />
+            {/* Agitation bubbles inside liquid while shaking */}
+            {isShakingCS2 && (
+              <g>
+                <circle cx="32" cy={liquidTopY + 25} r="2.0" fill="rgba(255,255,255,0.9)">
+                  <animate attributeName="cy" values={`${liquidTopY + 45};${liquidTopY + 4}`} dur="0.42s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="42" cy={liquidTopY + 32} r="2.3" fill="rgba(255,255,255,0.9)">
+                  <animate attributeName="cy" values={`${liquidTopY + 52};${liquidTopY + 2}`} dur="0.38s" repeatCount="indefinite" />
+                </circle>
+              </g>
+            )}
+          </g>
+        );
+      })()}
 
       {/* ── Solid Powder / Salt Settled in Filled Tube (e.g. Na₂CO₃ in Step 4) ── */}
       {hasPowder && effectiveLevel > 0 && !isFeSTest && (
@@ -2614,8 +2737,8 @@ const TestTube: React.FC<ApparatusProps> = ({
         </g>
       )}
 
-      {/* ── Interactive Action Pills for Shaking & Settling ── */}
-      {((!isFeSTest && hasCork && !flags?.cs2Shaken && !flags?.isShakingCS2Tube) ||
+      {/* ── Interactive Action Pills for Shaking & Settling (CS₂ experiment only) ── */}
+      {!isSoapTube && ((!isFeSTest && hasCork && !flags?.cs2Shaken && !flags?.isShakingCS2Tube) ||
         (isFeSTest && flags?.feSCS2Corked && !flags?.feSCS2Shaken && !flags?.isShakingCS2Tube)) && (
         <foreignObject x="-26" y="-44" width="128" height="38" style={{ overflow: 'visible', zIndex: 60 }}>
           <button
@@ -2647,7 +2770,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         </foreignObject>
       )}
 
-      {((!isFeSTest && flags?.cs2Shaken && !flags?.cs2Settled && !flags?.isSettlingCS2Tube) ||
+      {!isSoapTube && ((!isFeSTest && flags?.cs2Shaken && !flags?.cs2Settled && !flags?.isSettlingCS2Tube) ||
         (isFeSTest && flags?.feSCS2Shaken && !flags?.feSCS2Settled && !flags?.isSettlingCS2Tube)) && (
         <foreignObject x="-26" y="-44" width="128" height="38" style={{ overflow: 'visible', zIndex: 60 }}>
           <button

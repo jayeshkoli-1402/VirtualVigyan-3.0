@@ -205,6 +205,9 @@ export function detectChemicalAddition(
     return { substanceId: 'buffer_ph10', volumeMl: 2.0, molarity: 1.0 };
   }
   if (norm.includes('soap')) {
+    if (config?.id === 'soap-cleaning-action') {
+      return { substanceId: 'soap', volumeMl: 0.05, molarity: 0.05 };
+    }
     return { substanceId: 'soap', volumeMl: 2.0, molarity: 0.05 };
   }
   if (norm.includes('cs2') || norm.includes('disulphide') || norm.includes('disulfide')) {
@@ -240,7 +243,8 @@ export function detectChemicalAddition(
     return { substanceId: 'liquid_sample_a', volumeMl: 15 };
   }
   if (norm.includes('cacl2') || norm.includes('hard-water') || norm.includes('std-cacl2')) {
-    return { substanceId: 'cacl2', volumeMl: 25, molarity: 0.01 };
+    const hardVol = (config?.chemistry?.constants?.waterVolume as number | undefined) ?? 25;
+    return { substanceId: 'cacl2', volumeMl: config?.id === 'soap-cleaning-action' ? hardVol : 25, molarity: 0.01 };
   }
   if (norm.includes('water') || norm.includes('distilled') || norm === 'h2o' || norm.includes('cond-water')) {
     const waterVol = (config?.chemistry?.constants?.waterVolume as number | undefined) ?? 50;
@@ -1083,7 +1087,7 @@ export function createExperimentReducer(
           e => e.type === 'setApparatusProp' && e.apparatusId === targetVessel && e.prop === 'liquidLevel' && e.value === 0
         );
         const deferChemForProperties =
-          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'properties-acetic-acid') &&
+          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action') &&
           Boolean(interaction.animation?.effectsAfterAnimation);
 
         if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
@@ -1181,6 +1185,15 @@ export function createExperimentReducer(
 
         let newState: ExperimentState;
 
+        const resolvedClickSource =
+          config.id === 'soap-cleaning-action'
+            ? (elementId.includes('shake') ? 'rubber-cork' : 'soap-dropper')
+            : elementId;
+        const resolvedClickTarget =
+          config.id === 'soap-cleaning-action'
+            ? (elementId.includes('soft') ? 'stand-slot-soft' : elementId.includes('hard') ? 'stand-slot-hard' : 'boiling-tube-zone')
+            : (config.id === 'properties-acetic-acid' && elementId === 'waft-odour' ? 'stand-slot-1' : 'boiling-tube-zone');
+
         if (interaction.animation?.effectsAfterAnimation) {
           const animFlag = interaction.animation.animatingFlag ?? `_anim_${interaction.id}`;
           newState = {
@@ -1189,8 +1202,8 @@ export function createExperimentReducer(
             activeAnimationInteractionId: interaction.id,
             activeAnimation: {
               type: interaction.animation.type,
-              sourceApparatusId: elementId,
-              targetZoneId: config.id === 'properties-acetic-acid' && elementId === 'waft-odour' ? 'stand-slot-1' : 'boiling-tube-zone',
+              sourceApparatusId: resolvedClickSource,
+              targetZoneId: resolvedClickTarget,
             },
           };
         } else {
@@ -1202,8 +1215,8 @@ export function createExperimentReducer(
               activeAnimationInteractionId: interaction.id,
               activeAnimation: {
                 type: interaction.animation.type,
-                sourceApparatusId: elementId,
-                targetZoneId: 'boiling-tube-zone',
+                sourceApparatusId: resolvedClickSource,
+                targetZoneId: resolvedClickTarget,
               },
             };
           }
@@ -2025,6 +2038,10 @@ export function createExperimentReducer(
             };
           }
 
+          if (config.id === 'soap-cleaning-action') {
+            newState = syncSoapCleaningState(newState, interaction.id);
+          }
+
           newState = checkStepAdvancement(config, newState);
         }
 
@@ -2142,6 +2159,184 @@ export function createExperimentReducer(
   };
 }
 
+
+function syncSoapCleaningState(
+  state: ExperimentState,
+  interactionId: string,
+): ExperimentState {
+  const isSoapDropOrShake = interactionId.includes('add-soap') || interactionId.includes('shake-');
+  if (!isSoapDropOrShake) return state;
+
+  const variables = { ...state.variables };
+  const flags = { ...state.flags };
+  const apparatusProps = { ...state.apparatusProps };
+  const completedActions = [...state.completedActions];
+  const mistakes = [...state.mistakes];
+  const mixtures = { ...(state.vesselMixtures ?? {}) };
+
+  const addAction = (act: string) => {
+    if (!completedActions.includes(act)) completedActions.push(act);
+  };
+  const removeAction = (act: string) => {
+    const idx = completedActions.indexOf(act);
+    if (idx !== -1) completedActions.splice(idx, 1);
+  };
+
+  if (interactionId.includes('soft')) {
+    const dropsSoft = Math.min(10, Math.max(0, Math.round(variables['dropsSoft'] ?? 0)));
+    variables['dropsSoft'] = dropsSoft;
+    flags['soapAddedSoft'] = dropsSoft >= 1;
+    flags['softSoapReady'] = dropsSoft >= 4;
+
+    if (dropsSoft >= 4) {
+      addAction('add-soap-soft');
+    }
+
+    if (interactionId === 'act-add-soap-soft-1' || interactionId === 'act-add-soap-soft-5') {
+      const dropQty = interactionId.endsWith('-5') ? 5 : 1;
+      const curMix = mixtures['tube-soft'] ?? createEmptyMixture('tube-soft', 10);
+      mixtures['tube-soft'] = mixChemicals(curMix, {
+        substanceId: 'soap',
+        volumeMl: dropQty * 0.05,
+        molarity: 0.05,
+      });
+    }
+
+    const curSoftProps = apparatusProps['tube-soft'] ?? {};
+    const nextLevel = Math.min(0.62, Math.round((0.42 + dropsSoft * 0.015) * 1000) / 1000);
+
+    if (interactionId === 'act-shake-soft') {
+      if (dropsSoft >= 4) {
+        flags['shakenSoft'] = true;
+        flags['softLatherComplete'] = true;
+        addAction('shake-tube-soft');
+        apparatusProps['tube-soft'] = {
+          ...curSoftProps,
+          liquidLevel: nextLevel,
+          liquidColor: 'rgba(224, 242, 254, 0.78)',
+          foamLevel: 1.0,
+          scumLevel: 0,
+          label: '🫧 Thick, Stable Lather (No Scum)',
+        };
+      } else {
+        flags['softCorked'] = false;
+        flags['shakenSoft'] = false;
+        removeAction('cork-tube-soft');
+        apparatusProps['tube-soft'] = {
+          ...curSoftProps,
+          hasCork: false,
+          liquidLevel: nextLevel,
+          foamLevel: 0.22,
+          scumLevel: 0,
+          label: `${dropsSoft} drop(s): Thin unstable foam`,
+        };
+        mistakes.push(
+          `Only faint, thin foam formed with ${dropsSoft} drop(s). Tube A uncorked — add at least 4 drops of soap solution and shake again for thick stable lather.`,
+        );
+      }
+    } else {
+      const preShakeFoam = dropsSoft >= 4 ? 0.16 : Math.round((dropsSoft / 4) * 0.1 * 100) / 100;
+      apparatusProps['tube-soft'] = {
+        ...curSoftProps,
+        liquidLevel: nextLevel,
+        liquidColor: 'rgba(224, 242, 254, 0.75)',
+        foamLevel: flags['softLatherComplete'] ? 1.0 : preShakeFoam,
+        scumLevel: 0,
+        label:
+          dropsSoft >= 4
+            ? `Tube A: ${dropsSoft} drops added (Ready to cork & shake)`
+            : `Tube A: ${dropsSoft} drop(s) soap added`,
+      };
+    }
+  }
+
+  if (interactionId.includes('hard')) {
+    const dropsHard = Math.min(30, Math.max(0, Math.round(variables['dropsHard'] ?? 0)));
+    variables['dropsHard'] = dropsHard;
+    flags['scumObserved'] = dropsHard >= 1;
+    flags['hardSoapReady'] = dropsHard >= 16;
+
+    if (dropsHard >= 1) {
+      addAction('add-soap-hard');
+    }
+    if (dropsHard >= 16) {
+      addAction('titrate-soap-hard');
+    }
+
+    if (interactionId === 'act-add-soap-hard-1' || interactionId === 'act-add-soap-hard-5') {
+      const dropQty = interactionId.endsWith('-5') ? 5 : 1;
+      const curMix = mixtures['tube-hard'] ?? createEmptyMixture('tube-hard', 10);
+      mixtures['tube-hard'] = mixChemicals(curMix, {
+        substanceId: 'soap',
+        volumeMl: dropQty * 0.05,
+        molarity: 0.05,
+      });
+    }
+
+    const curHardProps = apparatusProps['tube-hard'] ?? {};
+    const scumLevel = Math.min(1, Math.round((dropsHard / 14) * 100) / 100);
+    const nextLevel = Math.min(0.66, Math.round((0.42 + dropsHard * 0.008) * 1000) / 1000);
+    const turbidityAlpha = Math.min(0.95, 0.76 + scumLevel * 0.19);
+    const turbidColor = `rgba(248, 250, 252, ${turbidityAlpha.toFixed(2)})`;
+
+    if (interactionId === 'act-shake-hard') {
+      if (dropsHard >= 16) {
+        flags['shakenHard'] = true;
+        flags['stableLatherHard'] = true;
+        flags['hardLatherComplete'] = true;
+        addAction('shake-tube-hard');
+        apparatusProps['tube-hard'] = {
+          ...curHardProps,
+          liquidLevel: nextLevel,
+          liquidColor: turbidColor,
+          foamLevel: 0.88,
+          scumLevel: 1.0,
+          label: `🫧 Persistent Lather + White Curdy Scum (${dropsHard} drops)`,
+        };
+      } else {
+        flags['hardCorked'] = false;
+        flags['shakenHard'] = false;
+        flags['scumShakenObserved'] = true;
+        removeAction('cork-tube-hard');
+        apparatusProps['tube-hard'] = {
+          ...curHardProps,
+          hasCork: false,
+          liquidLevel: nextLevel,
+          liquidColor: turbidColor,
+          foamLevel: 0.05,
+          scumLevel: Math.max(0.25, scumLevel),
+          label: `Curdy Scum Only — No Lather (${dropsHard} drops)`,
+        };
+        mistakes.push(
+          `Curdy white calcium stearate scum formed with ${dropsHard} drop(s), but lather collapsed immediately! Ca²⁺ ions are still consuming soap — add more drops (16+ drops total) and shake again.`,
+        );
+      }
+    } else {
+      const preShakeFoam = dropsHard >= 16 ? 0.14 : 0;
+      apparatusProps['tube-hard'] = {
+        ...curHardProps,
+        liquidLevel: nextLevel,
+        liquidColor: turbidColor,
+        foamLevel: flags['hardLatherComplete'] ? 0.88 : preShakeFoam,
+        scumLevel,
+        label:
+          dropsHard >= 16
+            ? `Tube B: ${dropsHard} drops + Curdy Scum (Ready to cork & shake)`
+            : `Tube B: ${dropsHard} drop(s) — White Curdy Scum Forming`,
+      };
+    }
+  }
+
+  return {
+    ...state,
+    variables,
+    flags,
+    apparatusProps,
+    completedActions,
+    mistakes,
+    vesselMixtures: mixtures,
+  };
+}
 
 // ── Hook: useExperiment ──────────────────────────────────────────
 

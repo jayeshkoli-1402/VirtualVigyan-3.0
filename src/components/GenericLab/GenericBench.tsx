@@ -252,7 +252,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
   const effectiveBenchHeight = benchHeight > 0 ? benchHeight : fallbackBenchHeight;
 
   const benchScale =
-    config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid'
+    config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action'
       ? Math.max(0.45, Math.min(2.2, effectiveBenchWidth / 640))
       : config.id === 'reactivity-of-metals'
         ? Math.max(0.55, Math.min(1.65, effectiveBenchWidth / 640))
@@ -1381,7 +1381,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
         let isDragCompatible = Boolean(activeDragId && zone.accepts?.includes(activeDragId));
 
-        if (isDragCompatible && activeDragId && (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid')) {
+        if (isDragCompatible && activeDragId && (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action')) {
           const dropValidation = validateDrop(config, state, activeDragId, zone.id);
           if (dropValidation && !dropValidation.allowed) {
             isDragCompatible = false;
@@ -2063,6 +2063,273 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         );
       })()}
 
+      {/* Cleaning Action of Soap: Dropwise Soap Controls (+1/+5 Drops), Live Counters & Shake HUD */}
+      {config.id === 'soap-cleaning-action' && (() => {
+        const stepId = currentStep?.id;
+        if (stepId === 'calculation' || stepId === 'results') return null;
+
+        const softWaterFilled = Boolean(state.flags['softWaterFilled']);
+        const hardWaterFilled = Boolean(state.flags['hardWaterFilled']);
+        if (!softWaterFilled && !hardWaterFilled && stepId !== 'test-soft-water' && stepId !== 'test-hard-water') {
+          return null;
+        }
+
+        const dropsSoft = Math.round(state.variables['dropsSoft'] ?? 0);
+        const dropsHard = Math.round(state.variables['dropsHard'] ?? 0);
+        const softCorked = Boolean(state.flags['softCorked']);
+        const hardCorked = Boolean(state.flags['hardCorked']);
+        const softDone = Boolean(state.flags['softLatherComplete']);
+        const hardDone = Boolean(state.flags['hardLatherComplete']);
+        const hardScumFormed = Boolean(state.flags['scumObserved']);
+        const isAnimatingNow = Object.values(state.animations).some(Boolean);
+
+        const activeTube: 'soft' | 'hard' | null =
+          stepId === 'test-soft-water' && !softDone
+            ? 'soft'
+            : stepId === 'test-hard-water' && !hardDone
+              ? 'hard'
+              : null;
+
+        const isCorked = activeTube === 'soft' ? softCorked : activeTube === 'hard' ? hardCorked : false;
+        const activeDrops = activeTube === 'soft' ? dropsSoft : activeTube === 'hard' ? dropsHard : 0;
+        const maxDrops = activeTube === 'soft' ? 10 : 30;
+        const targetMouthZone = activeTube === 'soft' ? 'tube-soft-mouth' : 'tube-hard-mouth';
+        const fiveDropId = activeTube === 'soft' ? 'add-soap-5-soft' : 'add-soap-5-hard';
+        const shakeId = activeTube === 'soft' ? 'shake-soft-tube' : 'shake-hard-tube';
+
+        const triggerDrop = (itemId: string) => {
+          if (isAnimatingNow) return;
+          if (onBenchDropAttempt) {
+            onBenchDropAttempt(itemId, targetMouthZone);
+          } else {
+            dispatch({ type: 'DROP_ITEM', payload: { itemId, zoneId: targetMouthZone } });
+          }
+        };
+
+        return (
+          <div
+            id="soap-cleaning-hud"
+            style={{
+              position: 'absolute',
+              top: 10,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 28,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 6,
+              maxWidth: '94%',
+            }}
+          >
+            {/* Live Dual Drop Counter Strip */}
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                padding: '7px 12px',
+                borderRadius: 12,
+                background: 'rgba(15, 23, 42, 0.92)',
+                border: '1px solid rgba(148, 163, 184, 0.35)',
+                boxShadow: '0 8px 22px rgba(0, 0, 0, 0.25)',
+                color: '#f8fafc',
+                fontSize: '0.73rem',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '3px 9px',
+                  borderRadius: 8,
+                  background: softDone ? 'rgba(16, 185, 129, 0.18)' : 'rgba(56, 189, 248, 0.14)',
+                  border: `1px solid ${softDone ? 'rgba(16, 185, 129, 0.5)' : 'rgba(56, 189, 248, 0.35)'}`,
+                }}
+              >
+                <span style={{ fontWeight: 700, color: '#7dd3fc' }}>{tDynamic('Tube A (Soft)')}:</span>
+                <span id="hud-drops-soft" style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: '#ffffff' }}>
+                  {dropsSoft} {dropsSoft === 1 ? tDynamic('drop') : tDynamic('drops')}
+                </span>
+                {softDone && <span style={{ color: '#6ee7b7', fontWeight: 700 }}>✓ {tDynamic('Stable Lather')}</span>}
+                {!softDone && softCorked && <span style={{ color: '#fde68a', fontWeight: 600 }}>{tDynamic('Corked')}</span>}
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '3px 9px',
+                  borderRadius: 8,
+                  background: hardDone
+                    ? 'rgba(16, 185, 129, 0.18)'
+                    : hardScumFormed
+                      ? 'rgba(245, 158, 11, 0.16)'
+                      : 'rgba(148, 163, 184, 0.14)',
+                  border: `1px solid ${
+                    hardDone
+                      ? 'rgba(16, 185, 129, 0.5)'
+                      : hardScumFormed
+                        ? 'rgba(245, 158, 11, 0.45)'
+                        : 'rgba(148, 163, 184, 0.3)'
+                  }`,
+                }}
+              >
+                <span style={{ fontWeight: 700, color: '#fcd34d' }}>{tDynamic('Tube B (Hard)')}:</span>
+                <span id="hud-drops-hard" style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: '#ffffff' }}>
+                  {dropsHard} {dropsHard === 1 ? tDynamic('drop') : tDynamic('drops')}
+                </span>
+                {hardDone ? (
+                  <span style={{ color: '#6ee7b7', fontWeight: 700 }}>✓ {tDynamic('Lather + Scum')}</span>
+                ) : hardScumFormed ? (
+                  <span style={{ color: '#fde68a', fontWeight: 600 }}>{tDynamic('Curdy Scum')}</span>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Interactive Dropwise & Shake Controls for Active Tube */}
+            {activeTube && (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  padding: '5px 10px',
+                  borderRadius: 999,
+                  background: 'rgba(15, 23, 42, 0.90)',
+                  border: '1px solid rgba(56, 189, 248, 0.35)',
+                  boxShadow: '0 6px 18px rgba(0, 0, 0, 0.22)',
+                }}
+              >
+                {!isCorked ? (
+                  <>
+                    <button
+                      type="button"
+                      id={`btn-soap-1drop-${activeTube}`}
+                      disabled={isAnimatingNow || activeDrops >= maxDrops}
+                      onClick={() => triggerDrop('soap-dropper')}
+                      style={{
+                        padding: '5px 11px',
+                        borderRadius: 999,
+                        border: '1px solid #38bdf8',
+                        background: 'linear-gradient(135deg, #0284c7, #0369a1)',
+                        color: '#ffffff',
+                        fontSize: '0.73rem',
+                        fontWeight: 700,
+                        cursor: isAnimatingNow || activeDrops >= maxDrops ? 'not-allowed' : 'pointer',
+                        opacity: isAnimatingNow || activeDrops >= maxDrops ? 0.55 : 1,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      +1 {tDynamic('Drop Soap')}
+                    </button>
+                    <button
+                      type="button"
+                      id={`btn-soap-5drops-${activeTube}`}
+                      disabled={isAnimatingNow || activeDrops + 5 > maxDrops}
+                      onClick={() => {
+                        if (isAnimatingNow || activeDrops + 5 > maxDrops) return;
+                        dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: fiveDropId } });
+                      }}
+                      style={{
+                        padding: '5px 11px',
+                        borderRadius: 999,
+                        border: '1px solid #818cf8',
+                        background: 'linear-gradient(135deg, #4f46e5, #4338ca)',
+                        color: '#ffffff',
+                        fontSize: '0.73rem',
+                        fontWeight: 700,
+                        cursor: isAnimatingNow || activeDrops + 5 > maxDrops ? 'not-allowed' : 'pointer',
+                        opacity: isAnimatingNow || activeDrops + 5 > maxDrops ? 0.55 : 1,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      +5 {tDynamic('Drops Soap')}
+                    </button>
+                    {activeDrops > 0 && (
+                      <button
+                        type="button"
+                        id={`btn-soap-cork-${activeTube}`}
+                        disabled={isAnimatingNow}
+                        onClick={() => triggerDrop('rubber-cork')}
+                        style={{
+                          padding: '5px 11px',
+                          borderRadius: 999,
+                          border: '1px solid #f59e0b',
+                          background: 'linear-gradient(135deg, #d97706, #b45309)',
+                          color: '#ffffff',
+                          fontSize: '0.73rem',
+                          fontWeight: 700,
+                          cursor: isAnimatingNow ? 'not-allowed' : 'pointer',
+                          opacity: isAnimatingNow ? 0.55 : 1,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {tDynamic('Cork Tube')}
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    id={`btn-soap-shake-${activeTube}`}
+                    disabled={isAnimatingNow}
+                    onClick={() => {
+                      if (isAnimatingNow) return;
+                      dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: shakeId } });
+                    }}
+                    style={{
+                      padding: '6px 14px',
+                      borderRadius: 999,
+                      border: '1px solid #10b981',
+                      background: isAnimatingNow
+                        ? 'linear-gradient(135deg, #047857, #065f46)'
+                        : 'linear-gradient(135deg, #10b981, #059669)',
+                      color: '#ffffff',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      cursor: isAnimatingNow ? 'not-allowed' : 'pointer',
+                      opacity: isAnimatingNow ? 0.75 : 1,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {isAnimatingNow
+                      ? tDynamic('Shaking Test Tube...')
+                      : `${tDynamic('Shake')} ${activeTube === 'soft' ? tDynamic('Tube A (Soft)') : tDynamic('Tube B (Hard)')}`}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Calcium Stearate Scum Chemical Equation Banner */}
+            {(stepId === 'test-hard-water' || hardDone) && (hardScumFormed || dropsHard > 0) && (
+              <div
+                id="soap-scum-equation-banner"
+                style={{
+                  background: 'rgba(15, 23, 42, 0.92)',
+                  border: '1px solid rgba(245, 158, 11, 0.45)',
+                  borderRadius: 10,
+                  padding: '5px 12px',
+                  color: '#fde68a',
+                  fontSize: '0.7rem',
+                  fontFamily: 'var(--font-mono)',
+                  fontWeight: 700,
+                  textAlign: 'center',
+                }}
+              >
+                2C₁₇H₃₅COONa + CaCl₂ → Ca(C₁₇H₃₅COO)₂↓ ({tDynamic('White Scum')}) + 2NaCl
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Single-Click Rinse-All Button (reactivity-of-metals between metal rounds) */}
       {config.id === 'reactivity-of-metals' && (() => {
         const stepId = currentStep?.id;
@@ -2492,7 +2759,7 @@ const DropZone: React.FC<DropZoneProps> = ({
 
   const isTargetOfCurrentDrag = Boolean(
     activeDragId &&
-    (config?.id === 'properties-acids-bases' || config?.id === 'properties-acetic-acid' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
+    (config?.id === 'properties-acids-bases' || config?.id === 'properties-acetic-acid' || config?.id === 'soap-cleaning-action' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
     (!hasItem || isDraggingAcceptedTool)
   );
 

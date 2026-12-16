@@ -499,6 +499,31 @@ function waterHardnessEdta(variables: Record<string, number>): number {
   return (v2 / v1) * 1000;
 }
 
+/** Soft water soap drops recorded */
+function soapDropsSoft(variables: Record<string, number>): number {
+  return variables['dropsSoft'] ?? 4;
+}
+
+/** Hard water soap drops recorded */
+function soapDropsHard(variables: Record<string, number>): number {
+  return variables['dropsHard'] ?? 18;
+}
+
+/** Difference in soap consumption: dropsHard - dropsSoft */
+function soapConsumptionDifference(variables: Record<string, number>): number {
+  const soft = variables['dropsSoft'] ?? 4;
+  const hard = variables['dropsHard'] ?? 18;
+  return Math.max(0, Math.round((hard - soft) * 100) / 100);
+}
+
+/** Percentage increase in soap consumption: ((Hard - Soft) / Soft) × 100 */
+function soapPercentIncrease(variables: Record<string, number>): number {
+  const soft = variables['dropsSoft'] ?? 4;
+  const hard = variables['dropsHard'] ?? 18;
+  if (soft <= 0) return 0;
+  return Math.round((((hard - soft) / soft) * 100) * 100) / 100;
+}
+
 // ── Compute Function Registry ────────────────────────────────────
 
 export const COMPUTE_FUNCTIONS: Record<string, ComputeFn> = {
@@ -526,6 +551,10 @@ export const COMPUTE_FUNCTIONS: Record<string, ComputeFn> = {
   acidValueOfOil,
   dissolvedOxygenWinkler,
   waterHardnessEdta,
+  soapDropsSoft,
+  soapDropsHard,
+  soapConsumptionDifference,
+  soapPercentIncrease,
 };
 
 

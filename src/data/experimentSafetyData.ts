@@ -1376,6 +1376,129 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
       ],
     },
   },
+
+  // ═══════════════════════════════════════════════════════════════
+  // 22. Cleaning Action of Soap in Soft and Hard Water
+  // ═══════════════════════════════════════════════════════════════
+  'soap-cleaning-action': {
+    en: {
+      ppe: [
+        'Laboratory Safety Goggles',
+        'Laboratory Coat / Apron',
+        'Protective Gloves (if skin is sensitive to alkaline soap solution)',
+      ],
+      hazards: [
+        {
+          chemical: '1% Soap Solution (Sodium Stearate, C₁₇H₃₅COONa)',
+          hazard: 'Mildly alkaline and slippery; causes eye irritation if splashed and makes glassware slippery when wet.',
+          icon: '🫧',
+        },
+        {
+          chemical: 'Hard Water Sample (Calcium Chloride, CaCl₂)',
+          hazard: 'Mild skin and eye irritant; handle bottles neatly and avoid spills.',
+          icon: '⚠️',
+        },
+        {
+          chemical: 'Vigorous Test Tube Shaking',
+          hazard: 'Shaking an uncorked test tube spills liquid; always seal securely with a dry rubber cork and hold the stopper firmly.',
+          icon: '🧪',
+        },
+      ],
+      precautions: [
+        'Keep the rubber cork and outer test tube walls dry so your grip does not slip during shaking.',
+        'Measure exactly equal volumes (10 mL) of soft water and hard water using clean, uncontaminated test tubes.',
+        'Use the same 1% soap solution dropper and count every added drop carefully.',
+        'Always seal the test tube mouth with the rubber cork before shaking vertically.',
+        'Shake both Tube A and Tube B with equal vigour and duration for a fair comparison.',
+      ],
+      spillGuidance: [
+        'Soap spills make the workbench slippery—wipe immediately with paper towels and rinse thoroughly with water.',
+        'If soap or CaCl₂ solution contacts eyes, rinse gently under clean running water for 15 minutes.',
+      ],
+      disposal: [
+        'Pour soap lather and calcium stearate scum suspensions down the laboratory sink with plenty of running water.',
+        'Rinse both test tubes cleanly with distilled water before returning them to the rack.',
+      ],
+    },
+    hi: {
+      ppe: [
+        'प्रयोगशाला सुरक्षा चश्मा',
+        'लैब कोट / एप्रन',
+        'सुरक्षा दस्ताने (यदि त्वचा क्षारीय साबुन के प्रति संवेदनशील हो)',
+      ],
+      hazards: [
+        {
+          chemical: '1% साबुन का घोल (सोडियम स्टीयरेट, C₁₇H₃₅COONa)',
+          hazard: 'हल्का क्षारीय और फिसलन भरा; आँखों में जाने पर जलन कर सकता है और भीगे कांच को फिसलन भरा बनाता है।',
+          icon: '🫧',
+        },
+        {
+          chemical: 'कठोर जल (कैल्शियम क्लोराइड, CaCl₂)',
+          hazard: 'त्वचा व आँखों में हल्की जलन कर सकता है; बोतल को सावधानी से संभालें।',
+          icon: '⚠️',
+        },
+        {
+          chemical: 'परखनली को जोर से हिलाना',
+          hazard: 'बिना कॉर्क लगाए हिलाने से घोल बाहर छलक सकता है; हमेशा सूखे रबर कॉर्क से मुँह बंद करके पकड़ें।',
+          icon: '🧪',
+        },
+      ],
+      precautions: [
+        'हिलाते समय हाथ न फिसले इसलिए परखनली के बाहरी हिस्से और रबर कॉर्क को सूखा रखें।',
+        'साफ परखनलियों में मृदु जल और कठोर जल की बिल्कुल बराबर मात्रा (10 mL) लें।',
+        'दोनों परखनलियों के लिए एक ही 1% साबुन विलयन ड्रॉपर का उपयोग करें और बूंदों की सही गिनती करें।',
+        'हिलाने से पहले परखनली के मुँह पर रबर कॉर्क अच्छी तरह लगाएँ।',
+        'निष्पक्ष तुलना के लिए Tube A और Tube B को समान बल व समय तक हिलाएँ।',
+      ],
+      spillGuidance: [
+        'साबुन गिरने से सतह फिसलन भरी हो जाती है—तुरंत पोंछकर पानी से साफ करें।',
+        'यदि घोल आँखों में चला जाए तो 15 मिनट तक बहते साफ पानी से धोएँ।',
+      ],
+      disposal: [
+        'झाग और कैल्शियम स्टीयरेट अवक्षेप (स्कम) को पर्याप्त बहते पानी के साथ सिंक में बहा दें।',
+        'प्रयोग के बाद दोनों परखनलियों को आसुत जल से साफ धोकर स्टैंड में रखें।',
+      ],
+    },
+    mr: {
+      ppe: [
+        'प्रयोगशाळा सुरक्षा चष्मा',
+        'लॅब कोट / अ‍ॅप्रन',
+        'सुरक्षा हातमोजे (अल्कधर्मी साबणाची अ‍ॅलर्जी असल्यास)',
+      ],
+      hazards: [
+        {
+          chemical: '1% साबणाचे द्रावण (सोडियम स्टिअरेट, C₁₇H₃₅COONa)',
+          hazard: 'सौम्य अल्कधर्मी व निसरडे; डोळ्यांत गेल्यास जळजळ होऊ शकते आणि काचेची उपकरणे निसरडी बनतात.',
+          icon: '🫧',
+        },
+        {
+          chemical: 'कठीण पाणी (कॅल्शियम क्लोराईड, CaCl₂)',
+          hazard: 'त्वचा व डोळ्यांना सौम्य त्रासदायक; बाटली नीट हाताळा.',
+          icon: '⚠️',
+        },
+        {
+          chemical: 'चाचणी नळी जोराने हलवणे',
+          hazard: 'रबर बूच न लावता हलवल्यास द्रावण बाहेर उडू शकते; नेहमी कोरडे रबर बूच घट्ट बसवून पकडा.',
+          icon: '🧪',
+        },
+      ],
+      precautions: [
+        'हलवताना हातातून निसटू नये म्हणून चाचणी नळीची बाहेरील बाजू आणि रबर बूच कोरडे ठेवा.',
+        'स्वच्छ चाचणी नळ्यांमध्ये मृदू पाणी आणि कठीण पाण्याचे अगदी समान प्रमाण (10 mL) घ्या.',
+        'दोन्ही नळ्यांसाठी एकच 1% साबणाचे द्रावण वापरून प्रत्येक थेंबाची अचूक मोजणी करा.',
+        'हलवण्यापूर्वी नेहमी चाचणी नळीच्या तोंडावर रबर बूच बसवा.',
+        'योग्य तुलनेसाठी Tube A व Tube B समान जोराने आणि समान वेळ हलवा.',
+      ],
+      spillGuidance: [
+        'साबण सांडल्यास पृष्ठभाग निसरडा होतो—लगेच पुसून पाण्याने स्वच्छ करा.',
+        'द्रावण डोळ्यांत गेल्यास १५ मिनिटे स्वच्छ वाहत्या पाण्याने धुवा.',
+      ],
+      disposal: [
+        'साबणाचा फेस व कॅल्शियम स्टिअरेट साका भरपूर वाहत्या पाण्यासोबत सिंकमध्ये सोडा.',
+        'दोन्ही चाचणी नळ्या शुद्ध पाण्याने धुवून स्टँडवर ठेवा.',
+      ],
+    },
+  },
 };
 
 /**

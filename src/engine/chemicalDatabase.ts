@@ -1069,6 +1069,19 @@ export const CHEMICAL_DATABASE: Record<string, ChemicalSpecies> = {
     commonConcentrationM: 0.05,
     description: 'Anionic surfactant producing lather with soft water and insoluble curdy scum with hard water Ca²⁺/Mg²⁺.',
   },
+  ca_stearate: {
+    id: 'ca_stearate',
+    name: 'Calcium Stearate (Curdy Scum)',
+    formula: 'Ca(C₁₇H₃₅COO)₂↓',
+    molarMass: 607.02,
+    density: 1.08,
+    type: 'salt',
+    baseColor: 'rgba(255, 255, 255, 0.96)',
+    stateAtRoomTemp: 'solid',
+    solubilityLimit: 0.004,
+    hazards: [],
+    description: 'Insoluble white curdy precipitate (scum) formed when sodium stearate soap reacts with Ca²⁺ ions in hard water.',
+  },
 };
 
 /** Helper to retrieve a chemical species by ID or normalized name */

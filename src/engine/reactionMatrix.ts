@@ -801,4 +801,26 @@ export const REACTION_RULES: ReactionRule[] = [
       return `Thiosulfate decomposed in dilute sulfuric acid, releasing sulfur dioxide gas (SO₂↑) and forming milky-yellow colloidal sulfur precipitate.`;
     },
   },
+
+  // ── Soap & Hard Water Scum Precipitation (CBSE Class 10) ──
+  {
+    id: 'soap_cacl2_scum',
+    name: 'Soap & Calcium Chloride Hard Water Scum Precipitation',
+    equation: '2C₁₇H₃₅COONa + CaCl₂ → Ca(C₁₇H₃₅COO)₂↓ + 2NaCl',
+    category: 'precipitation',
+    reactants: [
+      { substanceId: 'soap', coeff: 2 },
+      { substanceId: 'cacl2', coeff: 1 },
+    ],
+    products: [
+      { substanceId: 'ca_stearate', coeff: 1 },
+      { substanceId: 'nacl', coeff: 2 },
+    ],
+    deltaH: -8.5,
+    precipitateSubstanceId: 'ca_stearate',
+    colorShift: 'Forms turbid white curdy calcium stearate scum precipitate',
+    explanation: (_ctx) => {
+      return `Calcium ions (Ca²⁺) in hard water reacted with sodium stearate soap molecules to precipitate insoluble white curdy calcium stearate scum [Ca(C₁₇H₃₅COO)₂↓], preventing lather until all Ca²⁺ ions are consumed.`;
+    },
+  },
 ];

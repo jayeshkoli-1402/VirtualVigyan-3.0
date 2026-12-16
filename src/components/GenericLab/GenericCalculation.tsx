@@ -355,6 +355,101 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
         </div>
       </div>
 
+      {/* Comparative Observation Table, Calcium Stearate Scum Explanation & Conclusion (soap-cleaning-action) */}
+      {config.id === 'soap-cleaning-action' && (() => {
+        const dropsSoft = Math.round(state.variables['dropsSoft'] ?? 0);
+        const dropsHard = Math.round(state.variables['dropsHard'] ?? 0);
+        const diffDrops = Math.max(0, dropsHard - dropsSoft);
+        const pctIncrease = dropsSoft > 0 ? ((diffDrops / dropsSoft) * 100).toFixed(1) : '0.0';
+        const waterVol = state.variables['waterVolume'] ?? 10;
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 16 }}>
+            <div className="glass-card" style={{ padding: '16px 20px' }}>
+              <div style={{
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                color: 'var(--text-muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                marginBottom: 10,
+              }}>
+                {tDynamic('Comparative Observation Table (Soft Water vs Hard Water)')}
+              </div>
+              <div style={{ overflowX: 'auto', border: '1px solid var(--border)', borderRadius: 8 }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.76rem', textAlign: 'left', minWidth: 560 }}>
+                  <thead>
+                    <tr style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border)' }}>
+                      <th style={{ padding: '8px 10px', fontWeight: 700 }}>{tDynamic('Test Tube')}</th>
+                      <th style={{ padding: '8px 10px', fontWeight: 700 }}>{tDynamic('Water Sample')}</th>
+                      <th style={{ padding: '8px 10px', fontWeight: 700 }}>{tDynamic('Volume')}</th>
+                      <th style={{ padding: '8px 10px', fontWeight: 700 }}>{tDynamic('Soap Drops Added')}</th>
+                      <th style={{ padding: '8px 10px', fontWeight: 700 }}>{tDynamic('Scum / Precipitate')}</th>
+                      <th style={{ padding: '8px 10px', fontWeight: 700 }}>{tDynamic('Lather & Inference')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                      <td style={{ padding: '8px 10px', fontWeight: 700, color: '#0284c7' }}>Tube A</td>
+                      <td style={{ padding: '8px 10px' }}>{tDynamic('Soft Water (Distilled Water)')}</td>
+                      <td style={{ padding: '8px 10px', fontFamily: 'var(--font-mono)' }}>{waterVol} mL</td>
+                      <td style={{ padding: '8px 10px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{dropsSoft} {tDynamic('drops')}</td>
+                      <td style={{ padding: '8px 10px', color: '#10b981', fontWeight: 600 }}>{tDynamic('None (clear solution)')}</td>
+                      <td style={{ padding: '8px 10px' }}>{tDynamic('Thick, persistent lather formed with very little soap; soap cleans effectively.')}</td>
+                    </tr>
+                    <tr>
+                      <td style={{ padding: '8px 10px', fontWeight: 700, color: '#d97706' }}>Tube B</td>
+                      <td style={{ padding: '8px 10px' }}>{tDynamic('Hard Water (CaCl₂ Solution)')}</td>
+                      <td style={{ padding: '8px 10px', fontFamily: 'var(--font-mono)' }}>{waterVol} mL</td>
+                      <td style={{ padding: '8px 10px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{dropsHard} {tDynamic('drops')}</td>
+                      <td style={{ padding: '8px 10px', color: '#d97706', fontWeight: 600 }}>{tDynamic('White curdy precipitate (Ca-stearate)')}</td>
+                      <td style={{ padding: '8px 10px' }}>{tDynamic('Initial soap wasted as insoluble scum; persistent lather appears only after Ca²⁺ ions are precipitated.')}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="glass-card" style={{ padding: '16px 20px', borderLeft: '4px solid #f59e0b' }}>
+              <div style={{
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                color: '#d97706',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                marginBottom: 6,
+              }}>
+                {tDynamic('Why Scum Forms in Hard Water (Chemical Mechanism)')}
+              </div>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 8px' }}>
+                {tDynamic('Soaps are sodium or potassium salts of long-chain fatty acids (such as sodium stearate, C₁₇H₃₅COONa). In hard water containing dissolved Ca²⁺ (or Mg²⁺) ions, soap ions react with Ca²⁺ to form insoluble calcium stearate, which separates out as white curdy scum instead of forming lather:')}
+              </p>
+              <div style={{
+                padding: '8px 12px',
+                borderRadius: 8,
+                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border)',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                color: 'var(--text-primary)',
+                marginBottom: 8,
+              }}>
+                2C₁₇H₃₅COONa(aq) + CaCl₂(aq) → Ca(C₁₇H₃₅COO)₂(s)↓ + 2NaCl(aq)
+              </div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong style={{ color: 'var(--text-primary)' }}>{tDynamic('Experimental Conclusion')}:</strong>{' '}
+                {dropsSoft > 0 && dropsHard > 0
+                  ? tDynamic(
+                      `In this experiment, Hard Water required ${dropsHard} drops of 1% soap solution compared to ${dropsSoft} drops for Soft Water — an extra consumption of ${diffDrops} drops (${pctIncrease}% increase) before forming stable lather. Thus, soft water gives persistent lather easily and supports better cleaning, whereas hard water wastes soap as insoluble calcium stearate scum.`
+                    )
+                  : tDynamic('Soft water forms stable lather with far fewer soap drops and zero scum, whereas hard water consumes extra soap to precipitate Ca²⁺ ions as insoluble calcium stearate before lather forms.')}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Observation & Inference Matrix (when configured on the experiment; omitted on reactivity-of-metals Calculation page) */}
       {config.id !== 'reactivity-of-metals' && calcConfig.observationMatrix && calcConfig.observationMatrix.length > 0 && (
         <div className="glass-card" style={{ padding: '16px 20px', marginBottom: 16 }}>
@@ -500,7 +595,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                     {field.options.map((opt, optIdx) => {
                       const optVal = (optIdx + 1).toString();
                       const isSelected = answers[field.id] === optVal;
-                      const isLeftAlignedOptions = config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals';
+                      const isLeftAlignedOptions = config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals';
                       return (
                         <button
                           key={optIdx}

@@ -193,6 +193,35 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevAceticFlagsRef.current = { ...f };
   }, [config.id, state.flags]);
 
+  // Emit clear observation messages when soap-cleaning-action deferred animations complete
+  const prevSoapFlagsRef = useRef<Record<string, boolean>>({});
+  const prevSoapMistakeLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'soap-cleaning-action') return;
+    const prev = prevSoapFlagsRef.current;
+    const f = state.flags;
+
+    const flagMessages: Array<[string, string]> = [
+      ['softWaterFilled', 'Tube A: 10 mL Soft Water added. Add 10 mL Hard Water to Tube B next.'],
+      ['hardWaterFilled', 'Tube B: 10 mL Hard Water (Ca²⁺) added! Proceed to test Tube A (Soft Water) with soap solution.'],
+      ['softLatherComplete', 'Tube A (Soft Water): Thick, persistent soap lather formed cleanly without any scum!'],
+      ['scumObserved', 'Tube B (Hard Water): White curdy calcium stearate scum formed (Ca²⁺ precipitated soap). Keep adding soap!'],
+      ['hardLatherComplete', 'Tube B (Hard Water): Persistent lather formed above white curdy scum after excess soap consumed!'],
+    ];
+
+    for (const [key, msg] of flagMessages) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    if (state.mistakes.length > prevSoapMistakeLenRef.current) {
+      const latestMistake = state.mistakes[state.mistakes.length - 1];
+      if (latestMistake) setMistakeMessage(latestMistake);
+    }
+    prevSoapMistakeLenRef.current = state.mistakes.length;
+    prevSoapFlagsRef.current = { ...f };
+  }, [config.id, state.flags, state.mistakes]);
+
   // Emit clear observation messages for types-of-reactions
   const prevReactionFlagsRef = useRef<Record<string, boolean>>({});
   useEffect(() => {
@@ -374,6 +403,27 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
         } else if (itemId.startsWith('reagent-') && zoneId.endsWith('-mouth') && zoneId !== 'prep-surface-mouth') {
           const metalUpper = itemId.replace('reagent-', '').toUpperCase();
           setStatusMessage(`Immersing cleaned ${metalUpper} strip into ${zoneId.replace('-mouth', '').toUpperCase()}...`);
+        }
+      }
+
+      // Block concurrent animations and emit clear step/action feedback for soap-cleaning-action
+      if (config.id === 'soap-cleaning-action') {
+        if (Object.values(state.animations).some(Boolean)) {
+          setMistakeMessage('Please wait for the current laboratory action animation to complete.');
+          return;
+        }
+        if (itemId === 'soft-water-bottle' && zoneId === 'tube-soft-mouth') {
+          setStatusMessage('Pouring 10 mL Soft Water into Test Tube A...');
+        } else if (itemId === 'hard-water-bottle' && zoneId === 'tube-hard-mouth') {
+          setStatusMessage('Pouring 10 mL Hard Water (containing CaCl₂) into Test Tube B...');
+        } else if (itemId === 'soap-dropper' && zoneId === 'tube-soft-mouth') {
+          setStatusMessage('Adding 1 drop of 1% soap solution to Soft Water (Tube A)...');
+        } else if (itemId === 'soap-dropper' && zoneId === 'tube-hard-mouth') {
+          setStatusMessage('Adding 1 drop of 1% soap solution to Hard Water (Tube B)...');
+        } else if (itemId === 'rubber-cork' && zoneId === 'tube-soft-mouth') {
+          setStatusMessage('Rubber cork fitted onto Tube A! Click Shake Tube A (or click the tube) to shake vigorously.');
+        } else if (itemId === 'rubber-cork' && zoneId === 'tube-hard-mouth') {
+          setStatusMessage('Rubber cork fitted onto Tube B! Click Shake Tube B (or click the tube) to shake vigorously.');
         }
       }
 
@@ -684,6 +734,7 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               onBackToLab={
                 config.id === 'properties-acids-bases' ||
                 config.id === 'properties-acetic-acid' ||
+                config.id === 'soap-cleaning-action' ||
                 config.id === 'types-of-reactions' ||
                 config.id === 'ph-metric-titration'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })

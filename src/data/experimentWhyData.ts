@@ -724,6 +724,80 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
       },
     },
   },
+
+  // ── Cleaning Action of Soap in Soft and Hard Water (CBSE Class 10) ──
+  'soap-cleaning-action': {
+    'setup-tubes': {
+      en: {
+        conceptTitle: 'Why Side-by-Side Labeled Test Tubes Are Necessary',
+        explanation: 'Keeping Soft Water in Tube A and Hard Water in Tube B side by side in the same stand prevents cross-contamination of Ca²⁺ ions into the soft-water control and allows direct visual comparison of lather height and curdy scum.',
+      },
+      hi: {
+        conceptTitle: 'अलग-अलग लेबल की गई परखनलियों का उपयोग क्यों किया जाता है?',
+        explanation: 'Tube A (मृदु जल) और Tube B (कठोर जल) को एक ही स्टैंड में पास-पास रखने से Ca²⁺ आयनों का संदूषण नहीं होता और झाग व सफेद अवक्षेप की सीधी तुलना की जा सकती है।',
+      },
+      mr: {
+        conceptTitle: 'स्वतंत्र व लेबल केलेल्या चाचणी नळ्या शेजारी का ठेवतात?',
+        explanation: 'Tube A (मृदू पाणी) व Tube B (कठीण पाणी) एकाच स्टँडमध्ये शेजारी ठेवल्याने Ca²⁺ आयनांची भेसळ टळते आणि फेस व साक्याची थेट तुलना करता येते.',
+      },
+    },
+    'fill-water': {
+      en: {
+        conceptTitle: 'Controlling Equal Water Volumes (10 mL Each)',
+        explanation: 'Adding exactly 10 mL of water to both tubes keeps sample volume constant as a controlled variable, so any difference in soap drops consumed reflects only the presence or absence of dissolved Ca²⁺ hardness ions.',
+      },
+      hi: {
+        conceptTitle: 'दोनों परखनलियों में समान आयतन (10 mL) क्यों लिया जाता है?',
+        explanation: 'दोनों नलियों में समान 10 mL जल लेने से आयतन नियंत्रित रहता है, ताकि साबुन की बूंदों में अंतर केवल कठोरता (Ca²⁺ आयनों) के कारण ही हो।',
+      },
+      mr: {
+        conceptTitle: 'दोन्ही नळ्यांमध्ये समान पाण्याचे प्रमाण (10 mL) का घेतात?',
+        explanation: 'दोन्ही नळ्यांत १० mL पाणी घेतल्याने पाण्याचे प्रमाण स्थिर राहते; त्यामुळे लागणाऱ्या साबणाच्या थेंबांमधील फरक केवळ कठीणपणामुळे (Ca²⁺ आयन) असतो.',
+      },
+    },
+    'test-soft-water': {
+      en: {
+        conceptTitle: 'Why Soap Forms Abundant Lather Quickly in Soft Water',
+        explanation: 'Soft (distilled) water contains no dissolved Ca²⁺ or Mg²⁺ ions. Sodium stearate (C₁₇H₃₅COONa) stays completely dissolved and lowers water surface tension, rapidly trapping air bubbles as thick, stable lather with just a few drops.',
+      },
+      hi: {
+        conceptTitle: 'मृदु जल में साबुन कम बूंदों में ही गाढ़ा झाग क्यों बनाता है?',
+        explanation: 'मृदु (आसुत) जल में Ca²⁺ या Mg²⁺ आयन नहीं होते, इसलिए सोडियम स्टीयरेट अवक्षेपित हुए बिना पृष्ठ तनाव कम करके कम बूंदों में ही स्थायी झाग बना देता है।',
+      },
+      mr: {
+        conceptTitle: 'मृदू पाण्यात साबण कमी थेंबांतच दाट फेस का तयार करतो?',
+        explanation: 'मृदू पाण्यात Ca²⁺ किंवा Mg²⁺ आयन नसतात. त्यामुळे सोडियम स्टिअरेट साका न बनता पाण्याचा पृष्ठभाग ताण कमी करून लगेच टिकाऊ फेस तयार करतो.',
+      },
+    },
+    'test-hard-water': {
+      en: {
+        conceptTitle: 'Why Hard Water Forms White Curdy Scum Before Lather Appears',
+        explanation: 'Dissolved Ca²⁺ ions react with sodium stearate soap (2C₁₇H₃₅COONa + CaCl₂ → Ca(C₁₇H₃₅COO)₂↓ + 2NaCl) to precipitate insoluble white curdy calcium stearate scum. Stable lather appears only after enough excess soap removes all Ca²⁺ ions.',
+      },
+      hi: {
+        conceptTitle: 'कठोर जल में झाग से पहले सफेद दही जैसा अवक्षेप (स्कम) क्यों बनता है?',
+        explanation: 'कठोर जल के Ca²⁺ आयन साबुन से अभिक्रिया कर अविलेय कैल्शियम स्टीयरेट का सफेद अवक्षेप (2C₁₇H₃₅COONa + CaCl₂ → Ca(C₁₇H₃₅COO)₂↓ + 2NaCl) बनाते हैं। सभी Ca²⁺ समाप्त होने के बाद ही स्थायी झाग बनता है।',
+      },
+      mr: {
+        conceptTitle: 'कठीण पाण्यात फेसापूर्वी पांढरा दह्यासारखा साका (स्कम) का तयार होतो?',
+        explanation: 'कठीण पाण्यातील Ca²⁺ आयन साबणाशी अभिक्रिया करून अविद्राव्य कॅल्शियम स्टिअरेटचा पांढरा साका (2C₁₇H₃₅COONa + CaCl₂ → Ca(C₁₇H₃₅COO)₂↓ + 2NaCl) तयार करतात. सर्व Ca²⁺ संपल्यानंतरच अतिरिक्त साबणामुळे फेस येतो.',
+      },
+    },
+    'calculation': {
+      en: {
+        conceptTitle: 'Quantifying Soap Wastage Caused by Water Hardness',
+        explanation: 'Comparing (n_hard − n_soft) and percentage increase ((Hard − Soft) / Soft × 100) reveals the extra soap wasted strictly in precipitating hardness minerals rather than cleaning grease and dirt.',
+      },
+      hi: {
+        conceptTitle: 'जल कठोरता के कारण साबुन की अतिरिक्त खपत की गणना',
+        explanation: 'अंतर (n_hard − n_soft) और प्रतिशत वृद्धि दर्शाती है कि कठोर जल में सफाई के बजाय कैल्शियम आयनों को अवक्षेपित करने में कितना अतिरिक्त साबुन व्यर्थ होता है।',
+      },
+      mr: {
+        conceptTitle: 'पाण्याच्या कठीणपणामुळे वाया जाणाऱ्या साबणाची तुलनात्मक गणना',
+        explanation: 'फरक (n_hard − n_soft) व टक्केवारी वाढ दाखवते की कठीण पाण्यात स्वच्छतेऐवजी कॅल्शियम आयनांचा साका तयार करण्यासाठी किती अतिरिक्त साबण वाया जातो.',
+      },
+    },
+  },
 };
 
 /**

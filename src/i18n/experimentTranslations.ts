@@ -1022,6 +1022,118 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       },
     },
   },
+
+  // ── Cleaning Action of Soap in Soft and Hard Water (CBSE Class 10) ──
+  'soap-cleaning-action': {
+    en: {
+      title: 'Cleaning Action of Soap in Soft and Hard Water',
+      description:
+        'Compare dropwise 1% soap consumption, persistent lather formation, and insoluble white curdy calcium stearate scum formation in equal volumes of soft water versus hard water.',
+      steps: {
+        'setup-tubes': {
+          title: '1. Setup Test Tubes on Stand',
+          instruction:
+            'Drag the Test Tube Stand onto the bench, then mount Test Tube A (Soft Water) into Slot A and Test Tube B (Hard Water) into Slot B.',
+        },
+        'fill-water': {
+          title: '2. Measure Soft & Hard Water (10 mL Each)',
+          instruction:
+            'Pour 10 mL of Soft Water (distilled) into Tube A, and pour an equal 10 mL volume of Hard Water (CaCl₂) into Tube B.',
+        },
+        'test-soft-water': {
+          title: '3. Test Soap in Soft Water (Tube A)',
+          instruction:
+            'Add 1% soap solution dropwise into Tube A (using Soap Dropper or +1/+5 Drops), fit the Rubber Cork, and shake Tube A to obtain thick stable lather.',
+        },
+        'test-hard-water': {
+          title: '4. Test Soap in Hard Water (Tube B)',
+          instruction:
+            'Add 1% soap solution dropwise into Tube B (Hard Water), observe white curdy calcium stearate scum precipitation, keep adding excess soap (16+ drops), then cork & shake for persistent lather.',
+        },
+        'calculation': {
+          title: '5. Calculation & Comparative Analysis',
+          instruction:
+            'Review recorded drops for Soft Water and Hard Water, calculate the difference and percentage increase, and explain scum formation.',
+        },
+        'results': {
+          title: '6. Results & Viva Voce',
+          instruction: 'Review your score breakdown, recorded observations, and viva voce quiz answers.',
+        },
+      },
+    },
+    hi: {
+      title: 'मृदु और कठोर जल में साबुन की सफाई क्रिया',
+      description:
+        'समान मात्रा वाले मृदु जल तथा कठोर जल में 1% साबुन विलयन की बूंदों की खपत, स्थायी झाग बनने और सफेद दही जैसे कैल्शियम स्टीयरेट अवक्षेप (स्कम) की तुलना करें।',
+      steps: {
+        'setup-tubes': {
+          title: '1. स्टैंड में परखनलियाँ व्यवस्थित करें',
+          instruction:
+            'बेंच पर टेस्ट ट्यूब स्टैंड रखें, फिर स्लॉट A में Tube A (मृदु जल) और स्लॉट B में Tube B (कठोर जल) लगाएँ।',
+        },
+        'fill-water': {
+          title: '2. समान मात्रा (10 mL) में मृदु व कठोर जल भरें',
+          instruction:
+            'Tube A में 10 mL मृदु (आसुत) जल डालें, और Tube B में बराबर 10 mL कठोर जल (CaCl₂) डालें।',
+        },
+        'test-soft-water': {
+          title: '3. मृदु जल (Tube A) में साबुन का परीक्षण',
+          instruction:
+            'Tube A में बूंद-बूंद करके 1% साबुन घोल डालें (ड्रॉपर या +1/+5 बूंद बटन से), रबर कॉर्क लगाएँ और हिलाकर गाढ़ा स्थायी झाग देखें।',
+        },
+        'test-hard-water': {
+          title: '4. कठोर जल (Tube B) में साबुन व स्कम परीक्षण',
+          instruction:
+            'Tube B (कठोर जल) में बूंद-बूंद करके साबुन घोल डालें, सफेद दही जैसा कैल्शियम स्टीयरेट स्कम देखें, अतिरिक्त साबुन (16+ बूंदें) डालते रहें, फिर कॉर्क लगाकर हिलाएँ।',
+        },
+        'calculation': {
+          title: '5. गणना और तुलनात्मक विश्लेषण',
+          instruction:
+            'मृदु व कठोर जल में लगी साबुन की बूंदों, अंतर और प्रतिशत वृद्धि की गणना करें तथा स्कम बनने का कारण लिखें।',
+        },
+        'results': {
+          title: '6. परिणाम और मौखिक प्रश्नोत्तरी',
+          instruction: 'अपने प्रयोग के अंक, अवलोकन और मौखिक प्रश्नोत्तरी प्रदर्शन की समीक्षा करें।',
+        },
+      },
+    },
+    mr: {
+      title: 'मृदू आणि कठीण पाण्यात साबणाची स्वच्छता कृती',
+      description:
+        'समान प्रमाणातील मृदू व कठीण पाण्यात 1% साबणाच्या द्रावणाच्या थेंबांची संख्या, टिकाऊ फेस तयार होणे आणि पांढरा दह्यासारखा कॅल्शियम स्टिअरेट साका (स्कम) यांची तुलना करा.',
+      steps: {
+        'setup-tubes': {
+          title: '1. स्टँडवर चाचणी नळ्या बसवा',
+          instruction:
+            'बेंचवर टेस्ट ट्यूब स्टँड ठेवा, नंतर स्लॉट A मध्ये Tube A (मृदू पाणी) आणि स्लॉट B मध्ये Tube B (कठीण पाणी) बसवा.',
+        },
+        'fill-water': {
+          title: '2. समान प्रमाणात (10 mL) मृदू व कठीण पाणी भरा',
+          instruction:
+            'Tube A मध्ये 10 mL मृदू (शुद्ध) पाणी ओता, आणि Tube B मध्ये समान 10 mL कठीण पाणी (CaCl₂) ओता.',
+        },
+        'test-soft-water': {
+          title: '3. मृदू पाण्यात (Tube A) साबणाची चाचणी',
+          instruction:
+            'Tube A मध्ये थेंबा-थेंबाने 1% साबण द्रावण टाका (ड्रॉपर किंवा +1/+5 थेंब बटणाने), रबर बूच लावा आणि हलवून दाट टिकाऊ फेस पहा.',
+        },
+        'test-hard-water': {
+          title: '4. कठीण पाण्यात (Tube B) साबण व स्कम चाचणी',
+          instruction:
+            'Tube B (कठीण पाणी) मध्ये थेंबा-थेंबाने साबण द्रावण टाका, पांढरा दह्यासारखा कॅल्शियम स्टिअरेट साका पहा, जास्त साबण (16+ थेंब) घालत रहा आणि नंतर बूच लावून हलवा.',
+        },
+        'calculation': {
+          title: '5. गणना आणि तुलनात्मक विश्लेषण',
+          instruction:
+            'मृदू व कठीण पाण्यातील साबणाच्या थेंबांची तुलना करून फरक व टक्केवारी वाढ मोजा आणि साका तयार होण्याचे कारण स्पष्ट करा.',
+        },
+        'results': {
+          title: '6. निकाल आणि तोंडी प्रश्नोत्तरी',
+          instruction: 'तुमचे गुण, नोंदवलेली निरीक्षणे आणि तोंडी चाचणी कामगिरी तपासा.',
+        },
+      },
+    },
+  },
 };
 
 /**

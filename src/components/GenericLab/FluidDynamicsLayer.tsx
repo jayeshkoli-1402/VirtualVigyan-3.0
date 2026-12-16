@@ -46,13 +46,23 @@ function getVesselOpeningAnchor(
       targetVesselId = state.placedApparatus['beaker'] ? 'beaker' : targetVesselId;
     }
   }
+  if (config.id === 'soap-cleaning-action') {
+    if (targetZoneId === 'tube-soft-mouth' || targetZoneId === 'stand-slot-soft') {
+      targetVesselId = state.placedApparatus['tube-soft'] ? 'tube-soft' : targetVesselId;
+    } else if (targetZoneId === 'tube-hard-mouth' || targetZoneId === 'stand-slot-hard') {
+      targetVesselId = state.placedApparatus['tube-hard'] ? 'tube-hard' : targetVesselId;
+    }
+  }
   if (!targetVesselId) return null;
 
   const placedZoneId = state.placedApparatus[targetVesselId];
   const allowAliasZone =
-    config.id === 'ph-metric-titration' &&
-    ((targetVesselId === 'burette' && (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone')) ||
-      (targetVesselId === 'beaker' && targetZoneId === 'beaker-zone'));
+    (config.id === 'ph-metric-titration' &&
+      ((targetVesselId === 'burette' && (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone')) ||
+        (targetVesselId === 'beaker' && targetZoneId === 'beaker-zone'))) ||
+    (config.id === 'soap-cleaning-action' &&
+      ((targetVesselId === 'tube-soft' && targetZoneId === 'tube-soft-mouth') ||
+        (targetVesselId === 'tube-hard' && targetZoneId === 'tube-hard-mouth')));
   if (!placedZoneId || (placedZoneId !== targetZoneId && !allowAliasZone)) return null;
 
   const placedZone = config.dropZones.find((z) => z.id === placedZoneId);
@@ -216,99 +226,112 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         overflow: 'visible',
       }}
     >
-      {/* ── 1A. EXACT 2-DROP DISPENSER / DROPPER ANIMATION (Indicator Dropper Bottle) ── */}
-      {animType === 'drip' && (
-        <div
-          style={{
-            position: 'absolute',
-            left: `${targetX}%`,
-            top: `${targetY}%`,
-            transform: 'translate(-50%, -100%)',
-            width: 0,
-            height: 0,
-            overflow: 'visible',
-          }}
-        >
-          {/* Vertical Dropper Dispenser hovering above target */}
-          {SourceComponent && (
-            <div
-              style={{
-                position: 'absolute',
-                left: -20 * benchScale,
-                top: -110 * benchScale,
-                animation: 'dropperHover 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards',
-                filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.35))',
-              }}
-            >
-              <div style={{ transform: `scale(${benchScale * 0.95})` }}>
-                <SourceComponent
-                  id={`dripping-${sourceApparatusId ?? 'dropper'}`}
-                  label={(sourceProps.label as string | undefined) ?? (sourceApparatus?.initialProps?.label as string | undefined) ?? sourceApparatus?.label ?? sourceApparatusId?.replace(/-/g, ' ').toUpperCase()}
-                  liquidColor={fluidColor}
-                  liquidLevel={0.75}
-                  flags={state.flags}
-                  variables={state.variables}
-                  {...sourceProps}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* SVG for EXACTLY 2 Discrete Liquid Drops and Ripples */}
-          <svg
-            width={240 * benchScale}
-            height={260 * benchScale}
-            viewBox="0 0 240 260"
+      {/* ── 1A. EXACT DROPPER ANIMATION (Indicator Dropper / Soap Dropper) ── */}
+      {animType === 'drip' && (() => {
+        const isSoapDrip = config.id === 'soap-cleaning-action';
+        const dripDurSec = isSoapDrip ? (animDurationMs / 1000).toFixed(2) : '2.2';
+        const svgOpenX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
+        const svgOpenY = vesselAnchor ? 130 + vesselAnchor.mouthOffY : 50;
+        const svgLandY = vesselAnchor ? svgOpenY + vesselAnchor.dropDepth + 18 : 190;
+        const dropperLeft = ((svgOpenX - 120) - 20) * benchScale;
+        const dropperTop = isSoapDrip ? ((svgOpenY - 130) - 82) * benchScale : -110 * benchScale;
+        const isMultiDrop = isSoapDrip && animDurationMs >= 850;
+        return (
+          <div
             style={{
               position: 'absolute',
-              left: -120 * benchScale,
-              top: -130 * benchScale,
+              left: `${targetX}%`,
+              top: `${targetY}%`,
+              transform: 'translate(-50%, -100%)',
+              width: 0,
+              height: 0,
               overflow: 'visible',
             }}
           >
-            <defs>
-              <radialGradient id="dropShimmer" cx="35%" cy="35%" r="65%">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8" />
-                <stop offset="40%" stopColor={fluidColor} stopOpacity="0.95" />
-                <stop offset="100%" stopColor={fluidColor} stopOpacity="1" />
-              </radialGradient>
-            </defs>
+            {/* Vertical Dropper Dispenser hovering above target */}
+            {SourceComponent && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: dropperLeft,
+                  top: dropperTop,
+                  animation: `dropperHover ${dripDurSec}s cubic-bezier(0.25, 1, 0.5, 1) forwards`,
+                  filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.35))',
+                }}
+              >
+                <div style={{ transform: `scale(${benchScale * 0.95})`, transformOrigin: '0 0' }}>
+                  <SourceComponent
+                    id={`dripping-${sourceApparatusId ?? 'dropper'}`}
+                    label={(sourceProps.label as string | undefined) ?? (sourceApparatus?.initialProps?.label as string | undefined) ?? sourceApparatus?.label ?? sourceApparatusId?.replace(/-/g, ' ').toUpperCase()}
+                    liquidColor={fluidColor}
+                    liquidLevel={0.75}
+                    flags={state.flags}
+                    variables={state.variables}
+                    {...sourceProps}
+                  />
+                </div>
+              </div>
+            )}
 
-            {/* DROP 1: Exactly First Drop (forms at 0.15s, falls 0.3s -> 0.75s, lands at y=190) */}
-            <ellipse cx="120" cy="50" rx="2.5" ry="3.8" fill="url(#dropShimmer)">
-              <animate attributeName="cy" values="50;50;190" keyTimes="0;0.14;0.45" dur="2.2s" fill="freeze" />
-              <animate attributeName="ry" values="1.8;3.5;5.0" keyTimes="0;0.14;0.45" dur="2.2s" fill="freeze" />
-              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.44;0.46" dur="2.2s" fill="freeze" />
-            </ellipse>
-            {/* Surface Ripple 1 */}
-            <ellipse cx="120" cy="190" rx="0" ry="0" fill="none" stroke={fluidColor} strokeWidth="1.5">
-              <animate attributeName="rx" values="0;0;18;24" keyTimes="0;0.45;0.65;0.75" dur="2.2s" fill="freeze" />
-              <animate attributeName="ry" values="0;0;4.5;6.0" keyTimes="0;0.45;0.65;0.75" dur="2.2s" fill="freeze" />
-              <animate attributeName="opacity" values="0;0;0.9;0" keyTimes="0;0.44;0.46;0.75" dur="2.2s" fill="freeze" />
-            </ellipse>
+            {/* SVG for Discrete Liquid Drops and Ripples */}
+            <svg
+              width={240 * benchScale}
+              height={260 * benchScale}
+              viewBox="0 0 240 260"
+              style={{
+                position: 'absolute',
+                left: -120 * benchScale,
+                top: -130 * benchScale,
+                overflow: 'visible',
+              }}
+            >
+              <defs>
+                <radialGradient id="dropShimmer" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
+                  <stop offset="40%" stopColor={fluidColor} stopOpacity="0.95" />
+                  <stop offset="100%" stopColor={fluidColor} stopOpacity="1" />
+                </radialGradient>
+              </defs>
 
-            {/* DROP 2: Exactly Second Drop (forms at 1.0s, falls 1.15s -> 1.60s, lands at y=190) */}
-            <ellipse cx="120" cy="50" rx="2.5" ry="3.8" fill="url(#dropShimmer)">
-              <animate attributeName="cy" values="50;50;190" keyTimes="0;0.52;0.82" dur="2.2s" fill="freeze" />
-              <animate attributeName="ry" values="1.8;3.5;5.0" keyTimes="0;0.52;0.82" dur="2.2s" fill="freeze" />
-              <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.48;0.52;0.81;0.83" dur="2.2s" fill="freeze" />
-            </ellipse>
-            {/* Surface Ripple 2 */}
-            <ellipse cx="120" cy="190" rx="0" ry="0" fill="none" stroke={fluidColor} strokeWidth="1.5">
-              <animate attributeName="rx" values="0;0;18;24" keyTimes="0;0.82;0.94;1.0" dur="2.2s" fill="freeze" />
-              <animate attributeName="ry" values="0;0;4.5;6.0" keyTimes="0;0.82;0.94;1.0" dur="2.2s" fill="freeze" />
-              <animate attributeName="opacity" values="0;0;0.9;0" keyTimes="0;0.81;0.83;1.0" dur="2.2s" fill="freeze" />
-            </ellipse>
+              {/* DROP 1 */}
+              <ellipse cx={svgOpenX} cy={isSoapDrip ? svgOpenY - 8 : 50} rx="2.6" ry="3.8" fill="url(#dropShimmer)">
+                <animate attributeName="cy" values={`${isSoapDrip ? svgOpenY - 8 : 50};${isSoapDrip ? svgOpenY - 8 : 50};${svgLandY}`} keyTimes="0;0.14;0.55" dur={`${dripDurSec}s`} fill="freeze" />
+                <animate attributeName="ry" values="1.8;3.5;5.0" keyTimes="0;0.14;0.55" dur={`${dripDurSec}s`} fill="freeze" />
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.53;0.57" dur={`${dripDurSec}s`} fill="freeze" />
+              </ellipse>
+              {/* Surface Ripple 1 */}
+              <ellipse cx={svgOpenX} cy={svgLandY} rx="0" ry="0" fill="none" stroke={fluidColor} strokeWidth="1.5">
+                <animate attributeName="rx" values="0;0;12;16" keyTimes="0;0.54;0.74;0.88" dur={`${dripDurSec}s`} fill="freeze" />
+                <animate attributeName="ry" values="0;0;3.5;4.5" keyTimes="0;0.54;0.74;0.88" dur={`${dripDurSec}s`} fill="freeze" />
+                <animate attributeName="opacity" values="0;0;0.9;0" keyTimes="0;0.52;0.56;0.88" dur={`${dripDurSec}s`} fill="freeze" />
+              </ellipse>
 
-            {/* Faint indicator diffusion bloom at surface */}
-            <ellipse cx="120" cy="190" rx="0" ry="0" fill={fluidColor} opacity="0">
-              <animate attributeName="rx" values="0;0;12;26" keyTimes="0;0.45;0.75;1.0" dur="2.2s" fill="freeze" />
-              <animate attributeName="ry" values="0;0;4;8" keyTimes="0;0.45;0.75;1.0" dur="2.2s" fill="freeze" />
-              <animate attributeName="opacity" values="0;0;0.4;0.1" keyTimes="0;0.45;0.75;1.0" dur="2.2s" fill="freeze" />
-            </ellipse>
-          </svg>
-        </div>
-      )}
+              {/* DROP 2 (shown for indicators and +5 drops bursts) */}
+              {(!isSoapDrip || isMultiDrop) && (
+                <>
+                  <ellipse cx={svgOpenX} cy={isSoapDrip ? svgOpenY - 8 : 50} rx="2.6" ry="3.8" fill="url(#dropShimmer)">
+                    <animate attributeName="cy" values={`${isSoapDrip ? svgOpenY - 8 : 50};${isSoapDrip ? svgOpenY - 8 : 50};${svgLandY}`} keyTimes="0;0.48;0.84" dur={`${dripDurSec}s`} fill="freeze" />
+                    <animate attributeName="ry" values="1.8;3.5;5.0" keyTimes="0;0.48;0.84" dur={`${dripDurSec}s`} fill="freeze" />
+                    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.44;0.48;0.82;0.86" dur={`${dripDurSec}s`} fill="freeze" />
+                  </ellipse>
+                  <ellipse cx={svgOpenX} cy={svgLandY} rx="0" ry="0" fill="none" stroke={fluidColor} strokeWidth="1.5">
+                    <animate attributeName="rx" values="0;0;12;16" keyTimes="0;0.82;0.94;1.0" dur={`${dripDurSec}s`} fill="freeze" />
+                    <animate attributeName="ry" values="0;0;3.5;4.5" keyTimes="0;0.82;0.94;1.0" dur={`${dripDurSec}s`} fill="freeze" />
+                    <animate attributeName="opacity" values="0;0;0.9;0" keyTimes="0;0.81;0.83;1.0" dur={`${dripDurSec}s`} fill="freeze" />
+                  </ellipse>
+                </>
+              )}
+
+              {/* Faint surface diffusion bloom */}
+              <ellipse cx={svgOpenX} cy={svgLandY} rx="0" ry="0" fill={fluidColor} opacity="0">
+                <animate attributeName="rx" values="0;0;8;14" keyTimes="0;0.52;0.78;1.0" dur={`${dripDurSec}s`} fill="freeze" />
+                <animate attributeName="ry" values="0;0;3;5" keyTimes="0;0.52;0.78;1.0" dur={`${dripDurSec}s`} fill="freeze" />
+                <animate attributeName="opacity" values="0;0;0.45;0.1" keyTimes="0;0.52;0.78;1.0" dur={`${dripDurSec}s`} fill="freeze" />
+              </ellipse>
+            </svg>
+          </div>
+        );
+      })()}
 
       {/* ── 1C. EXOTHERMIC BUBBLE & HISSING ANIMATION (e.g., CaO + H₂O) ── */}
       {animType === 'bubble' && config.id !== 'properties-acids-bases' && config.id !== 'properties-acetic-acid' && (() => {
@@ -519,7 +542,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
       {(animType === 'pour' || animType === 'dispense') && (() => {
         const isBurette = targetZoneId?.includes('burette');
         const isBeaker = targetZoneId?.includes('beaker');
-        const isPropertiesTubeMouth = (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid') && Boolean(targetZoneId?.endsWith('-mouth'));
+        const isPropertiesTubeMouth = (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action') && Boolean(targetZoneId?.endsWith('-mouth'));
         const isTubeOpening = targetZoneId?.includes('visco') || targetZoneId?.includes('limb') || targetZoneId?.includes('tube');
 
         // Bottle mouth is at SVG (25, 20) in a 50×90 viewBox, scaled by benchScale*0.92

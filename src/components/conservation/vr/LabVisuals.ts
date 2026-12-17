@@ -796,6 +796,61 @@ function buildBench(scene: THREE.Object3D): void {
 
 /* ─────────────────────────── POSTERS ─────────────────────────── */
 
+interface RasterizedSvg {
+  texture: THREE.CanvasTexture;
+  width: number;
+  height: number;
+}
+
+/** Draws an SVG into a canvas texture at the requested width. */
+function rasterizeSvg(svgText: string, width: number): Promise<RasterizedSvg | null> {
+  return new Promise((resolve) => {
+    const vbMatch = svgText.match(/\bviewBox\s*=\s*["']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
+    const vbW = vbMatch ? parseFloat(vbMatch[1]) : 1600;
+    const vbH = vbMatch ? parseFloat(vbMatch[2]) : 1000;
+    const height = Math.max(1, Math.round(width * (vbH / Math.max(vbW, 1))));
+    const scaledSvg = svgText.replace(
+      /<svg\b([^>]*)>/i,
+      (_m, attrs) => {
+        const cleaned = attrs
+          .replace(/\bwidth\s*=\s*["'][^"']*["']/gi, '')
+          .replace(/\bheight\s*=\s*["'][^"']*["']/gi, '');
+        return `<svg${cleaned} width="${width}" height="${height}">`;
+      }
+    );
+    const url = URL.createObjectURL(new Blob([scaledSvg], { type: 'image/svg+xml;charset=utf-8' }));
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        resolve(null);
+        return;
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, width, height);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 16;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.generateMipmaps = true;
+      texture.needsUpdate = true;
+      URL.revokeObjectURL(url);
+      resolve({ texture, width, height });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+}
+
 function addPoster(
   scene: THREE.Object3D,
   cfg: { file: string; width: number; height: number; position: [number, number, number]; rotY?: number }
@@ -826,85 +881,53 @@ function addPoster(
   const poster = addMesh(group, new THREE.PlaneGeometry(cfg.width, cfg.height), mat, 0, 0, 0.015, false, true);
   poster.receiveShadow = false;
   scene.add(group);
-  return new Promise<void>((resolve) => {
-    const url = `${base}lab/${cfg.file}`;
-    fetch(url)
-      .then((r) => r.text())
-      .then((svgText) => {
-        const img = new Image();
-        img.onload = () => {
-          const natW = img.naturalWidth || 1600;
-          const natH = img.naturalHeight || 1000;
-          const targetW = 3072;
-          const targetH = Math.round((natH / natW) * targetW);
-          const canvas = document.createElement('canvas');
-          canvas.width = targetW;
-          canvas.height = targetH;
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(img, 0, 0, targetW, targetH);
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = 16;
-            tex.minFilter = THREE.LinearMipmapLinearFilter;
-            tex.magFilter = THREE.LinearFilter;
-            tex.generateMipmaps = true;
-            tex.needsUpdate = true;
-            mat.map = tex;
-            mat.color.set(0xffffff);
-            mat.needsUpdate = true;
-          }
-          URL.revokeObjectURL(img.src);
-          resolve();
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(img.src);
-          console.warn(`Could not load lab poster: ${cfg.file}`);
-          resolve();
-        };
-        // Inject explicit high-res dimensions on the <svg> root preserving native viewBox aspect ratio
-        const vbMatch = svgText.match(/\bviewBox\s*=\s*["']\s*[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
-        const vbW = vbMatch ? parseFloat(vbMatch[1]) : 1600;
-        const vbH = vbMatch ? parseFloat(vbMatch[2]) : 1000;
-        const svgTargetW = 3072;
-        const svgTargetH = Math.round(svgTargetW * (vbH / Math.max(vbW, 1)));
-        const scaledSvg = svgText.replace(
-          /<svg\b([^>]*)>/i,
-          (_m, attrs) => {
-            const cleaned = attrs
-              .replace(/\bwidth\s*=\s*["'][^"']*["']/gi, '')
-              .replace(/\bheight\s*=\s*["'][^"']*["']/gi, '');
-            return `<svg${cleaned} width="${svgTargetW}" height="${svgTargetH}">`;
-          }
-        );
-        const blob = new Blob([scaledSvg], { type: 'image/svg+xml;charset=utf-8' });
-        img.src = URL.createObjectURL(blob);
-      })
-      .catch(() => {
+  group.updateMatrixWorld(true);
+
+  const coarse =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  // The periodic table has the smallest text, so it gets a sharper texture once at startup.
+  const baseWidth = cfg.file === 'periodic-table.svg' ? (coarse ? 4096 : 6144) : 3072;
+  const url = `${base}lab/${cfg.file}`;
+  return fetch(url)
+    .then((r) => r.text())
+    .then(async (svgText) => {
+      const raster = await rasterizeSvg(svgText, baseWidth);
+      if (!raster) {
         console.warn(`Could not load lab poster: ${cfg.file}`);
-        resolve();
-      });
-  });
+        return;
+      }
+      mat.map = raster.texture;
+      mat.color.set(0xffffff);
+      mat.needsUpdate = true;
+    })
+    .catch(() => {
+      console.warn(`Could not load lab poster: ${cfg.file}`);
+    });
 }
 
-function buildPosters(scene: THREE.Object3D): Promise<void> {
+export type LabPosterTheme = 'conservation' | 'sandbox';
+
+function buildPosters(scene: THREE.Object3D, theme: LabPosterTheme): Promise<void> {
   const { halfW, backZ } = LAB_ROOM;
   const backWallZ = backZ + 0.014;
-  // Back wall — periodic table (left) and double displacement reaction chart (right)
+  const rightChart = theme === 'sandbox' ? 'sandbox-reactions.svg' : 'reaction-chart.svg';
+  const rightTypes = theme === 'sandbox' ? 'sandbox-reaction-types.svg' : 'reaction-types.svg';
+  const rightSmall = theme === 'sandbox' ? 'sandbox-ph.svg' : 'conservation-mass.svg';
+  // Back wall — periodic table (left) and the main reaction chart (right)
   const jobs = [
     addPoster(scene, { file: 'periodic-table.svg', width: 1.44, height: 0.9, position: [-1.66, 2.045, backWallZ] }),
-    addPoster(scene, { file: 'reaction-chart.svg', width: 1.2, height: 0.9, position: [1.47, 2.045, backWallZ] }),
+    addPoster(scene, { file: rightChart, width: 1.2, height: 0.9, position: [1.47, 2.045, backWallZ] }),
 
     // Left wall — safety rules + apparatus chart (window sits in front of them at z=-0.68)
     addPoster(scene, { file: 'lab-safety.svg', width: 1.0, height: 0.88, position: [-(halfW - 0.014), 2.02, 0.48], rotY: Math.PI / 2 }),
     addPoster(scene, { file: 'apparatus-chart.svg', width: 0.95, height: 0.703, position: [-(halfW - 0.014), 2.02, 1.62], rotY: Math.PI / 2 }),
 
-    // Right wall — reaction types, solubility rules and conservation of mass
-    addPoster(scene, { file: 'reaction-types.svg', width: 1.08, height: 0.746, position: [halfW - 0.014, 2.02, -1.25], rotY: -Math.PI / 2 }),
+    // Right wall — reaction types, solubility rules and the small chart
+    addPoster(scene, { file: rightTypes, width: 1.08, height: 0.746, position: [halfW - 0.014, 2.02, -1.25], rotY: -Math.PI / 2 }),
     addPoster(scene, { file: 'solubility-chart.svg', width: 0.95, height: 0.836, position: [halfW - 0.014, 2.02, -0.12], rotY: -Math.PI / 2 }),
-    addPoster(scene, { file: 'conservation-mass.svg', width: 0.42, height: 0.48, position: [halfW - 0.014, 2.02, 0.64], rotY: -Math.PI / 2 }),
+    addPoster(scene, { file: rightSmall, width: 0.42, height: 0.48, position: [halfW - 0.014, 2.02, 0.64], rotY: -Math.PI / 2 }),
   ];
   return Promise.all(jobs).then(() => undefined);
 }
@@ -1092,7 +1115,7 @@ function buildBenchProps(scene: THREE.Object3D): void {
 
 /* ─────────────────────────── ENTRY POINT ─────────────────────────── */
 
-export function buildLabRoom(scene: THREE.Object3D): Promise<void> {
+export function buildLabRoom(scene: THREE.Object3D, posterScene: THREE.Object3D = scene, theme: LabPosterTheme = 'conservation'): Promise<void> {
   buildShell(scene);
   buildCeilingPanels(scene);
   buildWindow(scene);
@@ -1101,6 +1124,6 @@ export function buildLabRoom(scene: THREE.Object3D): Promise<void> {
   buildFirstAid(scene);
   buildDoor(scene);
   buildBenchProps(scene);
-  // Resolves when all poster SVGs are loaded, so the static room can be baked again.
-  return buildPosters(scene);
+  // Posters stay live so they can be re-rendered sharp when the student zooms in.
+  return buildPosters(posterScene, theme);
 }

@@ -52,8 +52,8 @@ export class VRFloatingHUD {
     this.mesh.rotation.x = 0.05; // Slight tilt towards viewer
 
     this.renderHUD({
-      stepTitle: 'Step 1: Set Up Conical Flask',
-      instruction: 'Drag or gaze at the Conical Flask to place it on the lab bench, then add Na₂SO₄.',
+      stepTitle: 'Step 1 · Add sodium sulphate to the flask',
+      instruction: 'Pick up the Na₂SO₄ bottle, open the cap, hold it over the conical flask and pour about 10 mL.',
       reaction: 'BaCl₂ (aq) + Na₂SO₄ (aq) → BaSO₄ (s)↓ + 2NaCl (aq)',
       mass1: null,
       mass2: null,

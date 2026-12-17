@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="1200" height="900" fill="#f7f5ef"/>
+<rect width="1200" height="96" fill="#124e4a"/>
+<rect y="96" width="1200" height="7" fill="#c9a25c"/>
+<text x="40" y="52" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="1.5">REACTION CLUES IN THE SANDBOX</text>
+<text x="42" y="78" font-size="17" fill="#bfe3dc" letter-spacing="1">MIX ANY APPARATUS AND CHEMICALS · WATCH FOR THE SIGNS OF A REACTION</text>
+
+<!-- Card 1: Colour change -->
+<g>
+  <rect x="34" y="126" width="364" height="250" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="34" y="126" width="364" height="46" rx="16" fill="#0e7c86"/>
+  <text x="58" y="157" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="1">COLOUR CHANGE</text>
+  <circle cx="118" cy="232" r="30" fill="#1e90ff" opacity="0.85"/>
+  <circle cx="158" cy="232" r="30" fill="#e91e63" opacity="0.72"/>
+  <text x="210" y="220" font-size="17" font-weight="700" fill="#124e4a">New colour</text>
+  <text x="210" y="246" font-size="15" fill="#475569">A new product or an</text>
+  <text x="210" y="268" font-size="15" fill="#475569">indicator changes colour.</text>
+  <rect x="58" y="300" width="316" height="52" rx="10" fill="#f5f2ea"/>
+  <text x="216" y="322" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">Phenolphthalein + NaOH</text>
+  <text x="216" y="342" font-size="14" fill="#64748b" text-anchor="middle">colourless → pink</text>
+</g>
+
+<!-- Card 2: Precipitate -->
+<g>
+  <rect x="418" y="126" width="364" height="250" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="418" y="126" width="364" height="46" rx="16" fill="#1d6fa8"/>
+  <text x="442" y="157" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="1">PRECIPITATE</text>
+  <path d="M492 196 L504 196 L504 226 L536 282 Q540 292 528 292 L468 292 Q456 292 460 282 L492 226 Z" fill="#eef8fb" stroke="#8fb8c4" stroke-width="3"/>
+  <path d="M470 272 L526 272 L536 282 Q540 292 528 292 L468 292 Q456 292 460 282 Z" fill="#f5f5f5"/>
+  <g fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8">
+    <circle cx="484" cy="284" r="3"/><circle cx="496" cy="278" r="2.4"/><circle cx="508" cy="286" r="3"/><circle cx="520" cy="280" r="2.6"/><circle cx="500" cy="288" r="2.2"/>
+  </g>
+  <text x="566" y="220" font-size="17" font-weight="700" fill="#124e4a">Insoluble solid</text>
+  <text x="566" y="246" font-size="15" fill="#475569">Two clear liquids form</text>
+  <text x="566" y="268" font-size="15" fill="#475569">a solid that settles.</text>
+  <rect x="442" y="300" width="316" height="52" rx="10" fill="#f5f2ea"/>
+  <text x="600" y="322" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">AgNO₃ + NaCl → AgCl↓</text>
+  <text x="600" y="342" font-size="14" fill="#64748b" text-anchor="middle">white precipitate</text>
+</g>
+
+<!-- Card 3: Gas bubbles -->
+<g>
+  <rect x="802" y="126" width="364" height="250" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="802" y="126" width="364" height="46" rx="16" fill="#0e7490"/>
+  <text x="826" y="157" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="1">GAS BUBBLES</text>
+  <path d="M876 206 L888 206 L888 232 L920 282 Q924 292 912 292 L852 292 Q840 292 844 282 L876 232 Z" fill="#eef8fb" stroke="#8fb8c4" stroke-width="3"/>
+  <path d="M854 270 L910 270 L920 282 Q924 292 912 292 L852 292 Q840 292 844 282 Z" fill="#bfe3ee" opacity="0.85"/>
+  <g fill="#ffffff" stroke="#7fb3c4" stroke-width="1.2">
+    <circle cx="872" cy="258" r="4"/><circle cx="888" cy="244" r="3.2"/><circle cx="898" cy="262" r="3.6"/><circle cx="880" cy="228" r="3"/><circle cx="894" cy="214" r="2.6"/>
+  </g>
+  <text x="950" y="220" font-size="17" font-weight="700" fill="#124e4a">Fizz and bubbles</text>
+  <text x="950" y="246" font-size="15" fill="#475569">A gas forms and rises</text>
+  <text x="950" y="268" font-size="15" fill="#475569">out of the mixture.</text>
+  <rect x="826" y="300" width="316" height="52" rx="10" fill="#f5f2ea"/>
+  <text x="984" y="322" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">Zn + 2HCl → ZnCl₂ + H₂↑</text>
+  <text x="984" y="342" font-size="14" fill="#64748b" text-anchor="middle">hydrogen gas</text>
+</g>
+
+<!-- Card 4: Heat -->
+<g>
+  <rect x="34" y="396" width="364" height="250" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="34" y="396" width="364" height="46" rx="16" fill="#8a5a12"/>
+  <text x="58" y="427" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="1">HEAT</text>
+  <rect x="108" y="466" width="20" height="76" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="112" y="502" width="12" height="36" rx="6" fill="#ef4444"/>
+  <circle cx="118" cy="548" r="16" fill="#ef4444"/>
+  <path d="M150 486 Q162 474 150 462 M168 486 Q180 474 168 462 M186 486 Q198 474 186 462" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+  <text x="222" y="490" font-size="17" font-weight="700" fill="#124e4a">The vessel warms up</text>
+  <text x="222" y="516" font-size="15" fill="#475569">Some reactions release</text>
+  <text x="222" y="538" font-size="15" fill="#475569">heat to the mixture.</text>
+  <rect x="58" y="570" width="316" height="52" rx="10" fill="#f5f2ea"/>
+  <text x="216" y="592" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">HCl + NaOH → NaCl + H₂O</text>
+  <text x="216" y="612" font-size="14" fill="#64748b" text-anchor="middle">neutralisation releases heat</text>
+</g>
+
+<!-- Card 5: Flame -->
+<g>
+  <rect x="418" y="396" width="364" height="250" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="418" y="396" width="364" height="46" rx="16" fill="#b91c1c"/>
+  <text x="442" y="427" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="1">FLAME</text>
+  <path d="M510 556 Q486 520 506 492 Q512 512 524 500 Q528 470 548 452 Q544 486 560 508 Q578 534 560 558 Q544 574 524 566 Q510 560 510 556 Z" fill="#f97316"/>
+  <path d="M526 556 Q514 534 528 516 Q534 530 542 522 Q546 506 556 498 Q554 520 564 534 Q572 550 560 562 Q544 572 530 564 Z" fill="#fde047"/>
+  <text x="600" y="490" font-size="17" font-weight="700" fill="#124e4a">Fire and light</text>
+  <text x="600" y="516" font-size="15" fill="#475569">A fuel catches fire when</text>
+  <text x="600" y="538" font-size="15" fill="#475569">it is hot enough.</text>
+  <rect x="442" y="570" width="316" height="52" rx="10" fill="#f5f2ea"/>
+  <text x="600" y="592" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">Ethanol + heat → flame</text>
+  <text x="600" y="612" font-size="14" fill="#64748b" text-anchor="middle">C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O</text>
+</g>
+
+<!-- Card 6: Explosion -->
+<g>
+  <rect x="802" y="396" width="364" height="250" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="802" y="396" width="364" height="46" rx="16" fill="#7c2d12"/>
+  <text x="826" y="427" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="1">EXPLOSION</text>
+  <path d="M902 448 L916 490 L958 474 L932 510 L972 530 L928 538 L938 580 L906 550 L880 584 L884 542 L842 540 L878 516 L850 482 L892 494 Z" fill="#f59e0b"/>
+  <path d="M902 482 L912 508 L940 500 L922 522 L946 536 L918 540 L922 566 L904 548 L888 568 L890 542 L864 540 L888 524 L870 502 L896 510 Z" fill="#fde047"/>
+  <text x="990" y="490" font-size="17" font-weight="700" fill="#124e4a">Fast blast</text>
+  <text x="990" y="516" font-size="15" fill="#475569">Gas, heat and light</text>
+  <text x="990" y="538" font-size="15" fill="#475569">release in a moment.</text>
+  <rect x="826" y="570" width="316" height="52" rx="10" fill="#f5f2ea"/>
+  <text x="984" y="592" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">2Na + 2H₂O → 2NaOH + H₂↑</text>
+  <text x="984" y="612" font-size="14" fill="#64748b" text-anchor="middle">sodium + water → blast</text>
+</g>
+
+<!-- Bottom strip -->
+<rect x="34" y="670" width="1132" height="176" rx="16" fill="#124e4a"/>
+<text x="60" y="706" font-size="19" font-weight="700" fill="#bfe3dc" letter-spacing="1.5">TRY IT IN THE SANDBOX</text>
+<text x="60" y="744" font-size="20" fill="#ffffff">1 · Acid + base → warm mixture</text>
+<text x="60" y="778" font-size="20" fill="#ffffff">2 · AgNO₃ + NaCl → white AgCl↓</text>
+<text x="60" y="812" font-size="20" fill="#ffffff">3 · KMnO₄ + glycerol → fire</text>
+<text x="620" y="744" font-size="20" fill="#ffffff">4 · Zn + HCl → H₂ bubbles</text>
+<text x="620" y="778" font-size="20" fill="#ffffff">5 · CuSO₄ + NaOH → blue gel</text>
+<text x="620" y="812" font-size="20" fill="#ffffff">6 · Na + water → blast</text>
+<text x="1166" y="884" font-size="12" fill="#77828b" text-anchor="end" letter-spacing="1">VIRTUALVIGYAN LABORATORY CHART · SB-01</text>
+</svg>

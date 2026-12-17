@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="800" viewBox="0 0 700 800" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="700" height="800" fill="#f7f5ef"/>
+<rect width="700" height="96" fill="#124e4a"/>
+<rect y="96" width="700" height="7" fill="#c9a25c"/>
+<text x="40" y="52" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="1.5">pH SCALE &amp; INDICATORS</text>
+<text x="42" y="78" font-size="17" fill="#bfe3dc" letter-spacing="1">ACIDS, BASES AND COLOUR CHANGES</text>
+
+<!-- pH colour bar -->
+<g>
+  <rect x="50" y="140" width="40" height="70" fill="#d32f2f"/>
+  <rect x="90" y="140" width="40" height="70" fill="#e53935"/>
+  <rect x="130" y="140" width="40" height="70" fill="#f4511e"/>
+  <rect x="170" y="140" width="40" height="70" fill="#fb8c00"/>
+  <rect x="210" y="140" width="40" height="70" fill="#fdd835"/>
+  <rect x="250" y="140" width="40" height="70" fill="#cddc39"/>
+  <rect x="290" y="140" width="40" height="70" fill="#9ccc65"/>
+  <rect x="330" y="140" width="40" height="70" fill="#43a047"/>
+  <rect x="370" y="140" width="40" height="70" fill="#26a69a"/>
+  <rect x="410" y="140" width="40" height="70" fill="#1e88e5"/>
+  <rect x="450" y="140" width="40" height="70" fill="#3949ab"/>
+  <rect x="490" y="140" width="40" height="70" fill="#5e35b1"/>
+  <rect x="530" y="140" width="40" height="70" fill="#7b1fa2"/>
+  <rect x="570" y="140" width="40" height="70" fill="#8e24aa"/>
+  <rect x="610" y="140" width="40" height="70" fill="#6a1b9a"/>
+  <g font-size="17" font-weight="700" fill="#334155" text-anchor="middle">
+    <text x="70" y="234">0</text><text x="110" y="234">1</text><text x="150" y="234">2</text><text x="190" y="234">3</text><text x="230" y="234">4</text>
+    <text x="270" y="234">5</text><text x="310" y="234">6</text><text x="350" y="234">7</text><text x="390" y="234">8</text><text x="430" y="234">9</text>
+    <text x="470" y="234">10</text><text x="510" y="234">11</text><text x="550" y="234">12</text><text x="590" y="234">13</text><text x="630" y="234">14</text>
+  </g>
+  <text x="70" y="264" font-size="16" font-weight="800" fill="#b91c1c" text-anchor="middle">ACID</text>
+  <text x="350" y="264" font-size="16" font-weight="800" fill="#2e7d32" text-anchor="middle">NEUTRAL</text>
+  <text x="630" y="264" font-size="16" font-weight="800" fill="#5e35b1" text-anchor="middle">BASE</text>
+</g>
+
+<!-- Indicator 1 -->
+<g>
+  <rect x="34" y="290" width="632" height="76" rx="14" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <text x="56" y="320" font-size="19" font-weight="800" fill="#124e4a">PHENOLPHTHALEIN</text>
+  <text x="56" y="346" font-size="15" fill="#475569">Colourless in acid and neutral · Pink in base (pH &gt; 8.2)</text>
+  <circle cx="556" cy="328" r="18" fill="#eef6ff" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="606" cy="328" r="18" fill="#e91e63" stroke="#94a3b8" stroke-width="2"/>
+</g>
+
+<!-- Indicator 2 -->
+<g>
+  <rect x="34" y="378" width="632" height="76" rx="14" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <text x="56" y="408" font-size="19" font-weight="800" fill="#124e4a">LITMUS</text>
+  <text x="56" y="434" font-size="15" fill="#475569">Red in acid (pH &lt; 5) · Purple in neutral · Blue in base (pH &gt; 8)</text>
+  <circle cx="520" cy="416" r="18" fill="#e53935" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="566" cy="416" r="18" fill="#7e57c2" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="612" cy="416" r="18" fill="#1e88e5" stroke="#94a3b8" stroke-width="2"/>
+</g>
+
+<!-- Indicator 3 -->
+<g>
+  <rect x="34" y="466" width="632" height="76" rx="14" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <text x="56" y="496" font-size="19" font-weight="800" fill="#124e4a">METHYL ORANGE</text>
+  <text x="56" y="522" font-size="15" fill="#475569">Red in acid (pH &lt; 4.5) · Orange in neutral · Yellow in base (pH &gt; 8)</text>
+  <circle cx="520" cy="504" r="18" fill="#e53935" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="566" cy="504" r="18" fill="#fb8c00" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="612" cy="504" r="18" fill="#fdd835" stroke="#94a3b8" stroke-width="2"/>
+</g>
+
+<!-- Indicator 4 -->
+<g>
+  <rect x="34" y="554" width="632" height="76" rx="14" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <text x="56" y="584" font-size="19" font-weight="800" fill="#124e4a">UNIVERSAL INDICATOR</text>
+  <text x="56" y="610" font-size="15" fill="#475569">Red → orange → yellow → green → blue → purple as pH rises</text>
+  <rect x="520" y="592" width="112" height="20" rx="10" fill="url(#phgrad)"/>
+  <defs>
+    <linearGradient id="phgrad" x1="0" x2="1">
+      <stop offset="0" stop-color="#e53935"/>
+      <stop offset="0.25" stop-color="#fb8c00"/>
+      <stop offset="0.45" stop-color="#fdd835"/>
+      <stop offset="0.6" stop-color="#43a047"/>
+      <stop offset="0.78" stop-color="#1e88e5"/>
+      <stop offset="1" stop-color="#8e24aa"/>
+    </linearGradient>
+  </defs>
+</g>
+
+<!-- Indicator 5 -->
+<g>
+  <rect x="34" y="642" width="632" height="76" rx="14" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <text x="56" y="672" font-size="19" font-weight="800" fill="#124e4a">STARCH</text>
+  <text x="56" y="698" font-size="15" fill="#475569">Colourless with most chemicals · Blue-black with iodine (I₂)</text>
+  <circle cx="556" cy="680" r="18" fill="#f4f4f4" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="606" cy="680" r="18" fill="#1a1a5e" stroke="#94a3b8" stroke-width="2"/>
+</g>
+
+<text x="350" y="770" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="1.5">VIRTUALVIGYAN LABORATORY CHART · SB-03</text>
+</svg>

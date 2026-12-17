@@ -876,6 +876,55 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ onLaunchExperiment, onViewAsStu
               </div>
             </div>
 
+            {/* 3D Chemistry Sandbox */}
+            <div
+              className="clay-card-sm"
+              style={{
+                padding: 18,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(99, 102, 241, 0.1))',
+                border: '1.5px solid rgba(99, 102, 241, 0.35)',
+              }}
+            >
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 22 }}>🧪</span>
+                  <div style={{ fontWeight: 800, fontSize: '0.88rem' }}>3D Chemistry Sandbox</div>
+                  <span
+                    className="clay-badge"
+                    style={{
+                      fontSize: '0.64rem',
+                      background: '#6366f1',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                    }}
+                  >
+                    🧪 Open 3D Lab (Admin)
+                  </span>
+                </div>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>
+                  All apparatus • All chemicals • Real reactions: fire, blast, colour change
+                </div>
+              </div>
+              <button
+                onClick={() => onLaunchExperiment('sandbox-vr')}
+                className="clay-btn"
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: 14,
+                  fontSize: '0.78rem',
+                  background: 'linear-gradient(135deg, #0ea5e9, #6366f1)',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                }}
+              >
+                🧪 Launch Sandbox
+              </button>
+            </div>
+
             {/* Acid-Base Titration */}
             <div
               className="clay-card-sm"

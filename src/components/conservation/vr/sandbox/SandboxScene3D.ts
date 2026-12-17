@@ -1,0 +1,2297 @@
+/**
+ * ═══════════════════════════════════════════════════════════════════
+ *  VirtualVigyan — 3D Chemistry Sandbox Scene (Realistic Lab)
+ * ═══════════════════════════════════════════════════════════════════
+ *  The same laboratory room as the Conservation of Mass VR lab, with
+ *  realistic borosilicate apparatus, printed reagent bottles and a
+ *  Bunsen burner. The student adds apparatus and chemicals to the
+ *  bench, drags them with the pointer, opens bottle caps (E), pours
+ *  with right-click or Space, and heats vessels on the burner.
+ * ═══════════════════════════════════════════════════════════════════
+ */
+
+import * as THREE from 'three';
+import { labAudio } from '../LabAudio';
+import { buildLabEnvironmentMap, buildLabRoom, setupLabLighting } from '../LabVisuals';
+import { createPouringStream, drawBalanceDisplay, populateTestTubeRack, rebuildFlaskLiquid } from '../ApparatusFactory';
+import {
+  buildRoundLiquidGeometry,
+  createBunsenBurner,
+  createChemicalBottle,
+  createDigitalBalance,
+  createLighter,
+  createVesselVisual,
+  type BalanceVisual,
+  type BottleVisual,
+  type BurnerVisual,
+  type LighterVisual,
+  type VesselVisual,
+} from './SandboxApparatus';
+import {
+  CHEMICAL_MAP,
+  VESSEL_TEMPLATES,
+  addChemical,
+  clearVessel,
+  createVesselState,
+  describeContents,
+  fillFraction,
+  isEmpty,
+  stirVessel,
+  tickVessel,
+  totalLiquid,
+  totalMass,
+  totalSolids,
+  transferContents,
+  type ChemicalDef,
+  type ChemicalState,
+  type SandboxEvent,
+  type VesselKind,
+  type VesselState,
+} from './sandboxChemistry';
+
+const BENCH_TOP_Y = 0.89;
+const CARRY_Y = 1.12;
+const BENCH_MIN_X = -0.95;
+const BENCH_MAX_X = 0.95;
+const BENCH_MIN_Z = -0.62;
+const BENCH_MAX_Z = 0.14;
+const RACK_X = -0.58;
+const RACK_Z = -0.46;
+const RACK_SLOTS = [-0.065, 0, 0.065];
+const BALANCE_PAN_LIFT = 0.067;
+const MARKER_AMBER = 0xfbbf24;
+const MARKER_GREEN = 0x34d399;
+const MARKER_CYAN = 0x38bdf8;
+const MARKER_RED = 0xef4444;
+const BASE_FOV = 60;
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4;
+const CAM_START = new THREE.Vector3(0, 1.34, 1.02);
+const CAM_LOOK = new THREE.Vector3(0.02, 1.26, -0.30);
+
+function damp(current: number, target: number, lambda: number, dt: number): number {
+  return current + (target - current) * (1 - Math.exp(-lambda * dt));
+}
+
+function round1(n: number): number {
+  return Math.round(n * 10) / 10;
+}
+
+export type SandboxObjectType = 'vessel' | 'bottle' | 'burner' | 'lighter' | 'balance';
+
+export interface SandboxSelection {
+  type: SandboxObjectType;
+  id: string;
+}
+
+export interface SandboxContentInfo {
+  id: string;
+  name: string;
+  formula: string;
+  amount: number;
+  unit: 'mL' | 'g';
+  state: ChemicalState;
+  color: string;
+}
+
+export interface SandboxVesselInfo {
+  id: string;
+  name: string;
+  kind: VesselKind;
+  capacityMl: number;
+  volumeMl: number;
+  solidsG: number;
+  massG: number;
+  temperature: number;
+  pH: number;
+  color: string;
+  contents: SandboxContentInfo[];
+  precipitate: string | null;
+  precipitateColor: string | null;
+  gas: string | null;
+  flame: string;
+  heatOn: boolean;
+  onBurner: boolean;
+  empty: boolean;
+  footprint: number;
+}
+
+export interface SandboxBottleInfo {
+  id: string;
+  chemicalId: string;
+  name: string;
+  formula: string;
+  state: ChemicalState;
+  color: string;
+  stock: number;
+  capacity: number;
+  unit: 'mL' | 'g';
+  capOpen: boolean;
+  hazard: string | null;
+  category: string;
+}
+
+export interface SandboxPourTarget {
+  vesselId: string;
+  vesselName: string;
+  capacityMl: number;
+  volumeMl: number;
+  color: string;
+  sourceName: string;
+  sourceAmount: number;
+  sourceUnit: 'mL' | 'g';
+  pouring: boolean;
+}
+
+export interface SandboxLogEntry {
+  id: number;
+  text: string;
+  kind: string;
+  vesselId: string;
+}
+
+export interface SandboxBurnerInfo {
+  id: string;
+  gasOn: boolean;
+  lit: boolean;
+  power: number;
+}
+
+export interface SandboxLighterInfo {
+  id: string;
+}
+
+export interface SandboxBalanceInfo {
+  id: string;
+  readingG: number;
+  objectName: string | null;
+}
+
+export interface SandboxSnapshot {
+  vessels: SandboxVesselInfo[];
+  bottles: SandboxBottleInfo[];
+  hasBurner: boolean;
+  burner: SandboxBurnerInfo | null;
+  lighter: SandboxLighterInfo | null;
+  balance: SandboxBalanceInfo | null;
+  selected: SandboxSelection | null;
+  holding: SandboxSelection | null;
+  pourTarget: SandboxPourTarget | null;
+  log: SandboxLogEntry[];
+}
+
+interface VesselObj {
+  id: string;
+  state: VesselState;
+  visual: VesselVisual;
+  group: THREE.Group;
+  displayFill: number;
+  displayColor: THREE.Color;
+  swirl: number;
+}
+
+interface BottleObj {
+  id: string;
+  def: ChemicalDef;
+  stock: number;
+  capacity: number;
+  capOpen: boolean;
+  capT: number;
+  visual: BottleVisual;
+  group: THREE.Group;
+}
+
+interface BurnerObj {
+  id: string;
+  visual: BurnerVisual;
+  group: THREE.Group;
+  gasOn: boolean;
+  lit: boolean;
+  power: number;
+  flameT: number;
+}
+
+interface LighterObj {
+  id: string;
+  visual: LighterVisual;
+  group: THREE.Group;
+  igniteWarnedAt: number;
+}
+
+interface BalanceObj {
+  id: string;
+  visual: BalanceVisual;
+  group: THREE.Group;
+  displayedMass: number;
+}
+
+interface DropPlan {
+  x: number;
+  y: number;
+  z: number;
+  snap: 'rack' | 'burner' | 'balance' | null;
+  markerX: number;
+  markerY: number;
+  markerZ: number;
+  markerRadius: number;
+  markerColor: number;
+  returnHome: boolean;
+}
+
+interface ExplosionFx {
+  group: THREE.Group;
+  sphere: THREE.Mesh;
+  sphereMat: THREE.MeshBasicMaterial;
+  ring: THREE.Mesh;
+  ringMat: THREE.MeshBasicMaterial;
+  t: number;
+  duration: number;
+  intensity: number;
+}
+
+export class SandboxScene3D {
+  public scene: THREE.Scene;
+  public camera: THREE.PerspectiveCamera;
+
+  public onStateChange?: (snapshot: SandboxSnapshot) => void;
+  public onMessage?: (text: string) => void;
+  public onExplosion?: (intensity: number) => void;
+  public onReady?: () => void;
+
+  private readonly staticGroup = new THREE.Group();
+  private readonly dynamicGroup = new THREE.Group();
+  private readonly posterGroup = new THREE.Group();
+
+  private renderer: THREE.WebGLRenderer | null = null;
+  private staticCubeTarget: THREE.WebGLCubeRenderTarget | null = null;
+  private cubeCamera: THREE.CubeCamera | null = null;
+
+  private readonly vessels = new Map<string, VesselObj>();
+  private readonly bottles = new Map<string, BottleObj>();
+  private burner: BurnerObj | null = null;
+  private lighter: LighterObj | null = null;
+  private balance: BalanceObj | null = null;
+  private balanceObject: SandboxSelection | null = null;
+  private readonly pickables: THREE.Object3D[] = [];
+
+  private selected: SandboxSelection | null = null;
+  private holding: SandboxSelection | null = null;
+  private tilting = false;
+  private readonly heldTargetPos = new THREE.Vector3();
+  private pourTargetId: string | null = null;
+  private pouringNow = false;
+
+  private vesselSeq = 0;
+  private bottleSeq = 0;
+  private burnerSeq = 0;
+  private lighterSeq = 0;
+  private balanceSeq = 0;
+  private readonly counters: Partial<Record<VesselKind, number>> = {};
+
+  private pourStream!: THREE.Mesh;
+  private rack!: THREE.Group;
+  private landingMarker!: THREE.Group;
+  private landingMaterial!: THREE.MeshBasicMaterial;
+  private targetMarker!: THREE.Group;
+  private targetMaterial!: THREE.MeshBasicMaterial;
+
+  private readonly log: SandboxLogEntry[] = [];
+  private logSeq = 0;
+  private lastWarnText = '';
+  private lastWarnAt = 0;
+  private readonly recentEventAt = new Map<string, number>();
+
+  private readonly raycaster = new THREE.Raycaster();
+  private elapsed = 0;
+  private zoomFactor = 1;
+  private readonly cameraLookAt = CAM_LOOK.clone();
+  private shakeTime = 0;
+  private shakeAmp = 0;
+  private shakeActive = false;
+  private readonly shakeBasePos = new THREE.Vector3();
+  private readonly explosions: ExplosionFx[] = [];
+
+  private lastSnapshotAt = 0;
+  private lastSnapshotKey = '';
+  private snapshotDirty = true;
+  private disposed = false;
+
+  constructor() {
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color('#14110e');
+    this.scene.environmentIntensity = 0.85;
+
+    this.camera = new THREE.PerspectiveCamera(BASE_FOV, window.innerWidth / Math.max(window.innerHeight, 1), 0.02, 40);
+    this.camera.position.copy(CAM_START);
+    this.camera.lookAt(this.cameraLookAt);
+
+    this.scene.add(this.staticGroup, this.dynamicGroup, this.posterGroup);
+
+    setupLabLighting(this.scene);
+    void buildLabRoom(this.staticGroup, this.posterGroup, 'sandbox')
+      .then(() => {
+        if (this.disposed) return;
+        this.bakeStaticBackground();
+        this.onReady?.();
+      })
+      .catch((err) => {
+        console.warn('Could not build the sandbox laboratory room:', err);
+        this.onReady?.();
+      });
+
+    // Wooden test tube rack (static prop, same as the Conservation lab).
+    this.rack = new THREE.Group();
+    populateTestTubeRack(this.rack);
+    this.rack.position.set(RACK_X, BENCH_TOP_Y, RACK_Z);
+    this.rack.traverse((o) => {
+      if (o instanceof THREE.Mesh) o.raycast = () => {};
+    });
+    this.dynamicGroup.add(this.rack);
+
+    // Pouring stream.
+    this.pourStream = createPouringStream();
+    this.pourStream.visible = false;
+    this.dynamicGroup.add(this.pourStream);
+
+    this.createLandingMarker();
+
+    // Starting bench: conical flask, beaker, Bunsen burner and gas lighter.
+    this.addApparatus('flask', { x: -0.22, z: -0.32, silent: true, select: false });
+    this.addApparatus('beaker', { x: 0.06, z: -0.32, silent: true, select: false });
+    this.addBurner({ x: 0.42, z: -0.38, silent: true, select: false });
+    this.addLighter({ x: 0.66, z: -0.28, silent: true, select: false });
+    this.refreshSnapshot(true);
+    if (import.meta.env.DEV) {
+      (window as unknown as { __sandboxScene?: SandboxScene3D }).__sandboxScene = this;
+    }
+  }
+
+  public getDebugObjects(): Array<{ type: SandboxObjectType; id: string; name: string; x: number; y: number; z: number; px: number; py: number; pz: number }> {
+    const out: Array<{ type: SandboxObjectType; id: string; name: string; x: number; y: number; z: number; px: number; py: number; pz: number }> = [];
+    for (const v of this.vessels.values()) {
+      const p = v.group.position;
+      out.push({ type: 'vessel', id: v.id, name: v.state.name, x: p.x, y: p.y, z: p.z, px: p.x, py: p.y + v.visual.mouthY * 0.45, pz: p.z });
+    }
+    for (const b of this.bottles.values()) {
+      const p = b.group.position;
+      out.push({ type: 'bottle', id: b.id, name: b.def.name, x: p.x, y: p.y, z: p.z, px: p.x, py: p.y + b.visual.mouthY * 0.45, pz: p.z });
+    }
+    if (this.burner) {
+      const p = this.burner.group.position;
+      out.push({ type: 'burner', id: this.burner.id, name: 'Bunsen Burner', x: p.x, y: p.y, z: p.z, px: p.x, py: p.y + 0.03, pz: p.z + 0.015 });
+    }
+    if (this.lighter) {
+      const p = this.lighter.group.position;
+      out.push({ type: 'lighter', id: this.lighter.id, name: 'Gas Lighter', x: p.x, y: p.y, z: p.z, px: p.x + 0.05, py: p.y + 0.012, pz: p.z });
+    }
+    if (this.balance) {
+      const p = this.balance.group.position;
+      out.push({ type: 'balance', id: this.balance.id, name: 'Digital Balance', x: p.x, y: p.y, z: p.z, px: p.x, py: p.y + 0.08, pz: p.z });
+    }
+    return out;
+  }
+
+  public initEnvironment(renderer: THREE.WebGLRenderer): void {
+    this.renderer = renderer;
+    try {
+      this.scene.environment = buildLabEnvironmentMap(renderer);
+      this.scene.environmentIntensity = 0.85;
+    } catch (err) {
+      console.warn('Could not initialize laboratory environment map:', err);
+    }
+    if (!this.staticCubeTarget) {
+      const coarse =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: coarse)').matches;
+      const size = coarse ? 1024 : 2048;
+      const target = new THREE.WebGLCubeRenderTarget(size, {
+        type: THREE.HalfFloatType,
+        generateMipmaps: false,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+      });
+      target.texture.colorSpace = THREE.LinearSRGBColorSpace;
+      this.staticCubeTarget = target;
+      this.cubeCamera = new THREE.CubeCamera(0.05, 30, target);
+    }
+    this.bakeStaticBackground();
+  }
+
+  public bakeStaticBackground(): void {
+    const renderer = this.renderer;
+    const target = this.staticCubeTarget;
+    const cubeCamera = this.cubeCamera;
+    if (!renderer || !target || !cubeCamera) return;
+
+    const cam = this.camera;
+    cam.updateMatrixWorld(true);
+    cubeCamera.position.copy(cam.position);
+
+    const prevBackground = this.scene.background;
+    const dynamicVisible = this.dynamicGroup.visible;
+    const posterVisible = this.posterGroup.visible;
+    this.dynamicGroup.visible = false;
+    this.posterGroup.visible = false;
+    this.staticGroup.visible = true;
+    this.scene.background = null;
+
+    let ok = false;
+    try {
+      cubeCamera.update(renderer, this.scene);
+      ok = true;
+    } catch (err) {
+      console.warn('Could not bake laboratory background:', err);
+    }
+
+    this.dynamicGroup.visible = dynamicVisible;
+    this.posterGroup.visible = posterVisible;
+    this.staticGroup.visible = !ok;
+    this.scene.background = ok ? target.texture : prevBackground;
+    cam.updateProjectionMatrix();
+  }
+
+  /** Pulsing ring on the bench (drop spot) and a second ring on the pour or ignition target. */
+  private createLandingMarker(): void {
+    this.landingMarker = new THREE.Group();
+    this.landingMarker.visible = false;
+    this.landingMarker.rotation.x = -Math.PI / 2;
+    this.landingMaterial = new THREE.MeshBasicMaterial({
+      color: MARKER_AMBER,
+      transparent: true,
+      opacity: 0.9,
+      depthTest: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.78, 1.0, 48), this.landingMaterial);
+    const halo = new THREE.Mesh(new THREE.RingGeometry(1.22, 1.3, 48), this.landingMaterial);
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), this.landingMaterial);
+    ring.renderOrder = 30;
+    halo.renderOrder = 30;
+    dot.renderOrder = 30;
+    this.landingMarker.add(ring, halo, dot);
+    this.landingMarker.traverse((o) => {
+      o.raycast = () => {};
+    });
+    this.dynamicGroup.add(this.landingMarker);
+
+    this.targetMarker = new THREE.Group();
+    this.targetMarker.visible = false;
+    this.targetMarker.rotation.x = -Math.PI / 2;
+    this.targetMaterial = new THREE.MeshBasicMaterial({
+      color: MARKER_GREEN,
+      transparent: true,
+      opacity: 0.9,
+      depthTest: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    const tRing = new THREE.Mesh(new THREE.RingGeometry(0.72, 1.0, 48), this.targetMaterial);
+    const tDot = new THREE.Mesh(new THREE.CircleGeometry(0.26, 24), this.targetMaterial);
+    tRing.renderOrder = 31;
+    tDot.renderOrder = 31;
+    this.targetMarker.add(tRing, tDot);
+    this.targetMarker.traverse((o) => {
+      o.raycast = () => {};
+    });
+    this.dynamicGroup.add(this.targetMarker);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  PLACEMENT HELPERS
+  // ═══════════════════════════════════════════════════════════════════
+
+  private getObject(sel: SandboxSelection): THREE.Object3D | null {
+    if (sel.type === 'vessel') return this.vessels.get(sel.id)?.group ?? null;
+    if (sel.type === 'bottle') return this.bottles.get(sel.id)?.group ?? null;
+    if (sel.type === 'burner') return this.burner && this.burner.id === sel.id ? this.burner.group : null;
+    if (sel.type === 'lighter') return this.lighter && this.lighter.id === sel.id ? this.lighter.group : null;
+    return this.balance && this.balance.id === sel.id ? this.balance.group : null;
+  }
+
+  private footprintOf(sel: SandboxSelection): number {
+    if (sel.type === 'vessel') return this.vessels.get(sel.id)?.visual.footprint ?? 0.07;
+    if (sel.type === 'bottle') return this.bottles.get(sel.id)?.visual.footprint ?? 0.065;
+    if (sel.type === 'burner') return this.burner?.visual.footprint ?? 0.062;
+    if (sel.type === 'lighter') return this.lighter?.visual.footprint ?? 0.072;
+    return this.balance?.visual.footprint ?? 0.15;
+  }
+
+  private isOccupied(x: number, z: number, radius: number, self: SandboxSelection): boolean {
+    if (Math.hypot(x - RACK_X, z - RACK_Z) < radius + 0.12) return true;
+    for (const v of this.vessels.values()) {
+      if (self.type === 'vessel' && self.id === v.id) continue;
+      if (v.group.position.y > BENCH_TOP_Y + 0.05) continue;
+      if (Math.hypot(x - v.group.position.x, z - v.group.position.z) < radius + v.visual.footprint + 0.012) return true;
+    }
+    for (const b of this.bottles.values()) {
+      if (self.type === 'bottle' && self.id === b.id) continue;
+      if (b.group.position.y > BENCH_TOP_Y + 0.05) continue;
+      if (Math.hypot(x - b.group.position.x, z - b.group.position.z) < radius + b.visual.footprint + 0.012) return true;
+    }
+    if (this.burner && !(self.type === 'burner' && self.id === this.burner.id)) {
+      if (this.burner.group.position.y <= BENCH_TOP_Y + 0.05) {
+        if (Math.hypot(x - this.burner.group.position.x, z - this.burner.group.position.z) < radius + this.burner.visual.footprint + 0.012) {
+          return true;
+        }
+      }
+    }
+    if (this.lighter && !(self.type === 'lighter' && self.id === this.lighter.id)) {
+      if (this.lighter.group.position.y <= BENCH_TOP_Y + 0.05) {
+        if (Math.hypot(x - this.lighter.group.position.x, z - this.lighter.group.position.z) < radius + this.lighter.visual.footprint + 0.012) {
+          return true;
+        }
+      }
+    }
+    if (this.balance && !(self.type === 'balance' && self.id === this.balance.id)) {
+      if (this.balance.group.position.y <= BENCH_TOP_Y + 0.05) {
+        if (Math.hypot(x - this.balance.group.position.x, z - this.balance.group.position.z) < radius + this.balance.visual.footprint + 0.012) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private isHiddenFromFront(x: number, z: number): boolean {
+    for (const v of this.vessels.values()) {
+      if (Math.abs(v.group.position.x - x) < 0.09 && v.group.position.z > z + 0.05) return true;
+    }
+    for (const b of this.bottles.values()) {
+      if (Math.abs(b.group.position.x - x) < 0.09 && b.group.position.z > z + 0.05) return true;
+    }
+    if (this.burner && Math.abs(this.burner.group.position.x - x) < 0.09 && this.burner.group.position.z > z + 0.05) {
+      return true;
+    }
+    if (this.lighter && Math.abs(this.lighter.group.position.x - x) < 0.1 && this.lighter.group.position.z > z + 0.05) {
+      return true;
+    }
+    if (this.balance && Math.abs(this.balance.group.position.x - x) < 0.16 && this.balance.group.position.z > z + 0.05) {
+      return true;
+    }
+    return false;
+  }
+
+  private findFreeSpot(radius: number, self: SandboxSelection): { x: number; z: number } | null {
+    let best: { x: number; z: number } | null = null;
+    let bestDist = Infinity;
+    for (const z of [-0.5, -0.32, -0.14]) {
+      for (let x = -0.84; x <= 0.841; x += 0.14) {
+        if (this.isOccupied(x, z, radius, self)) continue;
+        const d = Math.hypot(x, z + 0.16) + (this.isHiddenFromFront(x, z) ? 0.6 : 0);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { x, z };
+        }
+      }
+    }
+    return best;
+  }
+
+  private findNearestFreeSpot(x: number, z: number, radius: number, self: SandboxSelection): { x: number; z: number } | null {
+    let best: { x: number; z: number } | null = null;
+    let bestDist = Infinity;
+    for (const gz of [-0.5, -0.32, -0.14]) {
+      for (let gx = -0.84; gx <= 0.841; gx += 0.14) {
+        if (this.isOccupied(gx, gz, radius, self)) continue;
+        const d = Math.hypot(gx - x, gz - z);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { x: gx, z: gz };
+        }
+      }
+    }
+    return best;
+  }
+
+  private findFreeRackSlot(selfId: string | null, preferIndex?: number): number | null {
+    const order = preferIndex !== undefined ? [preferIndex, ...[0, 1, 2].filter((i) => i !== preferIndex)] : [0, 1, 2];
+    for (const i of order) {
+      const sx = RACK_X + RACK_SLOTS[i];
+      let used = false;
+      for (const v of this.vessels.values()) {
+        if (v.id === selfId) continue;
+        if (v.state.kind !== 'tube') continue;
+        if (Math.hypot(v.group.position.x - sx, v.group.position.z - RACK_Z) < 0.02) {
+          used = true;
+          break;
+        }
+      }
+      if (!used) return i;
+    }
+    return null;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  PUBLIC ACTIONS: ADD / REMOVE
+  // ═══════════════════════════════════════════════════════════════════
+
+  public addApparatus(
+    kind: VesselKind,
+    opts?: { x?: number; z?: number; silent?: boolean; select?: boolean }
+  ): string {
+    const tpl = VESSEL_TEMPLATES[kind];
+    const id = `${kind}-${++this.vesselSeq}`;
+    const count = (this.counters[kind] ?? 0) + 1;
+    this.counters[kind] = count;
+    const name = `${tpl.name} ${count}`;
+    const state = createVesselState(id, kind, name);
+    const visual = createVesselVisual(kind);
+    const group = visual.group;
+    group.userData.sandboxPick = { type: 'vessel', id };
+    group.userData.home = new THREE.Vector3();
+    group.userData.mouthY = visual.mouthY;
+
+    let x = opts?.x;
+    let z = opts?.z;
+    let y = BENCH_TOP_Y;
+    if (x === undefined || z === undefined) {
+      if (kind === 'tube') {
+        const slot = this.findFreeRackSlot(null);
+        if (slot !== null) {
+          x = RACK_X + RACK_SLOTS[slot];
+          z = RACK_Z;
+          y = BENCH_TOP_Y + 0.014;
+        }
+      }
+      if (x === undefined || z === undefined) {
+        const spot = this.findFreeSpot(tpl.footprint, { type: 'vessel', id });
+        x = spot?.x ?? 0;
+        z = spot?.z ?? -0.2;
+      }
+    }
+    group.position.set(x, y, z);
+    group.userData.home.set(x, y, z);
+
+    const obj: VesselObj = {
+      id,
+      state,
+      visual,
+      group,
+      displayFill: 0,
+      displayColor: new THREE.Color('#dff2ff'),
+      swirl: 0,
+    };
+    this.vessels.set(id, obj);
+    this.pickables.push(group);
+    this.dynamicGroup.add(group);
+
+    if (opts?.select !== false) this.selected = { type: 'vessel', id };
+    this.updateRings();
+    if (!opts?.silent) {
+      this.pushLog('', `Added ${name} to the bench.`, 'message');
+      labAudio.playGlassClink();
+    }
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+    return id;
+  }
+
+  public addChemical(chemicalId: string, opts?: { silent?: boolean; select?: boolean }): string | null {
+    const def = CHEMICAL_MAP[chemicalId];
+    if (!def) return null;
+    for (const b of this.bottles.values()) {
+      if (b.def.id === chemicalId) {
+        if (opts?.select !== false) this.selected = { type: 'bottle', id: b.id };
+        this.updateRings();
+        if (!opts?.silent) this.pushLog('', `${def.name} is already on the bench.`, 'message');
+        this.snapshotDirty = true;
+        this.refreshSnapshot(true);
+        return b.id;
+      }
+    }
+
+    const id = `bottle-${++this.bottleSeq}`;
+    const capacity = def.state === 'liquid' ? 100 : 50;
+    const visual = createChemicalBottle(def, capacity);
+    const group = visual.group;
+    group.userData.sandboxPick = { type: 'bottle', id };
+    group.userData.home = new THREE.Vector3();
+    group.userData.mouthY = visual.mouthY;
+
+    const spot = this.findFreeSpot(visual.footprint, { type: 'bottle', id });
+    const x = spot?.x ?? 0.2;
+    const z = spot?.z ?? -0.14;
+    group.position.set(x, BENCH_TOP_Y, z);
+    group.userData.home.set(x, BENCH_TOP_Y, z);
+
+    const obj: BottleObj = {
+      id,
+      def,
+      stock: capacity,
+      capacity,
+      capOpen: false,
+      capT: 0,
+      visual,
+      group,
+    };
+    this.bottles.set(id, obj);
+    this.pickables.push(group);
+    this.dynamicGroup.add(group);
+
+    if (opts?.select !== false) this.selected = { type: 'bottle', id };
+    this.updateRings();
+    if (!opts?.silent) {
+      this.pushLog('', `Added ${def.name} (${def.formula}) bottle to the bench.`, 'message');
+      labAudio.playGlassClink();
+    }
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+    return id;
+  }
+
+  public addBurner(opts?: { x?: number; z?: number; silent?: boolean; select?: boolean }): string {
+    if (this.burner) {
+      if (opts?.select !== false) this.selected = { type: 'burner', id: this.burner.id };
+      this.updateRings();
+      if (!opts?.silent) this.pushLog('', 'The Bunsen burner is already on the bench.', 'message');
+      this.snapshotDirty = true;
+      this.refreshSnapshot(true);
+      return this.burner.id;
+    }
+    const id = `burner-${++this.burnerSeq}`;
+    const visual = createBunsenBurner();
+    const group = visual.group;
+    group.userData.sandboxPick = { type: 'burner', id };
+    group.userData.home = new THREE.Vector3();
+
+    let x = opts?.x;
+    let z = opts?.z;
+    if (x === undefined || z === undefined) {
+      const spot = this.findFreeSpot(visual.footprint, { type: 'burner', id });
+      x = spot?.x ?? 0.42;
+      z = spot?.z ?? -0.38;
+    }
+    group.position.set(x, BENCH_TOP_Y, z);
+    group.userData.home.set(x, BENCH_TOP_Y, z);
+
+    this.burner = { id, visual, group, gasOn: false, lit: false, power: 0.6, flameT: 0 };
+    this.pickables.push(group);
+    this.dynamicGroup.add(group);
+
+    if (opts?.select !== false) this.selected = { type: 'burner', id };
+    this.updateRings();
+    if (!opts?.silent) {
+      this.pushLog('', 'Added the Bunsen burner to the bench.', 'message');
+      labAudio.playGlassClink();
+    }
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+    return id;
+  }
+
+  public addLighter(opts?: { x?: number; z?: number; silent?: boolean; select?: boolean }): string {
+    if (this.lighter) {
+      if (opts?.select !== false) this.selected = { type: 'lighter', id: this.lighter.id };
+      this.updateRings();
+      if (!opts?.silent) this.pushLog('', 'The gas lighter is already on the bench.', 'message');
+      this.snapshotDirty = true;
+      this.refreshSnapshot(true);
+      return this.lighter.id;
+    }
+    const id = `lighter-${++this.lighterSeq}`;
+    const visual = createLighter();
+    const group = visual.group;
+    group.userData.sandboxPick = { type: 'lighter', id };
+    group.userData.home = new THREE.Vector3();
+
+    let x = opts?.x;
+    let z = opts?.z;
+    if (x === undefined || z === undefined) {
+      const spot = this.findFreeSpot(visual.footprint, { type: 'lighter', id });
+      x = spot?.x ?? 0.66;
+      z = spot?.z ?? -0.28;
+    }
+    group.position.set(x, BENCH_TOP_Y, z);
+    group.userData.home.set(x, BENCH_TOP_Y, z);
+
+    this.lighter = { id, visual, group, igniteWarnedAt: 0 };
+    this.pickables.push(group);
+    this.dynamicGroup.add(group);
+
+    if (opts?.select !== false) this.selected = { type: 'lighter', id };
+    this.updateRings();
+    if (!opts?.silent) {
+      this.pushLog('', 'Added the gas lighter to the bench.', 'message');
+      labAudio.playClick();
+    }
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+    return id;
+  }
+
+  public addBalance(opts?: { x?: number; z?: number; silent?: boolean; select?: boolean }): string {
+    if (this.balance) {
+      if (opts?.select !== false) this.selected = { type: 'balance', id: this.balance.id };
+      this.updateRings();
+      if (!opts?.silent) this.pushLog('', 'The digital balance is already on the bench.', 'message');
+      this.snapshotDirty = true;
+      this.refreshSnapshot(true);
+      return this.balance.id;
+    }
+    const id = `balance-${++this.balanceSeq}`;
+    const visual = createDigitalBalance();
+    const group = visual.group;
+    group.userData.sandboxPick = { type: 'balance', id };
+    group.userData.home = new THREE.Vector3();
+
+    let x = opts?.x;
+    let z = opts?.z;
+    if (x === undefined || z === undefined) {
+      const spot = this.findFreeSpot(visual.footprint, { type: 'balance', id });
+      x = spot?.x ?? 0.7;
+      z = spot?.z ?? -0.5;
+    }
+    group.position.set(x, BENCH_TOP_Y, z);
+    group.userData.home.set(x, BENCH_TOP_Y, z);
+
+    drawBalanceDisplay(visual.canvas, 0);
+    visual.texture.needsUpdate = true;
+    this.balance = { id, visual, group, displayedMass: 0 };
+    this.pickables.push(group);
+    this.dynamicGroup.add(group);
+
+    if (opts?.select !== false) this.selected = { type: 'balance', id };
+    this.updateRings();
+    if (!opts?.silent) {
+      this.pushLog('', 'Added the digital balance to the bench.', 'message');
+      labAudio.playScaleBeep();
+    }
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+    return id;
+  }
+
+  public removeSelected(): void {
+    const sel = this.selected;
+    if (!sel) return;
+    if (this.holding && this.holding.type === sel.type && this.holding.id === sel.id) {
+      this.holding = null;
+      this.tilting = false;
+      this.pourTargetId = null;
+      this.pouringNow = false;
+      this.pourStream.visible = false;
+      this.landingMarker.visible = false;
+      this.targetMarker.visible = false;
+    }
+    if (sel.type === 'vessel') {
+      const v = this.vessels.get(sel.id);
+      if (!v) return;
+      if (this.balanceObject?.type === 'vessel' && this.balanceObject.id === sel.id) this.balanceObject = null;
+      this.disposeObject(v.group);
+      this.dynamicGroup.remove(v.group);
+      this.vessels.delete(sel.id);
+      const idx = this.pickables.indexOf(v.group);
+      if (idx >= 0) this.pickables.splice(idx, 1);
+      this.pushLog('', `Put away the ${v.state.name}.`, 'clear');
+    } else if (sel.type === 'bottle') {
+      const b = this.bottles.get(sel.id);
+      if (!b) return;
+      if (this.balanceObject?.type === 'bottle' && this.balanceObject.id === sel.id) this.balanceObject = null;
+      this.disposeObject(b.group);
+      this.dynamicGroup.remove(b.group);
+      this.bottles.delete(sel.id);
+      const idx = this.pickables.indexOf(b.group);
+      if (idx >= 0) this.pickables.splice(idx, 1);
+      this.pushLog('', `Put away the ${b.def.name} bottle.`, 'clear');
+    } else if (sel.type === 'burner') {
+      if (!this.burner) return;
+      this.disposeObject(this.burner.group);
+      this.dynamicGroup.remove(this.burner.group);
+      const idx = this.pickables.indexOf(this.burner.group);
+      if (idx >= 0) this.pickables.splice(idx, 1);
+      this.burner = null;
+      this.pushLog('', 'Put away the Bunsen burner.', 'clear');
+    } else if (sel.type === 'lighter') {
+      if (!this.lighter) return;
+      this.disposeObject(this.lighter.group);
+      this.dynamicGroup.remove(this.lighter.group);
+      const idx = this.pickables.indexOf(this.lighter.group);
+      if (idx >= 0) this.pickables.splice(idx, 1);
+      this.lighter = null;
+      this.pushLog('', 'Put away the gas lighter.', 'clear');
+    } else {
+      if (!this.balance) return;
+      if (this.balanceObject) {
+        const weighed = this.getObject(this.balanceObject);
+        if (weighed) {
+          weighed.position.set(this.balance.group.position.x, BENCH_TOP_Y, this.balance.group.position.z);
+          weighed.userData.home.copy(weighed.position);
+        }
+        this.balanceObject = null;
+      }
+      this.disposeObject(this.balance.group);
+      this.dynamicGroup.remove(this.balance.group);
+      const idx = this.pickables.indexOf(this.balance.group);
+      if (idx >= 0) this.pickables.splice(idx, 1);
+      this.balance = null;
+      this.pushLog('', 'Put away the digital balance.', 'clear');
+    }
+    this.selected = null;
+    this.updateRings();
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
+  public refillSelectedBottle(): void {
+    const sel = this.selected?.type === 'bottle' ? this.selected : null;
+    if (!sel) {
+      this.warn('Select a chemical bottle to refill it.');
+      return;
+    }
+    const b = this.bottles.get(sel.id);
+    if (!b) return;
+    b.stock = b.capacity;
+    this.pushLog('', `Refilled the ${b.def.name} bottle.`, 'message');
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
+  public stirSelected(): void {
+    const sel = this.selected?.type === 'vessel' ? this.selected : null;
+    if (!sel) {
+      this.warn('Select a vessel to stir it.');
+      return;
+    }
+    const v = this.vessels.get(sel.id);
+    if (!v) return;
+    v.swirl = 1;
+    const events = stirVessel(v.state);
+    this.applyEvents(v.id, events);
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
+  public emptySelected(): void {
+    const sel = this.selected?.type === 'vessel' ? this.selected : null;
+    if (!sel) {
+      this.warn('Select a vessel to empty it.');
+      return;
+    }
+    const v = this.vessels.get(sel.id);
+    if (!v) return;
+    clearVessel(v.state);
+    v.displayFill = 0;
+    v.visual.builtFill = 0;
+    this.pushLog('', `Emptied and rinsed the ${v.state.name}.`, 'clear');
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
+  /** ON/OFF switch for the burner gas. Switching off puts the flame out. */
+  public setBurnerGas(on: boolean): void {
+    const b = this.burner;
+    if (!b) {
+      this.warn('Add the Bunsen burner to the bench first.');
+      return;
+    }
+    if (b.gasOn === on) return;
+    b.gasOn = on;
+    if (!on) {
+      const wasLit = b.lit;
+      b.lit = false;
+      this.pushLog('', wasLit ? 'Bunsen burner gas OFF. The flame goes out.' : 'Bunsen burner gas OFF.', 'message');
+    } else {
+      this.pushLog('', 'Bunsen burner gas ON. Use the gas lighter to light it.', 'message');
+    }
+    labAudio.playClick();
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
+  public toggleBurnerGas(): void {
+    const b = this.burner;
+    if (!b) {
+      this.warn('Add the Bunsen burner to the bench first.');
+      return;
+    }
+    this.setBurnerGas(!b.gasOn);
+  }
+
+  /** Flame control: 0.1 = small flame, 1.0 = full heat. */
+  public setBurnerPower(power: number): void {
+    const b = this.burner;
+    if (!b) return;
+    b.power = THREE.MathUtils.clamp(power, 0.1, 1);
+    this.snapshotDirty = true;
+  }
+
+  public resetAll(): void {
+    this.holding = null;
+    this.tilting = false;
+    this.selected = null;
+    this.balanceObject = null;
+    this.landingMarker.visible = false;
+    this.targetMarker.visible = false;
+    for (const v of this.vessels.values()) {
+      this.disposeObject(v.group);
+      this.dynamicGroup.remove(v.group);
+    }
+    for (const b of this.bottles.values()) {
+      this.disposeObject(b.group);
+      this.dynamicGroup.remove(b.group);
+    }
+    if (this.burner) {
+      this.disposeObject(this.burner.group);
+      this.dynamicGroup.remove(this.burner.group);
+    }
+    if (this.lighter) {
+      this.disposeObject(this.lighter.group);
+      this.dynamicGroup.remove(this.lighter.group);
+    }
+    if (this.balance) {
+      this.disposeObject(this.balance.group);
+      this.dynamicGroup.remove(this.balance.group);
+    }
+    this.vessels.clear();
+    this.bottles.clear();
+    this.burner = null;
+    this.lighter = null;
+    this.balance = null;
+    this.pickables.length = 0;
+    this.vesselSeq = 0;
+    this.bottleSeq = 0;
+    this.burnerSeq = 0;
+    this.lighterSeq = 0;
+    this.balanceSeq = 0;
+    for (const key of Object.keys(this.counters) as VesselKind[]) delete this.counters[key];
+    this.log.length = 0;
+    for (const fx of this.explosions) this.removeExplosion(fx);
+    this.explosions.length = 0;
+    this.shakeTime = 0;
+    this.shakeActive = false;
+    this.pourTargetId = null;
+    this.pouringNow = false;
+    this.pourStream.visible = false;
+    this.resetView();
+
+    this.addApparatus('flask', { x: -0.22, z: -0.32, silent: true, select: false });
+    this.addApparatus('beaker', { x: 0.06, z: -0.32, silent: true, select: false });
+    this.addBurner({ x: 0.42, z: -0.38, silent: true, select: false });
+    this.addLighter({ x: 0.66, z: -0.28, silent: true, select: false });
+    this.pushLog('', 'Sandbox reset. Flask, beaker, Bunsen burner and gas lighter are on the bench.', 'clear');
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  PUBLIC ACTIONS: PICK / DRAG / DROP / POUR
+  // ═══════════════════════════════════════════════════════════════════
+
+  public pick(ndc: THREE.Vector2): SandboxSelection | null {
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const hits = this.raycaster.intersectObjects(this.pickables, true);
+    for (const hit of hits) {
+      let o: THREE.Object3D | null = hit.object;
+      while (o) {
+        const sel = o.userData.sandboxPick as SandboxSelection | undefined;
+        if (sel) return sel;
+        o = o.parent;
+      }
+    }
+    return null;
+  }
+
+  public pickUp(sel: SandboxSelection): boolean {
+    const obj = this.getObject(sel);
+    if (!obj) return false;
+    this.holding = sel;
+    this.tilting = false;
+    this.selected = sel;
+    this.heldTargetPos.copy(obj.position);
+    this.updateRings();
+    labAudio.playClick();
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+    return true;
+  }
+
+  public moveHeldTo(pos: THREE.Vector3): void {
+    if (this.holding) this.clearBalanceForMove(this.holding);
+    this.heldTargetPos.set(
+      THREE.MathUtils.clamp(pos.x, BENCH_MIN_X, BENCH_MAX_X),
+      CARRY_Y,
+      THREE.MathUtils.clamp(pos.z, BENCH_MIN_Z, BENCH_MAX_Z)
+    );
+  }
+
+  public tiltHeld(active: boolean): void {
+    if (!this.holding) {
+      this.tilting = false;
+      return;
+    }
+    if (active) {
+      if (this.holding.type === 'burner' || this.holding.type === 'balance') return;
+      if (this.holding.type === 'lighter') {
+        if (!this.tilting) {
+          this.tilting = true;
+          labAudio.playClick();
+          this.snapshotDirty = true;
+        }
+        return;
+      }
+      if (this.holding.type === 'bottle') {
+        const b = this.bottles.get(this.holding.id);
+        if (!b) return;
+        if (!b.capOpen) {
+          this.warn('Open the cap first (press E).');
+          return;
+        }
+        if (b.stock <= 0.01) {
+          this.warn(`The ${b.def.name} bottle is empty.`);
+          return;
+        }
+      } else {
+        const v = this.vessels.get(this.holding.id);
+        if (!v) return;
+        if (isEmpty(v.state)) {
+          this.warn(`The ${v.state.name} is empty.`);
+          return;
+        }
+      }
+      if (!this.tilting) {
+        this.tilting = true;
+        labAudio.playLiquidPour();
+      }
+    } else {
+      this.tilting = false;
+    }
+    this.snapshotDirty = true;
+  }
+
+  public toggleCap(): void {
+    const sel =
+      this.holding?.type === 'bottle'
+        ? this.holding
+        : this.selected?.type === 'bottle'
+          ? this.selected
+          : null;
+    if (!sel) {
+      this.warn('Pick up a chemical bottle to open or close its cap.');
+      return;
+    }
+    const b = this.bottles.get(sel.id);
+    if (!b) return;
+    b.capOpen = !b.capOpen;
+    labAudio.playClick();
+    this.pushLog('', `${b.def.name} bottle: cap ${b.capOpen ? 'opened' : 'closed'}.`, 'message');
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
+  public dropHeld(keepPosition = false): void {
+    if (!this.holding) return;
+    const sel = this.holding;
+    const obj = this.getObject(sel);
+    this.tilting = false;
+    this.holding = null;
+    this.pourTargetId = null;
+    this.pouringNow = false;
+    this.pourStream.visible = false;
+    this.landingMarker.visible = false;
+    this.targetMarker.visible = false;
+    if (!obj) {
+      this.snapshotDirty = true;
+      return;
+    }
+    if (keepPosition) {
+      obj.rotation.set(0, 0, 0);
+      this.snapshotDirty = true;
+      this.refreshSnapshot(true);
+      return;
+    }
+    this.clearBalanceForMove(sel);
+    const plan = this.computeDropPlan(sel, this.heldTargetPos.x, this.heldTargetPos.z);
+    obj.position.set(plan.x, plan.y, plan.z);
+    obj.rotation.set(0, 0, 0);
+    obj.userData.home.set(plan.x, plan.y, plan.z);
+    if (plan.snap === 'balance') {
+      this.balanceObject = { type: sel.type, id: sel.id };
+      labAudio.playScaleBeep();
+      this.pushLog('', `Placed the ${this.nameOf(sel)} on the digital balance.`, 'message');
+    } else {
+      if (sel.type === 'vessel' || sel.type === 'bottle') labAudio.playGlassClink();
+      else labAudio.playClick();
+      if (plan.snap === 'burner') {
+        const b = this.burner;
+        if (b && !b.gasOn) this.warn('On the tripod. Switch the burner gas ON, then light it with the lighter.');
+        else if (b && !b.lit) this.warn('On the tripod. Light the burner with the gas lighter.');
+        else this.pushLog('', `Placed the ${this.nameOf(sel)} on the tripod.`, 'message');
+      }
+    }
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
+  private tiltAngleFor(sel: SandboxSelection): number {
+    if (sel.type === 'lighter') return 0.42;
+    if (sel.type === 'bottle') return 1.15;
+    if (sel.type === 'vessel') {
+      const v = this.vessels.get(sel.id);
+      if (!v) return 1.1;
+      switch (v.state.kind) {
+        case 'flask':
+          return 1.35;
+        case 'tube':
+          return 1.25;
+        case 'round':
+          return 1.2;
+        case 'dish':
+        case 'watch':
+          return 0.95;
+        default:
+          return 1.05;
+      }
+    }
+    return 0;
+  }
+
+  private findPourTarget(sel: SandboxSelection, pos: THREE.Vector3): VesselObj | null {
+    let best: VesselObj | null = null;
+    let bestDist = Infinity;
+    for (const v of this.vessels.values()) {
+      if (sel.type === 'vessel' && sel.id === v.id) continue;
+      const d = Math.hypot(pos.x - v.group.position.x, pos.z - v.group.position.z);
+      const reach = v.state.kind === 'tube' ? 0.085 : 0.13;
+      if (d < reach && d < bestDist) {
+        best = v;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  /** Works out where a held item lands, including rack, tripod and balance snaps. */
+  private computeDropPlan(sel: SandboxSelection, rawX: number, rawZ: number): DropPlan {
+    const radius = this.footprintOf(sel);
+    const x = THREE.MathUtils.clamp(rawX, BENCH_MIN_X, BENCH_MAX_X);
+    const z = THREE.MathUtils.clamp(rawZ, BENCH_MIN_Z, BENCH_MAX_Z);
+    const plan: DropPlan = {
+      x,
+      y: BENCH_TOP_Y,
+      z,
+      snap: null,
+      markerX: x,
+      markerY: BENCH_TOP_Y + 0.008,
+      markerZ: z,
+      markerRadius: radius + 0.008,
+      markerColor: MARKER_AMBER,
+      returnHome: false,
+    };
+
+    if (sel.type === 'vessel') {
+      const v = this.vessels.get(sel.id);
+      if (v && v.state.kind === 'tube' && Math.hypot(rawX - RACK_X, rawZ - RACK_Z) < 0.14) {
+        let prefer = 0;
+        let bestDx = Infinity;
+        RACK_SLOTS.forEach((off, i) => {
+          const d = Math.abs(rawX - (RACK_X + off));
+          if (d < bestDx) {
+            bestDx = d;
+            prefer = i;
+          }
+        });
+        const slot = this.findFreeRackSlot(sel.id, prefer);
+        if (slot !== null) {
+          const px = RACK_X + RACK_SLOTS[slot];
+          const py = BENCH_TOP_Y + 0.014;
+          return {
+            x: px,
+            y: py,
+            z: RACK_Z,
+            snap: 'rack',
+            markerX: px,
+            markerY: py + 0.006,
+            markerZ: RACK_Z,
+            markerRadius: 0.03,
+            markerColor: MARKER_GREEN,
+            returnHome: false,
+          };
+        }
+      }
+      if (v && this.burner && this.burner.group.position.y <= BENCH_TOP_Y + 0.05) {
+        const bx = this.burner.group.position.x;
+        const bz = this.burner.group.position.z;
+        if (Math.hypot(rawX - bx, rawZ - bz) < 0.09) {
+          const py = BENCH_TOP_Y + this.burner.visual.topY;
+          return {
+            x: bx,
+            y: py,
+            z: bz,
+            snap: 'burner',
+            markerX: bx,
+            markerY: py + 0.005,
+            markerZ: bz,
+            markerRadius: 0.052,
+            markerColor: MARKER_GREEN,
+            returnHome: false,
+          };
+        }
+      }
+    }
+
+    if ((sel.type === 'vessel' || sel.type === 'bottle') && this.balance && this.balance.group.position.y <= BENCH_TOP_Y + 0.05) {
+      const bal = this.balance.group.position;
+      if (!this.balanceObject && Math.hypot(rawX - bal.x, rawZ - bal.z) < 0.16) {
+        const py = bal.y + BALANCE_PAN_LIFT;
+        return {
+          x: bal.x,
+          y: py,
+          z: bal.z,
+          snap: 'balance',
+          markerX: bal.x,
+          markerY: py + 0.006,
+          markerZ: bal.z,
+          markerRadius: 0.084,
+          markerColor: MARKER_GREEN,
+          returnHome: false,
+        };
+      }
+    }
+
+    if (this.isOccupied(x, z, radius, sel)) {
+      const spot = this.findNearestFreeSpot(x, z, radius, sel);
+      if (spot) {
+        plan.x = spot.x;
+        plan.z = spot.z;
+      } else {
+        const obj = this.getObject(sel);
+        const home = obj?.userData.home as THREE.Vector3 | undefined;
+        plan.x = home ? home.x : 0;
+        plan.z = home ? home.z : -0.2;
+        plan.y = home ? Math.max(BENCH_TOP_Y, home.y) : BENCH_TOP_Y;
+        plan.returnHome = true;
+        plan.markerColor = MARKER_RED;
+      }
+      plan.markerX = plan.x;
+      plan.markerY = plan.y + 0.008;
+      plan.markerZ = plan.z;
+    }
+    return plan;
+  }
+
+  /** Takes an item off the balance when it is dragged away. */
+  private clearBalanceForMove(sel: SandboxSelection): void {
+    if (!this.balanceObject) return;
+    if (this.balanceObject.type === sel.type && this.balanceObject.id === sel.id) {
+      this.balanceObject = null;
+      this.snapshotDirty = true;
+      return;
+    }
+    if (sel.type === 'balance') {
+      const weighed = this.getObject(this.balanceObject);
+      if (weighed) {
+        weighed.position.y = BENCH_TOP_Y;
+        weighed.userData.home.copy(weighed.position);
+      }
+      this.balanceObject = null;
+      this.snapshotDirty = true;
+    }
+  }
+
+  private nameOf(sel: SandboxSelection): string {
+    if (sel.type === 'vessel') return this.vessels.get(sel.id)?.state.name ?? 'vessel';
+    if (sel.type === 'bottle') return this.bottles.get(sel.id)?.def.name ?? 'bottle';
+    if (sel.type === 'burner') return 'Bunsen burner';
+    if (sel.type === 'lighter') return 'gas lighter';
+    return 'digital balance';
+  }
+
+  /** Ring 1 shows where the held item will land. Ring 2 marks a pour or ignition target. */
+  private updateLandingMarker(): void {
+    const sel = this.holding;
+    if (!sel) {
+      this.landingMarker.visible = false;
+      this.targetMarker.visible = false;
+      return;
+    }
+    const pulse = 1 + Math.sin(this.elapsed * 5.5) * 0.06;
+    const plan = this.computeDropPlan(sel, this.heldTargetPos.x, this.heldTargetPos.z);
+    this.landingMarker.visible = true;
+    this.landingMarker.position.set(plan.markerX, plan.markerY, plan.markerZ);
+    this.landingMarker.scale.setScalar(plan.markerRadius * pulse);
+    this.landingMaterial.color.setHex(plan.markerColor);
+    this.landingMaterial.opacity = 0.8 + Math.sin(this.elapsed * 5.5) * 0.15;
+
+    let tx: number | null = null;
+    let ty = 0;
+    let tz = 0;
+    let tr = 0.031;
+    let tc = MARKER_GREEN;
+    if (sel.type === 'vessel' || sel.type === 'bottle') {
+      const obj = this.getObject(sel);
+      const target = obj ? this.findPourTarget(sel, obj.position) : null;
+      if (target) {
+        tx = target.group.position.x;
+        ty = target.group.position.y + target.visual.mouthY + 0.006;
+        tz = target.group.position.z;
+        tr = 0.031;
+        if (sel.type === 'bottle') {
+          const b = this.bottles.get(sel.id);
+          tc = !b || b.stock <= 0.01 ? MARKER_AMBER : b.capOpen ? MARKER_GREEN : MARKER_CYAN;
+        } else {
+          const src = this.vessels.get(sel.id);
+          tc = src && !isEmpty(src.state) ? MARKER_GREEN : MARKER_AMBER;
+        }
+      }
+    } else if (sel.type === 'lighter' && this.burner && this.burner.group.position.y <= BENCH_TOP_Y + 0.05) {
+      const bx = this.burner.group.position.x;
+      const bz = this.burner.group.position.z;
+      if (Math.hypot(this.heldTargetPos.x - bx, this.heldTargetPos.z - bz) < 0.13) {
+        tx = bx;
+        ty = BENCH_TOP_Y + this.burner.visual.topY + 0.005;
+        tz = bz;
+        tr = 0.05;
+        tc = this.burner.gasOn ? MARKER_GREEN : MARKER_CYAN;
+      }
+    }
+    if (tx === null) {
+      this.targetMarker.visible = false;
+      return;
+    }
+    this.targetMarker.visible = true;
+    this.targetMarker.position.set(tx, ty, tz);
+    this.targetMarker.scale.setScalar(tr * (2 - pulse));
+    this.targetMaterial.color.setHex(tc);
+    this.targetMaterial.opacity = 0.85 + Math.sin(this.elapsed * 5.5 + 0.4) * 0.12;
+  }
+
+  private updatePouring(dt: number): void {
+    const prevTarget = this.pourTargetId;
+    const prevPouring = this.pouringNow;
+    this.pourStream.visible = false;
+    this.pourTargetId = null;
+    this.pouringNow = false;
+    this.pourStep(dt);
+    if (prevTarget !== this.pourTargetId || prevPouring !== this.pouringNow) this.snapshotDirty = true;
+  }
+
+  private pourStep(dt: number): void {
+    if (!this.holding) return;
+    if (this.holding.type !== 'vessel' && this.holding.type !== 'bottle') return;
+    const heldObj = this.getObject(this.holding);
+    if (!heldObj) return;
+
+    const target = this.findPourTarget(this.holding, heldObj.position);
+    if (!target) {
+      if (this.tilting) this.warn('Hold the vessel over another vessel to pour.');
+      return;
+    }
+    this.pourTargetId = target.id;
+
+    if (!this.tilting) return;
+
+    if (this.holding.type === 'bottle') {
+      const b = this.bottles.get(this.holding.id);
+      if (!b) return;
+      if (!b.capOpen) return;
+      if (b.stock <= 0.01) {
+        this.warn(`The ${b.def.name} bottle is empty.`);
+        return;
+      }
+      const isLiquid = b.def.state === 'liquid';
+      const room = isLiquid ? Math.max(0, target.state.capacityMl - totalLiquid(target.state)) : 50;
+      if (room <= 0.05) {
+        this.warn(`The ${target.state.name} is full.`);
+        return;
+      }
+      const rate = isLiquid ? 10 : 5;
+      const amount = Math.min(rate * dt, b.stock, room);
+      if (amount <= 0.0001) return;
+      const events = addChemical(target.state, b.def.id, amount, { silent: true });
+      b.stock = Math.max(0, b.stock - amount);
+      this.applyEvents(target.id, events);
+      this.pouringNow = true;
+      this.showStream(heldObj, target, b.def.color, isLiquid);
+      if (b.stock <= 0.01) {
+        this.pushLog('', `The ${b.def.name} bottle is empty.`, 'message');
+        this.tilting = false;
+      }
+    } else if (this.holding.type === 'vessel') {
+      const src = this.vessels.get(this.holding.id);
+      if (!src) return;
+      if (isEmpty(src.state)) {
+        this.warn(`The ${src.state.name} is empty.`);
+        return;
+      }
+      const events = transferContents(src.state, target.state, 8 * dt, { silent: true });
+      if (events.length > 0) this.applyEvents(target.id, events);
+      this.pouringNow = true;
+      this.showStream(heldObj, target, src.state.color, true);
+      if (isEmpty(src.state)) {
+        this.pushLog('', `The ${src.state.name} is empty.`, 'message');
+        this.tilting = false;
+      }
+    }
+    this.snapshotDirty = true;
+  }
+
+  private showStream(heldObj: THREE.Object3D, target: VesselObj, color: string, isLiquid: boolean): void {
+    heldObj.updateMatrixWorld(true);
+    const mouthY = (heldObj.userData.mouthY as number | undefined) ?? 0.15;
+    const start = new THREE.Vector3(0, mouthY, 0);
+    heldObj.localToWorld(start);
+    const liquidTop =
+      target.group.position.y +
+      target.visual.liquidBaseY +
+      Math.max(0.008, target.displayFill * target.visual.liquidMaxH);
+    const end = new THREE.Vector3(target.group.position.x, liquidTop, target.group.position.z);
+    const dir = end.clone().sub(start);
+    const len = Math.max(0.02, dir.length());
+    this.pourStream.position.copy(start).addScaledVector(dir, 0.5);
+    this.pourStream.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    const thin = isLiquid ? 1 : 0.55;
+    this.pourStream.scale.set(thin, len / 0.14, thin);
+    const mat = this.pourStream.material as THREE.MeshPhysicalMaterial;
+    mat.color.set(color);
+    mat.opacity = 0.9;
+    this.pourStream.visible = true;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  CAMERA
+  // ═══════════════════════════════════════════════════════════════════
+
+  public orbitUserLook(dx: number, dy: number): void {
+    const offset = this.cameraLookAt.clone().sub(this.camera.position);
+    const radius = Math.max(offset.length(), 0.25);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    spherical.theta -= dx * 0.0032;
+    spherical.phi = THREE.MathUtils.clamp(spherical.phi + dy * 0.0028, 0.45, 2.45);
+    offset.setFromSpherical(spherical).setLength(radius);
+    this.cameraLookAt.copy(this.camera.position).add(offset);
+    this.camera.lookAt(this.cameraLookAt);
+  }
+
+  public getZoom(): number {
+    return this.zoomFactor;
+  }
+
+  public zoomBy(factor: number, ndc?: THREE.Vector2): boolean {
+    const prev = this.zoomFactor;
+    const next = THREE.MathUtils.clamp(prev * factor, MIN_ZOOM, MAX_ZOOM);
+    const zoomChanged = Math.abs(next - prev) >= 0.0005;
+    const wantsAim = !!ndc && factor > 1 && zoomChanged;
+    if (!zoomChanged) return false;
+
+    let aimDir: THREE.Vector3 | null = null;
+    if (wantsAim && ndc) {
+      aimDir = new THREE.Vector3(ndc.x, ndc.y, 0.5)
+        .unproject(this.camera)
+        .sub(this.camera.position)
+        .normalize();
+    }
+
+    this.zoomFactor = next;
+    this.camera.fov = BASE_FOV / next;
+    this.camera.updateProjectionMatrix();
+
+    if (aimDir) {
+      const forward = new THREE.Vector3();
+      this.camera.getWorldDirection(forward);
+      const ratio = Math.max(next / prev, 1.0001);
+      const k = THREE.MathUtils.clamp((ratio - 1) * 0.85, 0.03, 0.42);
+      forward.lerp(aimDir, k).normalize();
+      const dist = this.camera.position.distanceTo(this.cameraLookAt);
+      this.cameraLookAt.copy(this.camera.position).addScaledVector(forward, dist);
+      this.camera.lookAt(this.cameraLookAt);
+    }
+    return true;
+  }
+
+  public resetZoom(): void {
+    this.zoomFactor = 1;
+    this.camera.fov = BASE_FOV;
+    this.camera.updateProjectionMatrix();
+  }
+
+  public resetView(): void {
+    this.camera.position.copy(CAM_START);
+    this.cameraLookAt.copy(CAM_LOOK);
+    this.camera.lookAt(this.cameraLookAt);
+    this.resetZoom();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  EVENTS, LOG, SNAPSHOT
+  // ═══════════════════════════════════════════════════════════════════
+
+  private pushLog(vesselId: string, text: string, kind: string): void {
+    this.log.push({ id: ++this.logSeq, text, kind, vesselId });
+    if (this.log.length > 14) this.log.splice(0, this.log.length - 14);
+  }
+
+  private warn(text: string): void {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (this.lastWarnText === text && now - this.lastWarnAt < 2500) return;
+    this.lastWarnText = text;
+    this.lastWarnAt = now;
+    this.onMessage?.(text);
+    this.pushLog('', text, 'message');
+  }
+
+  private applyEvents(vesselId: string, events: SandboxEvent[]): void {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    for (const event of events) {
+      let dup = false;
+      if (event.text) {
+        const last = this.recentEventAt.get(event.text) ?? -Infinity;
+        dup = now - last < 1400;
+        if (!dup) {
+          this.recentEventAt.set(event.text, now);
+          if (this.recentEventAt.size > 60) {
+            for (const [key, at] of this.recentEventAt) {
+              if (now - at > 5000) this.recentEventAt.delete(key);
+            }
+          }
+        }
+      }
+      if (event.text && !dup) this.pushLog(vesselId, event.text, event.kind);
+      if (event.kind === 'explosion') {
+        const v = this.vessels.get(vesselId);
+        if (v) this.spawnExplosion(v, event.intensity ?? 1);
+        labAudio.playExplosion();
+      } else if (dup) {
+        // Skip repeated sounds while a slow pour keeps triggering the same reaction.
+      } else if (event.kind === 'reaction' || event.kind === 'precipitate') {
+        labAudio.playBotChime();
+      } else if (event.kind === 'gas' || event.kind === 'boil' || event.kind === 'extinguish' || event.kind === 'fire') {
+        labAudio.playFizz();
+      }
+    }
+    if (events.length > 0) this.snapshotDirty = true;
+  }
+
+  private updateRings(): void {
+    for (const v of this.vessels.values()) {
+      v.visual.ring.visible = this.selected?.type === 'vessel' && this.selected.id === v.id;
+    }
+    for (const b of this.bottles.values()) {
+      b.visual.ring.visible = this.selected?.type === 'bottle' && this.selected.id === b.id;
+    }
+    if (this.burner) {
+      this.burner.visual.ring.visible = this.selected?.type === 'burner' && this.selected.id === this.burner.id;
+    }
+    if (this.lighter) {
+      this.lighter.visual.ring.visible = this.selected?.type === 'lighter' && this.selected.id === this.lighter.id;
+    }
+    if (this.balance) {
+      this.balance.visual.ring.visible = this.selected?.type === 'balance' && this.selected.id === this.balance.id;
+    }
+  }
+
+  private buildSnapshot(): SandboxSnapshot {
+    const vessels: SandboxVesselInfo[] = [...this.vessels.values()].map((v) => {
+      const s = v.state;
+      return {
+        id: v.id,
+        name: s.name,
+        kind: s.kind,
+        capacityMl: s.capacityMl,
+        volumeMl: round1(totalLiquid(s)),
+        solidsG: round1(totalSolids(s)),
+        massG: round1(totalMass(s)),
+        temperature: Math.round(s.temperature),
+        pH: s.pH,
+        color: s.color,
+        contents: describeContents(s),
+        precipitate: s.precipitate?.label ?? null,
+        precipitateColor: s.precipitate?.color ?? null,
+        gas: s.gas?.label ?? null,
+        flame: s.flame,
+        heatOn: s.heatOn,
+        onBurner:
+          !!this.burner &&
+          this.burner.group.position.y <= BENCH_TOP_Y + 0.05 &&
+          v.group.position.y > BENCH_TOP_Y + 0.05 &&
+          Math.hypot(
+            v.group.position.x - this.burner.group.position.x,
+            v.group.position.z - this.burner.group.position.z
+          ) < 0.07,
+        empty: isEmpty(s),
+        footprint: v.visual.footprint,
+      };
+    });
+
+    const bottles: SandboxBottleInfo[] = [...this.bottles.values()].map((b) => ({
+      id: b.id,
+      chemicalId: b.def.id,
+      name: b.def.name,
+      formula: b.def.formula,
+      state: b.def.state,
+      color: b.def.color,
+      stock: round1(b.stock),
+      capacity: b.capacity,
+      unit: b.def.state === 'liquid' ? 'mL' : 'g',
+      capOpen: b.capOpen,
+      hazard: b.def.hazard ?? null,
+      category: b.def.category,
+    }));
+
+    let pourTarget: SandboxPourTarget | null = null;
+    if (this.pourTargetId) {
+      const t = this.vessels.get(this.pourTargetId);
+      if (t) {
+        let sourceName = '';
+        let sourceAmount = 0;
+        let sourceUnit: 'mL' | 'g' = 'mL';
+        if (this.holding?.type === 'bottle') {
+          const b = this.bottles.get(this.holding.id);
+          if (b) {
+            sourceName = b.def.name;
+            sourceAmount = round1(b.stock);
+            sourceUnit = b.def.state === 'liquid' ? 'mL' : 'g';
+          }
+        } else if (this.holding?.type === 'vessel') {
+          const v = this.vessels.get(this.holding.id);
+          if (v) {
+            sourceName = v.state.name;
+            sourceAmount = round1(totalLiquid(v.state) + totalSolids(v.state));
+            sourceUnit = 'mL';
+          }
+        }
+        pourTarget = {
+          vesselId: t.id,
+          vesselName: t.state.name,
+          capacityMl: t.state.capacityMl,
+          volumeMl: round1(totalLiquid(t.state)),
+          color: t.state.color,
+          sourceName,
+          sourceAmount,
+          sourceUnit,
+          pouring: this.pouringNow,
+        };
+      }
+    }
+
+    const burnerInfo: SandboxBurnerInfo | null = this.burner
+      ? {
+          id: this.burner.id,
+          gasOn: this.burner.gasOn,
+          lit: this.burner.lit,
+          power: Math.round(this.burner.power * 100) / 100,
+        }
+      : null;
+    const lighterInfo: SandboxLighterInfo | null = this.lighter ? { id: this.lighter.id } : null;
+    const balanceInfo: SandboxBalanceInfo | null = this.balance
+      ? {
+          id: this.balance.id,
+          readingG: Math.round(this.balanceMass() * 100) / 100,
+          objectName: this.balanceObject ? this.nameOf(this.balanceObject) : null,
+        }
+      : null;
+
+    return {
+      vessels,
+      bottles,
+      hasBurner: !!this.burner,
+      burner: burnerInfo,
+      lighter: lighterInfo,
+      balance: balanceInfo,
+      selected: this.selected ? { ...this.selected } : null,
+      holding: this.holding ? { ...this.holding } : null,
+      pourTarget,
+      log: this.log.slice(-8),
+    };
+  }
+
+  private refreshSnapshot(force: boolean): void {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (!force && now - this.lastSnapshotAt < 110) return;
+    const snap = this.buildSnapshot();
+    const key = JSON.stringify(snap);
+    if (!force && key === this.lastSnapshotKey) return;
+    this.lastSnapshotKey = key;
+    this.lastSnapshotAt = now;
+    this.snapshotDirty = false;
+    this.onStateChange?.(snap);
+  }
+
+  public emitNow(): void {
+    this.refreshSnapshot(true);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  EFFECTS
+  // ═══════════════════════════════════════════════════════════════════
+
+  private spawnExplosion(v: VesselObj, intensity: number): void {
+    const pos = new THREE.Vector3(
+      v.group.position.x,
+      v.group.position.y + v.visual.mouthY + 0.04,
+      v.group.position.z
+    );
+    const group = new THREE.Group();
+    group.position.copy(pos);
+
+    const sphereMat = new THREE.MeshBasicMaterial({
+      color: 0xffd27a,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 14), sphereMat);
+    sphere.raycast = () => {};
+    group.add(sphere);
+
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xffb347,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.08, 36), ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.01;
+    ring.raycast = () => {};
+    group.add(ring);
+
+    this.dynamicGroup.add(group);
+    this.explosions.push({ group, sphere, sphereMat, ring, ringMat, t: 0, duration: 0.75, intensity });
+    this.shakeBasePos.copy(this.camera.position);
+    this.shakeTime = 0.55;
+    this.shakeAmp = 0.016 * intensity;
+    v.state.smoke = Math.max(v.state.smoke, 0.9);
+    this.onExplosion?.(intensity);
+  }
+
+  private removeExplosion(fx: ExplosionFx): void {
+    this.dynamicGroup.remove(fx.group);
+    fx.sphere.geometry.dispose();
+    fx.sphereMat.dispose();
+    fx.ring.geometry.dispose();
+    fx.ringMat.dispose();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  FRAME UPDATE
+  // ═══════════════════════════════════════════════════════════════════
+
+  public update(delta: number): void {
+    if (this.disposed) return;
+    const dt = Math.min(Math.max(delta, 0.001), 0.05);
+    this.elapsed += dt;
+
+    // Smooth carry + tilt of the held item.
+    if (this.holding) {
+      const obj = this.getObject(this.holding);
+      if (obj) {
+        obj.position.lerp(this.heldTargetPos, 1 - Math.exp(-18 * dt));
+        const targetZ = this.tilting ? this.tiltAngleFor(this.holding) : 0;
+        obj.rotation.z = damp(obj.rotation.z, targetZ, 9, dt);
+        obj.rotation.x = damp(obj.rotation.x, 0, 12, dt);
+        obj.rotation.y = damp(obj.rotation.y, 0, 12, dt);
+      }
+    }
+
+    // Burner: vessels on the tripod heat only when the gas is ON and the flame is lit.
+    const burnerOnBench = !!this.burner && this.burner.group.position.y <= BENCH_TOP_Y + 0.05;
+    const burnerActive = burnerOnBench && !!this.burner && this.burner.gasOn && this.burner.lit;
+    const burnerPower = this.burner?.power ?? 0.6;
+    for (const v of this.vessels.values()) {
+      const held = this.holding?.type === 'vessel' && this.holding.id === v.id;
+      let onBurner = false;
+      if (!held && burnerOnBench && this.burner) {
+        const dx = v.group.position.x - this.burner.group.position.x;
+        const dz = v.group.position.z - this.burner.group.position.z;
+        onBurner = Math.hypot(dx, dz) < 0.07 && v.group.position.y > BENCH_TOP_Y + 0.05;
+      }
+      v.state.heatOn = onBurner && burnerActive;
+      v.state.heatPower = burnerPower;
+      if (!held) {
+        const targetY = onBurner && this.burner ? BENCH_TOP_Y + this.burner.visual.topY : BENCH_TOP_Y;
+        v.group.position.y = damp(v.group.position.y, targetY, 12, dt);
+      }
+    }
+
+    this.updatePouring(dt);
+    this.updateLighter(dt);
+
+    let anyActive = false;
+    for (const v of this.vessels.values()) {
+      const events = tickVessel(v.state, dt);
+      if (events.length > 0) this.applyEvents(v.id, events);
+      if (
+        v.state.heatOn ||
+        v.state.temperature > 26 ||
+        v.state.flame !== 'none' ||
+        v.state.gas ||
+        v.state.smoke > 0.02 ||
+        v.state.boiling
+      ) {
+        anyActive = true;
+      }
+      this.updateVesselVisuals(v, dt);
+    }
+    for (const b of this.bottles.values()) this.updateBottleVisuals(b, dt);
+    if (this.burner) this.updateBurnerVisuals(this.burner, dt);
+    if (this.lighter) this.updateLighterVisuals(this.lighter);
+    this.updateBalance();
+    this.updateLandingMarker();
+
+    this.updateExplosions(dt);
+    this.updateCameraShake(dt);
+
+    if (this.snapshotDirty || anyActive || this.holding || this.tilting) {
+      this.refreshSnapshot(false);
+    }
+  }
+
+  private rebuildLiquid(vis: VesselVisual, fill: number): void {
+    if (vis.liquidKind === 'flask' && vis.meniscus) {
+      rebuildFlaskLiquid(vis.liquidMesh, vis.meniscus, fill);
+    } else if (vis.liquidKind === 'round') {
+      vis.liquidMesh.geometry.dispose();
+      vis.liquidMesh.geometry = buildRoundLiquidGeometry(fill);
+    } else {
+      vis.liquidMesh.scale.y = Math.max(0.002, fill);
+    }
+  }
+
+  private updateVesselVisuals(v: VesselObj, dt: number): void {
+    const s = v.state;
+    const vis = v.visual;
+    const liquidVol = totalLiquid(s);
+    const fill = fillFraction(s);
+
+    v.displayFill = damp(v.displayFill, fill, 9, dt);
+    if (Math.abs(v.displayFill - vis.builtFill) > 0.004) {
+      vis.builtFill = v.displayFill;
+      this.rebuildLiquid(vis, Math.max(0.02, v.displayFill));
+    }
+    vis.liquidMesh.visible = liquidVol > 0.01;
+    const targetColor = new THREE.Color(s.color);
+    v.displayColor.lerp(targetColor, 1 - Math.exp(-7 * dt));
+    vis.liquidMat.color.copy(v.displayColor);
+    if (vis.meniscus) {
+      const mm = vis.meniscus.material as THREE.MeshPhysicalMaterial;
+      mm.color.copy(v.displayColor);
+    }
+    if (s.precipitate) {
+      vis.liquidMat.transmission = 0.3;
+      vis.liquidMat.roughness = 0.55;
+      vis.liquidMat.opacity = 0.96;
+    } else {
+      vis.liquidMat.transmission = 0.9;
+      vis.liquidMat.roughness = 0.03;
+      vis.liquidMat.opacity = 1;
+    }
+
+    if (s.precipitate) {
+      vis.precipitate.visible = true;
+      vis.precipitateMat.color.set(s.precipitate.color);
+    } else {
+      vis.precipitate.visible = false;
+    }
+
+    let solidColor: string | null = null;
+    let solidAmount = 0;
+    for (const [id, amount] of Object.entries(s.contents)) {
+      const def = CHEMICAL_MAP[id];
+      if (def?.state === 'solid' && amount > 0.05) {
+        solidColor = def.color;
+        solidAmount += amount;
+      }
+    }
+    if (solidColor) {
+      vis.solidPile.visible = true;
+      vis.solidMat.color.set(solidColor);
+      const k = Math.min(1, solidAmount / 10);
+      vis.solidPile.scale.set(0.85 + k * 0.3, 0.6 + k * 0.8, 0.85 + k * 0.3);
+    } else {
+      vis.solidPile.visible = false;
+    }
+
+    const bubbling = (!!s.gas || s.boiling) && liquidVol > 0.3;
+    vis.bubbles.visible = bubbling;
+    if (bubbling) {
+      const liquidH = Math.max(0.008, v.displayFill * vis.liquidMaxH);
+      const bubbleTop = liquidH + (s.gas ? 0.04 : 0.01);
+      const pos = vis.bubbles.geometry.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < vis.bubbleSeeds.length; i++) {
+        const seed = vis.bubbleSeeds[i];
+        const y = ((seed.phase + this.elapsed * seed.speed) % 1) * bubbleTop;
+        pos.setXYZ(i, seed.x, y, seed.z);
+      }
+      pos.needsUpdate = true;
+      vis.bubbleMat.color.set(s.gas?.color ?? '#ffffff');
+      vis.bubbleMat.opacity = 0.65 + Math.sin(this.elapsed * 9) * 0.15;
+    }
+
+    const burning = s.flame === 'fire' || s.flame === 'white';
+    vis.flameGroup.visible = burning;
+    if (burning) {
+      const white = s.flame === 'white';
+      vis.flameOuterMat.color.set(white ? 0xffffff : 0xff7a00);
+      vis.flameInnerMat.color.set(white ? 0xbfe8ff : 0xffe08a);
+      const flick = 1 + Math.sin(this.elapsed * 19 + v.group.position.x * 13) * 0.14;
+      const sway = 1 + Math.sin(this.elapsed * 13 + v.group.position.z * 9) * 0.07;
+      const fs = vis.flameScale;
+      vis.flameGroup.scale.set(sway * fs, flick * fs, sway * fs);
+      vis.flameGroup.rotation.y += dt * 2.4;
+    }
+
+    const smokeActive = s.smoke > 0.04 || burning || s.boiling;
+    vis.smoke.visible = smokeActive;
+    if (smokeActive) {
+      const pos = vis.smoke.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const height = 0.32;
+      for (let i = 0; i < vis.smokeSeeds.length; i++) {
+        const seed = vis.smokeSeeds[i];
+        const t = (seed.phase + this.elapsed * seed.speed) % 1;
+        pos.setXYZ(i, seed.x + seed.drift * t, t * height, seed.z + seed.drift * 0.5 * t);
+      }
+      pos.needsUpdate = true;
+      const base = Math.max(s.smoke, burning ? 0.35 : 0, s.boiling ? 0.5 : 0);
+      vis.smokeMat.opacity = Math.min(0.55, base * 0.55);
+    }
+
+    const selected = this.selected?.type === 'vessel' && this.selected.id === v.id;
+    vis.ring.visible = selected;
+    if (selected) {
+      const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
+      vis.ring.scale.setScalar(pulse);
+      vis.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+    }
+
+    if (v.swirl > 0) {
+      v.swirl = Math.max(0, v.swirl - dt * 1.8);
+      vis.liquidMesh.rotation.y += dt * 7 * v.swirl;
+      vis.liquidMesh.position.x = Math.sin(this.elapsed * 22) * 0.003 * v.swirl;
+    } else {
+      vis.liquidMesh.rotation.y = 0;
+      vis.liquidMesh.position.x = 0;
+    }
+  }
+
+  private updateBottleVisuals(b: BottleObj, dt: number): void {
+    const vis = b.visual;
+    const frac = b.capacity > 0 ? Math.max(0, Math.min(1, b.stock / b.capacity)) : 0;
+    if (vis.liquidMesh) {
+      vis.liquidMesh.visible = frac > 0.005;
+      vis.liquidMesh.scale.y = Math.max(0.002, frac);
+    }
+    for (let i = 0; i < vis.solidChunks.length; i++) {
+      vis.solidChunks[i].visible = i < Math.ceil(frac * vis.solidChunks.length);
+    }
+    b.capT = damp(b.capT, b.capOpen ? 1 : 0, 10, dt);
+    vis.capGroup.position.lerpVectors(vis.capClosedPos, vis.capOpenPos, b.capT);
+    vis.capGroup.rotation.z = vis.capClosedRot + (vis.capOpenRot - vis.capClosedRot) * b.capT;
+
+    const selected = this.selected?.type === 'bottle' && this.selected.id === b.id;
+    vis.ring.visible = selected;
+    if (selected) {
+      const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
+      vis.ring.scale.setScalar(pulse);
+      vis.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+    }
+  }
+
+  private updateBurnerVisuals(burner: BurnerObj, dt: number): void {
+    const vis = burner.visual;
+    const burning = burner.gasOn && burner.lit;
+    burner.flameT = damp(burner.flameT, burning ? 1 : 0, 16, dt);
+    vis.flameGroup.visible = burner.flameT > 0.02;
+    if (vis.flameGroup.visible) {
+      const power = burner.power;
+      const flick = 1 + Math.sin(this.elapsed * 23) * 0.06 + Math.sin(this.elapsed * 37) * 0.03;
+      const height = (0.45 + power * 0.75) * burner.flameT * flick;
+      const width = (0.8 + power * 0.3) * (0.9 + burner.flameT * 0.1);
+      vis.flameGroup.scale.set(width, height, width);
+      vis.flameOuterMat.opacity = (0.38 + power * 0.2) * burner.flameT;
+      vis.flameInnerMat.opacity = 0.85 * burner.flameT;
+      vis.flameLight.intensity = (0.35 + power * 0.55) * burner.flameT;
+      vis.flameLight.position.y = 0.03 * height;
+    } else {
+      vis.flameLight.intensity = 0;
+    }
+    // The air collar turns with the flame control, the valve wheel turns with the gas.
+    vis.collar.rotation.y = damp(vis.collar.rotation.y, burner.power * 2.4, 8, dt);
+    vis.knob.rotation.x = damp(vis.knob.rotation.x, burner.gasOn ? 0.85 : 0, 12, dt);
+    const selected = this.selected?.type === 'burner' && this.selected.id === burner.id;
+    vis.ring.visible = selected;
+    if (selected) {
+      const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
+      vis.ring.scale.setScalar(pulse);
+      vis.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+    }
+  }
+
+  private updateLighterVisuals(lighter: LighterObj): void {
+    const vis = lighter.visual;
+    const using = this.holding?.type === 'lighter' && this.holding.id === lighter.id && this.tilting;
+    vis.flameGroup.visible = using;
+    if (using) {
+      const flick = 1 + Math.sin(this.elapsed * 31) * 0.12 + Math.sin(this.elapsed * 17) * 0.06;
+      vis.flameGroup.scale.set(1, flick, 1);
+      vis.flameOuterMat.opacity = 0.8 + Math.sin(this.elapsed * 27) * 0.15;
+    }
+    const selected = this.selected?.type === 'lighter' && this.selected.id === lighter.id;
+    vis.ring.visible = selected;
+    if (selected) {
+      const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
+      vis.ring.scale.setScalar(pulse);
+      vis.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+    }
+  }
+
+  /** Uses the lighter flame: lights the burner when the gas is ON, and warms vessels. */
+  private updateLighter(dt: number): void {
+    const lighter = this.lighter;
+    if (!lighter) return;
+    const sel = this.holding;
+    if (!sel || sel.type !== 'lighter' || sel.id !== lighter.id || !this.tilting) return;
+
+    lighter.group.updateMatrixWorld(true);
+    const tip = lighter.visual.nozzleTip.clone();
+    lighter.group.localToWorld(tip);
+    const px = tip.x;
+    const pz = tip.z;
+
+    if (this.burner && this.burner.group.position.y <= BENCH_TOP_Y + 0.05) {
+      const bx = this.burner.group.position.x;
+      const bz = this.burner.group.position.z;
+      if (Math.hypot(px - bx, pz - bz) < 0.12) {
+        if (this.burner.gasOn) {
+          if (!this.burner.lit) {
+            this.burner.lit = true;
+            this.pushLog('', 'Lit the Bunsen burner with the lighter.', 'fire');
+            labAudio.playFizz();
+            this.snapshotDirty = true;
+          }
+          return;
+        }
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (now - lighter.igniteWarnedAt > 2200) {
+          lighter.igniteWarnedAt = now;
+          this.warn('Switch the burner gas ON first, then light it with the lighter.');
+        }
+      }
+    }
+
+    let nearest: VesselObj | null = null;
+    let bestDist = Infinity;
+    for (const v of this.vessels.values()) {
+      const reach = v.state.kind === 'tube' ? 0.09 : 0.135;
+      const d = Math.hypot(px - v.group.position.x, pz - v.group.position.z);
+      if (d < reach && d < bestDist) {
+        bestDist = d;
+        nearest = v;
+      }
+    }
+    if (nearest) nearest.state.temperature = Math.min(400, nearest.state.temperature + 130 * dt);
+  }
+
+  private balanceMass(): number {
+    if (!this.balance || !this.balanceObject) return 0;
+    if (this.balanceObject.type === 'vessel') {
+      const v = this.vessels.get(this.balanceObject.id);
+      return v ? totalMass(v.state) : 0;
+    }
+    if (this.balanceObject.type === 'bottle') {
+      const b = this.bottles.get(this.balanceObject.id);
+      if (!b) return 0;
+      return b.def.state === 'liquid' ? b.stock * b.def.density : b.stock;
+    }
+    return 0;
+  }
+
+  private updateBalance(): void {
+    const bal = this.balance;
+    if (!bal) return;
+    const reading = Math.round(this.balanceMass() * 100) / 100;
+    if (bal.displayedMass < 0 || Math.abs(reading - bal.displayedMass) > 0.004) {
+      bal.displayedMass = reading;
+      drawBalanceDisplay(bal.visual.canvas, reading);
+      bal.visual.texture.needsUpdate = true;
+      this.snapshotDirty = true;
+    }
+    const selected = this.selected?.type === 'balance' && this.selected.id === bal.id;
+    bal.visual.ring.visible = selected;
+    if (selected) {
+      const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
+      bal.visual.ring.scale.setScalar(pulse);
+      bal.visual.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+    }
+  }
+
+  private updateExplosions(dt: number): void {
+    for (let i = this.explosions.length - 1; i >= 0; i--) {
+      const fx = this.explosions[i];
+      fx.t += dt;
+      const k = Math.min(1, fx.t / fx.duration);
+      fx.sphere.scale.setScalar(1 + k * 5 * fx.intensity);
+      fx.sphereMat.opacity = (1 - k) * 0.9;
+      fx.ring.scale.setScalar(1 + k * 9 * fx.intensity);
+      fx.ringMat.opacity = (1 - k) * 0.85;
+      if (k >= 1) {
+        this.removeExplosion(fx);
+        this.explosions.splice(i, 1);
+      }
+    }
+  }
+
+  private updateCameraShake(dt: number): void {
+    if (this.shakeTime > 0) {
+      this.shakeActive = true;
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
+      const strength = this.shakeAmp * (this.shakeTime / 0.55);
+      const ox = (Math.random() - 0.5) * 2 * strength;
+      const oy = (Math.random() - 0.5) * 2 * strength;
+      const oz = (Math.random() - 0.5) * 2 * strength;
+      this.camera.position.set(this.shakeBasePos.x + ox, this.shakeBasePos.y + oy, this.shakeBasePos.z + oz);
+      this.camera.lookAt(this.cameraLookAt.x + ox * 0.4, this.cameraLookAt.y + oy * 0.4, this.cameraLookAt.z);
+    } else if (this.shakeActive) {
+      this.shakeActive = false;
+      this.camera.position.copy(this.shakeBasePos);
+      this.camera.lookAt(this.cameraLookAt);
+    }
+  }
+
+  private disposeObject(group: THREE.Object3D): void {
+    group.traverse((o) => {
+      if (o instanceof THREE.Mesh || o instanceof THREE.Points) {
+        o.geometry.dispose();
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) {
+          const anyMat = m as THREE.Material & { map?: THREE.Texture | null };
+          if (anyMat.map) anyMat.map.dispose();
+          m.dispose();
+        }
+      }
+    });
+  }
+
+  public dispose(): void {
+    this.disposed = true;
+    if (import.meta.env.DEV) {
+      const w = window as unknown as { __sandboxScene?: SandboxScene3D };
+      if (w.__sandboxScene === this) delete w.__sandboxScene;
+    }
+    for (const fx of this.explosions) this.removeExplosion(fx);
+    this.explosions.length = 0;
+    for (const v of this.vessels.values()) this.disposeObject(v.group);
+    for (const b of this.bottles.values()) this.disposeObject(b.group);
+    if (this.burner) this.disposeObject(this.burner.group);
+    if (this.lighter) this.disposeObject(this.lighter.group);
+    if (this.balance) this.disposeObject(this.balance.group);
+    this.vessels.clear();
+    this.bottles.clear();
+    this.burner = null;
+    this.lighter = null;
+    this.balance = null;
+    this.balanceObject = null;
+    this.disposeObject(this.pourStream);
+    this.disposeObject(this.landingMarker);
+    this.disposeObject(this.targetMarker);
+    this.staticCubeTarget?.dispose();
+  }
+}

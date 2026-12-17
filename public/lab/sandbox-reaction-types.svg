@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="1100" height="760" fill="#f7f5ef"/>
+<rect width="1100" height="96" fill="#124e4a"/>
+<rect y="96" width="1100" height="7" fill="#c9a25c"/>
+<text x="40" y="52" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="1.5">MIXING CHEMICALS · WHAT TO WATCH</text>
+<text x="42" y="78" font-size="17" fill="#bfe3dc" letter-spacing="1">FOUR COMMON CHANGES IN THE CHEMISTRY SANDBOX</text>
+
+<g>
+  <rect x="34" y="126" width="506" height="256" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="34" y="126" width="506" height="50" rx="16" fill="#1d6fa8"/>
+  <text x="58" y="159" font-size="23" font-weight="800" fill="#ffffff" letter-spacing="1">PRECIPITATION</text>
+  <text x="284" y="220" font-size="27" font-weight="800" fill="#124e4a" text-anchor="middle">AB + CD → AD↓ + CB</text>
+  <rect x="58" y="240" width="458" height="50" rx="10" fill="#f5f2ea"/>
+  <text x="287" y="273" font-size="22" font-weight="700" fill="#1f2a37" text-anchor="middle">AgNO₃ + NaCl → AgCl↓ + NaNO₃</text>
+  <text x="287" y="322" font-size="16.5" fill="#475569" text-anchor="middle">Two soluble salts swap ions. An insoluble solid forms.</text>
+  <text x="287" y="352" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="0.5">the solid settles at the bottom of the vessel</text>
+</g>
+
+<g>
+  <rect x="560" y="126" width="506" height="256" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="560" y="126" width="506" height="50" rx="16" fill="#0e7c86"/>
+  <text x="584" y="159" font-size="23" font-weight="800" fill="#ffffff" letter-spacing="1">GAS EVOLUTION</text>
+  <text x="810" y="220" font-size="27" font-weight="800" fill="#124e4a" text-anchor="middle">A + BC → AC + B↑</text>
+  <rect x="584" y="240" width="458" height="50" rx="10" fill="#f5f2ea"/>
+  <text x="813" y="273" font-size="22" font-weight="700" fill="#1f2a37" text-anchor="middle">CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑</text>
+  <text x="813" y="322" font-size="16.5" fill="#475569" text-anchor="middle">An acid meets a metal or a carbonate. Bubbles rise.</text>
+  <text x="813" y="352" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="0.5">test the gas with lime water or a burning splint</text>
+</g>
+
+<g>
+  <rect x="34" y="400" width="506" height="256" rx="16" fill="#ffffff" stroke="#ddd6c6" stroke-width="2"/>
+  <rect x="34" y="400" width="506" height="50" rx="16" fill="#8a5a12"/>
+  <text x="58" y="433" font-size="23" font-weight="800" fill="#ffffff" letter-spacing="1">NEUTRALISATION</text>
+  <text x="284" y="494" font-size="27" font-weight="800" fill="#124e4a" text-anchor="middle">Acid + Base → Salt + Water</text>
+  <rect x="58" y="514" width="458" height="50" rx="10" fill="#f5f2ea"/>
+  <text x="287" y="547" font-size="22" font-weight="700" fill="#1f2a37" text-anchor="middle">HCl + NaOH → NaCl + H₂O</text>
+  <text x="287" y="596" font-size="16.5" fill="#475569" text-anchor="middle">An acid and a base cancel each other. The mixture warms up.</text>
+  <text x="287" y="626" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="0.5">pH moves toward 7 · indicators show the change</text>
+</g>
+
+<g>
+  <rect x="560" y="400" width="506" height="256" rx="16" fill="#eef7f4" stroke="#124e4a" stroke-width="4"/>
+  <rect x="560" y="400" width="506" height="50" rx="16" fill="#b91c1c"/>
+  <text x="584" y="433" font-size="23" font-weight="800" fill="#ffffff" letter-spacing="1">OXIDATION &amp; FIRE</text>
+  <text x="810" y="494" font-size="27" font-weight="800" fill="#124e4a" text-anchor="middle">Fuel + Oxidiser → Heat + Light</text>
+  <rect x="584" y="514" width="458" height="50" rx="10" fill="#f5f2ea"/>
+  <text x="813" y="547" font-size="22" font-weight="700" fill="#1f2a37" text-anchor="middle">2KMnO₄ + glycerol → fire</text>
+  <text x="813" y="596" font-size="16.5" fill="#475569" text-anchor="middle">A strong oxidiser and a fuel react fast. Heat and flame appear.</text>
+  <text x="813" y="626" font-size="14" fill="#77828b" text-anchor="middle" letter-spacing="0.5">heat a flammable liquid or burn magnesium ribbon</text>
+</g>
+<text x="1066" y="728" font-size="12" fill="#77828b" text-anchor="end" letter-spacing="1">VIRTUALVIGYAN LABORATORY CHART · SB-02</text>
+</svg>

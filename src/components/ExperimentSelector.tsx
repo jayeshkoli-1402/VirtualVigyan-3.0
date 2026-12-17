@@ -283,6 +283,7 @@ interface ExperimentSelectorProps {
   onSelectExperiment: (id: 'titration' | 'conservation') => void;
   onSelectEngineExperiment?: (id: string) => void;
   onSelectVR?: () => void;
+  onSelectSandbox?: () => void;
   onGoToNotes?: () => void;
   onOpenHowItWorks?: () => void;
   externalSearchQuery?: string;
@@ -293,6 +294,7 @@ export const ExperimentSelector: React.FC<ExperimentSelectorProps> = ({
   onSelectExperiment,
   onSelectEngineExperiment,
   onSelectVR,
+  onSelectSandbox,
   onGoToNotes = () => {},
   onOpenHowItWorks = () => {},
   externalSearchQuery = '',
@@ -507,6 +509,89 @@ export const ExperimentSelector: React.FC<ExperimentSelectorProps> = ({
           >
             {t('auth.allLabsUnlocked', 'All Labs Unlocked')}
           </span>
+        </div>
+      )}
+
+      {user?.role === 'admin' && onSelectSandbox && (
+        <div
+          style={{
+            margin: '0 0 24px',
+            padding: '18px 22px',
+            borderRadius: 18,
+            background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(99, 102, 241, 0.12))',
+            border: '1.5px solid rgba(56, 189, 248, 0.4)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 16,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+            <div
+              style={{
+                width: 46,
+                height: 46,
+                borderRadius: 13,
+                background: 'linear-gradient(135deg, #0ea5e9, #6366f1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 24,
+                color: '#fff',
+                boxShadow: '0 6px 16px rgba(14, 165, 233, 0.35)',
+                flexShrink: 0,
+              }}
+            >
+              🧪
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                  3D Chemistry Sandbox
+                </span>
+                <span
+                  style={{
+                    padding: '2px 9px',
+                    borderRadius: 20,
+                    background: 'rgba(56, 189, 248, 0.2)',
+                    color: '#0284c7',
+                    fontSize: '0.66rem',
+                    fontWeight: 800,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  Admin • Open Lab
+                </span>
+              </div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 3, lineHeight: 1.45 }}>
+                Every apparatus and every chemical in one 3D lab. Pour any amount and watch real reactions: colour changes, precipitates, gas, fire and explosions.
+              </div>
+            </div>
+          </div>
+          <button
+            id="btn-open-3d-sandbox"
+            onClick={onSelectSandbox}
+            style={{
+              padding: '11px 20px',
+              borderRadius: 12,
+              background: 'linear-gradient(135deg, #0ea5e9, #4f46e5)',
+              color: '#ffffff',
+              border: 'none',
+              fontSize: '0.84rem',
+              fontWeight: 800,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 7,
+              boxShadow: '0 6px 16px rgba(14, 165, 233, 0.35)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span>🧪</span>
+            <span>Open 3D Sandbox</span>
+          </button>
         </div>
       )}
 

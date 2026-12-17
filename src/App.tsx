@@ -26,6 +26,7 @@ import CalculationForm from './components/CalculationForm';
 import ResultsScreen from './components/ResultsScreen';
 import ExperimentSelector from './components/ExperimentSelector';
 import ConservationExperiment from './components/conservation/ConservationExperiment';
+import SandboxVRLab from './components/conservation/vr/sandbox/SandboxVRLab';
 import GenericLab from './components/GenericLab/GenericLab';
 import { getExperimentById } from './experiments';
 import { AuthProvider, useAuth } from './auth/AuthContext';
@@ -65,9 +66,11 @@ const AppContent: React.FC = () => {
   const [authModalTab, setAuthModalTab] = useState<'login' | 'register'>('login');
   const [authRole, setAuthRole] = useState<'student' | 'teacher'>('student');
   const isDevVR = typeof window !== 'undefined' && import.meta.env.DEV && new URLSearchParams(window.location.search).has('vr');
-  const [showLanding, setShowLanding] = useState(() => (isDevVR ? false : true));
+  const isDevSandbox = typeof window !== 'undefined' && import.meta.env.DEV && new URLSearchParams(window.location.search).has('sandbox');
+  const [showLanding, setShowLanding] = useState(() => (isDevVR || isDevSandbox ? false : true));
 
   const [activeExperiment, setActiveExperiment] = useState<ActiveExperiment>(() => {
+    if (isDevSandbox) return 'sandbox-vr';
     if (isDevVR) return 'conservation-vr';
     const stored = sessionStorage.getItem('vv_activeExperiment');
     if (stored) return stored as ActiveExperiment;
@@ -192,7 +195,12 @@ const AppContent: React.FC = () => {
       setActiveTab('experiments');
       sessionStorage.setItem('vv_activeExperiment', 'select');
     }
-  }, [activeExperiment, user?.role]);
+    if (activeExperiment === 'sandbox-vr' && user?.role !== 'admin' && !isDevSandbox) {
+      setActiveExperiment('select');
+      setActiveTab('experiments');
+      sessionStorage.setItem('vv_activeExperiment', 'select');
+    }
+  }, [activeExperiment, user?.role, isDevVR, isDevSandbox]);
 
   // Automatically open pre-lab Safety Briefing when entering an experiment
   useEffect(() => {
@@ -661,6 +669,7 @@ const AppContent: React.FC = () => {
                   setActiveExperiment(id);
                 }}
                 onSelectVR={() => setActiveExperiment('conservation-vr')}
+                onSelectSandbox={() => setActiveExperiment('sandbox-vr')}
                 onGoToNotes={() => setActiveTab('theory-notes')}
                 onOpenHowItWorks={() => setHowItWorksModalOpen(true)}
                 externalSearchQuery={searchQuery}
@@ -986,11 +995,12 @@ const AppContent: React.FC = () => {
             onSelectExperiment={handleSelectExperiment}
             onSelectEngineExperiment={(id) => setActiveExperiment(id)}
             onSelectVR={() => setActiveExperiment('conservation-vr')}
+            onSelectSandbox={() => setActiveExperiment('sandbox-vr')}
           />
         )}
 
         {/* Engine-driven Experiments (New Architecture) */}
-        {activeExperiment !== 'select' && activeExperiment !== 'admin' && activeExperiment !== 'teacher' && activeExperiment !== 'titration' && activeExperiment !== 'conservation' && activeExperiment !== 'conservation-of-mass' && activeExperiment !== 'conservation-vr' && (() => {
+        {activeExperiment !== 'select' && activeExperiment !== 'admin' && activeExperiment !== 'teacher' && activeExperiment !== 'titration' && activeExperiment !== 'conservation' && activeExperiment !== 'conservation-of-mass' && activeExperiment !== 'conservation-vr' && activeExperiment !== 'sandbox-vr' && (() => {
           const engineConfig = getExperimentById(activeExperiment);
           return engineConfig ? (
             <GenericLab
@@ -1018,6 +1028,14 @@ const AppContent: React.FC = () => {
             initialVRMode={true}
             onBackToSelector={handleBackToSelector}
             privateLabContext={activePrivateLabContext || undefined}
+          />
+        )}
+
+        {/* 3D Chemistry Sandbox - STRICTLY ADMIN-ONLY (or dev with ?sandbox=1) */}
+        {activeExperiment === 'sandbox-vr' && (user?.role === 'admin' || isDevSandbox) && (
+          <SandboxVRLab
+            key={`sandbox-vr-${labResetNonce}`}
+            onBack={handleBackToSelector}
           />
         )}
 

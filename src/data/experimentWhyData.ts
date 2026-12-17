@@ -331,10 +331,52 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
 
   // ── Water Acidity ──
   'water-acidity': {
+    'setup-stand': {
+      en: {
+        conceptTitle: 'Vertical Alignment & Parallax Elimination',
+        explanation: 'Clamping the 50 mL burette strictly vertically on the retort stand ensures gravity-driven drainage and accurate eye-level meniscus readings.',
+      },
+      hi: {
+        conceptTitle: 'ऊर्ध्वाधर संरेखण और लंबन त्रुटि निवारण',
+        explanation: 'रिटॉर्ट स्टैंड पर ब्यूरेट को बिल्कुल सीधा लगाने से सटीक मेनिस्कस पाठ्यांक प्राप्त होता है।',
+      },
+      mr: {
+        conceptTitle: 'सरळ रेषेत ब्युरेट बसवणे',
+        explanation: 'रिटॉर्ट स्टँडवर ब्युरेट सरळ ठेवल्यामुळे मेनिस्कस अचूक वाचता येतो.',
+      },
+    },
+    'fill-burette': {
+      en: {
+        conceptTitle: 'Why N/50 (0.02 N) NaOH Is Used',
+        explanation: '1 mL of 0.02 N NaOH neutralizes exactly 1.0 mg of CaCO₃ equivalent acidity, simplifying ppm calculations with a 100 mL sample to direct multiplication by 10.',
+      },
+      hi: {
+        conceptTitle: 'N/50 (0.02 N) NaOH का उपयोग क्यों किया जाता है',
+        explanation: '0.02 N NaOH का 1 mL ठीक 1.0 mg CaCO₃ समतुल्य अम्लता को उदासीन करता है, जिससे 100 mL नमूने के लिए ppm गणना 10 से गुणा करके आसानी से हो जाती है।',
+      },
+      mr: {
+        conceptTitle: '0.02 N NaOH का वापरतात',
+        explanation: '0.02 N NaOH चा 1 mL बरोबर 1.0 mg CaCO₃ समतुल्य आम्लता उदासीन करतो, त्यामुळे 100 mL नमुन्यासाठी थेट 10 ने गुणून ppm मिळतो.',
+      },
+    },
+    'setup-flask': {
+      en: {
+        conceptTitle: 'Positioning the Conical Flask & Visual Contrast',
+        explanation: 'Placing the conical flask squarely on the retort stand base directly below the burette nozzle prevents splashing and gives clear contrast for subtle red-to-yellow and colorless-to-faint-pink indicator endpoints.',
+      },
+      hi: {
+        conceptTitle: 'कोनिकल फ्लास्क को सही स्थान पर रखना',
+        explanation: 'ब्यूरेट नोजल के ठीक नीचे स्टैंड आधार पर फ्लास्क रखने से छींटे नहीं पड़ते और हल्के रंग परिवर्तन (पीला और हल्का गुलाबी) स्पष्ट दिखाई देते हैं।',
+      },
+      mr: {
+        conceptTitle: 'शंक्वाकार फ्लास्कची योग्य मांडणी',
+        explanation: 'ब्युरेटच्या नोजलखाली स्टँडच्या तळावर फ्लास्क नीट ठेवल्यास थेंब अचूक पडतात आणि रंगबदल स्पष्ट दिसतात.',
+      },
+    },
     'sample-prep': {
       en: {
         conceptTitle: 'Dechlorination with Sodium Thiosulphate',
-        explanation: 'Residual municipal chlorine bleaches organic pH indicators (methyl orange and phenolphthalein). Adding thiosulphate destroys free chlorine without altering acidity.',
+        explanation: 'Residual municipal chlorine bleaches organic pH indicators (methyl orange and phenolphthalein). Adding 1 drop of N/10 Na₂S₂O₃ destroys free chlorine without altering sample acidity.',
       },
       hi: {
         conceptTitle: 'सोडियम थायोसल्फेट द्वारा क्लोरीन विमुक्तीकरण',
@@ -342,21 +384,49 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
       },
       mr: {
         conceptTitle: 'थायोसल्फेटने क्लोरीन नष्ट करणे',
-        explanation: 'पाण्यातील उरलेला क्लोरीन दर्शकांचा रंग उडवतो. थायोसल्फेटचा थेंब पाण्याचा pH न बदलता क्लोरीन नष्ट करतो.',
+        explanation: 'पाण्यातील उरलेला क्लोरीन दर्शकांचा रंग उडवतो. थायोसल्फेटचा १ थेंब पाण्याचा pH न बदलता क्लोरीन नष्ट करतो.',
       },
     },
     'part-a-titration': {
       en: {
-        conceptTitle: 'Mineral Acidity Neutralization (pH 3.7–4.4)',
-        explanation: 'Methyl orange measures strong mineral acids (HCl, H₂SO₄) derived from industrial effluents or acid mine drainage, which neutralize below pH 4.5.',
+        conceptTitle: 'Mineral Acidity Neutralization (pH 3.1–4.5)',
+        explanation: 'Methyl orange measures strong mineral acids (HCl, H₂SO₄) derived from industrial effluents or acid rain, which neutralize completely by pH 4.5 (red → orange → canary yellow).',
       },
       hi: {
-        conceptTitle: 'खनिज अम्लता उदासीनीकरण (pH 3.7-4.4)',
-        explanation: 'मिथाइल ऑरेंज तीव्र खनिज अम्लों (HCl, H₂SO₄) को मापता है जो औद्योगिक प्रदूषण से आते हैं और pH 4.5 से नीचे उदासीन होते हैं।',
+        conceptTitle: 'खनिज अम्लता उदासीनीकरण (pH 3.1–4.5)',
+        explanation: 'मिथाइल ऑरेंज तीव्र खनिज अम्लों (HCl, H₂SO₄) को मापता है जो औद्योगिक प्रदूषण से आते हैं और pH 4.5 तक उदासीन होते हैं।',
       },
       mr: {
-        conceptTitle: 'खनिज आम्लता उदासीनीकरण (pH ३.७–४.४)',
-        explanation: 'मिथाईल ऑरेंज तीव्र खनिज आम्लांचे (उदा. सल्फ्यूरिक, हायड्रोक्लोरिक) प्रमाण मोजतो, जे pH ४.५ च्या खाली पूर्ण उदासीन होतात.',
+        conceptTitle: 'खनिज आम्लता उदासीनीकरण (pH ३.१–४.५)',
+        explanation: 'मिथाईल ऑरेंज तीव्र खनिज आम्लांचे प्रमाण मोजतो, जे pH ४.५ पर्यंत पूर्ण उदासीन होतात.',
+      },
+    },
+    'part-b-titration': {
+      en: {
+        conceptTitle: 'Carbonic Acid & Total Acidity (pH 8.3)',
+        explanation: 'Continuing titration with phenolphthalein up to pH 8.3 neutralizes weak carbonic acid (H₂CO₃ + OH⁻ → HCO₃⁻ + H₂O). Subtracting Y from total titre Z gives dissolved CO₂ acidity.',
+      },
+      hi: {
+        conceptTitle: 'कार्बोनिक अम्ल एवं कुल अम्लता (pH 8.3)',
+        explanation: 'फेनोल्फथेलिन के साथ pH 8.3 तक अनुमापन करने से दुर्बल कार्बोनिक अम्ल (H₂CO₃ → HCO₃⁻) उदासीन होता है। कुल पाठ्यांक Z में से Y घटाकर घुली हुई CO₂ अम्लता मिलती है।',
+      },
+      mr: {
+        conceptTitle: 'कार्बोनिक आम्ल व एकूण आम्लता (pH ८.३)',
+        explanation: 'फेनॉल्फथलीनसह pH ८.३ पर्यंत अनुमापन केल्यास विरघळलेला CO₂ / कार्बोनिक आम्ल उदासीन होतो. (Z − Y) मधून CO₂ आम्लता मिळते.',
+      },
+    },
+    'calculation': {
+      en: {
+        conceptTitle: 'CaCO₃ Equivalent Standardization',
+        explanation: 'Water acidity is expressed in ppm (mg/L) as CaCO₃ equivalent (equivalent weight = 50) so engineers can compare mineral and CO₂ acidity uniformly against alkalinity and hardness.',
+      },
+      hi: {
+        conceptTitle: 'CaCO₃ समतुल्य मानकीकरण',
+        explanation: 'जल की अम्लता को CaCO₃ समतुल्य (तुल्य भार = 50) में व्यक्त किया जाता है ताकि अम्लता, क्षारीयता और कठोरता की तुलना एक ही पैमाने पर की जा सके।',
+      },
+      mr: {
+        conceptTitle: 'CaCO₃ समतुल्य मोजमाप',
+        explanation: 'पाण्याची आम्लता CaCO₃ समतुल्य (समतुल्य भार = 50) मध्ये मोजल्यामुळे आम्लता, अल्कधर्मीयता आणि कठीणता यांची तुलना करणे सोपे होते.',
       },
     },
   },

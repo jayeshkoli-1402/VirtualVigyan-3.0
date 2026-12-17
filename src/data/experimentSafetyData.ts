@@ -671,18 +671,29 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
       hazards: [
         {
           chemical: 'Sodium Hydroxide Titrant (0.02 N NaOH)',
-          hazard: 'Caustic base, irritates skin and eyes, causes slippery chemical burns.',
+          hazard: 'Caustic base; irritates skin and eyes and can cause chemical burns.',
           icon: '☠️',
         },
         {
+          chemical: 'Methyl Orange Indicator (0.1% aqueous)',
+          hazard: 'Toxic azo dye if ingested; stains skin and lab coats.',
+          icon: '⚠️',
+        },
+        {
+          chemical: 'Phenolphthalein Indicator (alcoholic solution)',
+          hazard: 'Flammable ethanol carrier; skin/eye irritant and suspected carcinogen on repeated exposure.',
+          icon: '🔥',
+        },
+        {
           chemical: 'Sodium Thiosulphate (N/10 Na₂S₂O₃)',
-          hazard: 'Mild reducing agent; low toxicity.',
+          hazard: 'Mild reducing agent; low toxicity, may cause minor eye irritation.',
           icon: '🛡️',
         },
       ],
       precautions: [
         'Avoid contact with standardized NaOH; wash hands thoroughly after dispensing.',
-        'Swirl consistently during dropwise base addition near the phenolphthalein endpoint.',
+        'Keep alcoholic phenolphthalein away from open flames and dispense only 2–3 drops.',
+        'Swirl consistently during dropwise base addition near both methyl orange and phenolphthalein endpoints.',
       ],
       spillGuidance: [
         'Base Spill: Neutralize with dilute boric acid and flush with water.',
@@ -703,6 +714,11 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
           chemical: 'सोडियम थायोसल्फेट (N/10 Na₂S₂O₃)',
           hazard: 'कम विषाक्तता, सुरक्षित अपचायक।',
           icon: '🛡️',
+        },
+        {
+          chemical: 'मिथाइल ऑरेंज एवं फेनोल्फथेलिन सूचक',
+          hazard: 'मिथाइल ऑरेंज विषाक्त रंजक है; फेनोल्फथेलिन (एल्कोहॉल घोल) ज्वलनशील एवं जलनकारक है।',
+          icon: '⚠️',
         },
       ],
       precautions: [
@@ -728,6 +744,11 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
           chemical: 'सोडियम थायोसल्फेट (N/10)',
           hazard: 'कमी विषारी सुरक्षित रसायन.',
           icon: '🛡️',
+        },
+        {
+          chemical: 'मिथाईल ऑरेंज आणि फेनॉल्फथलीन दर्शक',
+          hazard: 'मिथाईल ऑरेंज विषारी रंगद्रव्य आहे; अल्कोहोलमधील फेनॉल्फथलीन ज्वलनशील आहे.',
+          icon: '⚠️',
         },
       ],
       precautions: [

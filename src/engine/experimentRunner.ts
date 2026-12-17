@@ -158,6 +158,9 @@ export function detectChemicalAddition(
     return { substanceId: 'pb_no3_2', volumeMl: 10, molarity: 0.1 };
   }
   if (norm.includes('thiosulfate') || norm.includes('thiosulphate') || norm.includes('na2s2o3')) {
+    if (config?.id === 'water-acidity') {
+      return { substanceId: 'na2s2o3', volumeMl: 0.05, molarity: 0.1 };
+    }
     return { substanceId: 'na2s2o3', volumeMl: 15, molarity: 0.1 };
   }
 
@@ -247,7 +250,10 @@ export function detectChemicalAddition(
     return { substanceId: 'cacl2', volumeMl: config?.id === 'soap-cleaning-action' ? hardVol : 25, molarity: 0.01 };
   }
   if (norm.includes('water') || norm.includes('distilled') || norm === 'h2o' || norm.includes('cond-water')) {
-    const waterVol = (config?.chemistry?.constants?.waterVolume as number | undefined) ?? 50;
+    const waterVol =
+      (config?.chemistry?.constants?.waterVolume as number | undefined) ??
+      (config?.id === 'water-acidity' ? (config?.chemistry?.constants?.sampleVolume as number | undefined) : undefined) ??
+      50;
     return { substanceId: 'h2o', volumeMl: waterVol };
   }
   if (norm.includes('sample')) {
@@ -286,7 +292,10 @@ export function detectBuretteTitrant(
     return { substanceId: 'h2so4', molarity: norm };
   }
   if (expId.includes('acidity')) {
-    return { substanceId: 'naoh', molarity: (state?.variables['normalityBase'] as number) ?? 0.02 };
+    return {
+      substanceId: 'naoh',
+      molarity: (state?.variables['normalityNaOH'] as number) ?? (state?.variables['normalityBase'] as number) ?? 0.02,
+    };
   }
   if (expId.includes('chloride') || expId.includes('mohr')) {
     return { substanceId: 'agno3', molarity: (state?.variables['normalityAgNO3'] as number) ?? 0.02 };
@@ -311,13 +320,16 @@ export function findTargetVesselId(
 ): string | null {
   const zLower = zoneId.toLowerCase();
 
-  // If the zone is explicitly for mounting hardware, clamps, balance or heating, it is NOT a vessel addition zone
+  // If the zone is explicitly for mounting hardware, clamps, balance, heating, or filling a burette, it is NOT a vessel addition zone
   if (
     zLower.includes('clamp') ||
     zLower.includes('stand') ||
     zLower.includes('balance') ||
     zLower.includes('bath') ||
-    zLower.includes('burner')
+    zLower.includes('burner') ||
+    zLower.includes('burette') ||
+    zLower.includes('top-zone') ||
+    zLower.includes('refill')
   ) {
     return null;
   }
@@ -411,7 +423,7 @@ export function calculateVesselLevel(volumeMl: number, component?: string): numb
   let maxCap = 100;
   if (component === 'TestTube') maxCap = 25;
   else if (component === 'Beaker') maxCap = 100;
-  else if (component === 'ConicalFlask') maxCap = 150;
+  else if (component === 'ConicalFlask') maxCap = 200;
   else if (component === 'MeasuringCylinder') maxCap = 100;
   else if (component === 'BODBottle') maxCap = 300;
   else if (component === 'VolumetricFlask') maxCap = 100;
@@ -684,6 +696,82 @@ function advanceToNextStep(
 }
 
 
+/**
+ * Build an accurate acidic water sample VesselMixture for water-acidity
+ * (0.48 mM strong mineral acid H⁺ + 0.60 mM carbonic acid H₂CO₃).
+ */
+function mixWaterAciditySample(
+  currentMix: VesselMixture,
+  sampleVolumeMl: number,
+): VesselMixture {
+  const updatedMoles = { ...currentMix.moles };
+  updatedMoles['h2o'] = (updatedMoles['h2o'] ?? 0) + (sampleVolumeMl * 1.0) / 18.015;
+  updatedMoles['mineral_acid'] = (updatedMoles['mineral_acid'] ?? 0) + (sampleVolumeMl / 1000) * 0.00048;
+  updatedMoles['h2co3'] = (updatedMoles['h2co3'] ?? 0) + (sampleVolumeMl / 1000) * 0.00060;
+
+  const totalVolumeMl = currentMix.volumeMl + sampleVolumeMl;
+  const pH = computeMixturePH(updatedMoles, totalVolumeMl);
+  const appearance = computeMixtureAppearance(updatedMoles, currentMix.precipitateGrams, pH, totalVolumeMl);
+
+  return {
+    ...currentMix,
+    volumeMl: totalVolumeMl,
+    pH,
+    moles: updatedMoles,
+    dominantColor: appearance.color,
+    opacity: appearance.opacity > 0 ? appearance.opacity : 0.45,
+  };
+}
+
+/**
+ * Guard helper for water-acidity titration: prevents dispensing before sample/indicator setup
+ * and between Part A endpoint and Part B indicator addition.
+ */
+function getWaterAcidityTitrationBlockMessage(state: ExperimentState): string | null {
+  if (
+    !state.flags['flaskPlaced'] ||
+    !state.flags['waterAdded'] ||
+    !state.flags['sampleDechlorinated'] ||
+    !state.flags['methylOrangeAdded']
+  ) {
+    return 'Complete setup first: place the flask, add 100 mL water sample, dechlorinate with Na₂S₂O₃, and add Methyl Orange before opening the burette.';
+  }
+  if (state.flags['moEndpointReached'] && !state.flags['phenolphthaleinAdded']) {
+    return 'Part A endpoint reached! Click Continue to advance to Step 6 and add Phenolphthalein indicator before titrating Part B.';
+  }
+  return null;
+}
+
+/**
+ * Compute smooth pre-endpoint visual color transitions for water-acidity.
+ */
+function getWaterAcidityFlaskVisual(
+  flags: Record<string, boolean>,
+  variables: Record<string, number>,
+): { color?: string; label?: string } {
+  const volY = variables['volumeY'] ?? 0;
+  const volZ = variables['volumeZ'] ?? 0;
+
+  if (flags['methylOrangeAdded'] && !flags['moEndpointReached']) {
+    if (volY >= 2.1) {
+      return { color: 'rgba(249, 115, 22, 0.68)', label: 'Acidic Water + MO (Orange Transition)' };
+    }
+    if (volY >= 1.5) {
+      return { color: 'rgba(244, 92, 34, 0.68)', label: 'Acidic Water + MO (Red-Orange)' };
+    }
+    return { color: 'rgba(220, 38, 38, 0.68)' };
+  }
+
+  if (flags['phenolphthaleinAdded'] && !flags['phenolEndpointReached']) {
+    if (volZ >= 4.9) {
+      return { color: 'rgba(245, 165, 95, 0.66)', label: 'Water + Phenolphthalein (Approaching Endpoint)' };
+    }
+    return { color: 'rgba(250, 204, 21, 0.65)' };
+  }
+
+  return {};
+}
+
 // ── Initial Mixture & State Factory ─────────────────────────────
 
 /**
@@ -695,6 +783,14 @@ export function createInitialVesselMixture(
   config?: ExperimentConfig,
   stateVariables?: Record<string, unknown>,
 ): VesselMixture {
+  if (config?.id === 'water-acidity' && app.id === 'water-sample') {
+    const sampleVol = (config.chemistry?.constants?.sampleVolume as number | undefined) ?? 100;
+    const baseMix = mixWaterAciditySample(createEmptyMixture(app.id, 0), sampleVol);
+    return {
+      ...baseMix,
+      dominantColor: (app.initialProps?.liquidColor as string) || baseMix.dominantColor,
+    };
+  }
   const isReactionVessel = REACTION_VESSEL_COMPONENTS.includes(app.component);
   const initLevel = (app.initialProps?.liquidLevel as number) ?? 0;
   const explicitVol = (app.initialProps?.liquidVolume as number) ?? (app.initialProps?.volume as number);
@@ -896,13 +992,14 @@ export function createExperimentReducer(
         // Find matching interactions
         const interactions = findMatchingInteractions(config, 'drop', itemId, zoneId);
 
-        if (interactions.length === 0) {
-          // Universal burette refill check: If student dropped titrant to refill an empty or depleted burette
-          const isBuretteTarget = zoneId === 'burette-top-zone' || zoneId === 'burette-refill-zone' || zoneId === 'burette' || zoneId.includes('burette');
-          const isTitrantItem = itemId.includes('titrant') || itemId.includes('edta') || itemId.includes('naoh') || itemId.includes('h2so4') || itemId.includes('koh') || itemId.includes('thiosulphate') || itemId.includes('agno3');
-          const buretteNeedsRefill = state.flags.buretteEmpty === true || state.flags.buretteFilled === false || ((state.apparatusProps['burette']?.liquidLevel as number ?? 0) <= 0.05);
+        const isBuretteTarget = zoneId === 'burette-top-zone' || zoneId === 'burette-refill-zone' || zoneId === 'burette' || zoneId.includes('burette');
+        const isTitrantItem = itemId.includes('titrant') || itemId.includes('edta') || itemId.includes('naoh') || itemId.includes('h2so4') || itemId.includes('koh') || itemId.includes('thiosulphate') || itemId.includes('agno3');
+        const buretteNeedsRefill = state.flags.buretteEmpty === true || ((state.flags.buretteFilled === false || ((state.apparatusProps['burette']?.liquidLevel as number ?? 0) <= 0.05)) && (state.variables['volumeAdded'] ?? 0) > 0);
+        const hasDedicatedRefillInteraction = interactions.some(i => i.id.includes('refill'));
 
-          if (isBuretteTarget && isTitrantItem && buretteNeedsRefill) {
+        if ((interactions.length === 0 && (state.flags.buretteEmpty === true || state.flags.buretteFilled === false || ((state.apparatusProps['burette']?.liquidLevel as number ?? 0) <= 0.05))) || (state.flags.buretteEmpty === true && !hasDedicatedRefillInteraction && buretteNeedsRefill)) {
+          // Universal burette refill check: If student dropped titrant to refill an empty or depleted burette
+          if (isBuretteTarget && isTitrantItem) {
             const titrant = detectBuretteTitrant(config, state);
             const titrantColor = CHEMICAL_DATABASE[titrant.substanceId]?.baseColor || 'rgba(56, 189, 248, 0.45)';
             const refillAppProps = { ...state.apparatusProps };
@@ -921,7 +1018,7 @@ export function createExperimentReducer(
 
             const titrationKeys = ['stdEdtaVolume', 'sampleEdtaVolume', 'kohVolume', 'thiosulphateVolume', 'volumeA', 'volumeB', 'volumeY', 'volumeZ', 'naohVolume', 'buretteReading'];
             for (const tk of titrationKeys) {
-              if (refilledVars[tk] !== undefined && !state.flags['titrationDone'] && !state.flags['v1EndpointBlue']) {
+              if (refilledVars[tk] !== undefined && !state.flags['titrationDone'] && !state.flags['v1EndpointBlue'] && !state.flags['moEndpointReached'] && !state.flags['phenolEndpointReached']) {
                 refilledVars[tk] = 0;
               }
             }
@@ -934,6 +1031,7 @@ export function createExperimentReducer(
                 buretteFilled: true,
                 'burette-filled': true,
                 buretteEmpty: false,
+                buretteRefilled: true,
                 isDropAnimating: false,
               },
               apparatusProps: refillAppProps,
@@ -952,7 +1050,9 @@ export function createExperimentReducer(
               ],
             };
           }
+        }
 
+        if (interactions.length === 0) {
           // Check if student dropped a chemical reagent into a reaction vessel (unscripted experimentation)
           const chemAddition = detectChemicalAddition(itemId, config, state);
           const targetVessel = findTargetVesselId(zoneId, config, state);
@@ -1093,7 +1193,10 @@ export function createExperimentReducer(
         if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
           const mixtures = { ...(newState.vesselMixtures ?? {}) };
           const currentMix = mixtures[targetVessel] ?? createEmptyMixture(targetVessel, 0);
-          const updatedMix = mixChemicals(currentMix, chemAddition);
+          const updatedMix =
+            config.id === 'water-acidity' && itemId === 'water-sample'
+              ? mixWaterAciditySample(currentMix, chemAddition.volumeMl ?? 100)
+              : mixChemicals(currentMix, chemAddition);
           mixtures[targetVessel] = updatedMix;
 
           const appSpec = config.apparatus.find(a => a.id === targetVessel);
@@ -1309,6 +1412,17 @@ export function createExperimentReducer(
           };
         }
 
+        if (config.id === 'water-acidity' && action.payload.openAmount > 0) {
+          const blockMsg = getWaterAcidityTitrationBlockMessage(state);
+          if (blockMsg) {
+            return {
+              ...state,
+              variables: { ...state.variables, stopcockOpen: 0 },
+              mistakes: [...state.mistakes, blockMsg],
+            };
+          }
+        }
+
         const openAmount = isBuretteFilled ? Math.max(0, Math.min(1, action.payload.openAmount)) : 0;
         return {
           ...state,
@@ -1344,6 +1458,17 @@ export function createExperimentReducer(
           };
         }
 
+        if (config.id === 'water-acidity') {
+          const blockMsg = getWaterAcidityTitrationBlockMessage(state);
+          if (blockMsg) {
+            return {
+              ...state,
+              variables: { ...state.variables, stopcockOpen: 0 },
+              flags: { ...state.flags, isDropAnimating: false },
+            };
+          }
+        }
+
         const currentBuretteLevel = (state.apparatusProps['burette']?.liquidLevel as number) ?? (state.flags.buretteFilled ? 1.0 : 0);
         const currentVolAdded = (state.variables['volumeAdded'] as number) ?? 0;
         const isBuretteFilled = Boolean(
@@ -1366,11 +1491,16 @@ export function createExperimentReducer(
 
         const maxFlowRate = state.variables['maxFlowRate'] ?? 0.08; // mL/s default (calibrated for slow, focused, high-precision titration)
         const deltaSeconds = action.payload.deltaMs / 1000;
-        const flowAmount = stopcockOpen * maxFlowRate * deltaSeconds;
+        const rawFlowAmount = stopcockOpen * maxFlowRate * deltaSeconds;
+        // For water-acidity, round tick flow to 4 decimals once so burette readings and stoichiometry match identically
+        const flowAmount = config.id === 'water-acidity'
+          ? Math.round(rawFlowAmount * 10000) / 10000
+          : rawFlowAmount;
+        const volPrecision = config.id === 'water-acidity' ? 10000 : 1000;
         const newVariables = { ...state.variables };
         const currentVolume = newVariables['volumeAdded'] ?? 0;
 
-        const newVolume = Math.round((currentVolume + flowAmount) * 1000) / 1000;
+        const newVolume = Math.round((currentVolume + flowAmount) * volPrecision) / volPrecision;
         newVariables['volumeAdded'] = newVolume;
 
         // Dynamically update receiving vessel's liquid level & burette's level!
@@ -1433,7 +1563,7 @@ export function createExperimentReducer(
             if (key === 'sampleEdtaVolume' && (!state.flags['v1EndpointBlue'] || !state.flags['buretteRefilled'])) continue;
             if (key === 'volumeA' && state.flags['methylOrangeAdded']) continue;
             if (key === 'volumeB' && (!state.flags['pEndpointReached'] || !state.flags['methylOrangeAdded'])) continue;
-            if (key === 'volumeY' && (!state.flags['methylOrangeAdded'] || state.flags['phenolphthaleinAdded'])) continue;
+            if (key === 'volumeY' && (!state.flags['methylOrangeAdded'] || state.flags['moEndpointReached'] || state.flags['phenolphthaleinAdded'])) continue;
             if (key === 'volumeZ') {
               if (!state.flags['moEndpointReached'] || !state.flags['phenolphthaleinAdded']) continue;
               if ((newVariables['volumeZ'] as number) === 0) {
@@ -1441,7 +1571,7 @@ export function createExperimentReducer(
               }
             }
 
-            newVariables[key] = Math.round(((newVariables[key] as number) + flowAmount) * 1000) / 1000;
+            newVariables[key] = Math.round(((newVariables[key] as number) + flowAmount) * volPrecision) / volPrecision;
           }
         }
 
@@ -1498,6 +1628,18 @@ export function createExperimentReducer(
             variables: { conductance: curG },
             readings: nextReadings,
           };
+        }
+
+        if (config.id === 'water-acidity' && receivingVesselId === 'conical-flask' && apparatusProps['conical-flask']) {
+          const visual = getWaterAcidityFlaskVisual(state.flags, newVariables);
+          const totalFlaskVol = (newVariables['sampleVolume'] ?? 100) + (newVariables['volumeZ'] || newVariables['volumeY'] || newVolume);
+          const nextFlaskProps: Record<string, unknown> = {
+            ...apparatusProps['conical-flask'],
+            liquidLevel: Math.min(0.95, Math.round((totalFlaskVol / 200) * 1000) / 1000),
+          };
+          if (visual.color) nextFlaskProps.liquidColor = visual.color;
+          if (visual.label) nextFlaskProps.label = visual.label;
+          apparatusProps['conical-flask'] = nextFlaskProps;
         }
 
         const mixtures = { ...(state.vesselMixtures ?? {}) };
@@ -1586,7 +1728,7 @@ export function createExperimentReducer(
                 // Visual consequence: solution color shifts to intense over-titrated shade
                 if (receivingVesselId && newStateResult.apparatusProps[receivingVesselId]?.liquidColor) {
                   const currCol = String(newStateResult.apparatusProps[receivingVesselId].liquidColor);
-                  const isPinkish = currCol.includes('244, 114, 182') || currCol.includes('pink') || currCol.includes('245, 158, 11');
+                  const isPinkish = currCol.includes('244, 114, 182') || currCol.includes('244, 114, 160') || currCol.includes('pink') || currCol.includes('245, 158, 11');
                   const isBluish = currCol.includes('14, 165, 233') || currCol.includes('56, 189, 248') || currCol.includes('blue');
 
                   const overColor = isPinkish
@@ -1620,6 +1762,31 @@ export function createExperimentReducer(
                 completedActions: [...newStateResult.completedActions, inter.completesAction],
               };
             }
+          }
+        }
+
+        // Post-endpoint overshoot detection for water-acidity when titrant continues past Z = 5.4 mL
+        if (config.id === 'water-acidity' && newStateResult.flags['phenolEndpointReached']) {
+          const volZ = newStateResult.variables['volumeZ'] ?? 0;
+          if (volZ > 5.65 && !newStateResult.flags['titrationOvershot']) {
+            const overshoot = Math.round((volZ - 5.4) * 100) / 100;
+            newStateResult = {
+              ...newStateResult,
+              flags: { ...newStateResult.flags, titrationOvershot: true },
+              variables: { ...newStateResult.variables, titrationOvershootMl: overshoot },
+              mistakes: [
+                ...newStateResult.mistakes,
+                `Rapid titrant addition (overshot by +${overshoot.toFixed(2)} mL): Close the stopcock as soon as faint pink persists.`,
+              ],
+              apparatusProps: {
+                ...newStateResult.apparatusProps,
+                'conical-flask': {
+                  ...(newStateResult.apparatusProps['conical-flask'] ?? {}),
+                  liquidColor: 'rgba(190, 24, 93, 0.88)',
+                  label: `Total Acidity Endpoint Overshot (+${overshoot.toFixed(2)} mL)`,
+                },
+              },
+            };
           }
         }
 
@@ -1675,6 +1842,16 @@ export function createExperimentReducer(
           };
         }
 
+        if (config.id === 'water-acidity') {
+          const blockMsg = getWaterAcidityTitrationBlockMessage(state);
+          if (blockMsg) {
+            return {
+              ...state,
+              mistakes: [...state.mistakes, blockMsg],
+            };
+          }
+        }
+
         const dropVol = action.payload?.dropVolumeMl ?? 0.05; // 0.05 mL standard analytical drop
         const newVariables = { ...state.variables };
         const currentVolume = newVariables['volumeAdded'] ?? 0;
@@ -1701,7 +1878,7 @@ export function createExperimentReducer(
             if (key === 'sampleEdtaVolume' && (!state.flags['v1EndpointBlue'] || !state.flags['buretteRefilled'])) continue;
             if (key === 'volumeA' && state.flags['methylOrangeAdded']) continue;
             if (key === 'volumeB' && (!state.flags['pEndpointReached'] || !state.flags['methylOrangeAdded'])) continue;
-            if (key === 'volumeY' && (!state.flags['methylOrangeAdded'] || state.flags['phenolphthaleinAdded'])) continue;
+            if (key === 'volumeY' && (!state.flags['methylOrangeAdded'] || state.flags['moEndpointReached'] || state.flags['phenolphthaleinAdded'])) continue;
             if (key === 'volumeZ') {
               if (!state.flags['moEndpointReached'] || !state.flags['phenolphthaleinAdded']) continue;
               if ((newVariables['volumeZ'] as number) === 0) {
@@ -1777,11 +1954,22 @@ export function createExperimentReducer(
           'flask';
 
         if (receivingVesselId && apparatusProps[receivingVesselId]) {
-          const currentVesselLevel = (apparatusProps[receivingVesselId].liquidLevel as number) ?? 0.35;
-          apparatusProps[receivingVesselId] = {
-            ...apparatusProps[receivingVesselId],
-            liquidLevel: Math.min(0.82, Math.round((currentVesselLevel + (dropVol / 80)) * 1000) / 1000),
-          };
+          if (config.id === 'water-acidity' && receivingVesselId === 'conical-flask') {
+            const visual = getWaterAcidityFlaskVisual(state.flags, newVariables);
+            const totalFlaskVol = (newVariables['sampleVolume'] ?? 100) + (newVariables['volumeZ'] || newVariables['volumeY'] || newVolume);
+            apparatusProps[receivingVesselId] = {
+              ...apparatusProps[receivingVesselId],
+              liquidLevel: Math.min(0.95, Math.round((totalFlaskVol / 200) * 1000) / 1000),
+              ...(visual.color ? { liquidColor: visual.color } : {}),
+              ...(visual.label ? { label: visual.label } : {}),
+            };
+          } else {
+            const currentVesselLevel = (apparatusProps[receivingVesselId].liquidLevel as number) ?? 0.35;
+            apparatusProps[receivingVesselId] = {
+              ...apparatusProps[receivingVesselId],
+              liquidLevel: Math.min(0.82, Math.round((currentVesselLevel + (dropVol / 80)) * 1000) / 1000),
+            };
+          }
         }
 
         if (config.id === 'conductometric-titration' && state.flags['condWaterAdded'] && newVariables['conductance'] !== undefined) {
@@ -1849,6 +2037,30 @@ export function createExperimentReducer(
                 completedActions: [...newDropStateResult.completedActions, inter.completesAction],
               };
             }
+          }
+        }
+
+        if (config.id === 'water-acidity' && newDropStateResult.flags['phenolEndpointReached']) {
+          const volZ = newDropStateResult.variables['volumeZ'] ?? 0;
+          if (volZ > 5.65 && !newDropStateResult.flags['titrationOvershot']) {
+            const overshoot = Math.round((volZ - 5.4) * 100) / 100;
+            newDropStateResult = {
+              ...newDropStateResult,
+              flags: { ...newDropStateResult.flags, titrationOvershot: true },
+              variables: { ...newDropStateResult.variables, titrationOvershootMl: overshoot },
+              mistakes: [
+                ...newDropStateResult.mistakes,
+                `Rapid titrant addition (overshot by +${overshoot.toFixed(2)} mL): Close the stopcock as soon as faint pink persists.`,
+              ],
+              apparatusProps: {
+                ...newDropStateResult.apparatusProps,
+                'conical-flask': {
+                  ...(newDropStateResult.apparatusProps['conical-flask'] ?? {}),
+                  liquidColor: 'rgba(190, 24, 93, 0.88)',
+                  label: `Total Acidity Endpoint Overshot (+${overshoot.toFixed(2)} mL)`,
+                },
+              },
+            };
           }
         }
 
@@ -2157,7 +2369,7 @@ export function createExperimentReducer(
           }
         }
         const advancedState = advanceToNextStep(config, state);
-        if (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration') {
+        if (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity') {
           return {
             ...advancedState,
             variables: { ...advancedState.variables, stopcockOpen: 0 },

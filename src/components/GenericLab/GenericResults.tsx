@@ -147,16 +147,22 @@ const GenericResults: React.FC<GenericResultsProps> = ({
 
   const gradeColors: Record<string, string> = {
     'Excellent': '#059669',
+    'Very Good': '#10b981',
     'Good': '#2563eb',
     'Satisfactory': '#d97706',
+    'Needs Improvement': '#ea580c',
     'Needs Practice': '#dc2626',
+    'Requires Practice': '#dc2626',
   };
 
   const gradeNames: Record<string, string> = {
     'Excellent': t('results.gradeExcellent', 'Excellent'),
+    'Very Good': t('results.gradeVeryGood', 'Very Good'),
     'Good': t('results.gradeGood', 'Good'),
     'Satisfactory': t('results.gradeSatisfactory', 'Satisfactory'),
+    'Needs Improvement': t('results.gradeNeedsImprovement', 'Needs Improvement'),
     'Needs Practice': t('results.gradeNeedsPractice', 'Needs Practice'),
+    'Requires Practice': t('results.gradeRequiresPractice', 'Requires Practice'),
   };
   const displayGrade = gradeNames[scoreResult.grade] ?? scoreResult.grade;
   const gradeColor = gradeColors[scoreResult.grade] ?? '#059669';
@@ -592,10 +598,10 @@ const GenericResults: React.FC<GenericResultsProps> = ({
                 }}>
                   <div style={{
                     height: '100%',
-                    width: `${(cat.points / cat.maxPoints) * 100}%`,
+                    width: `${cat.maxPoints > 0 ? Math.min(100, Math.max(0, (cat.points / cat.maxPoints) * 100)) : 0}%`,
                     borderRadius: 2,
-                    background: cat.points >= cat.maxPoints * 0.7 ? '#059669' :
-                                cat.points >= cat.maxPoints * 0.4 ? '#d97706' : '#dc2626',
+                    background: cat.maxPoints > 0 && cat.points >= cat.maxPoints * 0.7 ? '#059669' :
+                                cat.maxPoints > 0 && cat.points >= cat.maxPoints * 0.4 ? '#d97706' : '#dc2626',
                     transition: 'width 0.8s ease-out',
                   }} />
                 </div>

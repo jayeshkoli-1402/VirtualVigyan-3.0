@@ -232,6 +232,30 @@ function oilAcidValue(
   return 'rgba(224, 242, 254, 0.35)';
 }
 
+/**
+ * Water Acidity dual-indicator color model (Methyl Orange + Phenolphthalein).
+ */
+function waterAcidityColor(
+  variables: Record<string, number>,
+  flags: Record<string, boolean>,
+): string {
+  if (!flags['waterAdded']) return 'rgba(219, 234, 254, 0.20)';
+  if (flags['titrationOvershot']) return 'rgba(190, 24, 93, 0.88)';
+  if (flags['phenolEndpointReached']) return 'rgba(244, 114, 160, 0.72)';
+  if (flags['moEndpointReached']) {
+    const volZ = variables['volumeZ'] ?? 0;
+    if (flags['phenolphthaleinAdded'] && volZ >= 4.9) return 'rgba(245, 165, 95, 0.66)';
+    return 'rgba(250, 204, 21, 0.65)';
+  }
+  if (flags['methylOrangeAdded']) {
+    const volY = variables['volumeY'] ?? 0;
+    if (volY >= 2.1) return 'rgba(249, 115, 22, 0.68)';
+    if (volY >= 1.5) return 'rgba(244, 92, 34, 0.68)';
+    return 'rgba(220, 38, 38, 0.68)';
+  }
+  return 'rgba(219, 234, 254, 0.36)';
+}
+
 // ── Color Model Registry ─────────────────────────────────────────
 
 export const COLOR_MODELS: Record<string, ColorModelFn> = {
@@ -245,6 +269,8 @@ export const COLOR_MODELS: Record<string, ColorModelFn> = {
   starchIodine,
   potassiumChromate,
   oilAcidValue,
+  waterAcidity: waterAcidityColor,
+  custom: colorless,
 };
 
 
@@ -450,22 +476,31 @@ function chlorideMohr(variables: Record<string, number>): number {
   return (nAg * v * 35.5 * 1000) / vSample;
 }
 
-/** Mineral Acidity (ppm) = 10 * Y */
+/** Mineral Acidity (ppm CaCO₃ eq.) = (Y × N × 50 × 1000) / V */
 function waterAcidityMineral(variables: Record<string, number>): number {
   const y = variables['volumeY'] ?? 2.4;
-  return 10 * y;
+  const n = variables['normalityNaOH'] ?? 0.02;
+  const v = variables['sampleVolume'] ?? 100;
+  if (v <= 0) return 0;
+  return (y * n * 50 * 1000) / v;
 }
 
-/** Total Acidity (ppm) = 10 * Z */
+/** Total Acidity (ppm CaCO₃ eq.) = (Z × N × 50 × 1000) / V */
 function waterAcidityTotal(variables: Record<string, number>): number {
-  const z = variables['volumeZ'] ?? 5.5;
-  return 10 * z;
+  const z = variables['volumeZ'] ?? 5.4;
+  const n = variables['normalityNaOH'] ?? 0.02;
+  const v = variables['sampleVolume'] ?? 100;
+  if (v <= 0) return 0;
+  return (z * n * 50 * 1000) / v;
 }
 
-/** Acidity (ppm) = volumeAdded * 10 */
+/** Acidity (ppm CaCO₃ eq.) — delegates to total acidity formula */
 function waterAcidity(variables: Record<string, number>): number {
-  const v = variables['volumeZ'] ?? variables['volumeY'] ?? variables['naohVolume'] ?? variables['volumeAdded'] ?? 5.5;
-  return v * 10;
+  const z = variables['volumeZ'] ?? variables['volumeY'] ?? variables['naohVolume'] ?? variables['volumeAdded'] ?? 5.4;
+  const n = variables['normalityNaOH'] ?? 0.02;
+  const v = variables['sampleVolume'] ?? 100;
+  if (v <= 0) return 0;
+  return (z * n * 50 * 1000) / v;
 }
 
 /** Alkalinity P (ppm) = 10 * A */

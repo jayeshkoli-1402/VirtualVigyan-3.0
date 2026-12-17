@@ -97,7 +97,7 @@ const PRESEEDED_LABS: PrivateLab[] = [
     institution: 'DBATU Engineering Campus / College Chemistry Lab',
     department: 'Department of Chemistry',
     targetClass: 'First Year B.Tech (Pilot Batch 01)',
-    experimentIds: ['titration-water-acidity', 'zinc-acid-reaction'],
+    experimentIds: ['water-acidity', 'zinc-acid-reaction'],
     restrictions: {
       hideProcedure: false,
       hideFormulas: false,

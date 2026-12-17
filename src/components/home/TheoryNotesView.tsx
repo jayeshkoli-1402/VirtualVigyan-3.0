@@ -185,8 +185,8 @@ const topics: Topic[] = [
     theory:
       'Acidity of water is caused by mineral acids (HCl, H₂SO₄, HNO₃) and dissolved CO₂. Mineral acidity is determined by titrating with N/50 NaOH using methyl orange indicator (endpoint at pH 4.5). Total acidity is determined by continuing with phenolphthalein indicator (endpoint at pH 8.3). The difference gives CO₂ acidity.',
     reactions: [
-      'HCl + NaOH → NaCl + H₂O (mineral acidity, pH 4.5)',
-      'CO₂ + 2NaOH → Na₂CO₃ + H₂O (CO₂ acidity, pH 8.3)',
+      'H⁺ + NaOH → Na⁺ + H₂O (mineral acidity neutralization, pH 4.5)',
+      'H₂CO₃ (CO₂ + H₂O) + NaOH → NaHCO₃ + H₂O (CO₂ acidity neutralization to bicarbonate, pH 8.3)',
     ],
     graphType: 'acidity-titration',
     keyConcepts: [

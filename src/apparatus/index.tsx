@@ -281,6 +281,9 @@ const ConicalFlask: React.FC<ApparatusProps> = ({
           </text>
         </g>
       ))}
+      <text x="60" y="116" textAnchor="middle" fontSize="5.2" fontWeight="600" fill="rgba(100,116,139,0.75)" fontFamily="var(--font-sans, sans-serif)">
+        250 mL · APPROX
+      </text>
 
       {/* Label */}
       {label && (

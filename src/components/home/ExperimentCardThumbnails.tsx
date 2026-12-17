@@ -268,39 +268,39 @@ export const ExperimentThumbnail: React.FC<ThumbnailProps> = ({ type, width = 28
         </svg>
       );
 
-    // ── 5. Acidity of Water Sample (Two Conical Flasks - Pink & Cyan) ──
+    // ── 5. Acidity of Water Sample (Two Conical Flasks - MO Yellow & Phenolphthalein Pink) ──
     case 'water-acidity':
       return (
         <svg width={width} height={height} viewBox="0 0 280 135" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
           <defs>
             <linearGradient id="flaskPink" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fb7185" />
-              <stop offset="100%" stopColor="#e11d48" />
+              <stop offset="0%" stopColor="#f472a0" />
+              <stop offset="100%" stopColor="#db2777" />
             </linearGradient>
-            <linearGradient id="flaskCyan" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#0284c7" />
+            <linearGradient id="flaskYellowMO" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#facc15" />
+              <stop offset="100%" stopColor="#eab308" />
             </linearGradient>
           </defs>
 
-          {/* Left Flask: Phenolphthalein Pink */}
+          {/* Left Flask: Methyl Orange Endpoint (Canary Yellow, pH 4.5) */}
           <g transform="translate(80, 28)">
             {/* Glass body */}
             <path d="M 20 6 L 20 22 L 5 66 Q 3 72 10 72 L 50 72 Q 57 72 55 66 L 40 22 L 40 6 Z" fill="rgba(255,255,255,0.7)" stroke="#94a3b8" strokeWidth="1.2" />
-            {/* Pink Solution */}
-            <path d="M 12 48 L 48 48 L 52 66 Q 54 70 48 70 L 12 70 Q 6 70 8 66 Z" fill="url(#flaskPink)" opacity="0.9" />
-            <ellipse cx="30" cy="48" rx="18" ry="3" fill="#f43f5e" opacity="0.8" />
+            {/* Canary Yellow Solution */}
+            <path d="M 12 44 L 48 44 L 52 66 Q 54 70 48 70 L 12 70 Q 6 70 8 66 Z" fill="url(#flaskYellowMO)" opacity="0.9" />
+            <ellipse cx="30" cy="44" rx="18" ry="3" fill="#eab308" opacity="0.8" />
             {/* Rim */}
             <ellipse cx="30" cy="6" rx="10" ry="2" fill="none" stroke="#94a3b8" strokeWidth="1.5" />
           </g>
 
-          {/* Right Flask: Methyl Orange / Cyan Neutralized */}
+          {/* Right Flask: Phenolphthalein Total Acidity Endpoint (Faint Pink, pH 8.3) */}
           <g transform="translate(142, 28)">
             {/* Glass body */}
             <path d="M 20 6 L 20 22 L 5 66 Q 3 72 10 72 L 50 72 Q 57 72 55 66 L 40 22 L 40 6 Z" fill="rgba(255,255,255,0.7)" stroke="#94a3b8" strokeWidth="1.2" />
-            {/* Cyan Solution */}
-            <path d="M 12 44 L 48 44 L 52 66 Q 54 70 48 70 L 12 70 Q 6 70 8 66 Z" fill="url(#flaskCyan)" opacity="0.9" />
-            <ellipse cx="30" cy="44" rx="18" ry="3" fill="#38bdf8" opacity="0.8" />
+            {/* Faint Pink Solution */}
+            <path d="M 12 48 L 48 48 L 52 66 Q 54 70 48 70 L 12 70 Q 6 70 8 66 Z" fill="url(#flaskPink)" opacity="0.9" />
+            <ellipse cx="30" cy="48" rx="18" ry="3" fill="#f472a0" opacity="0.8" />
             {/* Rim */}
             <ellipse cx="30" cy="6" rx="10" ry="2" fill="none" stroke="#94a3b8" strokeWidth="1.5" />
           </g>

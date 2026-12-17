@@ -34,7 +34,7 @@ export const PrivateLabManager: React.FC<PrivateLabManagerProps> = ({ onLaunchEx
   const [title, setTitle] = useState('');
   const [targetClass, setTargetClass] = useState('Class 11 - Science');
   const [description, setDescription] = useState('');
-  const [selectedExperiments, setSelectedExperiments] = useState<string[]>(['titration-water-acidity']);
+  const [selectedExperiments, setSelectedExperiments] = useState<string[]>(['water-acidity']);
   const [hideProcedure, setHideProcedure] = useState(true);
   const [hideFormulas, setHideFormulas] = useState(true);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(30);
@@ -151,7 +151,7 @@ export const PrivateLabManager: React.FC<PrivateLabManagerProps> = ({ onLaunchEx
     // Reset form
     setTitle('');
     setDescription('');
-    setSelectedExperiments(['titration-water-acidity']);
+    setSelectedExperiments(['water-acidity']);
     setHideProcedure(true);
     setHideFormulas(true);
     setTimeLimitMinutes(30);

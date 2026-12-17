@@ -95,22 +95,35 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       Boolean(state.flags['methylOrangeAdded']) &&
       !state.flags['mEndpointReached']));
 
-  const showSwirlPrompt = isWaterAlkalinityTitration && !isSwirling && stopcockOpen === 0;
+  const isWaterAcidityTitration =
+    config.id === 'water-acidity' &&
+    ((currentStep?.id === 'part-a-titration' &&
+      Boolean(state.flags['methylOrangeAdded']) &&
+      !state.flags['moEndpointReached']) ||
+     (currentStep?.id === 'part-b-titration' &&
+      Boolean(state.flags['phenolphthaleinAdded']) &&
+      !state.flags['phenolEndpointReached']));
 
-  // Burette presence and liquid fill detection (Universal across all practicals)
-  const hasBurette = Boolean(
-    config.apparatus.some(a => a.component === 'Burette') ||
-    config.bench.backgroundElements?.some(b => b.component === 'Burette' || b.component === 'BuretteStand') ||
-    Object.keys(state.placedApparatus).some(id => id.includes('burette')) ||
-    config.steps.some(s => s.id === 'titrating' || s.id.includes('titrat'))
-  );
+  const showSwirlPrompt = (isWaterAlkalinityTitration || isWaterAcidityTitration) && !isSwirling && stopcockOpen === 0;
+
+  // Burette presence and liquid fill detection (Universal across all practicals; gated until placed for water-acidity)
+  const hasBurette = config.id === 'water-acidity'
+    ? Boolean(state.flags['burettePlaced'] || Object.keys(state.placedApparatus).some(id => id.includes('burette')))
+    : Boolean(
+        config.apparatus.some(a => a.component === 'Burette') ||
+        config.bench.backgroundElements?.some(b => b.component === 'Burette' || b.component === 'BuretteStand') ||
+        Object.keys(state.placedApparatus).some(id => id.includes('burette')) ||
+        config.steps.some(s => s.id === 'titrating' || s.id.includes('titrat'))
+      );
 
   // Swirlable vessel presence (Conical flask, reaction flask, test tube, beaker, or active titration)
-  const hasSwirlableApparatus = Boolean(
-    hasBurette ||
-    config.apparatus.some(a => ['ConicalFlask', 'Flask', 'TestTube', 'Beaker'].includes(a.component)) ||
-    Object.keys(state.placedApparatus).some(id => ['flask', 'beaker', 'tube'].some(k => id.toLowerCase().includes(k)))
-  );
+  const hasSwirlableApparatus = config.id === 'water-acidity'
+    ? Boolean(state.flags['flaskPlaced'] || Object.keys(state.placedApparatus).some(id => id.includes('flask')))
+    : Boolean(
+        hasBurette ||
+        config.apparatus.some(a => ['ConicalFlask', 'Flask', 'TestTube', 'Beaker'].includes(a.component)) ||
+        Object.keys(state.placedApparatus).some(id => ['flask', 'beaker', 'tube'].some(k => id.toLowerCase().includes(k)))
+      );
 
   // Magnetic stirrer presence (Stirrer plate in apparatus, bench background, or placed items)
   const hasMagneticStirrer = Boolean(
@@ -192,6 +205,12 @@ const GenericBench: React.FC<GenericBenchProps> = ({
     return () => window.removeEventListener('burette_stopcock_change', handler);
   }, [dispatch, hasBurette, isBuretteFilled, triggerBuretteEmptyWarning]);
 
+  // Keep latest state & interactions in refs so flow interval does not recreate every 100ms
+  const latestStateRef = React.useRef(state);
+  latestStateRef.current = state;
+  const latestInteractionsRef = React.useRef(config.interactions);
+  latestInteractionsRef.current = config.interactions;
+
   // Continuous flow animation and titration variable advancement when stopcock is open
   React.useEffect(() => {
     if (!hasBurette || !isBuretteFilled || stopcockOpen <= 0) return;
@@ -199,11 +218,12 @@ const GenericBench: React.FC<GenericBenchProps> = ({
     const interval = setInterval(() => {
       dispatch({ type: 'TICK_FLOW', payload: { deltaMs: 100 } });
 
+      const currentState = latestStateRef.current;
       // If there's an active titration interaction in config, trigger titration effects
-      for (const inter of config.interactions) {
+      for (const inter of latestInteractionsRef.current) {
         if (inter.trigger.type === 'drop' && (inter.trigger.source === 'burette' || inter.trigger.source === 'micro-burette')) {
-          const conditionsMet = !inter.conditions || inter.conditions.every(c => evaluateCondition(c, state));
-          if (conditionsMet && inter.completesAction && !state.completedActions.includes(inter.completesAction)) {
+          const conditionsMet = !inter.conditions || inter.conditions.every(c => evaluateCondition(c, currentState));
+          if (conditionsMet && inter.completesAction && !currentState.completedActions.includes(inter.completesAction)) {
             dispatch({ type: 'DROP_ITEM', payload: { itemId: inter.trigger.source, zoneId: inter.trigger.target } });
           }
         }
@@ -211,7 +231,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
     }, 100);
 
     return () => clearInterval(interval);
-  }, [stopcockOpen, dispatch, config.interactions, state, hasBurette, isBuretteFilled]);
+  }, [stopcockOpen, dispatch, hasBurette, isBuretteFilled]);
 
   // Responsive scale factor for desktop & tablet
   const benchContainerRef = React.useRef<HTMLDivElement | null>(null);
@@ -258,6 +278,8 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         ? Math.max(0.55, Math.min(1.65, effectiveBenchWidth / 640))
         : config.id === 'ph-metric-titration' || config.id === 'conductometric-titration'
           ? Math.max(0.55, Math.min(1.25, Math.min(effectiveBenchWidth / 680, effectiveBenchHeight / 540)))
+        : config.id === 'water-acidity'
+          ? Math.max(0.65, Math.min(1.35, Math.min(effectiveBenchWidth / 560, effectiveBenchHeight / 500)))
       : config.id === 'ph-common-samples'
         ? windowWidth < 768
           ? 0.68
@@ -1713,6 +1735,8 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             left: 12,
             zIndex: 35,
             display: 'flex',
+            flexWrap: 'wrap',
+            maxWidth: 'calc(100% - 24px)',
             gap: 6,
             background: 'var(--bg-card)',
             backdropFilter: 'blur(12px)',
@@ -1931,7 +1955,6 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                 else nextOpen = 0;
                 setStopcockOpen(nextOpen);
                 dispatch({ type: 'SET_STOPCOCK', payload: { apparatusId: 'burette', openAmount: nextOpen } });
-                window.dispatchEvent(new CustomEvent('burette_stopcock_change', { detail: { open: nextOpen, id: 'burette' } }));
               }}
               title="Click to cycle burette flow rate: Closed → Fine Drip (15%) → Slow Drops (35%) → Stream (65%) → Closed"
               style={{

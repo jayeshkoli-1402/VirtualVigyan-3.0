@@ -214,22 +214,29 @@ function potassiumChromate(
 
 /**
  * Oil Acid Value color model:
- * Golden yellow oil -> lighter amber with neutral alcohol -> faint permanent pink at 0.1 N KOH endpoint.
+ * Golden yellow oil -> lighter pale gold with neutral alcohol -> rose-pink flash -> faint permanent pink at 0.1 N KOH endpoint.
  */
 function oilAcidValue(
-  _variables: Record<string, number>,
+  variables: Record<string, number>,
   flags: Record<string, boolean>,
 ): string {
-  if (flags['titrationDone']) {
-    return 'rgba(244, 114, 182, 0.88)'; // Faint persistent rose pink endpoint
+  const vol = variables['kohVolume'] ?? 0;
+  if (flags['titrationOvershot'] || (flags['indicatorAdded'] && vol > 3.75)) {
+    return 'rgba(190, 24, 93, 0.88)'; // Deep over-titrated magenta
+  }
+  if (flags['titrationDone'] || flags['endpointPink'] || (flags['indicatorAdded'] && vol >= 3.5)) {
+    return 'rgba(244, 114, 182, 0.70)'; // Faint persistent rose pink endpoint
   }
   if (flags['alcoholAdded']) {
-    return 'rgba(245, 158, 11, 0.72)'; // Warm translucent amber blend
+    if (flags['indicatorAdded'] && vol >= 3.05) {
+      return 'rgba(249, 168, 175, 0.62)'; // Pale pink flash approaching endpoint
+    }
+    return 'rgba(250, 204, 21, 0.56)'; // Translucent pale golden oil–ethanol solution
   }
   if (flags['oilAdded']) {
-    return 'rgba(234, 179, 8, 0.88)'; // Golden vegetable oil
+    return 'rgba(234, 179, 8, 0.82)'; // Golden vegetable oil
   }
-  return 'rgba(224, 242, 254, 0.35)';
+  return 'rgba(224, 242, 254, 0.25)';
 }
 
 /**
@@ -516,12 +523,26 @@ function waterAlkalinityM(variables: Record<string, number>): number {
   return 10 * (a + b);
 }
 
-/** Acid value of oil (mg KOH/g oil) = (V * 5.6) / W */
+/** Acid value of oil (mg KOH/g oil) = ((V - V0) * N * 56.1) / W */
 function acidValueOfOil(variables: Record<string, number>): number {
-  const v = variables['kohVolume'] ?? 3.5;
-  const w = variables['oilMass'] ?? 5.0;
-  if (w === 0) return 0;
-  return (v * 5.6) / w;
+  const v = variables['kohVolume'] ?? variables['volumeAdded'] ?? 3.5;
+  const v0 = variables['blankVolume'] ?? 0;
+  const vEff = Math.max(0, v - v0);
+  const n = variables['kohNormality'] ?? variables['normalityKOH'] ?? 0.1;
+  const w = variables['oilWeight'] ?? variables['oilMass'] ?? 5.0;
+  if (w <= 0) return 0;
+  return (vEff * n * 56.1) / w;
+}
+
+/** % Free Fatty Acids (as Oleic Acid) = ((V - V0) * N * 28.2) / W */
+function freeFattyAcidOfOil(variables: Record<string, number>): number {
+  const v = variables['kohVolume'] ?? variables['volumeAdded'] ?? 3.5;
+  const v0 = variables['blankVolume'] ?? 0;
+  const vEff = Math.max(0, v - v0);
+  const n = variables['kohNormality'] ?? variables['normalityKOH'] ?? 0.1;
+  const w = variables['oilWeight'] ?? variables['oilMass'] ?? 5.0;
+  if (w <= 0) return 0;
+  return (vEff * n * 28.2) / w;
 }
 
 /** Dissolved Oxygen DO (ppm) = 0.8 * V2 */
@@ -588,6 +609,7 @@ export const COMPUTE_FUNCTIONS: Record<string, ComputeFn> = {
   waterAlkalinityP,
   waterAlkalinityM,
   acidValueOfOil,
+  freeFattyAcidOfOil,
   dissolvedOxygenWinkler,
   waterHardnessEdta,
   soapDropsSoft,

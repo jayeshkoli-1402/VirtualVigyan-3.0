@@ -170,8 +170,24 @@ export function computeMixturePH(
   // Disodium EDTA solution is slightly acidic (pH ~ 4.8)
   if ((moles['edta'] ?? 0) > 1e-6) return 4.8;
 
-  // Vegetable oil with free fatty acids
-  if ((moles['oil_sample'] ?? 0) > 1e-6) return 5.8;
+  // Vegetable oil free fatty acids / potassium soap buffer (pKa ~ 4.9)
+  const ffaMoles = moles['oleic_ffa'] ?? 0;
+  const soapSaltMoles = moles['potassium_oleate'] ?? 0;
+  if (ffaMoles > 1e-7 && soapSaltMoles > 1e-7) {
+    const pKa = 4.9;
+    const ratio = Math.max(0.01, Math.min(200, soapSaltMoles / ffaMoles));
+    return Math.round((pKa + Math.log10(ratio)) * 100) / 100;
+  }
+  if (ffaMoles > 1e-7) {
+    const c = ffaMoles / volumeL;
+    const ka = 1.26e-5;
+    const h = Math.sqrt(ka * c);
+    return Math.max(2.8, Math.min(6.4, Math.round(-Math.log10(Math.max(1e-14, h)) * 100) / 100));
+  }
+  if (soapSaltMoles > 1e-7) return 8.65;
+
+  // Vegetable oil with free fatty acids (before neutralization reactions start)
+  if ((moles['oil_sample'] ?? 0) > 1e-6) return 4.2;
 
   // 6. Weak bases & basic salts
   const na2co3Moles = moles['na2co3'] ?? 0;
@@ -254,7 +270,25 @@ export function computeMixtureAppearance(
       baseA = 0.85;
     }
   } else if (phenolphthaleinMoles > 1e-7) {
-    if (pH >= 8.3) {
+    const isOilMixture = (moles['oil_sample'] ?? 0) > 1e-6 || (moles['oleic_ffa'] ?? 0) > 1e-7 || (moles['potassium_oleate'] ?? 0) > 1e-7;
+    if (isOilMixture) {
+      if (pH >= 9.4) {
+        baseR = 190;
+        baseG = 24;
+        baseB = 93;
+        baseA = 0.88;
+      } else if (pH >= 8.3) {
+        baseR = 244;
+        baseG = 114;
+        baseB = 182;
+        baseA = 0.70;
+      } else {
+        baseR = 250;
+        baseG = 204;
+        baseB = 21;
+        baseA = 0.56;
+      }
+    } else if (pH >= 8.3) {
       // Vivid magenta/pink
       baseR = 236;
       baseG = 72;

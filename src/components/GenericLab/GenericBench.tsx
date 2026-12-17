@@ -104,10 +104,16 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       Boolean(state.flags['phenolphthaleinAdded']) &&
       !state.flags['phenolEndpointReached']));
 
-  const showSwirlPrompt = (isWaterAlkalinityTitration || isWaterAcidityTitration) && !isSwirling && stopcockOpen === 0;
+  const isAcidValueTitration =
+    config.id === 'acid-value-oil' &&
+    currentStep?.id === 'titrate-koh' &&
+    Boolean(state.flags['indicatorAdded']) &&
+    !state.flags['endpointPink'];
 
-  // Burette presence and liquid fill detection (Universal across all practicals; gated until placed for water-acidity)
-  const hasBurette = config.id === 'water-acidity'
+  const showSwirlPrompt = (isWaterAlkalinityTitration || isWaterAcidityTitration || isAcidValueTitration) && !isSwirling && stopcockOpen === 0;
+
+  // Burette presence and liquid fill detection (Universal across all practicals; gated until placed for water-acidity / acid-value-oil)
+  const hasBurette = (config.id === 'water-acidity' || config.id === 'acid-value-oil')
     ? Boolean(state.flags['burettePlaced'] || Object.keys(state.placedApparatus).some(id => id.includes('burette')))
     : Boolean(
         config.apparatus.some(a => a.component === 'Burette') ||
@@ -117,7 +123,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       );
 
   // Swirlable vessel presence (Conical flask, reaction flask, test tube, beaker, or active titration)
-  const hasSwirlableApparatus = config.id === 'water-acidity'
+  const hasSwirlableApparatus = (config.id === 'water-acidity' || config.id === 'acid-value-oil')
     ? Boolean(state.flags['flaskPlaced'] || Object.keys(state.placedApparatus).some(id => id.includes('flask')))
     : Boolean(
         hasBurette ||
@@ -278,7 +284,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         ? Math.max(0.55, Math.min(1.65, effectiveBenchWidth / 640))
         : config.id === 'ph-metric-titration' || config.id === 'conductometric-titration'
           ? Math.max(0.55, Math.min(1.25, Math.min(effectiveBenchWidth / 680, effectiveBenchHeight / 540)))
-        : config.id === 'water-acidity'
+        : config.id === 'water-acidity' || config.id === 'acid-value-oil'
           ? Math.max(0.65, Math.min(1.35, Math.min(effectiveBenchWidth / 560, effectiveBenchHeight / 500)))
       : config.id === 'ph-common-samples'
         ? windowWidth < 768
@@ -794,6 +800,53 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             }}
           >
             {t('bench.proceedToQuestions')}
+          </button>
+        </div>
+      )}
+
+      {/* ── Acid Value Oil: Water Bath Warm & Cool Control Banner ── */}
+      {config.id === 'acid-value-oil' && currentStep?.id === 'warm-and-cool' && Boolean(state.flags['waterBathPlaced']) && !state.flags['sampleWarmed'] && (
+        <div
+          id="acid-value-warm-bath-banner"
+          style={{
+            position: 'absolute',
+            top: 14,
+            left: 14,
+            zIndex: 30,
+            background: 'linear-gradient(135deg, rgba(255, 247, 237, 0.98), rgba(255, 255, 255, 0.98))',
+            border: '1.5px solid #ea580c',
+            borderRadius: 'var(--radius-lg)',
+            padding: '10px 16px',
+            boxShadow: '0 10px 25px -5px rgba(234, 88, 12, 0.22)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            maxWidth: 420,
+          }}
+        >
+          <div style={{ fontSize: 20 }}>♨️</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#c2410c', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {tDynamic('Water Bath Ready • Dissolve Free Fatty Acids')}
+            </div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.3 }}>
+              {tDynamic('Warm oil–ethanol gently to 60 °C to extract FFAs, then cool to 25 °C.')}
+            </div>
+          </div>
+          <button
+            type="button"
+            id="btn-warm-cool-oil-bath"
+            className="btn-primary"
+            onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'warm-sample' } })}
+            style={{
+              fontSize: '0.74rem',
+              padding: '6px 12px',
+              whiteSpace: 'nowrap',
+              background: 'linear-gradient(135deg, #ea580c, #d97706)',
+              boxShadow: '0 4px 12px rgba(234, 88, 12, 0.3)',
+            }}
+          >
+            ♨️ {tDynamic('Warm (60 °C) & Cool')}
           </button>
         </div>
       )}
@@ -1389,6 +1442,12 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                 },
               }}
               {...(elem.props as Record<string, unknown>)}
+              {...(config.id === 'acid-value-oil' && elem.component === 'DigitalBalance'
+                ? {
+                    massGrams: state.flags['oilWeighed'] ? 5.0 : 0.0,
+                    label: state.flags['oilWeighed'] ? 'Balance (5.00 g Oil)' : 'Analytical Balance',
+                  }
+                : {})}
             />
           </div>
         );
@@ -1502,6 +1561,15 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             onMouseEnter={() => setHoveredApparatusId(apparatusId)}
             onMouseLeave={() => setHoveredApparatusId(null)}
             onClick={() => {
+              if (
+                config.id === 'acid-value-oil' &&
+                apparatusId === 'water-bath' &&
+                currentStep?.id === 'warm-and-cool' &&
+                !state.flags['sampleWarmed']
+              ) {
+                dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'warm-sample' } });
+                return;
+              }
               if (
                 config.id === 'properties-acetic-acid' &&
                 apparatusId === 'tube-acetic' &&

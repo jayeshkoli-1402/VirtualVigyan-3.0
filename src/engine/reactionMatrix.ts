@@ -163,6 +163,24 @@ export const REACTION_RULES: ReactionRule[] = [
       return `Dissolved CO₂ / carbonic acid (H₂CO₃) reacted 1:1 with NaOH to form bicarbonate (HCO₃⁻), advancing toward the phenolphthalein endpoint (pH 8.3).`;
     },
   },
+  {
+    id: 'oleic_ffa_koh_neutralization',
+    name: 'Free Fatty Acid & Potassium Hydroxide Neutralization',
+    equation: 'RCOOH + KOH → RCOOK + H₂O',
+    category: 'neutralization',
+    reactants: [
+      { substanceId: 'oleic_ffa', coeff: 1 },
+      { substanceId: 'koh', coeff: 1 },
+    ],
+    products: [
+      { substanceId: 'potassium_oleate', coeff: 1 },
+      { substanceId: 'h2o', coeff: 1 },
+    ],
+    deltaH: -55.0,
+    explanation: (_ctx) => {
+      return `Free fatty acids (R-COOH) in the oil–ethanol mixture were neutralized 1:1 with standard KOH to potassium soap (R-COOK) and water.`;
+    },
+  },
 
   // ── Carbonates & Gas Evolution Reactions ──
   {

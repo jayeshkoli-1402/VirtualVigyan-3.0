@@ -370,8 +370,37 @@ export const ExperimentThumbnail: React.FC<ThumbnailProps> = ({ type, width = 28
         </svg>
       );
 
-    // ── 8. Estimation of Iron / Reaction Beaker (Brown complex / Oil) ──
+    // ── 8a. Acid Value of Vegetable Oil (Golden oil-ethanol & faint pink endpoint) ──
     case 'acid-value-oil':
+      return (
+        <svg width={width} height={height} viewBox="0 0 280 135" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
+          <defs>
+            <linearGradient id="acidValueOilLiquid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fde68a" stopOpacity="0.82" />
+              <stop offset="55%" stopColor="#f59e0b" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#f9a8d4" stopOpacity="0.72" />
+            </linearGradient>
+          </defs>
+
+          {/* Burette stem tip */}
+          <g transform="translate(133, 6)">
+            <rect x="3" y="2" width="8" height="36" rx="2" fill="rgba(226,232,240,0.6)" stroke="#94a3b8" strokeWidth="1" />
+            <rect x="4.5" y="10" width="5" height="24" fill="rgba(186,230,253,0.65)" />
+            <polygon points="5,38 9,38 7.5,45 6.5,45" fill="#94a3b8" />
+            <ellipse cx="7" cy="49" rx="1.8" ry="2.6" fill="#f472b6" opacity="0.85" />
+          </g>
+
+          {/* Conical Flask with golden oil-ethanol + faint phenolphthalein pink */}
+          <g transform="translate(106, 50)">
+            <path d="M 27 4 L 41 4 L 41 20 L 58 62 Q 62 72 52 75 L 16 75 Q 6 72 10 62 L 27 20 Z" fill="rgba(255,255,255,0.88)" stroke="#94a3b8" strokeWidth="1.2" />
+            <path d="M 18 46 L 50 46 L 57 62 Q 60 70 51 73 L 17 73 Q 8 70 11 62 Z" fill="url(#acidValueOilLiquid)" />
+            <ellipse cx="34" cy="46" rx="16" ry="2.4" fill="#fbcfe8" opacity="0.8" />
+            <ellipse cx="34" cy="4" rx="7" ry="1.8" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+          </g>
+        </svg>
+      );
+
+    // ── 8b. Estimation of Iron / Reaction Beaker (Dissolved Oxygen Winkler) ──
     case 'dissolved-oxygen-winkler':
     default:
       return (

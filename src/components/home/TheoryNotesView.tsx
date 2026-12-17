@@ -237,24 +237,25 @@ const topics: Topic[] = [
     title: 'Acid Value of Vegetable Oil',
     classLevel: 'F.Y. B.Tech / Engineering Chemistry',
     expId: 'acid-value-oil',
-    formulaTex: '\\text{Acid Value} = \\frac{V \\times N \\times 56.1}{W}',
+    formulaTex: '\\text{Acid Value} = \\frac{(V - V_0) \\times N \\times 56.1}{W}',
     secondaryFormulas: [
-      { label: '% Free Fatty Acid (as Oleic)', tex: '\\%\\text{FFA} = \\frac{V \\times N \\times 28.2}{W}' },
+      { label: '% Free Fatty Acid (as Oleic)', tex: '\\%\\text{FFA} = \\frac{(V - V_0) \\times N \\times 28.2}{W}' },
     ],
     theory:
-      'Acid value measures the free fatty acid (FFA) content of an oil, indicating the degree of hydrolytic rancidity. The oil sample is dissolved in a neutral ethanol-ether mixture and titrated with standard 0.1 N KOH using phenolphthalein indicator. Higher acid value indicates greater degradation and rancidity of the oil.',
+      'Acid value measures the free fatty acid (FFA) content of an oil, indicating the degree of hydrolytic rancidity. Before use, 95% ethanol (or a 1:1 ethanol–ether solvent) is pre-neutralized by adding phenolphthalein and trace 0.1 N KOH until faint pink persists; this eliminates solvent acidity so the solvent blank titre V₀ = 0.0 mL. A weighed oil sample (5.0 g) is dissolved in 50 mL pre-neutralized 95% ethanol, warmed gently on a water bath (60 °C) to homogenize, cooled to room temperature (25 °C), and titrated with standard 0.1 N KOH to a faint persistent pink endpoint.',
     reactions: [
       'RCOOH + KOH → RCOOK + H₂O',
-      '(Free fatty acid + Alkali → Soap + Water)',
+      '(Free fatty acid + Alkali → Potassium soap + Water)',
     ],
     keyConcepts: [
-      '56.1 = molecular weight of KOH',
-      'Neutral solvent ensures no false acidity',
-      'Acid value < 1 mg KOH/g for fresh edible oil',
+      '56.1 = molecular weight of KOH (mg/meq)',
+      'Ethanol is pre-neutralized to phenolphthalein faint pink prior to sample addition, justifying blank V₀ = 0.0 mL',
+      'Faint permanent pink persists for 30 s at the phenolphthalein endpoint (~pH 8.3–8.7)',
+      'Acid value < 1 mg KOH/g for fresh refined edible oil',
     ],
     viva: [
       { q: 'What does acid value indicate about oil quality?', a: 'It measures the degree of hydrolytic rancidity — higher acid value means more free fatty acids and greater degradation.' },
-      { q: 'Why is the ethanol-ether solvent neutralized before use?', a: 'To ensure any acidity detected comes only from the oil sample, not from the solvent.' },
+      { q: 'Why is the ethanol solvent neutralized before use?', a: 'To eliminate solvent acidity (blank titre V₀ = 0.0 mL) so that KOH consumption comes solely from free fatty acids in the oil sample.' },
       { q: 'What is the acceptable acid value for edible oil?', a: 'Less than 1 mg KOH/g for fresh refined oil. Above 4 mg KOH/g, the oil is considered rancid.' },
     ],
   },

@@ -45,10 +45,10 @@ function getVesselOpeningAnchor(
     } else if (targetZoneId === 'beaker-zone' || targetZoneId === 'stirrer-plate-zone' || targetZoneId === 'bath-zone') {
       targetVesselId = state.placedApparatus['beaker'] ? 'beaker' : targetVesselId;
     }
-  } else if (config.id === 'water-acidity') {
+  } else if (config.id === 'water-acidity' || config.id === 'acid-value-oil') {
     if (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone') {
       targetVesselId = state.placedApparatus['burette'] ? 'burette' : targetVesselId;
-    } else if (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-sample-zone' || targetZoneId === 'flask-bench-zone') {
+    } else if (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-sample-zone' || targetZoneId === 'flask-bench-zone' || targetZoneId === 'bench-flask-zone') {
       targetVesselId = state.placedApparatus['conical-flask'] ? 'conical-flask' : targetVesselId;
     }
   }
@@ -69,9 +69,9 @@ function getVesselOpeningAnchor(
     (config.id === 'soap-cleaning-action' &&
       ((targetVesselId === 'tube-soft' && targetZoneId === 'tube-soft-mouth') ||
         (targetVesselId === 'tube-hard' && targetZoneId === 'tube-hard-mouth'))) ||
-    (config.id === 'water-acidity' &&
+    ((config.id === 'water-acidity' || config.id === 'acid-value-oil') &&
       ((targetVesselId === 'burette' && (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone')) ||
-        (targetVesselId === 'conical-flask' && (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-sample-zone' || targetZoneId === 'flask-bench-zone'))));
+        (targetVesselId === 'conical-flask' && (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-sample-zone' || targetZoneId === 'flask-bench-zone' || targetZoneId === 'bench-flask-zone'))));
   if (!placedZoneId || (placedZoneId !== targetZoneId && !allowAliasZone)) return null;
 
   const placedZone = config.dropZones.find((z) => z.id === placedZoneId);
@@ -83,7 +83,7 @@ function getVesselOpeningAnchor(
     ...(state.apparatusProps[vesselApp.id] ?? {}),
   };
 
-  if ((config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity') && vesselApp.component === 'Burette') {
+  if ((config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity' || config.id === 'acid-value-oil') && vesselApp.component === 'Burette') {
     const w = Number(mergedProps.width ?? 90);
     const h = Number(mergedProps.height ?? 280);
     const zeroMarkOffset = Number(mergedProps.zeroMarkOffset ?? 0);
@@ -238,7 +238,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
       {/* ── 1A. EXACT DROPPER ANIMATION (Indicator Dropper / Soap Dropper) ── */}
       {animType === 'drip' && (() => {
         const isSoapDrip = config.id === 'soap-cleaning-action';
-        const isWaterAcidityDrip = config.id === 'water-acidity';
+        const isWaterAcidityDrip = config.id === 'water-acidity' || config.id === 'acid-value-oil';
         const dripDurSec = isSoapDrip ? (animDurationMs / 1000).toFixed(2) : '2.2';
         const svgOpenX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
         const svgOpenY = vesselAnchor ? 130 + vesselAnchor.mouthOffY : 50;
@@ -570,7 +570,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           ? svgOpeningX - (vesselAnchor.isBeaker ? 18 : 14)
           : (isTubeOpening ? 110 : 104);
         const streamStartY = vesselAnchor
-          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity') && isBurette ? 16 : 24)
+          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity' || config.id === 'acid-value-oil') && isBurette ? 16 : 24)
           : (isTubeOpening ? 88 : 80);
         const streamEndY = vesselAnchor
           ? svgOpeningY + vesselAnchor.dropDepth

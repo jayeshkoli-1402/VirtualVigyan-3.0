@@ -427,6 +427,57 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevWaterAcidityMistakesLenRef.current = state.mistakes.length;
   }, [config.id, state.flags, state.mistakes, state.currentStepIndex, state.finished, state.completedActions.length]);
 
+  // Emit clear observation feedback & block alerts for acid-value-oil
+  const prevAcidValueFlagsRef = useRef<Record<string, boolean>>({});
+  const prevAcidValueMistakesLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'acid-value-oil') return;
+    const prev = prevAcidValueFlagsRef.current;
+    const f = state.flags;
+
+    if (
+      state.currentStepIndex === 0 &&
+      !state.finished &&
+      state.completedActions.length === 0 &&
+      state.mistakes.length === 0
+    ) {
+      prevAcidValueFlagsRef.current = {};
+      prevAcidValueMistakesLenRef.current = 0;
+      return;
+    }
+
+    const msgs: Array<[string, string]> = [
+      ['burettePlaced', '50 mL Burette clamped on the Retort Stand. Pour 0.1 N Standard KOH into the top of the burette next.'],
+      ['buretteFilled', 'Burette filled with 0.1 N KOH to the 0.00 mL mark. Place the 250 mL Conical Flask on the stand base.'],
+      ['flaskPlaced', 'Conical Flask positioned on the stand base beneath the burette tip. Add 5.00 g vegetable oil sample into the flask.'],
+      ['oilWeighed', '5.00 g vegetable oil (~5.4 mL) added. Now add 50 mL pre-neutralized ethanol to extract the free fatty acids.'],
+      ['alcoholAdded', '50 mL neutral ethanol added (55.4 mL total). Drag the Water Bath onto the left bench for gentle warming.'],
+      ['waterBathPlaced', 'Water Bath placed on the bench. Click the Water Bath (or click "Warm (60 °C) & Cool") to dissolve all fatty acids and cool.'],
+      ['sampleWarmed', 'Oil–ethanol mixture warmed to 60 °C and cooled to 25 °C! Click Continue to add Phenolphthalein and titrate.'],
+      ['indicatorAdded', 'Phenolphthalein added cleanly! Enable "Shake / Swirling" and titrate slowly with 0.1 N KOH until faint permanent pink persists at V ≈ 3.5 mL.'],
+      ['endpointPink', 'Endpoint reached — faint permanent rose-pink persists (V ≈ 3.5 mL KOH)! Close the stopcock manually, record V, and click Continue.'],
+      ['buretteRefilled', 'Burette refilled with fresh 0.1 N KOH to 0.00 mL. Previous preparation state is preserved; continue titration.'],
+    ];
+    for (const [key, msg] of msgs) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevAcidValueFlagsRef.current = { ...f };
+
+    if (state.mistakes.length > prevAcidValueMistakesLenRef.current) {
+      const latest = state.mistakes[state.mistakes.length - 1];
+      if (latest) {
+        if (latest.startsWith('✓')) {
+          setStatusMessage(latest);
+        } else {
+          setMistakeMessage(latest);
+        }
+      }
+    }
+    prevAcidValueMistakesLenRef.current = state.mistakes.length;
+  }, [config.id, state.flags, state.mistakes, state.currentStepIndex, state.finished, state.completedActions.length]);
+
   // Animation timers: when an animation starts, schedule completion for all active flags
   useEffect(() => {
     const activeAnims = Object.entries(state.animations).filter(([, v]) => v);
@@ -869,7 +920,8 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 config.id === 'types-of-reactions' ||
                 config.id === 'ph-metric-titration' ||
                 config.id === 'conductometric-titration' ||
-                config.id === 'water-acidity'
+                config.id === 'water-acidity' ||
+                config.id === 'acid-value-oil'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }

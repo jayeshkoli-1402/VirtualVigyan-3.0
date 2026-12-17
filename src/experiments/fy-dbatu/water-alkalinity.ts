@@ -33,7 +33,7 @@ export const waterAlkalinity: ExperimentConfig = {
       component: 'Burette',
       label: '50 mL Calibrated Burette',
       icon: '🧪',
-      initialProps: { liquidLevel: 0, width: 90, height: 280, label: '50 mL Burette' },
+      initialProps: { liquidLevel: 0, width: 90, height: 280, topExtension: 16, label: '50 mL Burette' },
     },
     {
       id: 'h2so4-titrant',

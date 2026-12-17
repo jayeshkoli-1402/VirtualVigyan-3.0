@@ -302,6 +302,29 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             ? 1.45
             : 1.7;
 
+  // Shift the entire Water Alkalinity experimental assembly downward together so the
+  // top of the burette (opening, 0 mL mark, and scale) is never clipped while keeping
+  // apparatus sizes, proportions, and alignment completely unchanged.
+  const waterAlkalinityStageOffsetY = React.useMemo(() => {
+    if (config.id !== 'water-alkalinity') return 0;
+    const standHalfSpan = 140 * 1.15 * benchScale;
+    const buretteTopEdge = 0.32 * effectiveBenchHeight - 140 * benchScale;
+    const standTopEdge = 0.38 * effectiveBenchHeight - standHalfSpan;
+    const assemblyTop = Math.min(buretteTopEdge, standTopEdge);
+
+    const standBottomEdge = 0.38 * effectiveBenchHeight + standHalfSpan;
+    const flaskBottomEdge = 0.64 * effectiveBenchHeight + 56 * benchScale;
+    const assemblyBottom = Math.max(standBottomEdge, flaskBottomEdge);
+
+    const desiredTopMargin = 26;
+    const minBottomMargin = 18;
+    const minShiftToClearTop = Math.max(0, desiredTopMargin - assemblyTop);
+    const comfortableShift = effectiveBenchHeight * 0.09;
+    const maxSafeShift = Math.max(0, effectiveBenchHeight - minBottomMargin - assemblyBottom);
+
+    return Math.round(Math.min(Math.max(minShiftToClearTop, comfortableShift), maxSafeShift));
+  }, [config.id, effectiveBenchHeight, benchScale]);
+
 
 
   // Compute current solution color
@@ -614,12 +637,26 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       )}
 
       {/* ── High-Fidelity Fluid Dynamics & Pouring Physics Simulation ── */}
-      <FluidDynamicsLayer
-        config={config}
-        state={state}
-        solutionColor={solutionColor}
-        benchScale={benchScale}
-      />
+      <div
+        style={
+          waterAlkalinityStageOffsetY
+            ? {
+                position: 'absolute',
+                inset: 0,
+                pointerEvents: 'none',
+                zIndex: 25,
+                transform: `translateY(${waterAlkalinityStageOffsetY}px)`,
+              }
+            : { display: 'contents' }
+        }
+      >
+        <FluidDynamicsLayer
+          config={config}
+          state={state}
+          solutionColor={solutionColor}
+          benchScale={benchScale}
+        />
+      </div>
 
       {/* ── Active Reaction Observation Banner (Positioned in top-left empty space) ── */}
       {config.steps[state.currentStepIndex]?.id === 'observe' && (
@@ -1379,6 +1416,20 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         );
       })()}
 
+      {/* Workspace stage wrapper for unified vertical positioning */}
+      <div
+        id={config.id === 'water-alkalinity' ? 'water-alkalinity-stage' : undefined}
+        style={
+          waterAlkalinityStageOffsetY
+            ? {
+                position: 'absolute',
+                inset: 0,
+                zIndex: 10,
+                transform: `translateY(${waterAlkalinityStageOffsetY}px)`,
+              }
+            : { display: 'contents' }
+        }
+      >
       {/* Background elements (retort stand, etc. - dimmed for glassware focus) */}
       {config.bench.backgroundElements?.map((elem, i) => {
         const Component = getApparatusComponent(elem.component);
@@ -1794,6 +1845,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         solutionColor={solutionColor}
         benchScale={benchScale}
       />
+      </div>
 
       {/* ── Interactive Workbench Action Bar (Shake / Swirl, Stirrer & Burette Cork Tap) ── */}
       {hasBottomBarContent && (

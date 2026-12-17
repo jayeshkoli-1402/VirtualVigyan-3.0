@@ -3105,8 +3105,10 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
   const buretteX = 40;
   const buretteWidth = Number(extraRecord.tubeWidth ?? restRecord.tubeWidth ?? 18);
   const zeroMarkOffset = Number(extraRecord.zeroMarkOffset ?? restRecord.zeroMarkOffset ?? 0);
+  const topExtension = Math.max(0, Number(extraRecord.topExtension ?? restRecord.topExtension ?? 0));
   const bottomScaleMargin = zeroMarkOffset > 0 ? 6 : 0;
   const buretteTop = 20;
+  const tubeTop = Math.max(2, buretteTop - topExtension);
   const buretteHeight = 180;
   const buretteBottom = buretteTop + buretteHeight; // y = 200
   const scaleTop = buretteTop + zeroMarkOffset;
@@ -3191,7 +3193,7 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
       {/* Upper Glass Rim */}
       <ellipse
         cx={buretteX}
-        cy={buretteTop}
+        cy={tubeTop}
         rx={buretteWidth / 2}
         ry={2}
         fill="#ffffff"
@@ -3202,9 +3204,9 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
       {/* Main Glass Barrel Cylinder */}
       <rect
         x={buretteX - buretteWidth / 2}
-        y={buretteTop}
+        y={tubeTop}
         width={buretteWidth}
-        height={buretteHeight}
+        height={buretteBottom - tubeTop}
         fill="rgba(241, 245, 249, 0.25)"
         stroke={highlighted ? '#2563eb' : '#94a3b8'}
         strokeWidth={1.2}
@@ -3451,7 +3453,7 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
       {/* Glass Sheen Highlights along barrel */}
       <line
         x1={buretteX - buretteWidth / 2 + 2}
-        y1={buretteTop}
+        y1={tubeTop}
         x2={buretteX - buretteWidth / 2 + 2}
         y2={buretteBottom + 10}
         stroke="#ffffff"

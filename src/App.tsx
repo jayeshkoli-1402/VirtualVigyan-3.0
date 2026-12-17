@@ -620,6 +620,8 @@ const AppContent: React.FC = () => {
             } else if (tab === 'admin') {
               setActiveTab('admin');
               setActiveExperiment('admin');
+            } else if (tab === 'sandbox') {
+              setActiveExperiment('sandbox-vr');
             } else if (tab === 'auth') {
               handleNavigateToAuth('student');
             } else {
@@ -669,7 +671,6 @@ const AppContent: React.FC = () => {
                   setActiveExperiment(id);
                 }}
                 onSelectVR={() => setActiveExperiment('conservation-vr')}
-                onSelectSandbox={() => setActiveExperiment('sandbox-vr')}
                 onGoToNotes={() => setActiveTab('theory-notes')}
                 onOpenHowItWorks={() => setHowItWorksModalOpen(true)}
                 externalSearchQuery={searchQuery}
@@ -995,7 +996,6 @@ const AppContent: React.FC = () => {
             onSelectExperiment={handleSelectExperiment}
             onSelectEngineExperiment={(id) => setActiveExperiment(id)}
             onSelectVR={() => setActiveExperiment('conservation-vr')}
-            onSelectSandbox={() => setActiveExperiment('sandbox-vr')}
           />
         )}
 

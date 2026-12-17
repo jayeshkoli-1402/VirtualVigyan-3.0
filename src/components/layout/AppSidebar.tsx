@@ -11,6 +11,7 @@ export type NavItem =
   | 'progress'
   | 'teacher'
   | 'admin'
+  | 'sandbox'
   | 'auth'
   | 'settings'
   | 'about';
@@ -57,9 +58,12 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     ...((user?.role === 'teacher' || user?.role === 'admin')
       ? [{ id: 'teacher' as NavItem, label: t('nav.teacherPortal', 'Teacher Portal'), icon: '👨‍🏫' }]
       : []),
-    // Admin Panel: visible only to admin role
+    // Admin Panel & 3D Chemistry Sandbox: visible only to admin role
     ...(user?.role === 'admin'
-      ? [{ id: 'admin' as NavItem, label: t('nav.adminPanel', 'Admin Center'), icon: '🛡️' }]
+      ? [
+          { id: 'admin' as NavItem, label: t('nav.adminPanel', 'Admin Center'), icon: '🛡️' },
+          { id: 'sandbox' as NavItem, label: t('nav.sandbox', '3D Chemistry Sandbox'), icon: '⚗️' },
+        ]
       : []),
   ];
   const secondaryNav = [

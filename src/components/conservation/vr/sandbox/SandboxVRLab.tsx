@@ -310,59 +310,66 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
     [category]
   );
 
-  // ── Scene lifecycle ────────────────────────────────────────────────
+  // ── Scene lifecycle (deferred 1 frame so loading screen paints immediately) ──
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     let disposed = false;
-    let raf = 0;
-    let running = true;
+    let cleanupScene: (() => void) | null = null;
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.96;
-    rendererRef.current = renderer;
-
-    const canvas = renderer.domElement;
-    canvas.style.position = 'absolute';
-    canvas.style.inset = '0';
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.style.display = 'block';
-    canvas.style.outline = 'none';
-    canvas.style.touchAction = 'none';
-    canvas.style.cursor = 'default';
-    container.appendChild(canvas);
-
-    const scene3D = new SandboxScene3D();
-    sceneRef.current = scene3D;
-    scene3D.initEnvironment(renderer);
-    scene3D.onStateChange = (snap) => {
-      if (!disposed) setSnapshot(snap);
-    };
-    scene3D.onMessage = (text) => {
-      if (!disposed) showToast(text);
-    };
-    scene3D.onExplosion = () => {
+    const initTimer = window.setTimeout(() => {
       if (disposed) return;
-      setFlash(1);
-      window.setTimeout(() => {
-        if (!disposed) setFlash(0);
-      }, 420);
-    };
-    scene3D.onReady = () => {
-      if (!disposed) setLoading(false);
-    };
-    scene3D.emitNow();
+
+      let raf = 0;
+      let running = true;
+      let lastHoverCheck = 0;
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.96;
+      rendererRef.current = renderer;
+
+      const canvas = renderer.domElement;
+      canvas.style.position = 'absolute';
+      canvas.style.inset = '0';
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.display = 'block';
+      canvas.style.outline = 'none';
+      canvas.style.touchAction = 'none';
+      canvas.style.cursor = 'default';
+      container.appendChild(canvas);
+
+      const scene3D = new SandboxScene3D();
+      sceneRef.current = scene3D;
+      scene3D.initEnvironment(renderer);
+      renderer.compile(scene3D.scene, scene3D.camera);
+      scene3D.onStateChange = (snap) => {
+        if (!disposed) setSnapshot(snap);
+      };
+      scene3D.onMessage = (text) => {
+        if (!disposed) showToast(text);
+      };
+      scene3D.onExplosion = () => {
+        if (disposed) return;
+        setFlash(1);
+        window.setTimeout(() => {
+          if (!disposed) setFlash(0);
+        }, 420);
+      };
+      scene3D.onReady = () => {
+        if (!disposed) setLoading(false);
+      };
+      scene3D.emitNow();
 
     const updateNdc = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect();
@@ -425,6 +432,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         lastPointerRef.current = { x: e.clientX, y: e.clientY };
         scene3D.orbitUserLook(dx, dy);
       } else {
+        const now = performance.now();
+        if (now - lastHoverCheck < 60) return;
+        lastHoverCheck = now;
         updateNdc(e.clientX, e.clientY);
         const hit = scene3D.pick(ndcRef.current);
         canvas.style.cursor = hit ? 'grab' : 'default';
@@ -523,26 +533,32 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
       scene3D.update(dt);
       renderer.render(scene3D.scene, scene3D.camera);
     };
-    animate();
+      animate();
+
+      cleanupScene = () => {
+        running = false;
+        cancelAnimationFrame(raf);
+        canvas.removeEventListener('pointerdown', onPointerDown);
+        canvas.removeEventListener('pointermove', onPointerMove);
+        canvas.removeEventListener('pointerup', onPointerUp);
+        canvas.removeEventListener('pointercancel', onPointerCancel);
+        canvas.removeEventListener('contextmenu', onContextMenu);
+        canvas.removeEventListener('wheel', onWheel);
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('resize', onResize);
+        scene3D.dispose();
+        renderer.dispose();
+        if (canvas.parentElement === container) container.removeChild(canvas);
+        sceneRef.current = null;
+        rendererRef.current = null;
+      };
+    }, 45);
 
     return () => {
       disposed = true;
-      running = false;
-      cancelAnimationFrame(raf);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointercancel', onPointerCancel);
-      canvas.removeEventListener('contextmenu', onContextMenu);
-      canvas.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('resize', onResize);
-      scene3D.dispose();
-      renderer.dispose();
-      if (canvas.parentElement === container) container.removeChild(canvas);
-      sceneRef.current = null;
-      rendererRef.current = null;
+      window.clearTimeout(initTimer);
+      cleanupScene?.();
     };
   }, [showToast]);
 

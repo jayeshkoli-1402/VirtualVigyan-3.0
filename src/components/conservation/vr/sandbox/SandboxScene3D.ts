@@ -265,6 +265,7 @@ export class SandboxScene3D {
   private renderer: THREE.WebGLRenderer | null = null;
   private staticCubeTarget: THREE.WebGLCubeRenderTarget | null = null;
   private cubeCamera: THREE.CubeCamera | null = null;
+  private readonly tmpColor = new THREE.Color();
 
   private readonly vessels = new Map<string, VesselObj>();
   private readonly bottles = new Map<string, BottleObj>();
@@ -404,7 +405,7 @@ export class SandboxScene3D {
         typeof window !== 'undefined' &&
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(pointer: coarse)').matches;
-      const size = coarse ? 1024 : 2048;
+      const size = coarse ? 512 : 1024;
       const target = new THREE.WebGLCubeRenderTarget(size, {
         type: THREE.HalfFloatType,
         generateMipmaps: false,
@@ -1800,7 +1801,7 @@ export class SandboxScene3D {
 
   private refreshSnapshot(force: boolean): void {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (!force && now - this.lastSnapshotAt < 110) return;
+    if (!force && now - this.lastSnapshotAt < 160) return;
     const snap = this.buildSnapshot();
     const key = JSON.stringify(snap);
     if (!force && key === this.lastSnapshotKey) return;
@@ -1963,13 +1964,13 @@ export class SandboxScene3D {
     const fill = fillFraction(s);
 
     v.displayFill = damp(v.displayFill, fill, 9, dt);
-    if (Math.abs(v.displayFill - vis.builtFill) > 0.004) {
+    if (Math.abs(v.displayFill - vis.builtFill) > 0.015) {
       vis.builtFill = v.displayFill;
       this.rebuildLiquid(vis, Math.max(0.02, v.displayFill));
     }
     vis.liquidMesh.visible = liquidVol > 0.01;
-    const targetColor = new THREE.Color(s.color);
-    v.displayColor.lerp(targetColor, 1 - Math.exp(-7 * dt));
+    this.tmpColor.set(s.color);
+    v.displayColor.lerp(this.tmpColor, 1 - Math.exp(-7 * dt));
     vis.liquidMat.color.copy(v.displayColor);
     if (vis.meniscus) {
       const mm = vis.meniscus.material as THREE.MeshPhysicalMaterial;

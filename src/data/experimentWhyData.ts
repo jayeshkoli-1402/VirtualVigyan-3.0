@@ -465,46 +465,102 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
 
   // ── Dissolved Oxygen by Winkler's Method ──
   'dissolved-oxygen-winkler': {
-    'fill-sample': {
+    'prepare-sample': {
       en: {
         conceptTitle: 'Bubble-Free Overflow Sampling',
-        explanation: 'Filling the BOD bottle to overflow without turbulence or trapped bubbles prevents atmospheric oxygen from dissolving and artificially inflating the DO reading.',
+        explanation: 'Filling the 300 mL BOD bottle to slight overflow without turbulence or trapped air bubbles prevents atmospheric oxygen from dissolving and artificially inflating the DO reading.',
       },
       hi: {
         conceptTitle: 'बिना बुलबुले जल भरना',
-        explanation: 'BOD बोतल को बिना बुलबुलों के लबालब भरने से वायुमंडलीय ऑक्सीजन पानी में नहीं घुलती और पाठ्यांक में कृत्रिम वृद्धि नहीं होती।',
+        explanation: '300 mL BOD बोतल को बिना बुलबुलों के हल्के ओवरफ्लो तक भरने से वायुमंडलीय ऑक्सीजन पानी में नहीं घुलती और पाठ्यांक में कृत्रिम वृद्धि नहीं होती।',
       },
       mr: {
         conceptTitle: 'बुडबुडे न येता नमुना भरणे',
-        explanation: 'BOD बाटलीत हवेचा एकही बुडबुडा न ठेवता काठोकाठ पाणी भरल्याने बाहेरील हवेतील ऑक्सिजन पाण्यात विरघळत नाही.',
+        explanation: '300 mL BOD बाटलीत हवेचा एकही बुडबुडा न ठेवता काठोकाठ पाणी भरल्याने बाहेरील हवेतील ऑक्सिजन पाण्यात विरघळत नाही.',
       },
     },
-    'oxygen-fixation': {
+    'add-mnso4': {
+      en: {
+        conceptTitle: 'Subsurface Manganous Ion Introduction',
+        explanation: 'Adding MnSO₄ below the surface introduces Mn²⁺ ions without disturbing the sample surface; Mn(OH)₂ precipitates only once Alkaline KI raises the pH.',
+      },
+      hi: {
+        conceptTitle: 'सतह के नीचे MnSO₄ मिलाना',
+        explanation: 'सतह के नीचे MnSO₄ डालने से घोल में Mn²⁺ आयन बिना हवा मिलाए पहुंचते हैं; क्षारीय KI डालने पर Mn(OH)₂ अवक्षेपित होता है।',
+      },
+      mr: {
+        conceptTitle: 'पृष्ठभागाखाली MnSO₄ मिसळणे',
+        explanation: 'पृष्ठभागाखाली MnSO₄ टाकल्यामुळे पाण्यात हवा न मिसळता Mn²⁺ आयन उपलब्ध होतात; अल्कलाईन KI घातल्यानंतर Mn(OH)₂ तयार होतो.',
+      },
+    },
+    'add-alkaline-ki': {
       en: {
         conceptTitle: 'Chemical Fixation of Volatile Oxygen',
-        explanation: 'Dissolved O₂ rapidly oxidizes white Mn(OH)₂ into brown basic manganic oxide [MnO(OH)₂], chemically locking volatile oxygen into a stable non-volatile precipitate.',
+        explanation: 'Alkaline KI first forms white Mn(OH)₂ precipitate, which dissolved O₂ rapidly oxidizes into brown basic manganic oxide [MnO(OH)₂], locking volatile oxygen into a stable precipitate.',
       },
       hi: {
         conceptTitle: 'घुलित ऑक्सीजन का रासायनिक स्थिरीकरण',
-        explanation: 'घुलित ऑक्सीजन सफेद Mn(OH)₂ को भूरे मैंगनीज हाइड्रॉक्साइड में ऑक्सीकृत कर देती है, जिससे अस्थिर ऑक्सीजन स्थायी अवक्षेप में बंध जाती है।',
+        explanation: 'क्षारीय KI से पहले सफेद Mn(OH)₂ बनता है जिसे घुलित ऑक्सीजन भूरे MnO(OH)₂ अवक्षेप में ऑक्सीकृत कर देती है।',
       },
       mr: {
         conceptTitle: 'ऑक्सिजनचे रासायनिक स्थिरीकरण',
-        explanation: 'पाण्यातील ऑक्सिजन पांढऱ्या Mn(OH)₂ चे रूपांतर तपकिरी अवक्षेपामध्ये करतो, ज्यामुळे वायू स्वरूपातील ऑक्सिजन रासायनिकदृष्ट्या सुरक्षित होतो.',
+        explanation: 'अल्कलाईन KI मुळे प्रथम पांढरा Mn(OH)₂ तयार होतो आणि पाण्यातील ऑक्सिजन त्याचे तपकिरी MnO(OH)₂ अवक्षेपामध्ये रूपांतर करतो.',
+      },
+    },
+    'stopper-mix-settle': {
+      en: {
+        conceptTitle: 'Air-Free Mixing & Floc Settling',
+        explanation: 'Stoppering without air bubbles, inverting/shaking, and allowing 5 minutes for the dense brown MnO(OH)₂ floc to settle ensures complete reaction with all dissolved O₂ and leaves clear supernatant above.',
+      },
+      hi: {
+        conceptTitle: 'हवा-रहित मिश्रण और अवक्षेप स्थिरीकरण',
+        explanation: 'बिना हवा के स्टॉपर लगाकर हिलाने और 5 मिनट बैठने देने से घुलित O₂ की पूर्ण अभिक्रिया सुनिश्चित होती है।',
+      },
+      mr: {
+        conceptTitle: 'हवेविरहित मिश्रण आणि अवक्षेप स्थिरावणे',
+        explanation: 'बुडबुडे न ठेवता बुच लावून हलवल्याने आणि 5 मिनिटे स्थिरावू दिल्याने सर्व विरघळलेल्या ऑक्सिजनची अभिक्रिया पूर्ण होते.',
       },
     },
     'acidification': {
       en: {
-        conceptTitle: 'Stoichiometric Liberation of Free Iodine',
-        explanation: 'Concentrated sulphuric acid dissolves the brown precipitate, allowing quadrivalent manganese to oxidize iodide ions into free iodine in exact stoichiometric equivalence to dissolved O₂.',
+        conceptTitle: 'Open-Bottle Acidification & Re-Stoppered Mixing',
+        explanation: 'Removing the stopper lets 2 mL concentrated H₂SO₄ be delivered cleanly down the neck; replacing the stopper before gentle mixing dissolves brown MnO(OH)₂ safely and prevents volatile I₂ loss.',
       },
       hi: {
-        conceptTitle: 'मुक्त आयोडीन का समतुल्य निष्कासन',
-        explanation: 'सांद्र सल्फ्यूरिक अम्ल भूरे अवक्षेप को घोलता है और आयोडाइड को मुक्त आयोडीन (I₂) में बदल देता है, जिसकी मात्रा घुलित O₂ के बिल्कुल समान होती है।',
+        conceptTitle: 'ढक्कन खोलकर अम्लीकरण और बंद कर मिलाना',
+        explanation: 'स्टॉपर हटाकर 2 mL सांद्र H₂SO₄ डालने और स्टॉपर लगाकर धीरे-धीरे मिलाने से भूरा MnO(OH)₂ घुलता है और मुक्त आयोडीन (I₂) वाष्पित हुए बिना घोल में सुरक्षित रहती है।',
       },
       mr: {
-        conceptTitle: 'मुक्त आयोडीन निर्मिती',
-        explanation: 'सल्फ्यूरिक आम्ल तपकिरी अवक्षेप विरघळवते आणि पाण्यातील ऑक्सिजनच्या प्रमाणात नेमकी मुक्त आयोडीन तयार होते.',
+        conceptTitle: 'बुच काढून आम्लीकरण व बंद करून मिसळणे',
+        explanation: 'बुच काढून 2 mL संहत H₂SO₄ टाकल्याने आणि बुच लावून हलक्या हाताने मिसळल्याने तपकिरी MnO(OH)₂ विरघळतो व मुक्त आयोडीन बाहेर पडत नाही.',
+      },
+    },
+    'aliquot-transfer': {
+      en: {
+        conceptTitle: 'Volumetric Measuring of 200 mL Aliquot',
+        explanation: 'Measuring exactly 200 mL of the liberated I₂ solution in a calibrated 250 mL cylinder ensures the dilution factor in DO = (V₂ × N × 8 × 1000) / 200 = 0.8 × V₂ remains exact while preserving ~100 mL in the BOD bottle.',
+      },
+      hi: {
+        conceptTitle: '200 mL आयोडीन घोल का सटीक मापन',
+        explanation: '250 mL मापक सिलिंडर में ठीक 200 mL मुक्त I₂ विलयन मापने से सूत्र DO = (V₂ × N × 8 × 1000) / 200 = 0.8 × V₂ की सटीकता बनी रहती है।',
+      },
+      mr: {
+        conceptTitle: '200 mL द्रावणाचे अचूक मापन',
+        explanation: '250 mL मोजपात्रात नेमके 200 mL आयोडीन द्रावण मोजल्याने DO = (V₂ × N × 8 × 1000) / 200 = 0.8 × V₂ या सूत्रातील अचूकता कायम राहते.',
+      },
+    },
+    'titrate-do': {
+      en: {
+        conceptTitle: 'Why Starch Is Added at Pale Straw Yellow',
+        explanation: 'At high I₂ concentration, starch forms a sluggishly reversible complex that causes endpoint error. Titrating golden-brown I₂ first to pale straw yellow before adding 1–2 mL starch produces a crisp deep-blue to colorless endpoint.',
+      },
+      hi: {
+        conceptTitle: 'हल्के पीले रंग पर स्टार्च क्यों मिलाते हैं',
+        explanation: 'उच्च I₂ सांद्रता पर स्टार्च धीमी अभिक्रिया करने वाला जटिल बना लेता है। इसलिए पहले हल्के भूसे-पीले रंग तक अनुमापन करके 1–2 mL स्टार्च मिलाने से गहरा नीला से रंगहीन अंतिम बिंदु बिल्कुल सटीक मिलता है।',
+      },
+      mr: {
+        conceptTitle: 'फिकट पिवळ्या रंगावरच स्टार्च का घालतात',
+        explanation: 'जास्त I₂ असताना स्टार्च मंद गतीने तुटणारा संयोग तयार करतो. त्यामुळे फिकट पिवळ्या रंगावर 1–2 mL स्टार्च घातल्यास गडद निळ्यापासून रंगहीन होणारा अचूक अंतिम बिंदू मिळतो.',
       },
     },
   },

@@ -110,10 +110,17 @@ const GenericBench: React.FC<GenericBenchProps> = ({
     Boolean(state.flags['indicatorAdded']) &&
     !state.flags['endpointPink'];
 
-  const showSwirlPrompt = (isWaterAlkalinityTitration || isWaterAcidityTitration || isAcidValueTitration) && !isSwirling && stopcockOpen === 0;
+  const isWinklerTitration =
+    config.id === 'dissolved-oxygen-winkler' &&
+    currentStep?.id === 'titrate-do' &&
+    Boolean(state.flags['aliquotTransferred']) &&
+    !(Boolean(state.flags['paleYellowReached']) && !state.flags['starchAdded']) &&
+    !state.flags['endpointColorless'];
 
-  // Burette presence and liquid fill detection (Universal across all practicals; gated until placed for water-acidity / acid-value-oil)
-  const hasBurette = (config.id === 'water-acidity' || config.id === 'acid-value-oil')
+  const showSwirlPrompt = (isWaterAlkalinityTitration || isWaterAcidityTitration || isAcidValueTitration || isWinklerTitration) && !isSwirling && stopcockOpen === 0;
+
+  // Burette presence and liquid fill detection (Universal across all practicals; gated until placed for water-acidity / acid-value-oil / dissolved-oxygen-winkler)
+  const hasBurette = (config.id === 'water-acidity' || config.id === 'acid-value-oil' || config.id === 'dissolved-oxygen-winkler')
     ? Boolean(state.flags['burettePlaced'] || Object.keys(state.placedApparatus).some(id => id.includes('burette')))
     : Boolean(
         config.apparatus.some(a => a.component === 'Burette') ||
@@ -123,7 +130,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       );
 
   // Swirlable vessel presence (Conical flask, reaction flask, test tube, beaker, or active titration)
-  const hasSwirlableApparatus = (config.id === 'water-acidity' || config.id === 'acid-value-oil')
+  const hasSwirlableApparatus = (config.id === 'water-acidity' || config.id === 'acid-value-oil' || config.id === 'dissolved-oxygen-winkler')
     ? Boolean(state.flags['flaskPlaced'] || Object.keys(state.placedApparatus).some(id => id.includes('flask')))
     : Boolean(
         hasBurette ||
@@ -302,11 +309,11 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             ? 1.45
             : 1.7;
 
-  // Shift the entire Water Alkalinity experimental assembly downward together so the
+  // Shift the entire Water Alkalinity / Winkler experimental assembly downward together so the
   // top of the burette (opening, 0 mL mark, and scale) is never clipped while keeping
   // apparatus sizes, proportions, and alignment completely unchanged.
   const waterAlkalinityStageOffsetY = React.useMemo(() => {
-    if (config.id !== 'water-alkalinity') return 0;
+    if (config.id !== 'water-alkalinity' && config.id !== 'dissolved-oxygen-winkler') return 0;
     const standHalfSpan = 140 * 1.15 * benchScale;
     const buretteTopEdge = 0.32 * effectiveBenchHeight - 140 * benchScale;
     const standTopEdge = 0.38 * effectiveBenchHeight - standHalfSpan;
@@ -314,7 +321,13 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
     const standBottomEdge = 0.38 * effectiveBenchHeight + standHalfSpan;
     const flaskBottomEdge = 0.64 * effectiveBenchHeight + 56 * benchScale;
-    const assemblyBottom = Math.max(standBottomEdge, flaskBottomEdge);
+    const bodBottomEdge = config.id === 'dissolved-oxygen-winkler'
+      ? 0.58 * effectiveBenchHeight + 87.5 * benchScale
+      : 0;
+    const stopwatchBottomEdge = config.id === 'dissolved-oxygen-winkler'
+      ? 0.70 * effectiveBenchHeight + 68 * 0.85 * benchScale
+      : 0;
+    const assemblyBottom = Math.max(standBottomEdge, flaskBottomEdge, bodBottomEdge, stopwatchBottomEdge);
 
     const desiredTopMargin = 26;
     const minBottomMargin = 18;
@@ -842,6 +855,225 @@ const GenericBench: React.FC<GenericBenchProps> = ({
           </button>
         </div>
       )}
+
+      {/* ── Winkler DO: Stopper, Invert/Shake, 5-Min Settling, Acidification & 200 mL Aliquot Transfer Banner ── */}
+      {config.id === 'dissolved-oxygen-winkler' &&
+        (currentStep?.id === 'stopper-mix-settle' || currentStep?.id === 'acidification' || currentStep?.id === 'aliquot-transfer') && (() => {
+        const isStep6 = currentStep.id === 'stopper-mix-settle';
+        const isStep7 = currentStep.id === 'acidification';
+        const isStep8 = currentStep.id === 'aliquot-transfer';
+        const stoppered = Boolean(state.flags['bodStoppered']);
+        const shaken = Boolean(state.flags['bodShaken']);
+        const timing = Boolean(state.flags['timerRunning']);
+        const settled = Boolean(state.flags['precipitateSettled']);
+        const unstoppered = Boolean(state.flags['bodUnstoppered']);
+        const acidified = Boolean(state.flags['acidified']);
+        const restoppered = Boolean(state.flags['bodRestoppered']);
+        const liberated = Boolean(state.flags['iodineLiberated']);
+        const cylinderPlaced = Boolean(state.flags['cylinderPlaced']);
+        const aliquotMeasured = Boolean(state.flags['aliquotMeasured']);
+        const flaskPlaced = Boolean(state.flags['flaskPlaced']);
+        const aliquotTransferred = Boolean(state.flags['aliquotTransferred']);
+        const isAnim = Boolean(
+          state.animations['isShakingBOD'] ||
+          state.animations['isMixingAcidified'] ||
+          state.animations['isAcidifying'] ||
+          state.animations['isPouring']
+        );
+        const timerSecs = Math.min(300, Math.round(Number(state.variables['_timerSeconds'] ?? 0)));
+        const mm = Math.floor(timerSecs / 60).toString().padStart(2, '0');
+        const ss = (timerSecs % 60).toString().padStart(2, '0');
+        const stepComplete = (isStep6 && settled) || (isStep7 && liberated) || (isStep8 && aliquotTransferred);
+
+        return (
+          <div
+            id="winkler-fixation-banner"
+            style={{
+              position: 'absolute',
+              top: 14,
+              left: 14,
+              zIndex: 30,
+              background: 'linear-gradient(135deg, rgba(240, 249, 255, 0.98), rgba(255, 255, 255, 0.98))',
+              border: `1.5px solid ${stepComplete ? '#059669' : '#0284c7'}`,
+              borderRadius: 'var(--radius-lg)',
+              padding: '10px 14px',
+              boxShadow: '0 10px 25px -5px rgba(2, 132, 199, 0.22)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              maxWidth: 490,
+            }}
+          >
+            <div style={{ fontSize: 20 }}>
+              {isStep6
+                ? (settled ? '✅' : timing ? '⏱️' : shaken ? '🧪' : stoppered ? '🔄' : '🔒')
+                : isStep7
+                  ? (liberated ? '✅' : restoppered ? '🔄' : acidified ? '🔒' : unstoppered ? '💧' : '🔓')
+                  : (aliquotTransferred ? '✅' : flaskPlaced ? '⚗️' : aliquotMeasured ? '📏' : cylinderPlaced ? '🫗' : '📏')}
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: '0.72rem', fontWeight: 800, color: stepComplete ? '#059669' : '#0369a1', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {isStep6
+                  ? settled
+                    ? tDynamic('Precipitate Settled (05:00 Complete)')
+                    : timing
+                      ? tDynamic(`Settling Floc • ${mm}:${ss} / 05:00`)
+                      : shaken
+                        ? tDynamic('Mixed • Ready for 5-Min Settling')
+                        : stoppered
+                          ? tDynamic('Stoppered • Invert & Shake Bottle')
+                          : tDynamic('Step 6 • Tightly Stopper BOD Bottle')
+                  : isStep7
+                    ? liberated
+                      ? tDynamic('I₂ Liberated • Precipitate Dissolved')
+                      : restoppered
+                        ? tDynamic('Stopper Replaced • Gently Mix')
+                        : acidified
+                          ? tDynamic('Acid Added • Replace Stopper')
+                          : unstoppered
+                            ? tDynamic('Stopper Removed • Add 2 mL Conc. H₂SO₄')
+                            : tDynamic('Step 7 • Remove BOD Bottle Stopper')
+                    : aliquotTransferred
+                      ? tDynamic('200 mL Aliquot Ready in Conical Flask')
+                      : flaskPlaced
+                        ? tDynamic('Empty Flask Placed • Transfer 200 mL')
+                        : aliquotMeasured
+                          ? tDynamic('200 mL Measured • Place Conical Flask')
+                          : cylinderPlaced
+                            ? tDynamic('Cylinder Placed • Measure 200 mL Aliquot')
+                            : tDynamic('Step 8 • Place 250 mL Measuring Cylinder')}
+              </div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.3 }}>
+                {isStep6
+                  ? settled
+                    ? tDynamic('Brown MnO(OH)₂ has settled to the lower portion. Click Continue to acidify.')
+                    : timing
+                      ? tDynamic('Brown MnO(OH)₂ precipitate is settling toward the lower portion of the bottle...')
+                      : shaken
+                        ? tDynamic('Start the 5-minute settling timer (or click the Stopwatch on the bench).')
+                        : stoppered
+                          ? tDynamic('Invert and shake the stoppered BOD bottle to mix MnSO₄ and Alkaline KI thoroughly.')
+                          : tDynamic('Seat the ground-glass stopper firmly without trapping air bubbles.')
+                  : isStep7
+                    ? liberated
+                      ? tDynamic('Brown precipitate dissolved completely, liberating clear golden-brown I₂.')
+                      : restoppered
+                        ? tDynamic('Gently mix the stoppered BOD bottle until all brown precipitate dissolves.')
+                        : acidified
+                          ? tDynamic('Replace the glass stopper before mixing the acidified solution.')
+                          : unstoppered
+                            ? tDynamic('Drag 2 mL Conc. H₂SO₄ dropper down the neck of the open BOD bottle.')
+                            : tDynamic('Remove the BOD bottle stopper first before adding concentrated H₂SO₄.')
+                    : aliquotTransferred
+                      ? tDynamic('200 mL liberated I₂ transferred (~100 mL remains in BOD bottle). Click Continue to titrate.')
+                      : flaskPlaced
+                        ? tDynamic('Pour the measured 200 mL I₂ solution from the cylinder into the conical flask.')
+                        : aliquotMeasured
+                          ? tDynamic('200 mL mark reached in cylinder. Drag the empty 250 mL Conical Flask onto the bench.')
+                          : cylinderPlaced
+                            ? tDynamic('Pour 200 mL liberated I₂ solution from the BOD bottle into the measuring cylinder.')
+                            : tDynamic('Drag the clean 250 mL Measuring Cylinder from the toolbox onto the bench.')}
+              </div>
+            </div>
+
+            {isStep6 && !stoppered && (
+              <button
+                type="button"
+                id="btn-winkler-stopper"
+                className="btn-primary"
+                disabled={isAnim}
+                onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'stopper-bod' } })}
+                style={{ fontSize: '0.74rem', padding: '6px 12px', whiteSpace: 'nowrap' }}
+              >
+                🔒 {tDynamic('Stopper Bottle')}
+              </button>
+            )}
+            {isStep6 && stoppered && !shaken && (
+              <button
+                type="button"
+                id="btn-winkler-shake"
+                className="btn-primary"
+                disabled={isAnim}
+                onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'shake-bod' } })}
+                style={{ fontSize: '0.74rem', padding: '6px 12px', whiteSpace: 'nowrap' }}
+              >
+                🔄 {tDynamic(isAnim ? 'Shaking...' : 'Invert & Shake')}
+              </button>
+            )}
+            {isStep6 && shaken && !timing && !settled && (
+              <button
+                type="button"
+                id="btn-winkler-settle"
+                className="btn-primary"
+                onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'start-settling-timer' } })}
+                style={{ fontSize: '0.74rem', padding: '6px 12px', whiteSpace: 'nowrap', background: 'linear-gradient(135deg, #0284c7, #0369a1)' }}
+              >
+                ⏱️ {tDynamic('Start 5-Min Timer')}
+              </button>
+            )}
+            {isStep7 && !unstoppered && (
+              <button
+                type="button"
+                id="btn-winkler-unstopper"
+                className="btn-primary"
+                disabled={isAnim}
+                onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'unstopper-bod' } })}
+                style={{ fontSize: '0.74rem', padding: '6px 12px', whiteSpace: 'nowrap' }}
+              >
+                🔓 {tDynamic('Remove Stopper')}
+              </button>
+            )}
+            {isStep7 && acidified && !restoppered && (
+              <button
+                type="button"
+                id="btn-winkler-restopper"
+                className="btn-primary"
+                disabled={isAnim}
+                onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'restopper-bod' } })}
+                style={{ fontSize: '0.74rem', padding: '6px 12px', whiteSpace: 'nowrap' }}
+              >
+                🔒 {tDynamic('Replace Stopper')}
+              </button>
+            )}
+            {isStep7 && restoppered && !liberated && (
+              <button
+                type="button"
+                id="btn-winkler-mix-acid"
+                className="btn-primary"
+                disabled={isAnim}
+                onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'mix-acidified' } })}
+                style={{ fontSize: '0.74rem', padding: '6px 12px', whiteSpace: 'nowrap', background: 'linear-gradient(135deg, #d97706, #b45309)' }}
+              >
+                🔄 {tDynamic(isAnim ? 'Mixing...' : 'Gently Mix')}
+              </button>
+            )}
+            {isStep8 && cylinderPlaced && !aliquotMeasured && (
+              <button
+                type="button"
+                id="btn-winkler-pour-cylinder"
+                className="btn-primary"
+                disabled={isAnim}
+                onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'pour-bod-to-cylinder' } })}
+                style={{ fontSize: '0.74rem', padding: '6px 12px', whiteSpace: 'nowrap', background: 'linear-gradient(135deg, #d97706, #b45309)' }}
+              >
+                🫗 {tDynamic(isAnim ? 'Pouring 200 mL...' : 'Pour 200 mL to Cylinder')}
+              </button>
+            )}
+            {isStep8 && aliquotMeasured && flaskPlaced && !aliquotTransferred && (
+              <button
+                type="button"
+                id="btn-winkler-pour-flask"
+                className="btn-primary"
+                disabled={isAnim}
+                onClick={() => dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'pour-cylinder-to-flask' } })}
+                style={{ fontSize: '0.74rem', padding: '6px 12px', whiteSpace: 'nowrap', background: 'linear-gradient(135deg, #d97706, #b45309)' }}
+              >
+                ⚗️ {tDynamic(isAnim ? 'Transferring...' : 'Pour 200 mL to Flask')}
+              </button>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ── Acid Value Oil: Water Bath Warm & Cool Control Banner ── */}
       {config.id === 'acid-value-oil' && currentStep?.id === 'warm-and-cool' && Boolean(state.flags['waterBathPlaced']) && !state.flags['sampleWarmed'] && (
@@ -1491,6 +1723,10 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                     } else if (state.flags['viscoCleared'] && state.flags['waterIntroduced'] && state.flags['suckedAboveMark']) {
                       dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'start-water-flow' } });
                     }
+                  } else if (config.id === 'dissolved-oxygen-winkler' && stepId === 'stopper-mix-settle') {
+                    if (!state.flags['timerRunning'] && !state.flags['precipitateSettled']) {
+                      dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'start-settling-timer' } });
+                    }
                   }
                 },
               }}
@@ -1515,7 +1751,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
         let isDragCompatible = Boolean(activeDragId && zone.accepts?.includes(activeDragId));
 
-        if (isDragCompatible && activeDragId && (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'conductometric-titration' || config.id === 'chloride-mohr-method')) {
+        if (isDragCompatible && activeDragId && (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'conductometric-titration' || config.id === 'chloride-mohr-method' || config.id === 'dissolved-oxygen-winkler')) {
           const dropValidation = validateDrop(config, state, activeDragId, zone.id);
           if (dropValidation && !dropValidation.allowed) {
             isDragCompatible = false;
@@ -1569,7 +1805,9 @@ const GenericBench: React.FC<GenericBenchProps> = ({
           ...(apparatusConfig.initialProps ?? {}),
           ...(state.apparatusProps[apparatusId] ?? {}),
         };
-        const isTargetSwirling = isSwirling && (apparatusConfig.component === 'ConicalFlask' || apparatusConfig.component === 'Beaker' || apparatusConfig.component === 'TestTube');
+        const isTargetSwirling =
+          (isSwirling && (apparatusConfig.component === 'ConicalFlask' || apparatusConfig.component === 'Beaker' || apparatusConfig.component === 'TestTube')) ||
+          (apparatusConfig.component === 'BODBottle' && Boolean(state.animations['isShakingBOD'] || state.animations['isMixingAcidified']));
 
         // Glassware and reaction vessels (Beakers, Flasks, Evaporating Dish) have priority foreground z-index over stands
         const isBurette = apparatusConfig.component === 'Burette' || apparatusConfig.component === 'BuretteStand';
@@ -1614,6 +1852,52 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             onMouseEnter={() => setHoveredApparatusId(apparatusId)}
             onMouseLeave={() => setHoveredApparatusId(null)}
             onClick={() => {
+              if (
+                config.id === 'dissolved-oxygen-winkler' &&
+                !Object.values(state.animations).some(Boolean)
+              ) {
+                if (apparatusId === 'bod-bottle') {
+                  if (currentStep?.id === 'stopper-mix-settle') {
+                    if (!state.flags['bodStoppered']) {
+                      dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'stopper-bod' } });
+                      return;
+                    }
+                    if (!state.flags['bodShaken']) {
+                      dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'shake-bod' } });
+                      return;
+                    }
+                  } else if (currentStep?.id === 'acidification') {
+                    if (!state.flags['bodUnstoppered']) {
+                      dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'unstopper-bod' } });
+                      return;
+                    }
+                    if (state.flags['acidified'] && !state.flags['bodRestoppered']) {
+                      dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'restopper-bod' } });
+                      return;
+                    }
+                    if (state.flags['bodRestoppered'] && !state.flags['iodineLiberated']) {
+                      dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'mix-acidified' } });
+                      return;
+                    }
+                  } else if (
+                    currentStep?.id === 'aliquot-transfer' &&
+                    state.flags['cylinderPlaced'] &&
+                    !state.flags['aliquotMeasured']
+                  ) {
+                    dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'pour-bod-to-cylinder' } });
+                    return;
+                  }
+                } else if (
+                  apparatusId === 'measuring-cylinder' &&
+                  currentStep?.id === 'aliquot-transfer' &&
+                  state.flags['aliquotMeasured'] &&
+                  state.flags['flaskPlaced'] &&
+                  !state.flags['aliquotTransferred']
+                ) {
+                  dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'pour-cylinder-to-flask' } });
+                  return;
+                }
+              }
               if (
                 config.id === 'acid-value-oil' &&
                 apparatusId === 'water-bath' &&
@@ -3103,7 +3387,7 @@ const DropZone: React.FC<DropZoneProps> = ({
 
   const isTargetOfCurrentDrag = Boolean(
     activeDragId &&
-    (config?.id === 'properties-acids-bases' || config?.id === 'properties-acetic-acid' || config?.id === 'soap-cleaning-action' || config?.id === 'conductometric-titration' || config?.id === 'chloride-mohr-method' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
+    (config?.id === 'properties-acids-bases' || config?.id === 'properties-acetic-acid' || config?.id === 'soap-cleaning-action' || config?.id === 'conductometric-titration' || config?.id === 'chloride-mohr-method' || config?.id === 'dissolved-oxygen-winkler' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
     (!hasItem || isDraggingAcceptedTool)
   );
 

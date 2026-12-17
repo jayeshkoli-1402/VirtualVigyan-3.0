@@ -545,10 +545,24 @@ function freeFattyAcidOfOil(variables: Record<string, number>): number {
   return (vEff * n * 28.2) / w;
 }
 
-/** Dissolved Oxygen DO (ppm) = 0.8 * V2 */
+/** Actual Winkler titre volume consumed = Final burette reading - Initial burette reading */
+function winklerTitreVolume(variables: Record<string, number>): number {
+  const v1 = variables['initialBuretteReading'] ?? 0;
+  const v2Reading = variables['finalBuretteReading'];
+  if (v2Reading !== undefined && v2Reading > 0) {
+    return Math.round(Math.max(0, v2Reading - v1) * 100) / 100;
+  }
+  const tVol = variables['titreVolume'] ?? variables['thiosulphateVolume'] ?? 0;
+  return tVol > 0 ? Math.round(tVol * 100) / 100 : 7.8;
+}
+
+/** Dissolved Oxygen DO (mg/L) = (V_titre * N * 8 * 1000) / V_sample (= 0.8 * V_titre for 200 mL & 0.02 N) */
 function dissolvedOxygenWinkler(variables: Record<string, number>): number {
-  const v2 = variables['thiosulphateVolume'] ?? 6.5;
-  return 0.8 * v2;
+  const vTitre = winklerTitreVolume(variables);
+  const n = variables['thiosulphateNormality'] ?? 0.02;
+  const vSample = variables['sampleAliquot'] ?? 200;
+  if (vSample <= 0) return 0;
+  return Math.round(((vTitre * n * 8 * 1000) / vSample) * 100) / 100;
 }
 
 /** Total Hardness of water (ppm) = (V2 / V1) * 1000 */
@@ -610,6 +624,7 @@ export const COMPUTE_FUNCTIONS: Record<string, ComputeFn> = {
   waterAlkalinityM,
   acidValueOfOil,
   freeFattyAcidOfOil,
+  winklerTitreVolume,
   dissolvedOxygenWinkler,
   waterHardnessEdta,
   soapDropsSoft,

@@ -8832,7 +8832,12 @@ const MeasuringCylinder: React.FC<ApparatusProps> = ({
   highlighted = false,
   width = 70,
   height = 220,
+  extraProps = {},
+  ...rest
 }) => {
+  const restProps = rest as Record<string, unknown>;
+  const rawMaxVol = Number(extraProps?.maxVolume ?? restProps.maxVolume ?? 100);
+  const maxVolume = Number.isFinite(rawMaxVol) && rawMaxVol > 0 ? rawMaxVol : 100;
   const strokeColor = highlighted ? '#2563eb' : '#64748b';
   const effectiveLevel = Math.min(1, Math.max(0, liquidLevel));
   const fillHeight = 148 * effectiveLevel;
@@ -8890,7 +8895,7 @@ const MeasuringCylinder: React.FC<ApparatusProps> = ({
             <line x1="22" y1={y} x2={i % 2 === 0 ? '33' : '28'} y2={y} stroke="#64748b" strokeWidth="0.8" />
             {i % 2 === 0 && (
               <text x="35" y={y + 2.5} fontSize="6" fill="#64748b" fontFamily="var(--font-mono, monospace)">
-                {i * 10}
+                {Math.round((i / 10) * maxVolume)}
               </text>
             )}
           </g>
@@ -9017,82 +9022,248 @@ const BODBottle: React.FC<ApparatusProps> = ({
   highlighted = false,
   width = 100,
   height = 170,
+  flags = {},
+  variables = {},
+  extraProps = {},
+  ...rest
 }) => {
-  const strokeColor = highlighted ? '#2563eb' : '#64748b';
+  const restProps = rest as Record<string, unknown>;
+  const isStoppered =
+    flags?.bodStoppered !== undefined
+      ? Boolean(flags.bodStoppered)
+      : extraProps?.stoppered !== undefined
+        ? Boolean(extraProps.stoppered)
+        : restProps.stoppered !== undefined
+          ? Boolean(restProps.stoppered)
+          : true;
+
+  const hasIodine = Boolean(flags?.iodineLiberated);
+  const isAcidified = Boolean(flags?.acidified);
+  const isSettled = Boolean(flags?.precipitateSettled && !isAcidified && !hasIodine);
+  const isSettlingTimer = Boolean(flags?.timerRunning && flags?.bodShaken && !isSettled && !isAcidified && !hasIodine);
+  const isBrownSuspended = Boolean(flags?.oxygenFixed && !isSettled && !isAcidified && !hasIodine);
+  const isWhitePpt = Boolean(flags?.whitePrecipitate && !flags?.oxygenFixed && !isAcidified && !hasIodine);
+  const settleProgress = isSettled
+    ? 1
+    : isSettlingTimer
+      ? Math.min(1, Math.max(0, Number(variables?._timerSeconds ?? 0) / 300))
+      : 0;
+
+  const strokeColor = highlighted ? '#2563eb' : '#475569';
   const effectiveLevel = Math.min(1, Math.max(0, liquidLevel));
-  const fillHeight = 104 * effectiveLevel;
+  // Interior spans y=30 (neck/full 300 mL) down to y=146 (inner base) => 116px
+  const fillHeight = 116 * effectiveLevel;
   const fillY = 146 - fillHeight;
   const gradId = `bodLiquid-${id || 'def'}`;
   const clipId = `bodClip-${id || 'def'}`;
+  const wallGradId = `bodWallGrad-${id || 'def'}`;
+  const stopperGradId = `bodStopperGrad-${id || 'def'}`;
+
+  // Settled brown MnO(OH)2 band moves down to lower portion (y=114..146) during 5-min settling
+  const settledBandTop = isSettlingTimer
+    ? 68 + settleProgress * 46
+    : 114;
+
+  // Dynamic meniscus half-width matching rounded shoulders (y=30..63) vs cylindrical body (y=63..146)
+  const meniscusHalfW = fillY >= 63
+    ? 23
+    : fillY <= 39
+      ? 5.5
+      : 5.5 + ((fillY - 39) / 24) * 17.5;
+
+  const outerPath =
+    'M 39 20 Q 50 22 61 20 L 57 28 L 57 38 C 57 45 76 49 76 63 L 76 138 Q 76 149 64 149 L 36 149 Q 24 149 24 138 L 24 63 C 24 49 43 45 43 38 L 43 28 Z';
+  const innerPath =
+    'M 44.5 29 L 55.5 29 L 55.5 39 C 55.5 46 73.5 50 73.5 63 L 73.5 137 Q 73.5 146 63 146 L 37 146 Q 26.5 146 26.5 137 L 26.5 63 C 26.5 50 44.5 46 44.5 39 Z';
 
   return (
     <svg width={width} height={height} viewBox="0 0 100 170" fill="none" style={{ overflow: 'visible' }}>
       <defs>
         <clipPath id={clipId}>
-          <rect x="28" y="38" width="44" height="110" rx="6" />
+          <path d={innerPath} />
         </clipPath>
 
-        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.75" />
-          <stop offset="50%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.88" />
-          <stop offset="100%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.98" />
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.4s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity={isSettled ? '0.40' : '0.88'} />
+          <stop offset="32%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.4s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity={isSettled ? '0.28' : '0.72'} />
+          <stop offset="70%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.4s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity={isSettled ? '0.38' : '0.86'} />
+          <stop offset="100%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 1.4s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity={isSettled ? '0.48' : '0.96'} />
+        </linearGradient>
+
+        <linearGradient id={wallGradId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="rgba(14, 165, 233, 0.22)" />
+          <stop offset="18%" stopColor="rgba(224, 242, 254, 0.16)" />
+          <stop offset="48%" stopColor="rgba(255, 255, 255, 0.04)" />
+          <stop offset="82%" stopColor="rgba(186, 230, 253, 0.14)" />
+          <stop offset="100%" stopColor="rgba(14, 165, 233, 0.24)" />
+        </linearGradient>
+
+        <linearGradient id={stopperGradId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#94a3b8" />
+          <stop offset="35%" stopColor="#f1f5f9" />
+          <stop offset="70%" stopColor="#cbd5e1" />
+          <stop offset="100%" stopColor="#64748b" />
         </linearGradient>
       </defs>
 
-      {/* Ground glass penny-head stopper */}
-      <rect x="44" y="8" width="12" height="16" rx="2" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1.5" />
-      <ellipse cx="50" cy="8" rx="10" ry="4" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.5" />
+      {/* Soft contact shadow beneath glass base */}
+      <ellipse cx="50" cy="150" rx="25" ry="3.8" fill="rgba(15, 23, 42, 0.18)" />
 
-      {/* Flared funnel-shaped mouth */}
-      <path d="M 40 24 L 60 24 L 56 38 L 44 38 Z" fill="rgba(241,245,249,0.3)" stroke={strokeColor} strokeWidth="1.8" />
+      {/* Glass Bottle Back Wall (3D blue-tinted borosilicate shading) */}
+      <path d={outerPath} fill={`url(#${wallGradId})`} />
 
-      {/* Bottle Body Back Wall */}
-      <rect
-        x="26"
-        y="38"
-        width="48"
-        height="110"
-        rx="8"
-        fill="rgba(241,245,249,0.2)"
-        stroke="#cbd5e1"
-        strokeWidth="1.5"
-      />
+      {/* Subtle flared water-seal lip rim */}
+      <ellipse cx="50" cy="20" rx="11" ry="2.6" fill="rgba(224, 242, 254, 0.45)" stroke={strokeColor} strokeWidth="1.4" />
 
-      {/* ── Liquid Fill with Meniscus ── */}
+      {/* ── Liquid Fill with Curved Shoulder Conformity & Meniscus ── */}
       {effectiveLevel > 0 && (
         <g id="bod-liquid">
           <rect
-            x="26"
+            x="24"
             y={fillY}
-            width="48"
-            height={fillHeight + 5}
+            width="52"
+            height={fillHeight + 4}
             fill={`url(#${gradId})`}
             clipPath={`url(#${clipId})`}
-            style={{ transition: 'height 2.0s cubic-bezier(0.25, 1, 0.5, 1), y 2.0s cubic-bezier(0.25, 1, 0.5, 1)' }}
+            style={{ transition: 'height 1.6s cubic-bezier(0.25, 1, 0.5, 1), y 1.6s cubic-bezier(0.25, 1, 0.5, 1)' }}
           />
-          <ellipse cx="50" cy={fillY} rx="21.5" ry="3" fill="rgba(255,255,255,0.3)" stroke={liquidColor} strokeWidth="0.8" style={{ transition: 'all 2.0s cubic-bezier(0.25, 1, 0.5, 1)' }} />
+          {effectiveLevel < 0.98 && (
+            <ellipse
+              cx="50"
+              cy={fillY}
+              rx={meniscusHalfW}
+              ry="2.8"
+              fill="rgba(255, 255, 255, 0.34)"
+              stroke={liquidColor}
+              strokeWidth="0.9"
+              style={{ transition: 'all 1.6s cubic-bezier(0.25, 1, 0.5, 1)' }}
+            />
+          )}
+          {effectiveLevel >= 0.98 && Boolean(flags?.sampleOverflow) && !isStoppered && (
+            <g opacity={0.9}>
+              <path d="M 39 21 Q 35 26 36 32" stroke="rgba(125, 211, 252, 0.95)" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+              <circle cx="36" cy="34.5" r="1.4" fill="rgba(125, 211, 252, 0.95)" />
+              <path d="M 61 21 Q 65 26 64 31" stroke="rgba(125, 211, 252, 0.9)" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+            </g>
+          )}
+
+          {/* White Mn(OH)2 initial precipitate flocs */}
+          {isWhitePpt && (
+            <g clipPath={`url(#${clipId})`}>
+              {[
+                { cx: 36, cy: 64, r: 2.3 },
+                { cx: 48, cy: 70, r: 2.7 },
+                { cx: 61, cy: 66, r: 2.2 },
+                { cx: 40, cy: 88, r: 2.6 },
+                { cx: 56, cy: 94, r: 2.5 },
+                { cx: 46, cy: 112, r: 2.8 },
+                { cx: 62, cy: 122, r: 2.3 },
+                { cx: 34, cy: 128, r: 2.5 },
+              ].map((pt, idx) => (
+                <circle key={idx} cx={pt.cx} cy={pt.cy} r={pt.r} fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.5" opacity={0.92} />
+              ))}
+            </g>
+          )}
+
+          {/* Brown MnO(OH)2 precipitate flocs (suspended or settling downward) */}
+          {(isBrownSuspended || isSettled || (isAcidified && !hasIodine)) && (
+            <g clipPath={`url(#${clipId})`} opacity={isAcidified && !hasIodine ? 0.36 : 1} style={{ transition: 'opacity 0.6s ease' }}>
+              {(isSettled || isSettlingTimer) && (
+                <rect
+                  x="24"
+                  y={settledBandTop}
+                  width="52"
+                  height={148 - settledBandTop}
+                  fill="rgba(120, 53, 15, 0.94)"
+                  style={{ transition: 'y 0.25s linear, height 0.25s linear' }}
+                />
+              )}
+              {[
+                { x: 33, yOff: 8, r: 2.3 },
+                { x: 46, yOff: 14, r: 2.9 },
+                { x: 60, yOff: 10, r: 2.3 },
+                { x: 39, yOff: 22, r: 2.6 },
+                { x: 54, yOff: 25, r: 2.5 },
+                { x: 66, yOff: 18, r: 2.1 },
+                { x: 31, yOff: 28, r: 2.2 },
+                { x: 49, yOff: 30, r: 2.6 },
+              ].map((p, idx) => {
+                const cy = isSettled || isSettlingTimer
+                  ? Math.min(143, settledBandTop + p.yOff * 0.95)
+                  : 58 + idx * 10.5;
+                return (
+                  <circle
+                    key={idx}
+                    cx={p.x}
+                    cy={cy}
+                    r={p.r}
+                    fill="#78350f"
+                    stroke="#451a03"
+                    strokeWidth="0.4"
+                    opacity={0.88}
+                    style={{ transition: 'cy 0.25s linear' }}
+                  />
+                );
+              })}
+            </g>
+          )}
         </g>
       )}
 
-      {/* Bottle Body Outline */}
-      <rect
-        x="26"
-        y="38"
-        width="48"
-        height="110"
-        rx="8"
-        fill="none"
-        stroke={strokeColor}
-        strokeWidth="2.2"
-      />
+      {/* Ground glass penny-head stopper (seated when stoppered, placed beside mouth when removed) */}
+      <g
+        transform={isStoppered ? 'translate(0, 8)' : 'translate(26, 12) rotate(20, 50, 16)'}
+        opacity={isStoppered ? 1 : 0.85}
+        style={{ transition: 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease' }}
+      >
+        {/* Frosted tapered plug */}
+        <path d="M 44 10 L 56 10 L 54.4 24 L 45.6 24 Z" fill={`url(#${stopperGradId})`} stroke="#64748b" strokeWidth="1.2" />
+        {/* Penny-head flat grip */}
+        <ellipse cx="50" cy="8.5" rx="10.5" ry="3.6" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.3" />
+        <ellipse cx="48" cy="7.8" rx="6" ry="1.4" fill="rgba(255,255,255,0.65)" />
+        {isStoppered && (
+          <line x1="43.5" y1="19" x2="56.5" y2="19" stroke="#0284c7" strokeWidth="1.2" opacity={0.8} />
+        )}
+      </g>
 
-      {/* Glass highlights */}
-      <line x1="30" y1="44" x2="30" y2="140" stroke="rgba(255,255,255,0.45)" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="70" y1="44" x2="70" y2="140" stroke="rgba(255,255,255,0.2)" strokeWidth="0.8" strokeLinecap="round" />
+      {/* Outer 3D Glass Bottle Contour & Thick Base Heel */}
+      <path d={outerPath} fill="none" stroke={strokeColor} strokeWidth="2.1" strokeLinejoin="round" />
+      <path d="M 29 144 Q 50 148 71 144" stroke="rgba(148, 163, 184, 0.55)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+
+      {/* Etched Capacity Marking on Front Glass */}
+      <text x="50" y="96" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="rgba(51, 65, 85, 0.55)" fontFamily="var(--font-mono, monospace)">
+        300 mL
+      </text>
+      <text x="50" y="104" textAnchor="middle" fontSize="5.2" fontWeight="700" fill="rgba(51, 65, 85, 0.45)" fontFamily="var(--font-sans)">
+        BOD
+      </text>
+
+      {/* Realistic Left & Right Curved Specular Glass Reflections */}
+      <path
+        d="M 28.5 136 L 28.5 64 C 28.5 53 41 47 45 40"
+        stroke="rgba(255, 255, 255, 0.65)"
+        strokeWidth="2.0"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M 32.5 134 L 32.5 66"
+        stroke="rgba(255, 255, 255, 0.28)"
+        strokeWidth="1.0"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M 71.5 136 L 71.5 64 C 71.5 53 59 47 55 40"
+        stroke="rgba(255, 255, 255, 0.30)"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        fill="none"
+      />
 
       {/* Label */}
       {label && (
-        <text x="50" y="162" textAnchor="middle" fontSize="8" fontWeight="600" fill="#334155" fontFamily="var(--font-sans)">
+        <text x="50" y="162" textAnchor="middle" fontSize="7.6" fontWeight="600" fill="#334155" fontFamily="var(--font-sans)">
           {label}
         </text>
       )}

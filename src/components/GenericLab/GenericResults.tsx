@@ -384,6 +384,118 @@ const GenericResults: React.FC<GenericResultsProps> = ({
         );
       })()}
 
+      {/* Dissolved Oxygen (Winkler's Method) Result & Calculation Summary */}
+      {config.id === 'dissolved-oxygen-winkler' && (() => {
+        const v1 = state.variables['initialBuretteReading'] ?? 0;
+        const v2Read = state.variables['finalBuretteReading'] ?? 0;
+        const actualTitre = v2Read > 0
+          ? Math.max(0, v2Read - v1)
+          : (state.variables['titreVolume'] ?? state.variables['thiosulphateVolume'] ?? 0);
+        const normality = state.variables['thiosulphateNormality'] ?? 0.02;
+        const aliquot = state.variables['sampleAliquot'] ?? 200;
+        const actualDO = aliquot > 0 ? Math.round(((actualTitre * normality * 8 * 1000) / aliquot) * 100) / 100 : 0;
+        const studentDO = state.studentAnswers['dissolvedOxygen'];
+        const hasStudentDO = studentDO !== undefined && !Number.isNaN(studentDO);
+        const calcCorrect = hasStudentDO && Math.abs(studentDO - actualDO) <= 0.2;
+
+        return (
+          <div className="glass-card" style={{ padding: '18px 20px', marginBottom: 20 }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 12,
+              marginBottom: 14,
+            }}>
+              <div>
+                <h3 style={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: 'var(--text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  margin: 0,
+                }}>
+                  {tDynamic("Dissolved Oxygen Result (Winkler's Method)")}
+                </h3>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                  {tDynamic('Based on your actual experimental readings and titre volume')}
+                </div>
+              </div>
+              <div style={{
+                padding: '8px 16px',
+                borderRadius: 12,
+                background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(5, 150, 105, 0.12))',
+                border: '1.5px solid #0284c7',
+                textAlign: 'right',
+              }}>
+                <div style={{ fontSize: '0.66rem', fontWeight: 700, color: '#0369a1', textTransform: 'uppercase' }}>
+                  {tDynamic('Dissolved Oxygen (DO)')}
+                </div>
+                <div style={{ fontSize: '1.35rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#0369a1' }}>
+                  {actualDO.toFixed(2)} mg/L
+                </div>
+              </div>
+            </div>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
+              gap: 8,
+              marginBottom: 14,
+            }}>
+              <div style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--bg-inset)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 700 }}>{tDynamic('I₂ Aliquot Taken')}</div>
+                <div style={{ fontSize: '0.92rem', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{aliquot.toFixed(0)} mL</div>
+              </div>
+              <div style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--bg-inset)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 700 }}>{tDynamic('Na₂S₂O₃ Normality')}</div>
+                <div style={{ fontSize: '0.92rem', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{normality.toFixed(2)} N</div>
+              </div>
+              <div style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--bg-inset)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 700 }}>{tDynamic('Initial Burette Reading (V₁)')}</div>
+                <div style={{ fontSize: '0.92rem', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{v1.toFixed(2)} mL</div>
+              </div>
+              <div style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--bg-inset)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 700 }}>{tDynamic('Final Burette Reading')}</div>
+                <div style={{ fontSize: '0.92rem', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{v2Read.toFixed(2)} mL</div>
+              </div>
+              <div style={{ padding: '8px 10px', borderRadius: 8, background: 'rgba(2, 132, 199, 0.08)', border: '1px solid rgba(2, 132, 199, 0.3)' }}>
+                <div style={{ fontSize: '0.66rem', color: '#0369a1', fontWeight: 700 }}>{tDynamic('Actual Titre (Final − Initial)')}</div>
+                <div style={{ fontSize: '0.92rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#0369a1' }}>{actualTitre.toFixed(2)} mL</div>
+              </div>
+              <div style={{ padding: '8px 10px', borderRadius: 8, background: calcCorrect ? 'rgba(5, 150, 105, 0.08)' : 'var(--bg-inset)', border: `1px solid ${calcCorrect ? 'rgba(5, 150, 105, 0.3)' : 'var(--border)'}` }}>
+                <div style={{ fontSize: '0.66rem', color: calcCorrect ? '#059669' : 'var(--text-muted)', fontWeight: 700 }}>{tDynamic('Your Calculated DO')}</div>
+                <div style={{ fontSize: '0.92rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: calcCorrect ? '#059669' : 'var(--text-primary)' }}>
+                  {hasStudentDO ? `${studentDO.toFixed(2)} mg/L` : '—'}
+                </div>
+              </div>
+            </div>
+
+            <div style={{
+              padding: '10px 12px',
+              borderRadius: 8,
+              background: 'var(--bg-inset)',
+              border: '1px solid var(--border)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.73rem',
+              color: 'var(--text-secondary)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 3,
+            }}>
+              <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{tDynamic('Calculation Steps')}:</div>
+              <div>Titre Volume = {v2Read.toFixed(2)} − {v1.toFixed(2)} = {actualTitre.toFixed(2)} mL</div>
+              <div>DO (mg/L) = (V_titre × N × 8 × 1000) / V_sample = ({actualTitre.toFixed(2)} × {normality.toFixed(2)} × 8 × 1000) / {aliquot.toFixed(0)}</div>
+              <div style={{ color: '#0369a1', fontWeight: 700 }}>
+                DO = 0.8 × {actualTitre.toFixed(2)} = {actualDO.toFixed(2)} mg/L (ppm)
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Score breakdown */}
       <div className="glass-card" style={{ padding: '20px 24px', marginBottom: 20 }}>
         <h3 style={{

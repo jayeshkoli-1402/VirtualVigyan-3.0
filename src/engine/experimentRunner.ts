@@ -193,6 +193,24 @@ export function detectChemicalAddition(
     }
   }
 
+  if (config?.id === 'dissolved-oxygen-winkler') {
+    if (norm.includes('water') || norm.includes('sample')) {
+      return { substanceId: 'h2o', volumeMl: 300 };
+    }
+    if (norm.includes('mnso4')) {
+      return { substanceId: 'mnso4', volumeMl: 2, molarity: 2.15 };
+    }
+    if (norm.includes('alkaline-ki') || norm.includes('ki')) {
+      return { substanceId: 'ki', volumeMl: 2, molarity: 0.9 };
+    }
+    if (norm.includes('h2so4')) {
+      return { substanceId: 'h2so4', volumeMl: 2, molarity: 18.0 };
+    }
+    if (norm.includes('starch')) {
+      return { substanceId: 'starch', volumeMl: 1.5, molarity: 0.01 };
+    }
+  }
+
   // Indicators & Complexation
   if (norm.includes('phenolphthalein') || (norm.includes('indicator') && !norm.includes('methyl') && !norm.includes('ebt') && !norm.includes('starch') && !norm.includes('k2cro4'))) {
     return { substanceId: 'phenolphthalein', volumeMl: 0.1, molarity: 0.005 };
@@ -318,7 +336,7 @@ export function detectBuretteTitrant(
     return { substanceId: 'agno3', molarity: (state?.variables['normalityAgNO3'] as number) ?? 0.02 };
   }
   if (expId.includes('winkler') || expId.includes('oxygen') || expId.includes('dissolved')) {
-    return { substanceId: 'na2s2o3', molarity: (state?.variables['thiosulphateNormality'] as number) ?? 0.025 };
+    return { substanceId: 'na2s2o3', molarity: (state?.variables['thiosulphateNormality'] as number) ?? 0.02 };
   }
   if (expId.includes('acid-value') || expId.includes('oil')) {
     return {
@@ -865,6 +883,83 @@ function getAcidValueFlaskVisual(
   return {};
 }
 
+/**
+ * Enforce aliquot transfer and pale-straw-yellow starch gating for Winkler DO titration.
+ */
+function getWinklerTitrationBlockMessage(state: ExperimentState): string | null {
+  if (!state.flags['aliquotTransferred']) {
+    return 'Measure 200 mL liberated I₂ in the 250 mL measuring cylinder and pour it into the conical flask before titrating.';
+  }
+  if (state.flags['paleYellowReached'] && !state.flags['starchAdded']) {
+    return 'Pale straw-yellow stage reached! Add 1–2 mL Starch Indicator into the conical flask before continuing the final titration.';
+  }
+  return null;
+}
+
+/**
+ * Compute continuous visual color & label transitions across Stage A, Stage B, and Stage C of Winkler DO titration.
+ */
+function getWinklerFlaskVisual(
+  flags: Record<string, boolean>,
+  variables: Record<string, number>,
+): { color?: string; label?: string } {
+  const vol = variables['thiosulphateVolume'] ?? 0;
+
+  if (!flags['aliquotTransferred']) {
+    return {};
+  }
+
+  // Stage C: after starch addition (deep blue -> fading blue -> colorless at 7.8 mL)
+  if (flags['starchAdded']) {
+    if (flags['endpointColorless'] || vol >= 7.8) {
+      return {
+        color: 'rgba(224, 242, 254, 0.45)',
+        label: `Colorless Endpoint (V₂ = ${vol.toFixed(2)} mL)`,
+      };
+    }
+    if (vol >= 7.45) {
+      return {
+        color: 'rgba(96, 165, 250, 0.62)',
+        label: 'Faint Blue — Add 0.02 N Na₂S₂O₃ Dropwise',
+      };
+    }
+    if (vol >= 6.6) {
+      return {
+        color: 'rgba(37, 99, 235, 0.80)',
+        label: 'Blue [I₂–Starch] — Swirling & Titrating',
+      };
+    }
+    return {
+      color: 'rgba(30, 58, 138, 0.95)',
+      label: 'Deep Blue [I₂–Starch Complex]',
+    };
+  }
+
+  // Stage A: golden-brown I₂ -> amber -> pale straw yellow (~5.5 mL)
+  if (flags['paleYellowReached'] || vol >= 5.5) {
+    return {
+      color: 'rgba(253, 224, 71, 0.50)',
+      label: 'Pale Straw Yellow — Add 1–2 mL Starch',
+    };
+  }
+  if (vol >= 3.8) {
+    return {
+      color: 'rgba(250, 204, 21, 0.64)',
+      label: 'Light Amber I₂ — Approaching Pale Yellow',
+    };
+  }
+  if (vol >= 1.8) {
+    return {
+      color: 'rgba(234, 179, 8, 0.78)',
+      label: 'Fading Amber I₂ — Keep Swirling',
+    };
+  }
+  return {
+    color: 'rgba(217, 119, 6, 0.88)',
+    label: '200 mL Liberated I₂ Solution (Golden-Brown)',
+  };
+}
+
 // ── Initial Mixture & State Factory ─────────────────────────────
 
 /**
@@ -1287,7 +1382,7 @@ export function createExperimentReducer(
           e => e.type === 'setApparatusProp' && e.apparatusId === targetVessel && e.prop === 'liquidLevel' && e.value === 0
         );
         const deferChemForProperties =
-          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'chloride-mohr-method') &&
+          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'chloride-mohr-method' || config.id === 'dissolved-oxygen-winkler') &&
           Boolean(interaction.animation?.effectsAfterAnimation);
 
         if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
@@ -1397,11 +1492,21 @@ export function createExperimentReducer(
         const resolvedClickSource =
           config.id === 'soap-cleaning-action'
             ? (elementId.includes('shake') ? 'rubber-cork' : 'soap-dropper')
-            : elementId;
+            : config.id === 'dissolved-oxygen-winkler' && elementId === 'pour-bod-to-cylinder'
+              ? 'bod-bottle'
+              : config.id === 'dissolved-oxygen-winkler' && elementId === 'pour-cylinder-to-flask'
+                ? 'measuring-cylinder'
+                : elementId;
         const resolvedClickTarget =
           config.id === 'soap-cleaning-action'
             ? (elementId.includes('soft') ? 'stand-slot-soft' : elementId.includes('hard') ? 'stand-slot-hard' : 'boiling-tube-zone')
-            : (config.id === 'properties-acetic-acid' && elementId === 'waft-odour' ? 'stand-slot-1' : 'boiling-tube-zone');
+            : config.id === 'dissolved-oxygen-winkler'
+              ? (elementId === 'pour-bod-to-cylinder'
+                  ? 'cylinder-bench-zone'
+                  : elementId === 'pour-cylinder-to-flask'
+                    ? 'flask-bench-zone'
+                    : 'bod-bench-zone')
+              : (config.id === 'properties-acetic-acid' && elementId === 'waft-odour' ? 'stand-slot-1' : 'boiling-tube-zone');
 
         if (interaction.animation?.effectsAfterAnimation) {
           const animFlag = interaction.animation.animatingFlag ?? `_anim_${interaction.id}`;
@@ -1540,6 +1645,17 @@ export function createExperimentReducer(
           }
         }
 
+        if (config.id === 'dissolved-oxygen-winkler' && action.payload.openAmount > 0) {
+          const blockMsg = getWinklerTitrationBlockMessage(state);
+          if (blockMsg) {
+            return {
+              ...state,
+              variables: { ...state.variables, stopcockOpen: 0 },
+              mistakes: [...state.mistakes, blockMsg],
+            };
+          }
+        }
+
         const openAmount = isBuretteFilled ? Math.max(0, Math.min(1, action.payload.openAmount)) : 0;
         return {
           ...state,
@@ -1588,6 +1704,17 @@ export function createExperimentReducer(
 
         if (config.id === 'acid-value-oil') {
           const blockMsg = getAcidValueTitrationBlockMessage(state);
+          if (blockMsg) {
+            return {
+              ...state,
+              variables: { ...state.variables, stopcockOpen: 0 },
+              flags: { ...state.flags, isDropAnimating: false },
+            };
+          }
+        }
+
+        if (config.id === 'dissolved-oxygen-winkler') {
+          const blockMsg = getWinklerTitrationBlockMessage(state);
           if (blockMsg) {
             return {
               ...state,
@@ -1783,6 +1910,37 @@ export function createExperimentReducer(
           apparatusProps['conical-flask'] = nextFlaskProps;
         }
 
+        let winklerStopcockOverride: number | null = null;
+        let winklerPaleReachedNow = false;
+        if (config.id === 'dissolved-oxygen-winkler' && receivingVesselId === 'conical-flask' && apparatusProps['conical-flask']) {
+          const v1 = newVariables['initialBuretteReading'] ?? 0;
+          const v2Reading = Math.round((v1 + newVolume) * 1000) / 1000;
+          const actualTitre = Math.round(Math.max(0, v2Reading - v1) * 1000) / 1000;
+          newVariables['finalBuretteReading'] = v2Reading;
+          newVariables['titreVolume'] = actualTitre;
+          newVariables['thiosulphateVolume'] = actualTitre;
+          const vThio = actualTitre;
+          newVariables['dissolvedOxygen'] = computeFormula('dissolvedOxygenWinkler', newVariables);
+          if (!state.flags['paleYellowReached'] && vThio >= 5.5) {
+            winklerPaleReachedNow = true;
+            winklerStopcockOverride = 0;
+            newVariables['stopcockOpen'] = 0;
+          }
+          const nextFlagsForVisual = winklerPaleReachedNow
+            ? { ...state.flags, paleYellowReached: true }
+            : state.flags;
+          const visual = getWinklerFlaskVisual(nextFlagsForVisual, newVariables);
+          const starchVol = state.flags['starchAdded'] ? 1.5 : 0;
+          const totalFlaskVol = 200 + starchVol + vThio;
+          const nextFlaskProps: Record<string, unknown> = {
+            ...apparatusProps['conical-flask'],
+            liquidLevel: Math.min(0.95, Math.round((totalFlaskVol / 250) * 1000) / 1000),
+          };
+          if (visual.color) nextFlaskProps.liquidColor = visual.color;
+          if (visual.label) nextFlaskProps.label = visual.label;
+          apparatusProps['conical-flask'] = nextFlaskProps;
+        }
+
         const mixtures = { ...(state.vesselMixtures ?? {}) };
         if (receivingVesselId) {
           const titrant = detectBuretteTitrant(config, state);
@@ -1809,7 +1967,11 @@ export function createExperimentReducer(
           variables: newVariables,
           apparatusProps,
           vesselMixtures: mixtures,
-          flags: { ...state.flags, isDropAnimating: stopcockOpen > 0 },
+          flags: {
+            ...state.flags,
+            ...(winklerPaleReachedNow ? { paleYellowReached: true } : {}),
+            isDropAnimating: (winklerStopcockOverride ?? stopcockOpen) > 0,
+          },
         };
 
         // Track unswirled titrant addition during flow
@@ -1965,6 +2127,30 @@ export function createExperimentReducer(
           }
         }
 
+        // Post-endpoint overshoot detection for dissolved-oxygen-winkler when titrant continues past V₂ = 7.8 mL
+        if (config.id === 'dissolved-oxygen-winkler' && newStateResult.flags['endpointColorless']) {
+          const vThio = newStateResult.variables['thiosulphateVolume'] ?? 0;
+          if (vThio > 8.1 && !newStateResult.flags['titrationOvershot']) {
+            const overshoot = Math.round((vThio - 7.8) * 100) / 100;
+            newStateResult = {
+              ...newStateResult,
+              flags: { ...newStateResult.flags, titrationOvershot: true },
+              variables: { ...newStateResult.variables, titrationOvershootMl: overshoot },
+              mistakes: [
+                ...newStateResult.mistakes,
+                `Excess Na₂S₂O₃ added past endpoint (overshot by +${overshoot.toFixed(2)} mL): Close the stopcock immediately as soon as the deep blue colour disappears.`,
+              ],
+              apparatusProps: {
+                ...newStateResult.apparatusProps,
+                'conical-flask': {
+                  ...(newStateResult.apparatusProps['conical-flask'] ?? {}),
+                  label: `Endpoint Overshot (V₂ = ${vThio.toFixed(2)} mL, +${overshoot.toFixed(2)} mL)`,
+                },
+              },
+            };
+          }
+        }
+
         return newStateResult;
       }
 
@@ -2029,6 +2215,16 @@ export function createExperimentReducer(
 
         if (config.id === 'acid-value-oil') {
           const blockMsg = getAcidValueTitrationBlockMessage(state);
+          if (blockMsg) {
+            return {
+              ...state,
+              mistakes: [...state.mistakes, blockMsg],
+            };
+          }
+        }
+
+        if (config.id === 'dissolved-oxygen-winkler') {
+          const blockMsg = getWinklerTitrationBlockMessage(state);
           if (blockMsg) {
             return {
               ...state,
@@ -2177,6 +2373,25 @@ export function createExperimentReducer(
               ...(visual.color ? { liquidColor: visual.color } : {}),
               ...(visual.label ? { label: visual.label } : {}),
             };
+          } else if (config.id === 'dissolved-oxygen-winkler' && receivingVesselId === 'conical-flask') {
+            const v1 = newVariables['initialBuretteReading'] ?? 0;
+            const v2Reading = Math.round((v1 + newVolume) * 1000) / 1000;
+            const actualTitre = Math.round(Math.max(0, v2Reading - v1) * 1000) / 1000;
+            newVariables['finalBuretteReading'] = v2Reading;
+            newVariables['titreVolume'] = actualTitre;
+            newVariables['thiosulphateVolume'] = actualTitre;
+            const vThio = actualTitre;
+            newVariables['dissolvedOxygen'] = computeFormula('dissolvedOxygenWinkler', newVariables);
+            const paleReached = state.flags['paleYellowReached'] || vThio >= 5.5;
+            const visual = getWinklerFlaskVisual({ ...state.flags, paleYellowReached: paleReached }, newVariables);
+            const starchVol = state.flags['starchAdded'] ? 1.5 : 0;
+            const totalFlaskVol = 200 + starchVol + vThio;
+            apparatusProps[receivingVesselId] = {
+              ...apparatusProps[receivingVesselId],
+              liquidLevel: Math.min(0.95, Math.round((totalFlaskVol / 250) * 1000) / 1000),
+              ...(visual.color ? { liquidColor: visual.color } : {}),
+              ...(visual.label ? { label: visual.label } : {}),
+            };
           } else {
             const currentVesselLevel = (apparatusProps[receivingVesselId].liquidLevel as number) ?? 0.35;
             apparatusProps[receivingVesselId] = {
@@ -2205,12 +2420,21 @@ export function createExperimentReducer(
           };
         }
 
+        const winklerDropPaleReachedNow =
+          config.id === 'dissolved-oxygen-winkler' &&
+          !state.flags['paleYellowReached'] &&
+          (newVariables['thiosulphateVolume'] ?? 0) >= 5.5;
+
         let newDropStateResult: ExperimentState = {
           ...state,
           variables: newVariables,
           apparatusProps,
           vesselMixtures: mixtures,
-          flags: { ...state.flags, isDropAnimating: true },
+          flags: {
+            ...state.flags,
+            ...(winklerDropPaleReachedNow ? { paleYellowReached: true } : {}),
+            isDropAnimating: true,
+          },
         };
 
         // Check if any burette-driven titration interactions (e.g. endpoint color transitions) have their conditions met
@@ -2284,6 +2508,29 @@ export function createExperimentReducer(
                   ...(newDropStateResult.apparatusProps['conical-flask'] ?? {}),
                   liquidColor: 'rgba(190, 24, 93, 0.88)',
                   label: `Endpoint Overshot (+${overshoot.toFixed(2)} mL KOH)`,
+                },
+              },
+            };
+          }
+        }
+
+        if (config.id === 'dissolved-oxygen-winkler' && newDropStateResult.flags['endpointColorless']) {
+          const vThio = newDropStateResult.variables['thiosulphateVolume'] ?? 0;
+          if (vThio > 8.1 && !newDropStateResult.flags['titrationOvershot']) {
+            const overshoot = Math.round((vThio - 7.8) * 100) / 100;
+            newDropStateResult = {
+              ...newDropStateResult,
+              flags: { ...newDropStateResult.flags, titrationOvershot: true },
+              variables: { ...newDropStateResult.variables, titrationOvershootMl: overshoot },
+              mistakes: [
+                ...newDropStateResult.mistakes,
+                `Excess Na₂S₂O₃ added past endpoint (overshot by +${overshoot.toFixed(2)} mL): Close stopcock immediately when the deep blue colour disappears.`,
+              ],
+              apparatusProps: {
+                ...newDropStateResult.apparatusProps,
+                'conical-flask': {
+                  ...(newDropStateResult.apparatusProps['conical-flask'] ?? {}),
+                  label: `Endpoint Overshot (V₂ = ${vThio.toFixed(2)} mL, +${overshoot.toFixed(2)} mL)`,
                 },
               },
             };
@@ -2575,6 +2822,43 @@ export function createExperimentReducer(
             newState = syncSoapCleaningState(newState, interaction.id);
           }
 
+          if (config.id === 'dissolved-oxygen-winkler') {
+            if (interaction.id === 'inter-pour-bod-to-cylinder') {
+              const mixtures = { ...(newState.vesselMixtures ?? {}) };
+              const iodineCol = 'rgba(217, 119, 6, 0.90)';
+              mixtures['bod-bottle'] = {
+                ...(mixtures['bod-bottle'] ?? createEmptyMixture('bod-bottle', 300)),
+                volumeMl: 100,
+                dominantColor: iodineCol,
+                opacity: 0.9,
+              };
+              mixtures['measuring-cylinder'] = {
+                ...createEmptyMixture('measuring-cylinder', 200),
+                moles: { i2: 0.00078, h2o: 11.1 },
+                volumeMl: 200,
+                dominantColor: iodineCol,
+                opacity: 0.9,
+              };
+              newState = { ...newState, vesselMixtures: mixtures };
+            } else if (interaction.id === 'inter-pour-cylinder-to-flask') {
+              const mixtures = { ...(newState.vesselMixtures ?? {}) };
+              const iodineCol = 'rgba(217, 119, 6, 0.88)';
+              mixtures['measuring-cylinder'] = {
+                ...createEmptyMixture('measuring-cylinder', 0),
+                moles: {},
+                volumeMl: 0,
+              };
+              mixtures['conical-flask'] = {
+                ...createEmptyMixture('conical-flask', 200),
+                moles: { i2: 0.00078, h2o: 11.1 },
+                volumeMl: 200,
+                dominantColor: iodineCol,
+                opacity: 0.88,
+              };
+              newState = { ...newState, vesselMixtures: mixtures };
+            }
+          }
+
           newState = checkStepAdvancement(config, newState);
         }
 
@@ -2599,7 +2883,13 @@ export function createExperimentReducer(
           }
         }
         const advancedState = advanceToNextStep(config, state);
-        if (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity' || config.id === 'acid-value-oil') {
+        if (
+          config.id === 'ph-metric-titration' ||
+          config.id === 'conductometric-titration' ||
+          config.id === 'water-acidity' ||
+          config.id === 'acid-value-oil' ||
+          config.id === 'dissolved-oxygen-winkler'
+        ) {
           return {
             ...advancedState,
             variables: { ...advancedState.variables, stopcockOpen: 0 },

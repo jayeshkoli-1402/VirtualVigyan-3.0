@@ -478,6 +478,67 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevAcidValueMistakesLenRef.current = state.mistakes.length;
   }, [config.id, state.flags, state.mistakes, state.currentStepIndex, state.finished, state.completedActions.length]);
 
+  // Emit clear observation feedback & block alerts for dissolved-oxygen-winkler
+  const prevWinklerFlagsRef = useRef<Record<string, boolean>>({});
+  const prevWinklerMistakesLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'dissolved-oxygen-winkler') return;
+    const prev = prevWinklerFlagsRef.current;
+    const f = state.flags;
+
+    if (
+      state.currentStepIndex === 0 &&
+      !state.finished &&
+      state.completedActions.length === 0 &&
+      state.mistakes.length === 0
+    ) {
+      prevWinklerFlagsRef.current = {};
+      prevWinklerMistakesLenRef.current = 0;
+      return;
+    }
+
+    const msgs: Array<[string, string]> = [
+      ['burettePlaced', '50 mL Burette clamped on the Retort Stand. Fill it with 0.02 N (N/50) Na₂S₂O₃ to the 0.0 mL mark.'],
+      ['buretteFilled', 'Burette filled with 0.02 N Na₂S₂O₃ to 0.0 mL. Now place the 300 mL BOD Bottle on the bench.'],
+      ['bodPlaced', '300 mL BOD Bottle placed. Fill it completely with the water sample to slight overflow (no trapped air bubbles).'],
+      ['sampleFilled', 'BOD Bottle completely filled (300 mL, bubble-free). Add 2 mL MnSO₄ solution below the surface.'],
+      ['mnso4Added', '2 mL MnSO₄ added (solution clear). Now add 2 mL Alkaline KI below the surface.'],
+      ['oxygenFixed', '2 mL Alkaline KI added: white Mn(OH)₂ formed and oxidized by dissolved O₂ into brown MnO(OH)₂↓ precipitate!'],
+      ['bodStoppered', 'BOD Bottle tightly stoppered (air-free). Invert and shake the bottle to mix reagents thoroughly.'],
+      ['bodShaken', 'Bottle mixed thoroughly — brown MnO(OH)₂ floc dispersed. Start the 5-minute settling timer!'],
+      ['precipitateSettled', '5:00 settling complete — brown MnO(OH)₂ precipitate settled to the lower portion. Click Continue to acidify.'],
+      ['bodUnstoppered', 'BOD bottle stopper removed. Drag 2 mL Conc. H₂SO₄ dropper down the open neck.'],
+      ['acidified', '2 mL Conc. H₂SO₄ added. Replace the BOD bottle stopper before gentle mixing.'],
+      ['bodRestoppered', 'BOD bottle stopper replaced. Gently mix to dissolve all brown precipitate and liberate golden-brown I₂.'],
+      ['iodineLiberated', 'Brown precipitate dissolved completely — clear golden-brown free I₂ liberated!'],
+      ['cylinderPlaced', '250 mL Measuring Cylinder placed. Pour 200 mL liberated I₂ solution from the BOD bottle into the cylinder.'],
+      ['aliquotMeasured', '200 mL liberated I₂ measured accurately (~100 mL remains in BOD bottle). Place the empty 250 mL Conical Flask under the burette.'],
+      ['flaskPlaced', 'Clean empty 250 mL Conical Flask placed. Pour the measured 200 mL I₂ aliquot from the cylinder into the flask.'],
+      ['aliquotTransferred', '200 mL golden-brown I₂ aliquot transferred into the conical flask. Click Continue to start titration.'],
+      ['paleYellowReached', 'Pale straw-yellow stage reached! Add 1–2 mL Starch Indicator into the conical flask before continuing titration.'],
+      ['starchAdded', '1–2 mL Starch Indicator added: deep blue [I₂–starch] complex formed! Continue dropwise titration while swirling.'],
+      ['endpointColorless', 'Deep blue colour disappeared completely — colorless endpoint reached! Close the stopcock and note final reading V₂.'],
+    ];
+    for (const [key, msg] of msgs) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevWinklerFlagsRef.current = { ...f };
+
+    if (state.mistakes.length > prevWinklerMistakesLenRef.current) {
+      const latest = state.mistakes[state.mistakes.length - 1];
+      if (latest) {
+        if (latest.startsWith('✓')) {
+          setStatusMessage(latest);
+        } else {
+          setMistakeMessage(latest);
+        }
+      }
+    }
+    prevWinklerMistakesLenRef.current = state.mistakes.length;
+  }, [config.id, state.flags, state.mistakes, state.currentStepIndex, state.finished, state.completedActions.length]);
+
   // Animation timers: when an animation starts, schedule completion for all active flags
   useEffect(() => {
     const activeAnims = Object.entries(state.animations).filter(([, v]) => v);
@@ -923,7 +984,8 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 config.id === 'chloride-mohr-method' ||
                 config.id === 'water-acidity' ||
                 config.id === 'water-alkalinity' ||
-                config.id === 'acid-value-oil'
+                config.id === 'acid-value-oil' ||
+                config.id === 'dissolved-oxygen-winkler'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }
@@ -959,7 +1021,8 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 config.id === 'conductometric-titration' ||
                 config.id === 'ph-metric-titration' ||
                 config.id === 'chloride-mohr-method' ||
-                config.id === 'water-alkalinity'
+                config.id === 'water-alkalinity' ||
+                config.id === 'dissolved-oxygen-winkler'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }

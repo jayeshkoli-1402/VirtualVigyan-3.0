@@ -292,6 +292,32 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
             ))}
           </div>
         ) : null}
+
+        {!hideFormulas && config.id === 'dissolved-oxygen-winkler' && (
+          <div style={{
+            marginTop: 12,
+            padding: '12px 14px',
+            borderRadius: 'var(--radius-md)',
+            background: 'rgba(2, 132, 199, 0.06)',
+            border: '1px solid rgba(2, 132, 199, 0.25)',
+            fontSize: '0.77rem',
+            color: 'var(--text-secondary)',
+            lineHeight: 1.55,
+          }}>
+            <div style={{ fontWeight: 700, color: '#0369a1', marginBottom: 6 }}>
+              {tDynamic('Burette Readings & Step-by-Step Substitution')}
+            </div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', color: 'var(--text-primary)', display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <div>• {tDynamic('Initial Burette Reading = V₁, Final Burette Reading = V₂ reading')}</div>
+              <div>• <strong>{tDynamic('Titre Volume (V₂) = Final reading − Initial reading')}</strong> {tDynamic('(equals Final reading when V₁ = 0.00 mL)')}</div>
+              <div>• {tDynamic('Given: N = 0.02 N Na₂S₂O₃, V_sample = 200 mL, V₂ = actual titre volume (mL)')}</div>
+              <div>• <strong>{tDynamic('Simplified Formula: DO = 0.8 × V₂ mg/L')}</strong></div>
+              <div style={{ marginTop: 4, paddingTop: 4, borderTop: '1px dashed rgba(2, 132, 199, 0.25)', color: '#0369a1' }}>
+                {tDynamic('Demonstration Example (V₂ = 7.8 mL): DO = (7.8 × 0.02 × 8 × 1000) / 200 = 0.8 × 7.8 = 6.24 mg/L (ppm)')}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Recorded values */}
@@ -305,8 +331,17 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {calcConfig.recordedValues ? (
             calcConfig.recordedValues.map((item, idx) => {
-              const isMasked = item.key ? (calcConfig.hideRecordedValueKeys?.includes(item.key) || ['volumeA', 'volumeB', 'volumeY', 'volumeZ', 'volumeAdded'].includes(item.key)) : false;
-              const rawVal = item.key ? (state.variables[item.key] ?? item.value) : item.value;
+              const isWinkler = config.id === 'dissolved-oxygen-winkler';
+              const isMasked = item.key
+                ? isWinkler
+                  ? (!submitted && Boolean(calcConfig.hideRecordedValueKeys?.includes(item.key)))
+                  : (calcConfig.hideRecordedValueKeys?.includes(item.key) || ['volumeA', 'volumeB', 'volumeY', 'volumeZ', 'volumeAdded'].includes(item.key))
+                : false;
+              const rawVal = item.key
+                ? (isWinkler && item.key === 'dissolvedOxygen' && submitted
+                    ? (state.variables['dissolvedOxygen'] ?? (parseFloat(answers['dissolvedOxygen'] ?? '') || item.value))
+                    : (state.variables[item.key] ?? item.value))
+                : item.value;
               let formattedVal: string;
               if (typeof rawVal === 'number') {
                 formattedVal = item.decimals !== undefined ? rawVal.toFixed(item.decimals) : rawVal.toString();
@@ -1075,6 +1110,69 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
           </div>
         </div>
       )}
+
+      {/* Dissolved Oxygen Step-by-Step Result Card (after submission) */}
+      {submitted && config.id === 'dissolved-oxygen-winkler' && (() => {
+        const v1 = state.variables['initialBuretteReading'] ?? 0;
+        const v2Read = state.variables['finalBuretteReading'] ?? 0;
+        const actualTitre = v2Read > 0
+          ? Math.max(0, v2Read - v1)
+          : (state.variables['titreVolume'] ?? state.variables['thiosulphateVolume'] ?? 0);
+        const normality = state.variables['thiosulphateNormality'] ?? 0.02;
+        const aliquot = state.variables['sampleAliquot'] ?? 200;
+        const actualDO = aliquot > 0 ? Math.round(((actualTitre * normality * 8 * 1000) / aliquot) * 100) / 100 : 0;
+        const enteredDO = parseFloat(answers['dissolvedOxygen'] ?? '');
+        const doMatches = results?.find(r => r.fieldId === 'dissolvedOxygen')?.correct ?? false;
+
+        return (
+          <div className="glass-card" style={{ padding: '16px 20px', marginBottom: 16, borderLeft: '4px solid #0284c7' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+              <div>
+                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#0369a1', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  {tDynamic('Experimental Dissolved Oxygen Result')}
+                </div>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                  {tDynamic('Calculated from your actual titre volume (Final reading − Initial reading)')}
+                </div>
+              </div>
+              <div style={{
+                padding: '6px 14px',
+                borderRadius: 10,
+                background: doMatches ? 'rgba(5, 150, 105, 0.12)' : 'rgba(2, 132, 199, 0.12)',
+                border: `1.5px solid ${doMatches ? '#059669' : '#0284c7'}`,
+                fontFamily: 'var(--font-mono)',
+                fontSize: '1.15rem',
+                fontWeight: 800,
+                color: doMatches ? '#059669' : '#0369a1',
+              }}>
+                DO = {actualDO.toFixed(2)} mg/L
+              </div>
+            </div>
+            <div style={{
+              background: 'var(--bg-inset, #f8fafc)',
+              border: '1px solid var(--border)',
+              borderRadius: 8,
+              padding: '10px 12px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.74rem',
+              color: 'var(--text-primary)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 3,
+            }}>
+              <div>1. Initial Burette Reading (V₁) = {v1.toFixed(2)} mL | Final Burette Reading = {v2Read.toFixed(2)} mL</div>
+              <div>2. Actual Titre Volume = {v2Read.toFixed(2)} − {v1.toFixed(2)} = <strong>{actualTitre.toFixed(2)} mL</strong></div>
+              <div>3. DO = ({actualTitre.toFixed(2)} × {normality.toFixed(2)} × 8 × 1000) / {aliquot.toFixed(0)}</div>
+              <div>4. DO = 0.8 × {actualTitre.toFixed(2)} = <strong>{actualDO.toFixed(2)} mg/L (ppm)</strong></div>
+              {!Number.isNaN(enteredDO) && !doMatches && (
+                <div style={{ color: '#dc2626', marginTop: 2 }}>
+                  Your entered DO: {enteredDO.toFixed(2)} mg/L (incorrect — expected {actualDO.toFixed(2)} mg/L)
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Summary status after submission */}
       {submitted && results && (

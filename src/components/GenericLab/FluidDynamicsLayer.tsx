@@ -53,6 +53,16 @@ function getVesselOpeningAnchor(
     } else if (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-sample-zone' || targetZoneId === 'flask-bench-zone' || targetZoneId === 'bench-flask-zone') {
       targetVesselId = state.placedApparatus['conical-flask'] ? 'conical-flask' : targetVesselId;
     }
+  } else if (config.id === 'dissolved-oxygen-winkler') {
+    if (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone') {
+      targetVesselId = state.placedApparatus['burette'] ? 'burette' : targetVesselId;
+    } else if (targetZoneId === 'bod-mouth-zone' || targetZoneId === 'bod-bench-zone') {
+      targetVesselId = state.placedApparatus['bod-bottle'] ? 'bod-bottle' : targetVesselId;
+    } else if (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-bench-zone') {
+      targetVesselId = state.placedApparatus['conical-flask'] ? 'conical-flask' : targetVesselId;
+    } else if (targetZoneId === 'cylinder-bench-zone') {
+      targetVesselId = state.placedApparatus['measuring-cylinder'] ? 'measuring-cylinder' : targetVesselId;
+    }
   }
   if (config.id === 'soap-cleaning-action') {
     if (targetZoneId === 'tube-soft-mouth' || targetZoneId === 'stand-slot-soft') {
@@ -74,7 +84,11 @@ function getVesselOpeningAnchor(
         (targetVesselId === 'tube-hard' && targetZoneId === 'tube-hard-mouth'))) ||
     ((config.id === 'water-acidity' || config.id === 'acid-value-oil') &&
       ((targetVesselId === 'burette' && (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone')) ||
-        (targetVesselId === 'conical-flask' && (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-sample-zone' || targetZoneId === 'flask-bench-zone' || targetZoneId === 'bench-flask-zone'))));
+        (targetVesselId === 'conical-flask' && (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-sample-zone' || targetZoneId === 'flask-bench-zone' || targetZoneId === 'bench-flask-zone')))) ||
+    (config.id === 'dissolved-oxygen-winkler' &&
+      ((targetVesselId === 'burette' && (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone')) ||
+        (targetVesselId === 'bod-bottle' && (targetZoneId === 'bod-mouth-zone' || targetZoneId === 'bod-bench-zone')) ||
+        (targetVesselId === 'conical-flask' && (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-bench-zone'))));
   if (!placedZoneId || (placedZoneId !== targetZoneId && !allowAliasZone)) return null;
 
   const placedZone = config.dropZones.find((z) => z.id === placedZoneId);
@@ -86,15 +100,17 @@ function getVesselOpeningAnchor(
     ...(state.apparatusProps[vesselApp.id] ?? {}),
   };
 
-  if ((config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity' || config.id === 'acid-value-oil' || config.id === 'chloride-mohr-method') && vesselApp.component === 'Burette') {
+  if ((config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity' || config.id === 'acid-value-oil' || config.id === 'chloride-mohr-method' || config.id === 'dissolved-oxygen-winkler') && vesselApp.component === 'Burette') {
     const w = Number(mergedProps.width ?? 90);
     const h = Number(mergedProps.height ?? 280);
     const zeroMarkOffset = Number(mergedProps.zeroMarkOffset ?? 0);
+    const topExtension = Math.max(0, Number(mergedProps.topExtension ?? 0));
+    const tubeTop = Math.max(2, 20 - topExtension);
     return {
       anchorX: placedZone.position.x,
       anchorY: placedZone.position.y,
       mouthOffX: ((40 / 90) - 0.5) * w,
-      mouthOffY: ((20 / 280) - 0.5) * h,
+      mouthOffY: ((tubeTop / 280) - 0.5) * h,
       dropDepth: Math.round(((26 + zeroMarkOffset) / 280) * h),
       isBeaker: false,
       bottomOffY: ((236 / 280) - 0.5) * h,
@@ -151,6 +167,32 @@ function getVesselOpeningAnchor(
       dropDepth: Math.round((32 / 140) * h),
       isBeaker: false,
       bottomOffY: ((118 / 140) - 0.5) * h,
+    };
+  }
+
+  if (vesselApp.component === 'BODBottle') {
+    const h = Number(mergedProps.height ?? 175);
+    return {
+      anchorX: placedZone.position.x,
+      anchorY: placedZone.position.y,
+      mouthOffX: 0,
+      mouthOffY: ((24 / 170) - 0.5) * h,
+      dropDepth: Math.round((26 / 170) * h),
+      isBeaker: false,
+      bottomOffY: ((146 / 170) - 0.5) * h,
+    };
+  }
+
+  if (vesselApp.component === 'MeasuringCylinder') {
+    const h = Number(mergedProps.height ?? 185);
+    return {
+      anchorX: placedZone.position.x,
+      anchorY: placedZone.position.y,
+      mouthOffX: 0,
+      mouthOffY: ((35 / 220) - 0.5) * h,
+      dropDepth: Math.round((32 / 220) * h),
+      isBeaker: false,
+      bottomOffY: ((190 / 220) - 0.5) * h,
     };
   }
 
@@ -241,17 +283,34 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
       {/* ── 1A. EXACT DROPPER ANIMATION (Indicator Dropper / Soap Dropper) ── */}
       {animType === 'drip' && (() => {
         const isSoapDrip = config.id === 'soap-cleaning-action';
-        const isAnchoredDrip = isSoapDrip || config.id === 'chloride-mohr-method';
+        const isWinklerDrip = config.id === 'dissolved-oxygen-winkler';
+        const isAnchoredDrip = isSoapDrip || config.id === 'chloride-mohr-method' || isWinklerDrip;
         const isWaterAcidityDrip = config.id === 'water-acidity' || config.id === 'acid-value-oil';
-        const dripDurSec = isSoapDrip ? (animDurationMs / 1000).toFixed(2) : '2.2';
+        const dripDurSec = (isSoapDrip || isWinklerDrip) ? (animDurationMs / 1000).toFixed(2) : '2.2';
+        const isWinklerSubsurface =
+          isWinklerDrip &&
+          (sourceApparatusId === 'mnso4-reagent' ||
+            sourceApparatusId === 'alkaline-ki' ||
+            sourceApparatusId === 'conc-h2so4');
+        const isWinklerMnso4 = isWinklerDrip && sourceApparatusId === 'mnso4-reagent';
+        const isWinklerKiOxidation = isWinklerDrip && sourceApparatusId === 'alkaline-ki';
+        const isWinklerAcidDissolve = isWinklerDrip && sourceApparatusId === 'conc-h2so4';
         const svgOpenX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
         const svgOpenY = vesselAnchor ? 130 + vesselAnchor.mouthOffY : 50;
-        const svgLandY = vesselAnchor ? svgOpenY + vesselAnchor.dropDepth + (isWaterAcidityDrip ? 24 : 18) : 190;
+        const svgLandY = isWinklerSubsurface
+          ? svgOpenY + 34
+          : vesselAnchor
+            ? svgOpenY + vesselAnchor.dropDepth + (isWaterAcidityDrip ? 24 : 18)
+            : 190;
         const dropperLeft = ((svgOpenX - 120) - 20) * benchScale;
         const dropperTop = isAnchoredDrip
-          ? ((svgOpenY - 130) - 82) * benchScale
+          ? ((svgOpenY - 130) - (isWinklerSubsurface ? 86 : 82)) * benchScale
           : (isWaterAcidityDrip && vesselAnchor ? (vesselAnchor.mouthOffY - 62) : -110) * benchScale;
-        const dropOriginY = isAnchoredDrip ? svgOpenY - 8 : (isWaterAcidityDrip && vesselAnchor ? Math.round(svgOpenY - 22) : 50);
+        const dropOriginY = isWinklerSubsurface
+          ? svgOpenY + 20
+          : isAnchoredDrip
+            ? svgOpenY - 8
+            : (isWaterAcidityDrip && vesselAnchor ? Math.round(svgOpenY - 22) : 50);
         const isMultiDrop = isSoapDrip && animDurationMs >= 850;
         return (
           <div
@@ -310,6 +369,44 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                 </radialGradient>
               </defs>
 
+              {/* Subsurface delivery pipette stem entering BOD bottle neck below water surface */}
+              {isWinklerSubsurface && (
+                <g opacity="0">
+                  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur={`${dripDurSec}s`} fill="freeze" />
+                  <rect
+                    x={svgOpenX - 1.6}
+                    y={svgOpenY - 10}
+                    width="3.2"
+                    height="32"
+                    rx="1.2"
+                    fill="rgba(224, 242, 254, 0.72)"
+                    stroke="#64748b"
+                    strokeWidth="0.9"
+                  />
+                  <rect
+                    x={svgOpenX - 0.8}
+                    y={svgOpenY - 8}
+                    width="1.6"
+                    height="29"
+                    fill={fluidColor}
+                    opacity="0.85"
+                  />
+                  {/* Slight 2 mL sample displacement droplet at flared water-seal lip */}
+                  {!isWinklerAcidDissolve && (
+                    <circle cx={svgOpenX - 11} cy={svgOpenY + 2} r="1.5" fill="rgba(125, 211, 252, 0.95)">
+                      <animate attributeName="cy" values={`${svgOpenY + 1};${svgOpenY + 12}`} begin="0.45s" dur="0.9s" repeatCount="2" />
+                      <animate attributeName="opacity" values="0;0.95;0" begin="0.45s" dur="0.9s" repeatCount="2" />
+                    </circle>
+                  )}
+                  <g transform={`translate(${svgOpenX + 24}, ${svgOpenY - 24})`}>
+                    <rect x="0" y="0" width="96" height="18" rx="5" fill="#f0f9ff" stroke="#0284c7" strokeWidth="1" />
+                    <text x="48" y="12" textAnchor="middle" fontSize="8" fontWeight="700" fill="#0369a1" fontFamily="var(--font-sans)">
+                      {isWinklerMnso4 ? '2 mL MnSO₄ (Subsurface)' : isWinklerKiOxidation ? '2 mL Alk. KI (Subsurface)' : '2 mL Conc. H₂SO₄'}
+                    </text>
+                  </g>
+                </g>
+              )}
+
               {/* DROP 1 */}
               <ellipse cx={svgOpenX} cy={dropOriginY} rx="2.6" ry="3.8" fill="url(#dropShimmer)">
                 <animate attributeName="cy" values={`${dropOriginY};${dropOriginY};${svgLandY}`} keyTimes="0;0.14;0.55" dur={`${dripDurSec}s`} fill="freeze" />
@@ -345,6 +442,48 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                 <animate attributeName="ry" values="0;0;3;5" keyTimes="0;0.52;0.78;1.0" dur={`${dripDurSec}s`} fill="freeze" />
                 <animate attributeName="opacity" values="0;0;0.45;0.1" keyTimes="0;0.52;0.78;1.0" dur={`${dripDurSec}s`} fill="freeze" />
               </ellipse>
+
+              {/* Winkler Alkaline KI: Initial White Mn(OH)₂ cloud oxidizing to Brown MnO(OH)₂ */}
+              {isWinklerKiOxidation && (
+                <g>
+                  <ellipse cx={svgOpenX} cy={svgLandY + 28} rx="16" ry="18" fill="#f8fafc" opacity="0">
+                    <animate attributeName="opacity" values="0;0;0.88;0.82;0" keyTimes="0;0.28;0.48;0.66;0.84" dur={`${dripDurSec}s`} fill="freeze" />
+                  </ellipse>
+                  <ellipse cx={svgOpenX} cy={svgLandY + 30} rx="18" ry="22" fill="#b45309" opacity="0">
+                    <animate attributeName="opacity" values="0;0;0.75;0.9" keyTimes="0;0.62;0.82;1" dur={`${dripDurSec}s`} fill="freeze" />
+                  </ellipse>
+                  <g transform={`translate(${svgOpenX + 26}, ${svgOpenY - 6})`} opacity="0">
+                    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.28;0.36;0.64;0.7" dur={`${dripDurSec}s`} fill="freeze" />
+                    <rect x="0" y="0" width="94" height="20" rx="5" fill="#f8fafc" stroke="#64748b" strokeWidth="1" />
+                    <text x="47" y="13" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0f172a" fontFamily="var(--font-sans)">
+                      White Mn(OH)₂↓
+                    </text>
+                  </g>
+                  <g transform={`translate(${svgOpenX + 26}, ${svgOpenY - 6})`} opacity="0">
+                    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.68;0.76;1" dur={`${dripDurSec}s`} fill="freeze" />
+                    <rect x="0" y="0" width="102" height="20" rx="5" fill="#fffbeb" stroke="#b45309" strokeWidth="1" />
+                    <text x="51" y="13" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#92400e" fontFamily="var(--font-sans)">
+                      → Brown MnO(OH)₂↓
+                    </text>
+                  </g>
+                </g>
+              )}
+
+              {/* Winkler Conc. H₂SO₄: Dissolving brown precipitate & liberating golden-brown I₂ */}
+              {isWinklerAcidDissolve && (
+                <g>
+                  <ellipse cx={svgOpenX} cy={svgLandY + 34} rx="18" ry="24" fill="rgba(217, 119, 6, 0.72)" opacity="0">
+                    <animate attributeName="opacity" values="0;0;0.78;0.9" keyTimes="0;0.35;0.7;1" dur={`${dripDurSec}s`} fill="freeze" />
+                  </ellipse>
+                  <g transform={`translate(${svgOpenX + 26}, ${svgOpenY - 6})`} opacity="0">
+                    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.35;0.48;1" dur={`${dripDurSec}s`} fill="freeze" />
+                    <rect x="0" y="0" width="104" height="20" rx="5" fill="#fef3c7" stroke="#d97706" strokeWidth="1" />
+                    <text x="52" y="13" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#92400e" fontFamily="var(--font-sans)">
+                      Liberating Free I₂
+                    </text>
+                  </g>
+                </g>
+              )}
             </svg>
           </div>
         );
@@ -387,7 +526,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                   filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.32))',
                 }}
               >
-                <div style={{ transform: `scale(${benchScale * 0.92})`, transformOrigin: '0 0' }}>
+                <div style={{ transform: `scale(${benchScale})`, transformOrigin: '0 0' }}>
                   <SourceComponent
                     id={`pouring-${sourceApparatusId ?? 'water'}`}
                     label={(sourceProps.label as string | undefined) ?? sourceApparatus?.label ?? 'Water'}
@@ -493,7 +632,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                   filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.32))',
                 }}
               >
-                <div style={{ transform: `scale(${benchScale * 0.92})`, transformOrigin: '0 0' }}>
+                <div style={{ transform: `scale(${benchScale})`, transformOrigin: '0 0' }}>
                   <SourceComponent
                     id={`pouring-${sourceApparatusId ?? 'reagent'}`}
                     label={(sourceProps.label as string | undefined) ?? sourceApparatus?.label ?? 'BaCl₂'}
@@ -562,10 +701,21 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
         const isPropertiesTubeMouth = (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action') && Boolean(targetZoneId?.endsWith('-mouth'));
         const isTubeOpening = targetZoneId?.includes('visco') || targetZoneId?.includes('limb') || targetZoneId?.includes('tube');
 
-        // Bottle mouth is at SVG (25, 20) in a 50×90 viewBox, scaled by benchScale*0.92
-        // So mouth pixel offset from div origin = (25*0.92, 20*0.92) = (23, 18.4)
-        const mouthPixelX = 23;   // 25 * 0.92
-        const mouthPixelY = 18.4; // 20 * 0.92
+        const isLargeVesselSource =
+          sourceApparatus?.component === 'BODBottle' || sourceApparatus?.component === 'MeasuringCylinder';
+        const sourceScaleFactor = isLargeVesselSource ? 0.62 : 0.92;
+        const mouthPixelX =
+          sourceApparatus?.component === 'BODBottle'
+            ? 50 * sourceScaleFactor
+            : sourceApparatus?.component === 'MeasuringCylinder'
+              ? 12 * sourceScaleFactor
+              : 23;
+        const mouthPixelY =
+          sourceApparatus?.component === 'BODBottle'
+            ? 20 * sourceScaleFactor
+            : sourceApparatus?.component === 'MeasuringCylinder'
+              ? 30 * sourceScaleFactor
+              : 18.4;
 
         const svgOpeningX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
         const svgOpeningY = vesselAnchor ? 130 + vesselAnchor.mouthOffY : 130;
@@ -574,7 +724,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           ? svgOpeningX - (vesselAnchor.isBeaker ? 18 : 14)
           : (isTubeOpening ? 110 : 104);
         const streamStartY = vesselAnchor
-          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity' || config.id === 'acid-value-oil' || config.id === 'chloride-mohr-method') && isBurette ? 16 : 24)
+          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity' || config.id === 'acid-value-oil' || config.id === 'chloride-mohr-method' || config.id === 'dissolved-oxygen-winkler') && isBurette ? 16 : 24)
           : (isTubeOpening ? 88 : 80);
         const streamEndY = vesselAnchor
           ? svgOpeningY + vesselAnchor.dropDepth
@@ -614,7 +764,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                   filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.32))',
                 }}
               >
-                <div style={{ transform: `scale(${benchScale * 0.92})`, transformOrigin: '0 0' }}>
+                <div style={{ transform: `scale(${benchScale * sourceScaleFactor})`, transformOrigin: '0 0' }}>
                   <SourceComponent
                     id={`pouring-${sourceApparatusId ?? 'reagent'}`}
                     label={(sourceProps.label as string | undefined) ?? (sourceApparatus?.initialProps?.label as string | undefined) ?? sourceApparatus?.label ?? sourceApparatusId?.replace(/-/g, ' ').toUpperCase()}

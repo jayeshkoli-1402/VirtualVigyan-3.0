@@ -59,7 +59,7 @@ const SEED_HISTORY: StudentPerformanceRecord[] = [
     studentName: 'Aarav Patel',
     studentEmail: 'student@virtualvigyan.in',
     avatar: '🎓',
-    experimentId: 'titration-water-acidity',
+    experimentId: 'water-acidity',
     experimentTitle: 'Acidity of Water Sample (Volumetric Titration)',
     type: 'practice',
     score: 92,

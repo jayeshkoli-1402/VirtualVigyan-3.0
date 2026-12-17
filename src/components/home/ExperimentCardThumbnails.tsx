@@ -268,39 +268,39 @@ export const ExperimentThumbnail: React.FC<ThumbnailProps> = ({ type, width = 28
         </svg>
       );
 
-    // ── 5. Acidity of Water Sample (Two Conical Flasks - Pink & Cyan) ──
+    // ── 5. Acidity of Water Sample (Two Conical Flasks - MO Yellow & Phenolphthalein Pink) ──
     case 'water-acidity':
       return (
         <svg width={width} height={height} viewBox="0 0 280 135" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
           <defs>
             <linearGradient id="flaskPink" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fb7185" />
-              <stop offset="100%" stopColor="#e11d48" />
+              <stop offset="0%" stopColor="#f472a0" />
+              <stop offset="100%" stopColor="#db2777" />
             </linearGradient>
-            <linearGradient id="flaskCyan" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#0284c7" />
+            <linearGradient id="flaskYellowMO" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#facc15" />
+              <stop offset="100%" stopColor="#eab308" />
             </linearGradient>
           </defs>
 
-          {/* Left Flask: Phenolphthalein Pink */}
+          {/* Left Flask: Methyl Orange Endpoint (Canary Yellow, pH 4.5) */}
           <g transform="translate(80, 28)">
             {/* Glass body */}
             <path d="M 20 6 L 20 22 L 5 66 Q 3 72 10 72 L 50 72 Q 57 72 55 66 L 40 22 L 40 6 Z" fill="rgba(255,255,255,0.7)" stroke="#94a3b8" strokeWidth="1.2" />
-            {/* Pink Solution */}
-            <path d="M 12 48 L 48 48 L 52 66 Q 54 70 48 70 L 12 70 Q 6 70 8 66 Z" fill="url(#flaskPink)" opacity="0.9" />
-            <ellipse cx="30" cy="48" rx="18" ry="3" fill="#f43f5e" opacity="0.8" />
+            {/* Canary Yellow Solution */}
+            <path d="M 12 44 L 48 44 L 52 66 Q 54 70 48 70 L 12 70 Q 6 70 8 66 Z" fill="url(#flaskYellowMO)" opacity="0.9" />
+            <ellipse cx="30" cy="44" rx="18" ry="3" fill="#eab308" opacity="0.8" />
             {/* Rim */}
             <ellipse cx="30" cy="6" rx="10" ry="2" fill="none" stroke="#94a3b8" strokeWidth="1.5" />
           </g>
 
-          {/* Right Flask: Methyl Orange / Cyan Neutralized */}
+          {/* Right Flask: Phenolphthalein Total Acidity Endpoint (Faint Pink, pH 8.3) */}
           <g transform="translate(142, 28)">
             {/* Glass body */}
             <path d="M 20 6 L 20 22 L 5 66 Q 3 72 10 72 L 50 72 Q 57 72 55 66 L 40 22 L 40 6 Z" fill="rgba(255,255,255,0.7)" stroke="#94a3b8" strokeWidth="1.2" />
-            {/* Cyan Solution */}
-            <path d="M 12 44 L 48 44 L 52 66 Q 54 70 48 70 L 12 70 Q 6 70 8 66 Z" fill="url(#flaskCyan)" opacity="0.9" />
-            <ellipse cx="30" cy="44" rx="18" ry="3" fill="#38bdf8" opacity="0.8" />
+            {/* Faint Pink Solution */}
+            <path d="M 12 48 L 48 48 L 52 66 Q 54 70 48 70 L 12 70 Q 6 70 8 66 Z" fill="url(#flaskPink)" opacity="0.9" />
+            <ellipse cx="30" cy="48" rx="18" ry="3" fill="#f472a0" opacity="0.8" />
             {/* Rim */}
             <ellipse cx="30" cy="6" rx="10" ry="2" fill="none" stroke="#94a3b8" strokeWidth="1.5" />
           </g>
@@ -370,8 +370,86 @@ export const ExperimentThumbnail: React.FC<ThumbnailProps> = ({ type, width = 28
         </svg>
       );
 
-    // ── 8. Estimation of Iron / Reaction Beaker (Brown complex / Oil) ──
+    // ── 8a. Conservation of Mass (Sealed Flask with Suspended Ignition Tube on Digital Balance) ──
+    case 'conservation-of-mass':
+      return (
+        <svg width={width} height={height} viewBox="0 0 280 135" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
+          <defs>
+            <linearGradient id="consThumbBalanceGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#f8fafc" />
+              <stop offset="100%" stopColor="#cbd5e1" />
+            </linearGradient>
+            <linearGradient id="consThumbPrecipGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.65" />
+              <stop offset="65%" stopColor="#f8fafc" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#ffffff" />
+            </linearGradient>
+          </defs>
+
+          {/* Digital Balance Base */}
+          <g transform="translate(86, 86)">
+            <rect x="0" y="10" width="108" height="32" rx="5" fill="url(#consThumbBalanceGrad)" stroke="#94a3b8" strokeWidth="1.2" />
+            <rect x="14" y="4" width="80" height="6" rx="2" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
+            <rect x="20" y="15" width="68" height="20" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="1" />
+            <text x="54" y="29" textAnchor="middle" fontSize="10" fontWeight="800" fill="#4ade80" fontFamily="monospace">
+              125.40 g
+            </text>
+          </g>
+
+          {/* Airtight Corked Conical Flask on Balance Pan */}
+          <g transform="translate(106, 16)">
+            {/* Rubber Cork */}
+            <polygon points="24,2 44,2 41,14 27,14" fill="#92400e" stroke="#451a03" strokeWidth="1" />
+            <ellipse cx="34" cy="2" rx="10" ry="2.2" fill="#b45309" stroke="#451a03" strokeWidth="0.9" />
+
+            {/* Flask Glass */}
+            <path d="M 27 12 L 41 12 L 41 26 L 60 66 Q 63 74 53 74 L 15 74 Q 5 74 8 66 L 27 26 Z" fill="rgba(255,255,255,0.86)" stroke="#94a3b8" strokeWidth="1.3" />
+
+            {/* Liquid + White BaSO4 Precipitate */}
+            <path d="M 14 52 L 54 52 L 59 66 Q 61 72 53 72 L 15 72 Q 7 72 9 66 Z" fill="url(#consThumbPrecipGrad)" />
+            <ellipse cx="34" cy="52" rx="20" ry="2.4" fill="#e2e8f0" opacity="0.85" />
+
+            {/* Suspended Ignition Tube & Thread */}
+            <line x1="34" y1="14" x2="34" y2="27" stroke="#b45309" strokeWidth="1" strokeDasharray="2 1" />
+            <g transform="translate(30, 27) rotate(8)">
+              <rect x="0" y="0" width="8" height="24" rx="3.5" fill="rgba(224,242,254,0.65)" stroke="#64748b" strokeWidth="0.9" />
+              <rect x="1.5" y="10" width="5" height="12" rx="2" fill="rgba(56,189,248,0.45)" />
+            </g>
+          </g>
+        </svg>
+      );
+
+    // ── 8b. Acid Value of Vegetable Oil (Golden oil-ethanol & faint pink endpoint) ──
     case 'acid-value-oil':
+      return (
+        <svg width={width} height={height} viewBox="0 0 280 135" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
+          <defs>
+            <linearGradient id="acidValueOilLiquid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fde68a" stopOpacity="0.82" />
+              <stop offset="55%" stopColor="#f59e0b" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#f9a8d4" stopOpacity="0.72" />
+            </linearGradient>
+          </defs>
+
+          {/* Burette stem tip */}
+          <g transform="translate(133, 6)">
+            <rect x="3" y="2" width="8" height="36" rx="2" fill="rgba(226,232,240,0.6)" stroke="#94a3b8" strokeWidth="1" />
+            <rect x="4.5" y="10" width="5" height="24" fill="rgba(186,230,253,0.65)" />
+            <polygon points="5,38 9,38 7.5,45 6.5,45" fill="#94a3b8" />
+            <ellipse cx="7" cy="49" rx="1.8" ry="2.6" fill="#f472b6" opacity="0.85" />
+          </g>
+
+          {/* Conical Flask with golden oil-ethanol + faint phenolphthalein pink */}
+          <g transform="translate(106, 50)">
+            <path d="M 27 4 L 41 4 L 41 20 L 58 62 Q 62 72 52 75 L 16 75 Q 6 72 10 62 L 27 20 Z" fill="rgba(255,255,255,0.88)" stroke="#94a3b8" strokeWidth="1.2" />
+            <path d="M 18 46 L 50 46 L 57 62 Q 60 70 51 73 L 17 73 Q 8 70 11 62 Z" fill="url(#acidValueOilLiquid)" />
+            <ellipse cx="34" cy="46" rx="16" ry="2.4" fill="#fbcfe8" opacity="0.8" />
+            <ellipse cx="34" cy="4" rx="7" ry="1.8" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+          </g>
+        </svg>
+      );
+
+    // ── 8b. Estimation of Iron / Reaction Beaker (Dissolved Oxygen Winkler) ──
     case 'dissolved-oxygen-winkler':
     default:
       return (

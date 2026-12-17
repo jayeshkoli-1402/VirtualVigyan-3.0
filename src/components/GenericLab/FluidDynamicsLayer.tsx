@@ -47,6 +47,12 @@ function getVesselOpeningAnchor(
     } else if (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-bench-zone') {
       targetVesselId = state.placedApparatus['conical-flask'] ? 'conical-flask' : targetVesselId;
     }
+  } else if (config.id === 'water-acidity' || config.id === 'acid-value-oil') {
+    if (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone') {
+      targetVesselId = state.placedApparatus['burette'] ? 'burette' : targetVesselId;
+    } else if (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-sample-zone' || targetZoneId === 'flask-bench-zone' || targetZoneId === 'bench-flask-zone') {
+      targetVesselId = state.placedApparatus['conical-flask'] ? 'conical-flask' : targetVesselId;
+    }
   }
   if (config.id === 'soap-cleaning-action') {
     if (targetZoneId === 'tube-soft-mouth' || targetZoneId === 'stand-slot-soft') {
@@ -65,7 +71,10 @@ function getVesselOpeningAnchor(
         (targetVesselId === 'conical-flask' && (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-bench-zone')))) ||
     (config.id === 'soap-cleaning-action' &&
       ((targetVesselId === 'tube-soft' && targetZoneId === 'tube-soft-mouth') ||
-        (targetVesselId === 'tube-hard' && targetZoneId === 'tube-hard-mouth')));
+        (targetVesselId === 'tube-hard' && targetZoneId === 'tube-hard-mouth'))) ||
+    ((config.id === 'water-acidity' || config.id === 'acid-value-oil') &&
+      ((targetVesselId === 'burette' && (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone')) ||
+        (targetVesselId === 'conical-flask' && (targetZoneId === 'flask-mouth-zone' || targetZoneId === 'flask-sample-zone' || targetZoneId === 'flask-bench-zone' || targetZoneId === 'bench-flask-zone'))));
   if (!placedZoneId || (placedZoneId !== targetZoneId && !allowAliasZone)) return null;
 
   const placedZone = config.dropZones.find((z) => z.id === placedZoneId);
@@ -77,7 +86,7 @@ function getVesselOpeningAnchor(
     ...(state.apparatusProps[vesselApp.id] ?? {}),
   };
 
-  if ((config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'chloride-mohr-method') && vesselApp.component === 'Burette') {
+  if ((config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity' || config.id === 'acid-value-oil' || config.id === 'chloride-mohr-method') && vesselApp.component === 'Burette') {
     const w = Number(mergedProps.width ?? 90);
     const h = Number(mergedProps.height ?? 280);
     const zeroMarkOffset = Number(mergedProps.zeroMarkOffset ?? 0);
@@ -233,12 +242,16 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
       {animType === 'drip' && (() => {
         const isSoapDrip = config.id === 'soap-cleaning-action';
         const isAnchoredDrip = isSoapDrip || config.id === 'chloride-mohr-method';
+        const isWaterAcidityDrip = config.id === 'water-acidity' || config.id === 'acid-value-oil';
         const dripDurSec = isSoapDrip ? (animDurationMs / 1000).toFixed(2) : '2.2';
         const svgOpenX = vesselAnchor ? 120 + vesselAnchor.mouthOffX : 120;
         const svgOpenY = vesselAnchor ? 130 + vesselAnchor.mouthOffY : 50;
-        const svgLandY = vesselAnchor ? svgOpenY + vesselAnchor.dropDepth + 18 : 190;
+        const svgLandY = vesselAnchor ? svgOpenY + vesselAnchor.dropDepth + (isWaterAcidityDrip ? 24 : 18) : 190;
         const dropperLeft = ((svgOpenX - 120) - 20) * benchScale;
-        const dropperTop = isAnchoredDrip ? ((svgOpenY - 130) - 82) * benchScale : -110 * benchScale;
+        const dropperTop = isAnchoredDrip
+          ? ((svgOpenY - 130) - 82) * benchScale
+          : (isWaterAcidityDrip && vesselAnchor ? (vesselAnchor.mouthOffY - 62) : -110) * benchScale;
+        const dropOriginY = isAnchoredDrip ? svgOpenY - 8 : (isWaterAcidityDrip && vesselAnchor ? Math.round(svgOpenY - 22) : 50);
         const isMultiDrop = isSoapDrip && animDurationMs >= 850;
         return (
           <div
@@ -298,8 +311,8 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
               </defs>
 
               {/* DROP 1 */}
-              <ellipse cx={svgOpenX} cy={isAnchoredDrip ? svgOpenY - 8 : 50} rx="2.6" ry="3.8" fill="url(#dropShimmer)">
-                <animate attributeName="cy" values={`${isAnchoredDrip ? svgOpenY - 8 : 50};${isAnchoredDrip ? svgOpenY - 8 : 50};${svgLandY}`} keyTimes="0;0.14;0.55" dur={`${dripDurSec}s`} fill="freeze" />
+              <ellipse cx={svgOpenX} cy={dropOriginY} rx="2.6" ry="3.8" fill="url(#dropShimmer)">
+                <animate attributeName="cy" values={`${dropOriginY};${dropOriginY};${svgLandY}`} keyTimes="0;0.14;0.55" dur={`${dripDurSec}s`} fill="freeze" />
                 <animate attributeName="ry" values="1.8;3.5;5.0" keyTimes="0;0.14;0.55" dur={`${dripDurSec}s`} fill="freeze" />
                 <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.53;0.57" dur={`${dripDurSec}s`} fill="freeze" />
               </ellipse>
@@ -313,8 +326,8 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
               {/* DROP 2 (shown for indicators and +5 drops bursts) */}
               {(!isSoapDrip || isMultiDrop) && (
                 <>
-                  <ellipse cx={svgOpenX} cy={isAnchoredDrip ? svgOpenY - 8 : 50} rx="2.6" ry="3.8" fill="url(#dropShimmer)">
-                    <animate attributeName="cy" values={`${isAnchoredDrip ? svgOpenY - 8 : 50};${isAnchoredDrip ? svgOpenY - 8 : 50};${svgLandY}`} keyTimes="0;0.48;0.84" dur={`${dripDurSec}s`} fill="freeze" />
+                  <ellipse cx={svgOpenX} cy={dropOriginY} rx="2.6" ry="3.8" fill="url(#dropShimmer)">
+                    <animate attributeName="cy" values={`${dropOriginY};${dropOriginY};${svgLandY}`} keyTimes="0;0.48;0.84" dur={`${dripDurSec}s`} fill="freeze" />
                     <animate attributeName="ry" values="1.8;3.5;5.0" keyTimes="0;0.48;0.84" dur={`${dripDurSec}s`} fill="freeze" />
                     <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.44;0.48;0.82;0.86" dur={`${dripDurSec}s`} fill="freeze" />
                   </ellipse>
@@ -561,7 +574,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
           ? svgOpeningX - (vesselAnchor.isBeaker ? 18 : 14)
           : (isTubeOpening ? 110 : 104);
         const streamStartY = vesselAnchor
-          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'chloride-mohr-method') && isBurette ? 16 : 24)
+          ? svgOpeningY - (vesselAnchor.isBeaker ? 26 : (config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'water-acidity' || config.id === 'acid-value-oil' || config.id === 'chloride-mohr-method') && isBurette ? 16 : 24)
           : (isTubeOpening ? 88 : 80);
         const streamEndY = vesselAnchor
           ? svgOpeningY + vesselAnchor.dropDepth

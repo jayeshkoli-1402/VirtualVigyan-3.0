@@ -8,8 +8,10 @@ interface DigitalBalanceProps {
 
 const DigitalBalance: React.FC<DigitalBalanceProps> = ({ massReading, showReading, isActive }) => {
   const [isOn, setIsOn] = useState(true);
-  const [isTared, setIsTared] = useState(false);
+  const [taredAtMass, setTaredAtMass] = useState<number | null>(null);
   const [pressedBtn, setPressedBtn] = useState<string | null>(null);
+
+  const isTared = taredAtMass !== null && Math.abs((massReading ?? 0) - taredAtMass) < 0.005;
 
   const balanceCenterX = 220;
   const balanceBaseY = 328;
@@ -19,14 +21,18 @@ const DigitalBalance: React.FC<DigitalBalanceProps> = ({ massReading, showReadin
   const handleTare = (e: React.MouseEvent) => {
     e.stopPropagation();
     setPressedBtn('tare');
-    setIsTared(!isTared);
+    if (isTared) {
+      setTaredAtMass(null);
+    } else {
+      setTaredAtMass(massReading ?? 0);
+    }
     setTimeout(() => setPressedBtn(null), 200);
   };
 
   const handleZero = (e: React.MouseEvent) => {
     e.stopPropagation();
     setPressedBtn('zero');
-    setIsTared(false);
+    setTaredAtMass(null);
     setTimeout(() => setPressedBtn(null), 200);
   };
 

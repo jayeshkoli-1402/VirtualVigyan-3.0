@@ -185,8 +185,8 @@ const topics: Topic[] = [
     theory:
       'Acidity of water is caused by mineral acids (HCl, H₂SO₄, HNO₃) and dissolved CO₂. Mineral acidity is determined by titrating with N/50 NaOH using methyl orange indicator (endpoint at pH 4.5). Total acidity is determined by continuing with phenolphthalein indicator (endpoint at pH 8.3). The difference gives CO₂ acidity.',
     reactions: [
-      'HCl + NaOH → NaCl + H₂O (mineral acidity, pH 4.5)',
-      'CO₂ + 2NaOH → Na₂CO₃ + H₂O (CO₂ acidity, pH 8.3)',
+      'H⁺ + NaOH → Na⁺ + H₂O (mineral acidity neutralization, pH 4.5)',
+      'H₂CO₃ (CO₂ + H₂O) + NaOH → NaHCO₃ + H₂O (CO₂ acidity neutralization to bicarbonate, pH 8.3)',
     ],
     graphType: 'acidity-titration',
     keyConcepts: [
@@ -237,24 +237,25 @@ const topics: Topic[] = [
     title: 'Acid Value of Vegetable Oil',
     classLevel: 'F.Y. B.Tech / Engineering Chemistry',
     expId: 'acid-value-oil',
-    formulaTex: '\\text{Acid Value} = \\frac{V \\times N \\times 56.1}{W}',
+    formulaTex: '\\text{Acid Value} = \\frac{(V - V_0) \\times N \\times 56.1}{W}',
     secondaryFormulas: [
-      { label: '% Free Fatty Acid (as Oleic)', tex: '\\%\\text{FFA} = \\frac{V \\times N \\times 28.2}{W}' },
+      { label: '% Free Fatty Acid (as Oleic)', tex: '\\%\\text{FFA} = \\frac{(V - V_0) \\times N \\times 28.2}{W}' },
     ],
     theory:
-      'Acid value measures the free fatty acid (FFA) content of an oil, indicating the degree of hydrolytic rancidity. The oil sample is dissolved in a neutral ethanol-ether mixture and titrated with standard 0.1 N KOH using phenolphthalein indicator. Higher acid value indicates greater degradation and rancidity of the oil.',
+      'Acid value measures the free fatty acid (FFA) content of an oil, indicating the degree of hydrolytic rancidity. Before use, 95% ethanol (or a 1:1 ethanol–ether solvent) is pre-neutralized by adding phenolphthalein and trace 0.1 N KOH until faint pink persists; this eliminates solvent acidity so the solvent blank titre V₀ = 0.0 mL. A weighed oil sample (5.0 g) is dissolved in 50 mL pre-neutralized 95% ethanol, warmed gently on a water bath (60 °C) to homogenize, cooled to room temperature (25 °C), and titrated with standard 0.1 N KOH to a faint persistent pink endpoint.',
     reactions: [
       'RCOOH + KOH → RCOOK + H₂O',
-      '(Free fatty acid + Alkali → Soap + Water)',
+      '(Free fatty acid + Alkali → Potassium soap + Water)',
     ],
     keyConcepts: [
-      '56.1 = molecular weight of KOH',
-      'Neutral solvent ensures no false acidity',
-      'Acid value < 1 mg KOH/g for fresh edible oil',
+      '56.1 = molecular weight of KOH (mg/meq)',
+      'Ethanol is pre-neutralized to phenolphthalein faint pink prior to sample addition, justifying blank V₀ = 0.0 mL',
+      'Faint permanent pink persists for 30 s at the phenolphthalein endpoint (~pH 8.3–8.7)',
+      'Acid value < 1 mg KOH/g for fresh refined edible oil',
     ],
     viva: [
       { q: 'What does acid value indicate about oil quality?', a: 'It measures the degree of hydrolytic rancidity — higher acid value means more free fatty acids and greater degradation.' },
-      { q: 'Why is the ethanol-ether solvent neutralized before use?', a: 'To ensure any acidity detected comes only from the oil sample, not from the solvent.' },
+      { q: 'Why is the ethanol solvent neutralized before use?', a: 'To eliminate solvent acidity (blank titre V₀ = 0.0 mL) so that KOH consumption comes solely from free fatty acids in the oil sample.' },
       { q: 'What is the acceptable acid value for edible oil?', a: 'Less than 1 mg KOH/g for fresh refined oil. Above 4 mg KOH/g, the oil is considered rancid.' },
     ],
   },
@@ -312,6 +313,35 @@ const topics: Topic[] = [
       { q: 'What type of reaction is this?', a: 'Single displacement (substitution) reaction — zinc displaces hydrogen from the acid.' },
       { q: 'How do you test for hydrogen gas?', a: 'Bring a burning matchstick near the mouth of the test tube — H₂ burns with a characteristic "pop" sound.' },
       { q: 'Why does zinc react with dilute H₂SO₄ but copper does not?', a: 'Zinc is above hydrogen in the reactivity series and can displace it. Copper is below hydrogen and cannot.' },
+    ],
+  },
+
+  // ─── 11. Law of Conservation of Mass (Class 9) ───
+  {
+    id: 'conservation-of-mass',
+    title: 'Law of Conservation of Mass',
+    classLevel: 'CBSE Class 9 • Atoms and Molecules',
+    expId: 'conservation-of-mass',
+    formulaTex: 'm_{\\text{initial}} (m_1) = m_{\\text{final}} (m_2), \\qquad \\Delta m = |m_2 - m_1| \\approx 0.00\\text{ g}',
+    secondaryFormulas: [
+      { label: 'Percentage Mass Deviation', tex: '\\%\\text{ Deviation} = \\frac{|m_2 - m_1|}{m_1} \\times 100' },
+    ],
+    theory:
+      'Formulated by Antoine Lavoisier (1789), the Law of Conservation of Mass states that matter is neither created nor destroyed during a chemical reaction—atoms only rearrange into new substances. In this closed-system experiment, aqueous barium chloride (5 mL 5% BaCl₂ in an ignition tube) and sodium sulphate (10 mL 5% Na₂SO₄ in a 100 mL conical flask) are kept separate, corked airtight, weighed (m₁), tilted to mix and form insoluble white BaSO₄↓ precipitate, and re-weighed (m₂ = m₁). Strictly distinguish closed vs. open systems: in a reaction that evolves a gas (such as CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑), an airtight closed flask keeps m₂ = m₁, whereas an open container lets CO₂ escape into the air so the balance reading drops—mass is not destroyed, it simply leaves the open vessel.',
+    reactions: [
+      'BaCl₂(aq) + Na₂SO₄(aq) → BaSO₄(s)↓ (white precipitate) + 2NaCl(aq)',
+      'Net Ionic: Ba²⁺(aq) + SO₄²⁻(aq) → BaSO₄(s)↓',
+    ],
+    keyConcepts: [
+      'Total mass of reactants equals total mass of products in a closed system',
+      'Rubber cork prevents vapour evaporation, aerosol droplets, or gas exchange with air',
+      'Open-system gas evolution (e.g. CO₂ escaping) lowers balance reading without violating conservation of matter',
+      'Measured Δm = |m₂ − m₁| ≤ ±0.02 g lies within digital analytical balance precision',
+    ],
+    viva: [
+      { q: 'Why must the conical flask be sealed airtight with a rubber cork?', a: 'To create a closed system so no vapour, liquid droplets, or gas can enter or escape, ensuring an accurate comparison between m₁ and m₂.' },
+      { q: 'Why is the BaCl₂ solution kept inside a suspended ignition tube before weighing m₁?', a: 'So the reactants remain separated inside the closed vessel while measuring initial mass m₁, before mixing is triggered.' },
+      { q: 'If calcium carbonate reacts with HCl in an open beaker, the scale reading decreases. Does this violate conservation of mass?', a: 'No. Carbon dioxide (CO₂) gas escapes into the atmosphere from the open beaker. When enclosed in a sealed flask, the total mass stays completely unchanged.' },
     ],
   },
 ];

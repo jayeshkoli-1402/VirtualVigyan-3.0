@@ -128,6 +128,59 @@ export const REACTION_RULES: ReactionRule[] = [
       return `Standardization reaction: 1 mole of dibasic oxalic acid consumed 2 moles of sodium hydroxide. Vessel ΔT = +${ctx.deltaT.toFixed(1)}°C. ${ctx.limitingReagentName} was completely consumed.`;
     },
   },
+  {
+    id: 'mineral_acid_naoh_neutralization',
+    name: 'Strong Mineral Acid & Sodium Hydroxide Neutralization',
+    equation: 'H⁺ + OH⁻ → H₂O',
+    category: 'neutralization',
+    reactants: [
+      { substanceId: 'mineral_acid', coeff: 1 },
+      { substanceId: 'naoh', coeff: 1 },
+    ],
+    products: [
+      { substanceId: 'h2o', coeff: 1 },
+    ],
+    deltaH: -57.3,
+    explanation: (ctx) => {
+      return `Strong mineral acid (H⁺) neutralized by NaOH up to the methyl orange endpoint (pH ~4.5), releasing heat (ΔT = +${ctx.deltaT.toFixed(2)}°C).`;
+    },
+  },
+  {
+    id: 'h2co3_naoh_neutralization',
+    name: 'Carbonic Acid (Dissolved CO₂) & Sodium Hydroxide Neutralization',
+    equation: 'H₂CO₃ + NaOH → NaHCO₃ + H₂O',
+    category: 'neutralization',
+    reactants: [
+      { substanceId: 'h2co3', coeff: 1 },
+      { substanceId: 'naoh', coeff: 1 },
+    ],
+    products: [
+      { substanceId: 'nahco3', coeff: 1 },
+      { substanceId: 'h2o', coeff: 1 },
+    ],
+    deltaH: -45.0,
+    explanation: (_ctx) => {
+      return `Dissolved CO₂ / carbonic acid (H₂CO₃) reacted 1:1 with NaOH to form bicarbonate (HCO₃⁻), advancing toward the phenolphthalein endpoint (pH 8.3).`;
+    },
+  },
+  {
+    id: 'oleic_ffa_koh_neutralization',
+    name: 'Free Fatty Acid & Potassium Hydroxide Neutralization',
+    equation: 'RCOOH + KOH → RCOOK + H₂O',
+    category: 'neutralization',
+    reactants: [
+      { substanceId: 'oleic_ffa', coeff: 1 },
+      { substanceId: 'koh', coeff: 1 },
+    ],
+    products: [
+      { substanceId: 'potassium_oleate', coeff: 1 },
+      { substanceId: 'h2o', coeff: 1 },
+    ],
+    deltaH: -55.0,
+    explanation: (_ctx) => {
+      return `Free fatty acids (R-COOH) in the oil–ethanol mixture were neutralized 1:1 with standard KOH to potassium soap (R-COOK) and water.`;
+    },
+  },
 
   // ── Carbonates & Gas Evolution Reactions ──
   {
@@ -170,7 +223,7 @@ export const REACTION_RULES: ReactionRule[] = [
     deltaH: -14.2,
     gasSubstanceId: 'co2',
     gasName: 'Carbon Dioxide Gas',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Vigorous foaming reaction! Baking soda (NaHCO₃) met acid, releasing rapid carbon dioxide gas bubbles that fizzed vigorously.`;
     },
   },
@@ -261,7 +314,7 @@ export const REACTION_RULES: ReactionRule[] = [
     precipitateSubstanceId: 'caso4',
     gasSubstanceId: 'co2',
     gasName: 'Carbon Dioxide Gas',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Reaction formed white CaSO₄ precipitate with brisk evolution of CO₂ gas bubbles.`;
     },
   },
@@ -515,7 +568,7 @@ export const REACTION_RULES: ReactionRule[] = [
     deltaH: -152.0,
     precipitateSubstanceId: 'cu',
     colorShift: 'Cyan-blue turning pale green with reddish-brown copper coating',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Iron displaced copper: A reddish-brown metallic coating of copper formed on the iron surface, and the solution shifted from blue to pale green ferrous sulphate (FeSO₄).`;
     },
   },
@@ -534,7 +587,7 @@ export const REACTION_RULES: ReactionRule[] = [
     ],
     deltaH: -66.7,
     colorShift: 'Pale green solution fading to colourless with dark-grey iron deposit',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Zinc displaced iron: Pale-green FeSO₄(aq) faded to colourless ZnSO₄(aq) as dark-grey metallic iron deposited onto the zinc strip.`;
     },
   },
@@ -553,7 +606,7 @@ export const REACTION_RULES: ReactionRule[] = [
     ],
     deltaH: -539.0,
     colorShift: 'Blue CuSO₄ fading to colourless Al₂(SO₄)₃ with reddish-brown copper deposit',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Cleaned aluminium displaced copper (idealized under clean surface conditions): Blue CuSO₄(aq) faded to colourless Al₂(SO₄)₃(aq) while reddish-brown metallic copper deposited on the aluminium strip.`;
     },
   },
@@ -572,7 +625,7 @@ export const REACTION_RULES: ReactionRule[] = [
     ],
     deltaH: -387.0,
     colorShift: 'Pale-green FeSO₄ fading toward colourless Al₂(SO₄)₃ with grey iron deposit',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Cleaned aluminium displaced iron (idealized under clean surface conditions): Pale-green FeSO₄(aq) faded to colourless Al₂(SO₄)₃(aq) with dark-grey metallic iron depositing on aluminium.`;
     },
   },
@@ -591,7 +644,7 @@ export const REACTION_RULES: ReactionRule[] = [
     ],
     deltaH: -235.0,
     colorShift: 'Colourless solution with dark-grey zinc deposit (idealized; oxide reformation may slow aqueous kinetics)',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Idealized displacement (Al > Zn): Sanded aluminium thermodynamically reduces Zn²⁺ to dark-grey metallic zinc forming colourless Al₂(SO₄)₃(aq); in ordinary aqueous solutions, rapid Al₂O₃ oxide reformation can slow visible change.`;
     },
   },
@@ -745,7 +798,7 @@ export const REACTION_RULES: ReactionRule[] = [
     deltaH: -113.0,
     precipitateSubstanceId: 'caco3',
     colorShift: 'Clear limewater turns milky white',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Classic Limewater Test: Carbon dioxide gas bubbled through calcium hydroxide solution, forming a suspension of fine white calcium carbonate (CaCO₃↓) that made the liquid cloudy milky white.`;
     },
   },
@@ -772,7 +825,7 @@ export const REACTION_RULES: ReactionRule[] = [
     gasName: 'Sulfur Dioxide Gas',
     colorShift: 'Gradually turns turbid yellow-white colloidal milk',
     hazardWarning: 'Produces choking sulfur dioxide gas (SO₂). Ensure good ventilation.',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Chemical kinetics / Turbidity reaction: Thiosulfate decomposed in acid to liberate finely dispersed colloidal sulfur (S↓), clouding the solution to opaque milky-yellow while releasing pungent SO₂ gas.`;
     },
   },
@@ -797,7 +850,7 @@ export const REACTION_RULES: ReactionRule[] = [
     gasName: 'Sulfur Dioxide Gas',
     colorShift: 'Gradually turns turbid yellow-white colloidal milk',
     hazardWarning: 'Produces choking sulfur dioxide gas (SO₂). Ensure good ventilation.',
-    explanation: (_ctx) => {
+    explanation: (ctx) => {
       return `Thiosulfate decomposed in dilute sulfuric acid, releasing sulfur dioxide gas (SO₂↑) and forming milky-yellow colloidal sulfur precipitate.`;
     },
   },

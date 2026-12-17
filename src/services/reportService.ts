@@ -438,21 +438,20 @@ export function buildConservationReportData(
     t('conservation.itemConicalFlask', 'Conical Flask (100 mL)'),
     t('conservation.itemIgnitionTube', 'Ignition Tube (10x75 mm)'),
     t('conservation.itemElectronicBalance', 'Electronic Balance (0.01 g)'),
-    t('conservation.itemMeasuringCylinder', 'Measuring Cylinder (10 mL)'),
     t('conservation.itemRubberCork', 'Airtight Rubber Cork'),
     t('conservation.itemStand', 'Laboratory Stand with Thread & Clamp')
   ];
 
   const chemicalsList = [
     t('conservation.itemBacl2', 'Barium Chloride Solution (BaCl₂, 5% w/v, 5 mL)'),
-    t('conservation.itemNa2so4', 'Sodium Sulphate Solution (Na₂SO₄, 5% w/v, 5 mL)')
+    t('conservation.itemNa2so4', 'Sodium Sulphate Solution (Na₂SO₄, 5% w/v, 10 mL)')
   ];
 
   const procedure: ReportProcedureStep[] = [
     { stepNumber: 1, title: t('conservation.step1Title', 'Set Up Flask'), instruction: t('conservation.step1Desc', 'Place the conical flask on the workbench.') },
-    { stepNumber: 2, title: t('conservation.step2Title', 'Place Ignition Tube'), instruction: t('conservation.step2Desc', 'Place the ignition tube on the stand.') },
-    { stepNumber: 3, title: t('conservation.step3Title', 'Fill Ignition Tube with BaCl₂'), instruction: t('conservation.step3Desc', 'Add 5 mL barium chloride solution into the ignition tube.') },
-    { stepNumber: 4, title: t('conservation.step4Title', 'Fill Flask with Na₂SO₄'), instruction: t('conservation.step4Desc', 'Add sodium sulphate solution into the conical flask.') },
+    { stepNumber: 2, title: t('conservation.step2Title', 'Fill Flask with Na₂SO₄'), instruction: t('conservation.step2Desc', 'Pour 10 mL sodium sulphate solution into the conical flask.') },
+    { stepNumber: 3, title: t('conservation.step3Title', 'Place Ignition Tube'), instruction: t('conservation.step3Desc', 'Place the ignition tube on the laboratory stand.') },
+    { stepNumber: 4, title: t('conservation.step4Title', 'Fill Ignition Tube with BaCl₂'), instruction: t('conservation.step4Desc', 'Add 5 mL barium chloride solution into the ignition tube.') },
     { stepNumber: 5, title: t('conservation.step5Title', 'Hang Ignition Tube in Flask'), instruction: t('conservation.step5Desc', 'Carefully hang the ignition tube inside the conical flask using thread.') },
     { stepNumber: 6, title: t('conservation.step6Title', 'Seal Flask with Cork'), instruction: t('conservation.step6Desc', 'Seal the flask opening tightly with the rubber cork.') },
     { stepNumber: 7, title: t('conservation.step7Title', 'Record Initial Mass (m₁)'), instruction: t('conservation.step7Desc', 'Weigh the sealed apparatus on the electronic balance and record initial mass m₁.') },
@@ -528,7 +527,7 @@ export function buildConservationReportData(
     },
     {
       name: t('conservation.m1Recorded', 'Initial Mass Recording (m₁)'),
-      points: state.initialMass !== null ? 15 : 0,
+      points: state.initialMass !== null && !state.mistakes.some((m) => m.includes('initial mass')) ? 15 : 0,
       maxPoints: 15,
       explanation: state.initialMass !== null ? t('conservation.expM1Good', 'Initial mass of sealed apparatus recorded accurately on electronic balance.') : t('conservation.expM1Bad', 'Initial mass was omitted.'),
     },
@@ -565,6 +564,16 @@ export function buildConservationReportData(
   const cleanStudent = sanitizeFilename(user?.name || 'Student');
   const filename = `VirtualVigyan_Lab_Report_Law_of_Conservation_of_Mass_${cleanStudent}.pdf`;
 
+  const chemicalEquations = [
+    {
+      label: t('conservation.reactionType', 'Double Displacement (Metathesis)'),
+      equation: REACTION_EQUATION,
+    },
+  ];
+  const safetyPrecautions =
+    EXPERIMENT_SAFETY_DATA['conservation']?.[language]?.precautions ||
+    EXPERIMENT_SAFETY_DATA['conservation']?.['en']?.precautions;
+
   return {
     student: {
       name: studentName,
@@ -577,6 +586,8 @@ export function buildConservationReportData(
     objective,
     apparatus: apparatusList,
     chemicals: chemicalsList,
+    chemicalEquations,
+    safetyPrecautions,
     procedure,
     observations,
     calculations,

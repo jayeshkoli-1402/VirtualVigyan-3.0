@@ -33,7 +33,7 @@ export const CONSERVATION_STEP_LABELS: Record<ConservationStep, string> = {
 
 export const CONSERVATION_STEP_INSTRUCTIONS: Record<ConservationStep, string> = {
   [ConservationStep.SELECT]: 'Select the Conservation of Mass experiment to begin.',
-  [ConservationStep.SETUP_FLASK]: 'Place the Conical Flask on the bench, then pour 5 mL of Na₂SO₄ solution into it.',
+  [ConservationStep.SETUP_FLASK]: 'Place the Conical Flask on the bench, then pour 10 mL of Na₂SO₄ solution into it.',
   [ConservationStep.PLACE_TUBE_ON_STAND]: 'Drag the Ignition Tube from the toolbox onto the Test Tube Stand.',
   [ConservationStep.FILL_TUBE]: 'Drag the BaCl₂ bottle onto the Ignition Tube to fill it with 5 mL of BaCl₂ solution.',
   [ConservationStep.SUSPEND_TUBE]: 'Drag the filled Ignition Tube into the Conical Flask to suspend it inside.',
@@ -55,7 +55,7 @@ export function getConservationStepInstruction(state: ConservationState): string
       return 'Drag the Conical Flask from the toolbox onto the lab bench.';
     }
     if (!state.na2so4Poured) {
-      return 'Drag the Na₂SO₄ bottle onto the flask to pour 5 mL of sodium sulfate solution.';
+      return 'Drag the Na₂SO₄ bottle onto the flask to pour 10 mL of sodium sulfate solution.';
     }
   }
   return CONSERVATION_STEP_INSTRUCTIONS[state.step];
@@ -222,12 +222,15 @@ export function conservationReducer(
     }
 
     case 'PLACE_FLASK':
+      if (state.flaskPlaced) return state;
       return { ...state, flaskPlaced: true };
 
     case 'POUR_NA2SO4_START':
+      if (!state.flaskPlaced || state.na2so4Poured || state.isPouringNa2SO4) return state;
       return { ...state, isPouringNa2SO4: true };
 
     case 'POUR_NA2SO4_END':
+      if (!state.isPouringNa2SO4) return state;
       return {
         ...state,
         isPouringNa2SO4: false,
@@ -236,6 +239,7 @@ export function conservationReducer(
       };
 
     case 'PLACE_TUBE_ON_STAND':
+      if (state.tubePlacedOnStand) return state;
       return {
         ...state,
         tubePlacedOnStand: true,
@@ -243,9 +247,11 @@ export function conservationReducer(
       };
 
     case 'FILL_TUBE_START':
+      if (!state.tubePlacedOnStand || state.tubeFilled || state.isFillingTube) return state;
       return { ...state, isFillingTube: true };
 
     case 'FILL_TUBE_END':
+      if (!state.isFillingTube) return state;
       return {
         ...state,
         isFillingTube: false,
@@ -254,6 +260,7 @@ export function conservationReducer(
       };
 
     case 'SUSPEND_TUBE':
+      if (!state.tubeFilled || state.tubeSuspended) return state;
       return {
         ...state,
         tubeSuspended: true,
@@ -261,6 +268,7 @@ export function conservationReducer(
       };
 
     case 'SEAL_FLASK':
+      if (!state.tubeSuspended || state.flaskSealed) return state;
       return {
         ...state,
         flaskSealed: true,
@@ -290,9 +298,13 @@ export function conservationReducer(
       return { ...state, flaskOnBalance: false };
 
     case 'MIX_REACTANTS_START':
+      if (state.isMixing || state.reactantsMixed || !state.flaskSealed || state.initialMass === null || state.flaskOnBalance) {
+        return state;
+      }
       return { ...state, isMixing: true };
 
     case 'MIX_REACTANTS_END':
+      if (!state.isMixing) return state;
       return {
         ...state,
         isMixing: false,
@@ -302,6 +314,7 @@ export function conservationReducer(
       };
 
     case 'FINISH_OBSERVE':
+      if (!state.reactantsMixed || state.hasObserved) return state;
       return {
         ...state,
         hasObserved: true,

@@ -26,25 +26,33 @@ export class WebXRControllerManager {
   private selectEndCallbacks: ControllerEventCallback[] = [];
   private squeezeStartCallbacks: ControllerEventCallback[] = [];
   private squeezeEndCallbacks: ControllerEventCallback[] = [];
+  private prevCapPressed = false;
+  private boundHandlers: Array<{ target: THREE.XRTargetRaySpace; type: string; fn: () => void }> = [];
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
     this.renderer = renderer;
     this.scene = scene;
 
+    const bind = (ctrl: THREE.XRTargetRaySpace, type: string, cbs: ControllerEventCallback[], haptic: boolean) => {
+      const fn = () => this.handleEvent(ctrl, cbs, haptic);
+      ctrl.addEventListener(type as any, fn);
+      this.boundHandlers.push({ target: ctrl, type, fn });
+    };
+
     // Controller 1 (Right Hand)
     this.controller1 = this.renderer.xr.getController(0);
-    this.controller1.addEventListener('selectstart', () => this.handleEvent(this.controller1, this.selectStartCallbacks, true));
-    this.controller1.addEventListener('selectend', () => this.handleEvent(this.controller1, this.selectEndCallbacks, false));
-    this.controller1.addEventListener('squeezestart', () => this.handleEvent(this.controller1, this.squeezeStartCallbacks, true));
-    this.controller1.addEventListener('squeezeend', () => this.handleEvent(this.controller1, this.squeezeEndCallbacks, false));
+    bind(this.controller1, 'selectstart', this.selectStartCallbacks, true);
+    bind(this.controller1, 'selectend', this.selectEndCallbacks, false);
+    bind(this.controller1, 'squeezestart', this.squeezeStartCallbacks, true);
+    bind(this.controller1, 'squeezeend', this.squeezeEndCallbacks, false);
     this.scene.add(this.controller1);
 
     // Controller 2 (Left Hand)
     this.controller2 = this.renderer.xr.getController(1);
-    this.controller2.addEventListener('selectstart', () => this.handleEvent(this.controller2, this.selectStartCallbacks, true));
-    this.controller2.addEventListener('selectend', () => this.handleEvent(this.controller2, this.selectEndCallbacks, false));
-    this.controller2.addEventListener('squeezestart', () => this.handleEvent(this.controller2, this.squeezeStartCallbacks, true));
-    this.controller2.addEventListener('squeezeend', () => this.handleEvent(this.controller2, this.squeezeEndCallbacks, false));
+    bind(this.controller2, 'selectstart', this.selectStartCallbacks, true);
+    bind(this.controller2, 'selectend', this.selectEndCallbacks, false);
+    bind(this.controller2, 'squeezestart', this.squeezeStartCallbacks, true);
+    bind(this.controller2, 'squeezeend', this.squeezeEndCallbacks, false);
     this.scene.add(this.controller2);
 
     // Controller Grips (for rendering physical controller models)
@@ -144,5 +152,42 @@ export class WebXRControllerManager {
     group.add(ring);
 
     return group;
+  }
+
+  public pollGamepad(
+    dt: number,
+    onToggleCap: () => void,
+    onOrbit: (dx: number, dy: number) => void
+  ): void {
+    const session = this.renderer.xr.getSession();
+    if (!session) return;
+
+    let capDown = false;
+    for (const source of session.inputSources) {
+      const gp = source.gamepad;
+      if (!gp) continue;
+      // A / X / primary face buttons (index 4 or 5 on Oculus/Quest Touch)
+      if (gp.buttons[4]?.pressed || gp.buttons[5]?.pressed) {
+        capDown = true;
+      }
+      // Thumbstick axes (index 2/3 standard XR mapping)
+      const axX = gp.axes[2] ?? gp.axes[0] ?? 0;
+      const axY = gp.axes[3] ?? gp.axes[1] ?? 0;
+      if (Math.abs(axX) > 0.18 || Math.abs(axY) > 0.18) {
+        onOrbit(axX * dt * 220, axY * dt * 180);
+      }
+    }
+    if (capDown && !this.prevCapPressed) {
+      onToggleCap();
+    }
+    this.prevCapPressed = capDown;
+  }
+
+  public dispose(): void {
+    for (const h of this.boundHandlers) {
+      h.target.removeEventListener(h.type as any, h.fn);
+    }
+    this.boundHandlers = [];
+    this.scene.remove(this.controller1, this.controller2, this.controllerGrip1, this.controllerGrip2);
   }
 }

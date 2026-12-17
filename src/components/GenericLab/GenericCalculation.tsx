@@ -334,7 +334,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
             })
           ) : (
             Object.entries(state.variables)
-              .filter(([key]) => !key.startsWith('_') && !['stopcockOpen', 'maxFlowRate', 'pAlkalinity', 'mAlkalinity', 'mineralAcidity', 'totalAcidity'].includes(key))
+              .filter(([key]) => !key.startsWith('_') && !['stopcockOpen', 'maxFlowRate', 'pAlkalinity', 'mAlkalinity', 'mineralAcidity', 'totalAcidity', 'unswirledVolume', 'titrationOvershootMl'].includes(key))
               .map(([key, value]) => {
                 const isMasked = calcConfig.hideRecordedValueKeys?.includes(key) || ['volumeA', 'volumeB', 'volumeY', 'volumeZ', 'volumeAdded'].includes(key);
                 return (
@@ -929,7 +929,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
               padding: '3px 8px',
               borderRadius: 6,
             }}>
-              {config.viva.questions.length} Questions (25 Marks)
+              {config.viva.questions.length} Questions ({config.scoring.find(c => c.evaluator.type === 'vivaQuiz')?.maxPoints ?? 25} Marks)
             </span>
           </div>
           <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: 16 }}>

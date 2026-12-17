@@ -9,7 +9,7 @@
  * ═══════════════════════════════════════════════════════════════════
  */
 
-import React, { useReducer, useState, useCallback, useEffect, useRef } from 'react';
+import React, { useReducer, useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -40,7 +40,7 @@ type GenericLabProps = {
 
 const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, privateLabContext }) => {
   const { tDynamic } = useLanguage();
-  const [reducer, initialState] = createExperiment(config);
+  const [reducer, initialState] = useMemo(() => createExperiment(config), [config]);
   const [state, dispatch] = useReducer(reducer, initialState);
 
   const [mistakeMessage, setMistakeMessage] = useState<string | null>(null);
@@ -57,6 +57,25 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
   const [vivaAnswers, setVivaAnswers] = useState<Record<string, number>>({});
   const [calcResults, setCalcResults] = useState<ReturnType<typeof validateCalculation> | null>(null);
   const [calcSubmitted, setCalcSubmitted] = useState(false);
+
+  // Clear calculation/Viva/UI state when the experiment engine resets (e.g. clicking Try Again or Header Reset)
+  useEffect(() => {
+    if (
+      state.currentStepIndex === 0 &&
+      !state.finished &&
+      state.completedActions.length === 0 &&
+      Object.keys(state.studentAnswers).length === 0 &&
+      state.mistakes.length === 0
+    ) {
+      setCalcAnswers({});
+      setVivaAnswers({});
+      setCalcResults(null);
+      setCalcSubmitted(false);
+      setMistakeMessage(null);
+      setStatusMessage(null);
+      setSelectedToolId(null);
+    }
+  }, [state.currentStepIndex, state.finished, state.completedActions.length, state.studentAnswers, state.mistakes.length]);
 
   // DnD sensors
   const pointerSensor = useSensor(PointerSensor, {
@@ -357,9 +376,113 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevMeltingMistakesLenRef.current = state.mistakes.length;
   }, [config.id, state.flags, state.mistakes]);
 
-  // Animation timers: when an animation starts, schedule its completion
+  // Emit clear observation feedback & block alerts for water-acidity
+  const prevWaterAcidityFlagsRef = useRef<Record<string, boolean>>({});
+  const prevWaterAcidityMistakesLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'water-acidity') return;
+    const prev = prevWaterAcidityFlagsRef.current;
+    const f = state.flags;
+
+    if (
+      state.currentStepIndex === 0 &&
+      !state.finished &&
+      state.completedActions.length === 0 &&
+      state.mistakes.length === 0
+    ) {
+      prevWaterAcidityFlagsRef.current = {};
+      prevWaterAcidityMistakesLenRef.current = 0;
+      return;
+    }
+
+    const msgs: Array<[string, string]> = [
+      ['burettePlaced', '50 mL Burette clamped on the Retort Stand. Next, pour 0.02 N NaOH into the top of the burette to the 0.0 mL mark.'],
+      ['buretteFilled', 'Burette filled with 0.02 N NaOH to the 0.00 mL mark. Next, place the 250 mL Conical Flask under the burette.'],
+      ['flaskPlaced', '250 mL Conical Flask placed beneath the burette tip. Now add 100 mL of Water Sample into the flask.'],
+      ['waterAdded', '100 mL water sample added (acidic, pH ~3.32). Add 1 drop of N/10 Na₂S₂O₃ to remove residual chlorine.'],
+      ['sampleDechlorinated', 'Sample dechlorinated cleanly! Now add 2–3 drops of Methyl Orange indicator for Part A.'],
+      ['methylOrangeAdded', 'Methyl Orange added — solution turns red (pH < 3.1). Enable "Shake / Swirling" and titrate slowly with N/50 NaOH until canary yellow near Y ≈ 2.4 mL.'],
+      ['moEndpointReached', 'Part A Methyl Orange endpoint reached (canary yellow, pH ~4.5)! Close the burette stopcock manually, record reading Y, and click Continue for Part B.'],
+      ['phenolphthaleinAdded', 'Phenolphthalein added (flask remains yellow). Enable "Shake / Swirling" and titrate carefully until faint rose-pink persists at Z ≈ 5.4 mL.'],
+      ['phenolEndpointReached', 'Part B Total Acidity endpoint reached (faint rose-pink, pH ~8.3)! Close the burette stopcock, record total volume Z, and click Continue for Calculations.'],
+      ['buretteRefilled', 'Burette refilled with fresh 0.02 N NaOH to 0.00 mL. Completed Part A reading (Y) is preserved; continue titration.'],
+    ];
+    for (const [key, msg] of msgs) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevWaterAcidityFlagsRef.current = { ...f };
+
+    if (state.mistakes.length > prevWaterAcidityMistakesLenRef.current) {
+      const latest = state.mistakes[state.mistakes.length - 1];
+      if (latest) {
+        if (latest.startsWith('✓')) {
+          setStatusMessage(latest);
+        } else {
+          setMistakeMessage(latest);
+        }
+      }
+    }
+    prevWaterAcidityMistakesLenRef.current = state.mistakes.length;
+  }, [config.id, state.flags, state.mistakes, state.currentStepIndex, state.finished, state.completedActions.length]);
+
+  // Emit clear observation feedback & block alerts for acid-value-oil
+  const prevAcidValueFlagsRef = useRef<Record<string, boolean>>({});
+  const prevAcidValueMistakesLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'acid-value-oil') return;
+    const prev = prevAcidValueFlagsRef.current;
+    const f = state.flags;
+
+    if (
+      state.currentStepIndex === 0 &&
+      !state.finished &&
+      state.completedActions.length === 0 &&
+      state.mistakes.length === 0
+    ) {
+      prevAcidValueFlagsRef.current = {};
+      prevAcidValueMistakesLenRef.current = 0;
+      return;
+    }
+
+    const msgs: Array<[string, string]> = [
+      ['burettePlaced', '50 mL Burette clamped on the Retort Stand. Pour 0.1 N Standard KOH into the top of the burette next.'],
+      ['buretteFilled', 'Burette filled with 0.1 N KOH to the 0.00 mL mark. Place the 250 mL Conical Flask on the stand base.'],
+      ['flaskPlaced', 'Conical Flask positioned on the stand base beneath the burette tip. Add 5.00 g vegetable oil sample into the flask.'],
+      ['oilWeighed', '5.00 g vegetable oil (~5.4 mL) added. Now add 50 mL pre-neutralized ethanol to extract the free fatty acids.'],
+      ['alcoholAdded', '50 mL neutral ethanol added (55.4 mL total). Drag the Water Bath onto the left bench for gentle warming.'],
+      ['waterBathPlaced', 'Water Bath placed on the bench. Click the Water Bath (or click "Warm (60 °C) & Cool") to dissolve all fatty acids and cool.'],
+      ['sampleWarmed', 'Oil–ethanol mixture warmed to 60 °C and cooled to 25 °C! Click Continue to add Phenolphthalein and titrate.'],
+      ['indicatorAdded', 'Phenolphthalein added cleanly! Enable "Shake / Swirling" and titrate slowly with 0.1 N KOH until faint permanent pink persists at V ≈ 3.5 mL.'],
+      ['endpointPink', 'Endpoint reached — faint permanent rose-pink persists (V ≈ 3.5 mL KOH)! Close the stopcock manually, record V, and click Continue.'],
+      ['buretteRefilled', 'Burette refilled with fresh 0.1 N KOH to 0.00 mL. Previous preparation state is preserved; continue titration.'],
+    ];
+    for (const [key, msg] of msgs) {
+      if (f[key] && !prev[key]) {
+        setStatusMessage(msg);
+      }
+    }
+    prevAcidValueFlagsRef.current = { ...f };
+
+    if (state.mistakes.length > prevAcidValueMistakesLenRef.current) {
+      const latest = state.mistakes[state.mistakes.length - 1];
+      if (latest) {
+        if (latest.startsWith('✓')) {
+          setStatusMessage(latest);
+        } else {
+          setMistakeMessage(latest);
+        }
+      }
+    }
+    prevAcidValueMistakesLenRef.current = state.mistakes.length;
+  }, [config.id, state.flags, state.mistakes, state.currentStepIndex, state.finished, state.completedActions.length]);
+
+  // Animation timers: when an animation starts, schedule completion for all active flags
   useEffect(() => {
     const activeAnims = Object.entries(state.animations).filter(([, v]) => v);
+    if (activeAnims.length === 0) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
     for (const [flag] of activeAnims) {
       // Prefer the exact interaction ID that started the animation before falling back to animatingFlag
       const interaction =
@@ -377,9 +500,21 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
           payload: { animationFlag: flag, interactionId: interId },
         });
       }, duration);
-      return () => clearTimeout(timer);
+      timers.push(timer);
     }
+    return () => {
+      timers.forEach(clearTimeout);
+    };
   }, [state.animations, state.activeAnimationInteractionId, config.interactions, dispatch]);
+
+  // Clear transient single-drop animation flag so repeated drops animate cleanly
+  useEffect(() => {
+    if (!state.flags.isDropAnimating) return;
+    const timer = setTimeout(() => {
+      dispatch({ type: 'SET_FLAG', payload: { flag: 'isDropAnimating', value: false } });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [state.flags.isDropAnimating, state.variables.volumeAdded, dispatch]);
 
   const handleSelectTool = useCallback((toolId: string) => {
     setSelectedToolId((prev) => (prev === toolId ? null : toolId));
@@ -785,7 +920,9 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 config.id === 'types-of-reactions' ||
                 config.id === 'ph-metric-titration' ||
                 config.id === 'conductometric-titration' ||
-                config.id === 'chloride-mohr-method'
+                config.id === 'chloride-mohr-method' ||
+                config.id === 'water-acidity' ||
+                config.id === 'acid-value-oil'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }

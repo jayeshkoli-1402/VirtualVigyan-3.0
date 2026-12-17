@@ -244,7 +244,7 @@ export const ChatbotEmbed: React.FC<ChatbotEmbedProps> = ({
       };
     }
 
-    if (activeExperiment === 'conservation' || activeExperiment === 'conservation-vr') {
+    if (activeExperiment === 'conservation' || activeExperiment === 'conservation-of-mass' || activeExperiment === 'conservation-vr') {
       return {
         subject: 'Chemistry',
         topic: 'Law of Conservation of Mass',

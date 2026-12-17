@@ -25,7 +25,7 @@ export const ClassesView: React.FC<ClassesViewProps> = ({
         { id: 'ph-metric-titration', title: 'pH-Metric Titration (Acid–Base)', time: '25 mins', diff: 'Medium' },
         { id: 'conductometric-titration', title: 'Conductometric Titration (HCl vs NaOH)', time: '25 mins', diff: 'Hard' },
         { id: 'chloride-mohr-method', title: "Chloride Content by Mohr's Method", time: '20 mins', diff: 'Medium' },
-        { id: 'water-acidity', title: 'Acidity of Water Sample', time: '15 mins', diff: 'Medium' },
+        { id: 'water-acidity', title: 'Acidity of Water Sample', time: '18 mins', diff: 'Medium' },
         { id: 'water-alkalinity', title: 'Determination of Alkalinity of Water', time: '20 mins', diff: 'Hard' },
         { id: 'water-hardness-edta', title: 'Hardness of Water by EDTA Method', time: '20 mins', diff: 'Easy' },
         { id: 'acid-value-oil', title: 'Acid Value of Vegetable Oil', time: '20 mins', diff: 'Medium' },
@@ -56,7 +56,7 @@ export const ClassesView: React.FC<ClassesViewProps> = ({
       syllabus: 'Matter, Chemical Reactions & Fundamental Laws',
       tag: 'Secondary',
       experiments: [
-        { id: 'conservation-of-mass', title: 'Law of Conservation of Mass (Double Displacement)', time: '15 mins', diff: 'Beginner' },
+        { id: 'conservation-of-mass', title: 'Law of Conservation of Mass (Double Displacement)', time: '30 mins', diff: 'Medium' },
       ],
     },
   ];

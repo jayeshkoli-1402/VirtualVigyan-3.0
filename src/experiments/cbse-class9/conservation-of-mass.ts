@@ -33,28 +33,28 @@ export const conservationOfMass: ExperimentConfig = {
     {
       id: 'conical-flask',
       component: 'ConicalFlask',
-      label: '250 mL Conical Flask with Cork',
+      label: '100 mL Conical Flask with Cork',
       icon: '⚗️',
       initialProps: { width: 130, height: 160, liquidLevel: 0, label: 'Conical Flask' },
     },
     {
       id: 'ignition-tube',
       component: 'TestTube',
-      label: 'Small Ignition Tube with Thread',
+      label: 'Small Ignition Tube (10×75 mm) with Thread',
       icon: '🧪',
       initialProps: { width: 35, height: 110, liquidLevel: 0, label: 'Ignition Tube' },
     },
     {
       id: 'na2so4-bottle',
       component: 'ReagentBottle',
-      label: '5% Sodium Sulphate (Na₂SO₄)',
+      label: '5% Sodium Sulphate (10 mL Na₂SO₄)',
       icon: '🧴',
       initialProps: { liquidColor: 'rgba(224, 242, 254, 0.45)', label: 'Na₂SO₄ Sol' },
     },
     {
       id: 'bacl2-bottle',
       component: 'ReagentBottle',
-      label: '5% Barium Chloride (BaCl₂)',
+      label: '5% Barium Chloride (5 mL BaCl₂)',
       icon: '🧴',
       initialProps: { liquidColor: 'rgba(224, 242, 254, 0.45)', label: 'BaCl₂ Sol' },
     },
@@ -64,13 +64,6 @@ export const conservationOfMass: ExperimentConfig = {
       label: 'Airtight Rubber Cork',
       icon: '🪵',
       initialProps: { width: 45, height: 35 },
-    },
-    {
-      id: 'digital-balance',
-      component: 'DigitalBalance',
-      label: 'Analytical Balance (0.01 g)',
-      icon: '⚖️',
-      initialProps: { width: 145, height: 100, massGrams: 0.00, label: '0.00 g' },
     },
   ],
 
@@ -93,6 +86,14 @@ export const conservationOfMass: ExperimentConfig = {
       rejectMessage: 'Place the sealed flask onto the balance weighing pan.',
     },
     {
+      id: 'tube-fill-zone',
+      label: 'Fill Ignition Tube with BaCl₂',
+      accepts: ['bacl2-bottle'],
+      position: { x: 14, y: 64 },
+      size: { width: 16, height: 22 },
+      rejectMessage: 'Add 5 mL BaCl₂ solution into the ignition tube first.',
+    },
+    {
       id: 'flask-mouth-zone',
       label: 'Into Conical Flask',
       accepts: ['na2so4-bottle', 'ignition-tube', 'rubber-cork'],
@@ -104,7 +105,14 @@ export const conservationOfMass: ExperimentConfig = {
   ],
 
   bench: {
-    backgroundElements: [],
+    backgroundElements: [
+      {
+        component: 'DigitalBalance',
+        position: { x: 70, y: 74 },
+        scale: 1.0,
+        props: { label: 'Analytical Balance (0.01 g)', massGrams: 0.0 },
+      },
+    ],
   },
 
   // ── Steps ──
@@ -112,15 +120,15 @@ export const conservationOfMass: ExperimentConfig = {
     {
       id: 'setup-flask',
       label: 'Place Flask on Bench',
-      instruction: 'Drag the 250 mL conical flask onto the bench workspace.',
+      instruction: 'Drag the 100 mL conical flask onto the bench workspace.',
       requiredActions: ['place-flask'],
       type: 'lab',
     },
     {
       id: 'add-solutions',
       label: 'Add Na₂SO₄ & Hang BaCl₂',
-      instruction: 'Pour 5 mL Na₂SO₄ solution into the flask, then hang the 5 mL BaCl₂ ignition tube inside by thread without mixing.',
-      requiredActions: ['added-na2so4', 'hung-bacl2'],
+      instruction: 'Pour 10 mL 5% Na₂SO₄ solution into the flask, fill the ignition tube with 5 mL 5% BaCl₂, and suspend it inside by thread without mixing.',
+      requiredActions: ['added-na2so4', 'filled-bacl2', 'hung-bacl2'],
       type: 'lab',
     },
     {
@@ -133,7 +141,7 @@ export const conservationOfMass: ExperimentConfig = {
     {
       id: 'weigh-m1',
       label: 'Weigh Reactants (m₁)',
-      instruction: 'Drag the sealed flask onto the digital balance and note initial mass m₁.',
+      instruction: 'Drag the sealed flask onto the digital balance and note initial mass m₁ (≈ 125.40 g).',
       requiredActions: ['weighed-m1'],
       type: 'lab',
     },
@@ -148,7 +156,7 @@ export const conservationOfMass: ExperimentConfig = {
     {
       id: 'weigh-m2',
       label: 'Weigh Products (m₂)',
-      instruction: 'Place the flask back on the balance and note final mass m₂. Notice that m₂ = m₁.',
+      instruction: 'Place the flask back on the balance and note final mass m₂. Notice that m₂ = m₁ within ±0.02 g balance precision.',
       requiredActions: ['weighed-m2'],
       type: 'lab',
     },
@@ -184,15 +192,28 @@ export const conservationOfMass: ExperimentConfig = {
         { type: 'setFlag', key: 'hasNa2SO4', value: true },
         { type: 'setApparatusProp', apparatusId: 'conical-flask', prop: 'liquidLevel', value: 0.35 },
         { type: 'setApparatusProp', apparatusId: 'conical-flask', prop: 'liquidColor', value: 'rgba(224, 242, 254, 0.45)' },
-        { type: 'setApparatusProp', apparatusId: 'conical-flask', prop: 'label', value: '5 mL Na₂SO₄ Sol' },
+        { type: 'setApparatusProp', apparatusId: 'conical-flask', prop: 'label', value: '10 mL Na₂SO₄ Sol' },
       ],
       completesAction: 'added-na2so4',
     },
     {
+      id: 'fill-bacl2-act',
+      trigger: { type: 'drop', source: 'bacl2-bottle', target: 'tube-fill-zone' },
+      effects: [
+        { type: 'setFlag', key: 'tubeFilled', value: true },
+        { type: 'setApparatusProp', apparatusId: 'ignition-tube', prop: 'liquidLevel', value: 0.5 },
+        { type: 'setApparatusProp', apparatusId: 'ignition-tube', prop: 'label', value: '5 mL BaCl₂ Sol' },
+      ],
+      completesAction: 'filled-bacl2',
+    },
+    {
       id: 'hang-bacl2-act',
       trigger: { type: 'drop', source: 'ignition-tube', target: 'flask-mouth-zone' },
-      conditions: [{ type: 'flag', key: 'hasNa2SO4', equals: true }],
-      blockMessage: 'Add Na₂SO₄ solution to the flask first.',
+      conditions: [
+        { type: 'flag', key: 'hasNa2SO4', equals: true },
+        { type: 'flag', key: 'tubeFilled', equals: true },
+      ],
+      blockMessage: 'Add 10 mL Na₂SO₄ to the flask and fill the ignition tube with 5 mL BaCl₂ first.',
       effects: [
         { type: 'setFlag', key: 'tubeHung', value: true },
         { type: 'setApparatusProp', apparatusId: 'conical-flask', prop: 'label', value: 'Na₂SO₄ (flask) + BaCl₂ (suspended tube)' },
@@ -221,9 +242,7 @@ export const conservationOfMass: ExperimentConfig = {
       },
       effects: [
         { type: 'setFlag', key: 'm1Recorded', value: true },
-        { type: 'setVariable', key: 'm1', value: 238.45 },
-        { type: 'setApparatusProp', apparatusId: 'digital-balance', prop: 'massGrams', value: 238.45 },
-        { type: 'setApparatusProp', apparatusId: 'digital-balance', prop: 'label', value: 'm₁ = 238.45 g' },
+        { type: 'setVariable', key: 'm1', value: 125.4 },
       ],
       completesAction: 'weighed-m1',
     },
@@ -245,9 +264,7 @@ export const conservationOfMass: ExperimentConfig = {
       blockMessage: 'Mix reactants to form precipitate first.',
       effects: [
         { type: 'setFlag', key: 'm2Recorded', value: true },
-        { type: 'setVariable', key: 'm2', value: 238.45 },
-        { type: 'setApparatusProp', apparatusId: 'digital-balance', prop: 'massGrams', value: 238.45 },
-        { type: 'setApparatusProp', apparatusId: 'digital-balance', prop: 'label', value: 'm₂ = 238.45 g (Δm = 0.00 g)' },
+        { type: 'setVariable', key: 'm2', value: 125.4 },
       ],
       completesAction: 'weighed-m2',
     },
@@ -258,8 +275,8 @@ export const conservationOfMass: ExperimentConfig = {
     reaction: 'BaCl2(aq) + Na2SO4(aq) -> BaSO4(s)v + 2NaCl(aq)',
     reactionType: 'Precipitation / Double Displacement',
     constants: {
-      m1: 238.45,
-      m2: 238.45,
+      m1: 125.4,
+      m2: 125.4,
       deltaM: 0.0,
     },
   },
@@ -269,27 +286,27 @@ export const conservationOfMass: ExperimentConfig = {
     title: 'Mass Balance Verification',
     instruction:
       'Verify mass invariance: Mass of Reactants (m₁) = Mass of Products (m₂).\n' +
-      'Calculate mass difference: Δm = m₂ - m₁.',
+      'Calculate mass difference: Δm = |m₂ - m₁|.',
     fields: [
       {
         id: 'm1',
-        label: 'Initial Mass m₁ (Reactants + Flask)',
+        label: 'Initial Mass m₁ (Reactants + Sealed Flask)',
         unit: 'g',
-        expectedValue: 238.45,
-        tolerance: 0.05,
+        expectedValue: 125.4,
+        tolerance: 0.25,
         toleranceType: 'absolute',
       },
       {
         id: 'm2',
-        label: 'Final Mass m₂ (Products + Flask)',
+        label: 'Final Mass m₂ (Products + Sealed Flask)',
         unit: 'g',
-        expectedValue: 238.45,
-        tolerance: 0.05,
+        expectedValue: 125.4,
+        tolerance: 0.25,
         toleranceType: 'absolute',
       },
       {
         id: 'deltaM',
-        label: 'Mass Difference Δm = m₂ - m₁',
+        label: 'Mass Difference Δm = |m₂ - m₁|',
         unit: 'g',
         expectedValue: 0.00,
         tolerance: 0.02,

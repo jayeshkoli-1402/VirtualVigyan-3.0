@@ -69,7 +69,7 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     id: 'water-acidity',
     type: 'generic',
     title: 'Acidity of Water Sample',
-    description: 'Determine pH and total acidity of a water sample using standard methods.',
+    description: 'Determine mineral acidity (pH 4.5) and total acidity (pH 8.3) of a water sample using 0.02 N NaOH.',
     classLevel: 'F.Y. B.Tech (DBATU)',
     categoryTag: 'F.Y. B.Tech • Engineering Chemistry',
     difficulty: 'Medium',
@@ -151,7 +151,7 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     classLevel: 'Class 9',
     categoryTag: 'CBSE Class 9 • Atoms and Molecules',
     difficulty: 'Medium',
-    thumbnailType: 'water-alkalinity',
+    thumbnailType: 'conservation-of-mass',
     order: 12,
   },
   {

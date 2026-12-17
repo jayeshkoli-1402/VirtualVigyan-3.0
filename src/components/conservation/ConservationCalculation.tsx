@@ -17,6 +17,7 @@ const ConservationCalculation: React.FC<ConservationCalculationProps> = ({ m1, m
   const [deltaMInput, setDeltaMInput] = useState('');
   const [deviationInput, setDeviationInput] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [deltaMResult, setDeltaMResult] = useState<ReturnType<typeof validateDeltaM> | null>(null);
   const [deviationResult, setDeviationResult] = useState<ReturnType<typeof validateDeviationPercent> | null>(null);
 
@@ -25,10 +26,18 @@ const ConservationCalculation: React.FC<ConservationCalculationProps> = ({ m1, m
     const studentDeltaM = parseFloat(deltaMInput);
     const studentDeviation = parseFloat(deviationInput);
 
-    if (isNaN(studentDeltaM) || isNaN(studentDeviation)) {
+    if (isNaN(studentDeltaM) || isNaN(studentDeviation) || !Number.isFinite(studentDeltaM) || !Number.isFinite(studentDeviation)) {
+      setValidationError(
+        language === 'hi'
+          ? 'कृपया ΔM और विचलन % के लिए मान्य संख्या दर्ज करें।'
+          : language === 'mr'
+            ? 'कृपया ΔM आणि विचलन % साठी वैध संख्या प्रविष्ट करा.'
+            : 'Please enter valid numbers for ΔM and Deviation %.'
+      );
       return;
     }
 
+    setValidationError(null);
     const dmResult = validateDeltaM(studentDeltaM, m1, m2);
     const dvResult = validateDeviationPercent(studentDeviation, m1, m2);
 
@@ -306,6 +315,11 @@ const ConservationCalculation: React.FC<ConservationCalculationProps> = ({ m1, m
         </div>
 
         {/* Submit button (Initial check) */}
+        {validationError && (
+          <div style={{ padding: '8px 12px', borderRadius: 8, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontSize: '0.78rem', fontWeight: 600 }}>
+            ⚠️ {validationError}
+          </div>
+        )}
         {!submitted && (
           <button
             type="submit"
@@ -347,6 +361,31 @@ const ConservationCalculation: React.FC<ConservationCalculationProps> = ({ m1, m
             ) : (
               <>{language === 'hi' ? '⚠️ कुछ गणनाओं में त्रुटि है। ऊपर दिए गए सही समाधान देखें।' : language === 'mr' ? '⚠️ काही गणनेत त्रुटी आहे. वरील योग्य सोडवणूक पहा.' : '⚠️ Some calculations need correction. See the worked formulas above.'}</>
             )}
+          </div>
+
+          <div
+            style={{
+              padding: '10px 14px',
+              borderRadius: 10,
+              background: 'rgba(2, 132, 199, 0.06)',
+              border: '1px solid rgba(2, 132, 199, 0.2)',
+              fontSize: '0.75rem',
+              color: 'var(--text-secondary)',
+              lineHeight: 1.5,
+            }}
+          >
+            <strong>
+              {language === 'hi'
+                ? 'बंद बनाम खुली प्रणाली नोट:'
+                : language === 'mr'
+                  ? 'बंद विरुद्ध खुली प्रणाली टीप:'
+                  : 'Closed vs. Open System Note:'}
+            </strong>{' '}
+            {language === 'hi'
+              ? 'इस हवाबंद फ्लास्क में BaCl₂ + Na₂SO₄ सफेद ठोस अवक्षेप (BaSO₄↓) बनाता है, जिससे ±0.02 g के भीतर m₂ = m₁ रहता है। गैस निकलने वाली अभिक्रियाओं (जैसे CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑) में भी बंद पात्र में द्रव्यमान संरक्षित रहता है—खुले पात्र में ही गैस हवा में निकलने से द्रव्यमान घटता प्रतीत होता है।'
+              : language === 'mr'
+                ? 'या हवाबंद फ्लास्कमध्ये BaCl₂ + Na₂SO₄ पांढरा स्थायू अवक्षेप (BaSO₄↓) तयार करतात, त्यामुळे ±0.02 g च्या मर्यादेत m₂ = m₁ राहते. वायू बाहेर पडणाऱ्या अभिक्रियांमध्येही (उदा. CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑) बंद पात्रात वस्तुमान संरक्षित राहते—फक्त उघड्या पात्रात वायू हवेत गेल्यामुळे वस्तुमान कमी वाटते.'
+                : 'In this airtight flask, BaCl₂ + Na₂SO₄ produces a solid precipitate (BaSO₄↓), keeping m₂ = m₁ within ±0.02 g. Even in gas-evolving reactions (e.g., CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑), mass is conserved in a closed vessel—apparent mass decreases only in an open container because gas escapes into the air.'}
           </div>
 
           {/* Explicit User-Controlled Progression Button */}

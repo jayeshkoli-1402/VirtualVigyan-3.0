@@ -348,7 +348,7 @@ export const hi: TranslationDictionary = {
   'common.pan': 'स्थान बदलें',
 
   // Conservation of Mass Specific Keys
-  'conservation.doubleClickTip': 'फ्लास्क को तराजू पर रखने/हटाने के लिए डबल-क्लिक करें',
+  'conservation.doubleClickTip': 'फ्लास्क को तराजू पर रखने/हटाने के लिए क्लिक करें',
   'conservation.vrLab': '3D VR लैब',
   'conservation.invertFlask': '🔄 मिलाने के लिए फ्लास्क को उलटें',
   'conservation.mixingProgress': '⏳ मिश्रण जारी है...',
@@ -394,8 +394,8 @@ export const hi: TranslationDictionary = {
   'conservation.calcExpNeedsPractice': 'आपका ΔM ({deltaM} g) अपेक्षित मान ({expectedDeltaM} g) से भिन्न है। सूत्र की समीक्षा करें: ΔM = |M₂ - M₁|। मुख्य सिद्धांत: बंद प्रणाली में द्रव्यमान हमेशा संरक्षित रहता है।',
   'conservation.itemConicalFlask': 'शंक्वाकार फ्लास्क',
   'conservation.itemIgnitionTube': 'इग्निशन ट्यूब',
-  'conservation.itemNa2so4': 'Na₂SO₄ घोल',
-  'conservation.itemBacl2': 'BaCl₂ घोल',
+  'conservation.itemNa2so4': 'Na₂SO₄ घोल (5% w/v, 10 mL)',
+  'conservation.itemBacl2': 'BaCl₂ घोल (5% w/v, 5 mL)',
   'conservation.itemRubberCork': 'रबर कॉर्क',
   'conservation.itemMeasuringCylinder': 'मापक सिलेंडर',
   'conservation.instructions': 'निर्देश',

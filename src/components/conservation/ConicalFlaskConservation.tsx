@@ -60,7 +60,7 @@ const ConicalFlaskConservation: React.FC<ConicalFlaskConservationProps> = ({
             : tubeSuspended
               ? 'BaCl₂ नली युक्त फ्लास्क (तोलने के लिए क्लिक करें)'
               : na2so4Poured
-                ? 'फ्लास्क में 5 mL Na₂SO₄ (तोलने के लिए क्लिक करें)'
+                ? 'फ्लास्क में 10 mL Na₂SO₄ (तोलने के लिए क्लिक करें)'
                 : 'शंक्वाकार फ्लास्क (तोलने के लिए क्लिक करें)')
     : language === 'mr'
       ? (effectiveOnBalance
@@ -72,10 +72,10 @@ const ConicalFlaskConservation: React.FC<ConicalFlaskConservationProps> = ({
               : tubeSuspended
                 ? 'BaCl₂ नळी असलेले पात्र (वजन करण्यासाठी क्लिक करा)'
                 : na2so4Poured
-                  ? 'पात्रात 5 mL Na₂SO₄ (वजन करण्यासाठी क्लिक करा)'
+                  ? 'पात्रात 10 mL Na₂SO₄ (वजन करण्यासाठी क्लिक करा)'
                   : 'शंकूपात्र (वजन करण्यासाठी क्लिक करा)')
       : (effectiveOnBalance
-          ? 'On Scale (Click or double-click to return to table)'
+          ? 'On Scale (Click to return to table)'
           : precipitateFormed
             ? 'BaSO₄(s) + 2NaCl(aq) [Click to weigh]'
             : flaskSealed
@@ -83,7 +83,7 @@ const ConicalFlaskConservation: React.FC<ConicalFlaskConservationProps> = ({
               : tubeSuspended
                 ? 'Flask with BaCl₂ Tube (Click to weigh)'
                 : na2so4Poured
-                  ? '5 mL Na₂SO₄ in Flask (Click to weigh)'
+                  ? '10 mL Na₂SO₄ in Flask (Click to weigh)'
                   : 'Conical Flask (Click to weigh)');
 
   return (
@@ -91,11 +91,6 @@ const ConicalFlaskConservation: React.FC<ConicalFlaskConservationProps> = ({
       id="conservation-flask-interactive"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onDoubleClick={(e) => {
-        e.stopPropagation();
-        if (!effectiveOnBalance && onPlaceOnBalance) onPlaceOnBalance();
-        else if (effectiveOnBalance && onMoveToBench) onMoveToBench();
-      }}
       onClick={(e) => {
         e.stopPropagation();
         if (!effectiveOnBalance && onPlaceOnBalance) onPlaceOnBalance();
@@ -304,17 +299,6 @@ const ConicalFlaskConservation: React.FC<ConicalFlaskConservationProps> = ({
                   </circle>
                 ))}
 
-                {/* Faint effervescent micro-bubbles rising during reaction */}
-                {isMixing && (
-                  <g>
-                    {[flaskCenterX - 10, flaskCenterX, flaskCenterX + 12].map((bx, bidx) => (
-                      <circle key={bidx} cx={bx} cy={flaskBodyBottom - 8} r={1.2} fill="#ffffff" opacity={0.8}>
-                        <animate attributeName="cy" values={`${flaskBodyBottom - 5};${liquidTop}`} dur="0.8s" repeatCount="indefinite" />
-                        <animate attributeName="opacity" values="0.8;0" dur="0.8s" repeatCount="indefinite" />
-                      </circle>
-                    ))}
-                  </g>
-                )}
               </g>
             )}
 

@@ -391,7 +391,7 @@ export const mr: TranslationDictionary = {
   'common.pan': 'हलवा',
 
   // Conservation of Mass Specific Keys
-  'conservation.doubleClickTip': 'फ्लास्क वजनकाट्यावर ठेवण्यासाठी/काढण्यासाठी डबल-क्लिक करा',
+  'conservation.doubleClickTip': 'फ्लास्क वजनकाट्यावर ठेवण्यासाठी/काढण्यासाठी क्लिक करा',
   'conservation.vrLab': '3D VR लॅब',
   'conservation.invertFlask': '🔄 मिसळण्यासाठी फ्लास्क उलटा करा',
   'conservation.mixingProgress': '⏳ मिश्रण सुरू आहे...',
@@ -437,8 +437,8 @@ export const mr: TranslationDictionary = {
   'conservation.calcExpNeedsPractice': 'तुमचे ΔM ({deltaM} g) अपेक्षित मूल्यापेक्षा ({expectedDeltaM} g) वेगळे आहे. सूत्राचे पुनरावलोकन करा: ΔM = |M₂ - M₁|. मुख्य तत्त्व: बंद प्रणालीत वस्तुमान नेहमी संरक्षित राहते.',
   'conservation.itemConicalFlask': 'शंक्वाकार फ्लास्क',
   'conservation.itemIgnitionTube': 'इग्निशन ट्यूब',
-  'conservation.itemNa2so4': 'Na₂SO₄ द्रावण',
-  'conservation.itemBacl2': 'BaCl₂ द्रावण',
+  'conservation.itemNa2so4': 'Na₂SO₄ द्रावण (5% w/v, 10 mL)',
+  'conservation.itemBacl2': 'BaCl₂ द्रावण (5% w/v, 5 mL)',
   'conservation.itemRubberCork': 'रबर कॉर्क',
   'conservation.itemMeasuringCylinder': 'मापक दंडगोलाकार भांडे',
   'conservation.instructions': 'सूचना',

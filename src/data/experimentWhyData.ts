@@ -331,10 +331,52 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
 
   // ── Water Acidity ──
   'water-acidity': {
+    'setup-stand': {
+      en: {
+        conceptTitle: 'Vertical Alignment & Parallax Elimination',
+        explanation: 'Clamping the 50 mL burette strictly vertically on the retort stand ensures gravity-driven drainage and accurate eye-level meniscus readings.',
+      },
+      hi: {
+        conceptTitle: 'ऊर्ध्वाधर संरेखण और लंबन त्रुटि निवारण',
+        explanation: 'रिटॉर्ट स्टैंड पर ब्यूरेट को बिल्कुल सीधा लगाने से सटीक मेनिस्कस पाठ्यांक प्राप्त होता है।',
+      },
+      mr: {
+        conceptTitle: 'सरळ रेषेत ब्युरेट बसवणे',
+        explanation: 'रिटॉर्ट स्टँडवर ब्युरेट सरळ ठेवल्यामुळे मेनिस्कस अचूक वाचता येतो.',
+      },
+    },
+    'fill-burette': {
+      en: {
+        conceptTitle: 'Why N/50 (0.02 N) NaOH Is Used',
+        explanation: '1 mL of 0.02 N NaOH neutralizes exactly 1.0 mg of CaCO₃ equivalent acidity, simplifying ppm calculations with a 100 mL sample to direct multiplication by 10.',
+      },
+      hi: {
+        conceptTitle: 'N/50 (0.02 N) NaOH का उपयोग क्यों किया जाता है',
+        explanation: '0.02 N NaOH का 1 mL ठीक 1.0 mg CaCO₃ समतुल्य अम्लता को उदासीन करता है, जिससे 100 mL नमूने के लिए ppm गणना 10 से गुणा करके आसानी से हो जाती है।',
+      },
+      mr: {
+        conceptTitle: '0.02 N NaOH का वापरतात',
+        explanation: '0.02 N NaOH चा 1 mL बरोबर 1.0 mg CaCO₃ समतुल्य आम्लता उदासीन करतो, त्यामुळे 100 mL नमुन्यासाठी थेट 10 ने गुणून ppm मिळतो.',
+      },
+    },
+    'setup-flask': {
+      en: {
+        conceptTitle: 'Positioning the Conical Flask & Visual Contrast',
+        explanation: 'Placing the conical flask squarely on the retort stand base directly below the burette nozzle prevents splashing and gives clear contrast for subtle red-to-yellow and colorless-to-faint-pink indicator endpoints.',
+      },
+      hi: {
+        conceptTitle: 'कोनिकल फ्लास्क को सही स्थान पर रखना',
+        explanation: 'ब्यूरेट नोजल के ठीक नीचे स्टैंड आधार पर फ्लास्क रखने से छींटे नहीं पड़ते और हल्के रंग परिवर्तन (पीला और हल्का गुलाबी) स्पष्ट दिखाई देते हैं।',
+      },
+      mr: {
+        conceptTitle: 'शंक्वाकार फ्लास्कची योग्य मांडणी',
+        explanation: 'ब्युरेटच्या नोजलखाली स्टँडच्या तळावर फ्लास्क नीट ठेवल्यास थेंब अचूक पडतात आणि रंगबदल स्पष्ट दिसतात.',
+      },
+    },
     'sample-prep': {
       en: {
         conceptTitle: 'Dechlorination with Sodium Thiosulphate',
-        explanation: 'Residual municipal chlorine bleaches organic pH indicators (methyl orange and phenolphthalein). Adding thiosulphate destroys free chlorine without altering acidity.',
+        explanation: 'Residual municipal chlorine bleaches organic pH indicators (methyl orange and phenolphthalein). Adding 1 drop of N/10 Na₂S₂O₃ destroys free chlorine without altering sample acidity.',
       },
       hi: {
         conceptTitle: 'सोडियम थायोसल्फेट द्वारा क्लोरीन विमुक्तीकरण',
@@ -342,21 +384,49 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
       },
       mr: {
         conceptTitle: 'थायोसल्फेटने क्लोरीन नष्ट करणे',
-        explanation: 'पाण्यातील उरलेला क्लोरीन दर्शकांचा रंग उडवतो. थायोसल्फेटचा थेंब पाण्याचा pH न बदलता क्लोरीन नष्ट करतो.',
+        explanation: 'पाण्यातील उरलेला क्लोरीन दर्शकांचा रंग उडवतो. थायोसल्फेटचा १ थेंब पाण्याचा pH न बदलता क्लोरीन नष्ट करतो.',
       },
     },
     'part-a-titration': {
       en: {
-        conceptTitle: 'Mineral Acidity Neutralization (pH 3.7–4.4)',
-        explanation: 'Methyl orange measures strong mineral acids (HCl, H₂SO₄) derived from industrial effluents or acid mine drainage, which neutralize below pH 4.5.',
+        conceptTitle: 'Mineral Acidity Neutralization (pH 3.1–4.5)',
+        explanation: 'Methyl orange measures strong mineral acids (HCl, H₂SO₄) derived from industrial effluents or acid rain, which neutralize completely by pH 4.5 (red → orange → canary yellow).',
       },
       hi: {
-        conceptTitle: 'खनिज अम्लता उदासीनीकरण (pH 3.7-4.4)',
-        explanation: 'मिथाइल ऑरेंज तीव्र खनिज अम्लों (HCl, H₂SO₄) को मापता है जो औद्योगिक प्रदूषण से आते हैं और pH 4.5 से नीचे उदासीन होते हैं।',
+        conceptTitle: 'खनिज अम्लता उदासीनीकरण (pH 3.1–4.5)',
+        explanation: 'मिथाइल ऑरेंज तीव्र खनिज अम्लों (HCl, H₂SO₄) को मापता है जो औद्योगिक प्रदूषण से आते हैं और pH 4.5 तक उदासीन होते हैं।',
       },
       mr: {
-        conceptTitle: 'खनिज आम्लता उदासीनीकरण (pH ३.७–४.४)',
-        explanation: 'मिथाईल ऑरेंज तीव्र खनिज आम्लांचे (उदा. सल्फ्यूरिक, हायड्रोक्लोरिक) प्रमाण मोजतो, जे pH ४.५ च्या खाली पूर्ण उदासीन होतात.',
+        conceptTitle: 'खनिज आम्लता उदासीनीकरण (pH ३.१–४.५)',
+        explanation: 'मिथाईल ऑरेंज तीव्र खनिज आम्लांचे प्रमाण मोजतो, जे pH ४.५ पर्यंत पूर्ण उदासीन होतात.',
+      },
+    },
+    'part-b-titration': {
+      en: {
+        conceptTitle: 'Carbonic Acid & Total Acidity (pH 8.3)',
+        explanation: 'Continuing titration with phenolphthalein up to pH 8.3 neutralizes weak carbonic acid (H₂CO₃ + OH⁻ → HCO₃⁻ + H₂O). Subtracting Y from total titre Z gives dissolved CO₂ acidity.',
+      },
+      hi: {
+        conceptTitle: 'कार्बोनिक अम्ल एवं कुल अम्लता (pH 8.3)',
+        explanation: 'फेनोल्फथेलिन के साथ pH 8.3 तक अनुमापन करने से दुर्बल कार्बोनिक अम्ल (H₂CO₃ → HCO₃⁻) उदासीन होता है। कुल पाठ्यांक Z में से Y घटाकर घुली हुई CO₂ अम्लता मिलती है।',
+      },
+      mr: {
+        conceptTitle: 'कार्बोनिक आम्ल व एकूण आम्लता (pH ८.३)',
+        explanation: 'फेनॉल्फथलीनसह pH ८.३ पर्यंत अनुमापन केल्यास विरघळलेला CO₂ / कार्बोनिक आम्ल उदासीन होतो. (Z − Y) मधून CO₂ आम्लता मिळते.',
+      },
+    },
+    'calculation': {
+      en: {
+        conceptTitle: 'CaCO₃ Equivalent Standardization',
+        explanation: 'Water acidity is expressed in ppm (mg/L) as CaCO₃ equivalent (equivalent weight = 50) so engineers can compare mineral and CO₂ acidity uniformly against alkalinity and hardness.',
+      },
+      hi: {
+        conceptTitle: 'CaCO₃ समतुल्य मानकीकरण',
+        explanation: 'जल की अम्लता को CaCO₃ समतुल्य (तुल्य भार = 50) में व्यक्त किया जाता है ताकि अम्लता, क्षारीयता और कठोरता की तुलना एक ही पैमाने पर की जा सके।',
+      },
+      mr: {
+        conceptTitle: 'CaCO₃ समतुल्य मोजमाप',
+        explanation: 'पाण्याची आम्लता CaCO₃ समतुल्य (समतुल्य भार = 50) मध्ये मोजल्यामुळे आम्लता, अल्कधर्मीयता आणि कठीणता यांची तुलना करणे सोपे होते.',
       },
     },
   },
@@ -519,32 +589,116 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
 
   // ── Acid Value of Vegetable Oil ──
   'acid-value-oil': {
+    'setup-stand': {
+      en: {
+        conceptTitle: 'Why Clamp the Burette Vertically on a Retort Stand',
+        explanation: 'A perfectly vertical burette eliminates parallax error when reading the concave lower meniscus and ensures precise drop-by-drop delivery of 0.1 N KOH without wall cling.',
+      },
+      hi: {
+        conceptTitle: 'ब्यूरेट को रिटॉर्ट स्टैंड पर सीधा क्यों लगाया जाता है?',
+        explanation: 'ब्यूरेट के बिल्कुल लंबवत रहने से अवतल मेनिस्कस पढ़ते समय लंबन त्रुटि (Parallax Error) नहीं होती और 0.1 N KOH की बूंदें सटीक रूप से गिरती हैं।',
+      },
+      mr: {
+        conceptTitle: 'ब्युरेट स्टँडवर सरळ उभा का लावतात?',
+        explanation: 'ब्युरेट पूर्णपणे उभा असल्यास मेनिस्कस वाचताना पॅरॅलॅक्स त्रुटी टळते आणि 0.1 N KOH चे थेंब अचूक प्रमाणात फ्लास्कमध्ये पडतात.',
+      },
+    },
+    'fill-burette': {
+      en: {
+        conceptTitle: 'Why Standardize at 0.1 N KOH and Zero the Burette',
+        explanation: 'Vegetable oils usually contain low free fatty acid concentrations. Using dilute 0.1 N KOH expands the small titre to a readable volume (~3.50 mL) and wetting/filling past the stopcock eliminates air bubbles.',
+      },
+      hi: {
+        conceptTitle: '0.1 N KOH का उपयोग और ब्यूरेट को 0.0 mL पर क्यों भरते हैं?',
+        explanation: 'वनस्पति तेल में मुक्त वसीय अम्ल कम मात्रा में होते हैं। तनु 0.1 N KOH से स्पष्ट अनुमापन पाठ्यांक (~3.50 mL) मिलता है और नोजल के वायु बुलबुले निकल जाते हैं।',
+      },
+      mr: {
+        conceptTitle: '0.1 N KOH द्रावण वापरून ब्युरेट 0.0 mL पर्यंत का भरतात?',
+        explanation: 'खाद्य तेलात मुक्त फॅटी ॲसिड अल्प प्रमाणात असते. सौम्य 0.1 N KOH मुळे मोजण्यायोग्य वाचन (~3.50 mL) मिळते आणि नोजलमधील हवेचे बुडबुडे निघून जातात.',
+      },
+    },
+    'place-flask': {
+      en: {
+        conceptTitle: 'Why Use a Conical Flask for Titration',
+        explanation: 'The narrow neck and flared base of a conical (Erlenmeyer) flask let you swirl the oil–ethanol mixture vigorously with KOH without splashing liquid out onto the bench.',
+      },
+      hi: {
+        conceptTitle: 'अनुमापन के लिए शंक्वाकार फ्लास्क ही क्यों उपयोग करते हैं?',
+        explanation: 'शंक्वाकार फ्लास्क की संकरी गर्दन और चौड़ा आधार तेल-एथेनॉल मिश्रण को बिना छलकने के अच्छी तरह हिलाने (swirling) की सुविधा देता है।',
+      },
+      mr: {
+        conceptTitle: 'टायट्रेशनसाठी शंकूपात्र (Conical Flask) का वापरतात?',
+        explanation: 'शंकूपात्राची निमुळती मान आणि रुंद तळ यामुळे द्रावण बाहेर न सांडता तेल आणि अल्कोहोल सहज व वेगाने फिरवता येते.',
+      },
+    },
+    'weigh-oil': {
+      en: {
+        conceptTitle: 'Why Express Sample Size by Mass (W = 5.0 g) Instead of Volume',
+        explanation: 'Vegetable oils are viscous and cling to pipettes, while their density (~0.92 g/mL) varies slightly with temperature and composition. Weighing W = 5.0 g directly gives an exact denominator for mg KOH/g oil.',
+      },
+      hi: {
+        conceptTitle: 'तेल के नमूने को आयतन के बजाय भार (W = 5.0 g) में क्यों लेते हैं?',
+        explanation: 'तेल गाढ़ा होता है और पिपेट की दीवारों पर चिपकता है तथा तापमान के साथ इसका घनत्व बदलता है, इसलिए mg KOH/g सूत्र के लिए सटीक भार (5.0 g) तौला जाता है।',
+      },
+      mr: {
+        conceptTitle: 'तेलाचा नमुना आकारमानाऐवजी वजनाने (W = 5.0 g) का मोजतात?',
+        explanation: 'तेल चिकट असल्याने पिपेटला चिकटून राहते आणि तापमानानुसार घनता बदलते; म्हणून mg KOH/g सूत्रासाठी अचूक वजन (5.0 g) मोजले जाते.',
+      },
+    },
     'add-alcohol': {
       en: {
         conceptTitle: 'Selective Solubilization of Free Fatty Acids',
-        explanation: 'Neutral ethanol selectively dissolves unbonded free fatty acids from the viscous oil matrix while leaving bulky triglyceride ester bonds intact without saponification.',
+        explanation: 'Pre-neutralized 95% ethanol selectively dissolves unbonded free fatty acids (RCOOH) from the oil matrix without saponifying triglycerides, keeping the solvent blank titre V₀ = 0.0 mL.',
       },
       hi: {
         conceptTitle: 'मुक्त वसीय अम्लों का चयनात्मक विलेयीकरण',
-        explanation: 'उदासीन एथेनॉल तेल में से केवल मुक्त वसीय अम्लों को घोलता है और मुख्य ट्राइग्लिसराइड एस्टर को बिना साबुनीकरण के सुरक्षित रखता है।',
+        explanation: 'पूर्व-उदासीन 95% एथेनॉल तेल में से केवल मुक्त वसीय अम्लों (RCOOH) को घोलता है और मुख्य ट्राइग्लिसराइड का साबुनीकरण नहीं होने देता (रिक्त पाठ्यांक V₀ = 0.0 mL)।',
       },
       mr: {
-        conceptTitle: 'फॅटी ॲसिड विरघळवणे',
-        explanation: 'न्यूट्रल अल्कोहोल तेलातील फक्त मुक्त फॅटी ॲसिडला विरघळवतो, ज्यामुळे मुख्य तेलाचे विघटन न होता अचूक टायट्रेशन होते.',
+        conceptTitle: 'फॅटी ॲसिड विरघळवणे आणि शून्य ब्लँक टायट्रेशन',
+        explanation: 'न्यूट्रल ९५% इथेनॉल फक्त मुक्त फॅटी ॲसिड (RCOOH) विरघळवतो, ट्रायग्लिसराइड्सचे साबुनीकरण होऊ देत नाही आणि ब्लँक वाचन V₀ = 0.0 mL ठेवतो.',
       },
     },
     'warm-and-cool': {
       en: {
         conceptTitle: 'Homogeneous Solution Phase Before Titration',
-        explanation: 'Gentle warming on a water bath dissolves long-chain fatty acid aggregates. Cooling to room temperature prevents volatile alcohol evaporation during KOH titration.',
+        explanation: 'Gentle warming on a closed water bath (60 °C) dissolves long-chain fatty acid aggregates. Cooling back to 25 °C prevents volatile ethanol loss and premature indicator fading during KOH titration.',
       },
       hi: {
         conceptTitle: 'अनुमापन से पूर्व समांगी विलयन निर्माण',
-        explanation: 'जल कुंड में हल्का गर्म करने से लंबी श्रृंखला वाले वसीय अम्ल पूरी तरह घुल जाते हैं, और ठंडा करने से अनुमापन के दौरान अल्कोहल वाष्पीकृत नहीं होता।',
+        explanation: 'जल कुंड (60 °C) में हल्का गर्म करने से लंबी श्रृंखला वाले वसीय अम्ल पूरी तरह घुल जाते हैं, और 25 °C पर ठंडा करने से अनुमापन के दौरान अल्कोहल वाष्पीकृत नहीं होता।',
       },
       mr: {
         conceptTitle: 'एकजीव द्रावण आणि बाष्पीभवन प्रतिबंध',
-        explanation: 'कोमट केल्याने फॅटी ॲसिड पूर्ण विरघळते, आणि थंड केल्याने टायट्रेशन दरम्यान अल्कोहोल उडून जात नाही.',
+        explanation: 'वॉटर बाथवर (60 °C) कोमट केल्याने फॅटी ॲसिड पूर्ण विरघळते, आणि 25 °C पर्यंत थंड केल्याने टायट्रेशन दरम्यान इथेनॉल उडून जात नाही.',
+      },
+    },
+    'titrate-koh': {
+      en: {
+        conceptTitle: 'Why Swirl and Use Phenolphthalein Near pH 8.3–8.7',
+        explanation: 'Free fatty acids are weak organic acids (pKa ≈ 4.9), so potassium oleate hydrolyzes at the equivalence point to pH ≈ 8.65. Phenolphthalein switches sharply from colorless to faint persistent pink in this range when swirled continuously.',
+      },
+      hi: {
+        conceptTitle: 'फेनोल्फथेलिन सूचक और लगातार हिलाना (Swirling) क्यों आवश्यक है?',
+        explanation: 'मुक्त वसीय अम्ल दुर्बल अम्ल (pKa ≈ 4.9) हैं, अतः समतुल्य बिंदु पर विलयन का pH लगभग 8.65 होता है। लगातार हिलाने पर फेनोल्फथेलिन ठीक इसी परास में हल्का स्थायी गुलाबी रंग दिखाता है।',
+      },
+      mr: {
+        conceptTitle: 'फेनॉल्फथलीन इंडिकेटर आणि सतत ढवळणे (Swirling) का आवश्यक आहे?',
+        explanation: 'मुक्त फॅटी ॲसिड सौम्य अम्ल (pKa ≈ 4.9) असल्याने समतुल्य बिंदूवर pH ≈ 8.65 असतो. सतत फिरवल्याने फेनॉल्फथलीन या टप्प्यावर अचूक फिकट कायम गुलाबी रंग देतो.',
+      },
+    },
+    'calculation': {
+      en: {
+        conceptTitle: 'Why Multiply by 56.1 and Relate Acid Value to % FFA',
+        explanation: 'Because 56.1 g/mol (56.1 mg/meq) is the molar mass of KOH, Acid Value = (V × N × 56.1) / W directly expresses mg of KOH needed to neutralize the free fatty acids per gram of oil, while % FFA (as oleic acid, MW 282) = (V × N × 28.2) / W.',
+      },
+      hi: {
+        conceptTitle: 'सूत्र में 56.1 से गुणा और % FFA से संबंध',
+        explanation: 'KOH का अणुभार 56.1 mg/meq है, इसलिए Acid Value = (V × N × 56.1) / W प्रति ग्राम तेल के अम्लों को उदासीन करने हेतु आवश्यक KOH (mg में) बताता है, तथा % FFA (ओलिक अम्ल रूप में) = (V × N × 28.2) / W होता है।',
+      },
+      mr: {
+        conceptTitle: 'सूत्रात 56.1 ने गुणाकार आणि % FFA शी संबंध',
+        explanation: 'KOH चे अणूवजन 56.1 mg/meq असल्याने Acid Value = (V × N × 56.1) / W प्रति ग्रॅम तेलातील अम्ल उदासीन करण्यासाठी लागणारे KOH (mg मध्ये) दर्शवते, तर % FFA (ओलिक अम्ल) = (V × N × 28.2) / W आहे.',
       },
     },
   },

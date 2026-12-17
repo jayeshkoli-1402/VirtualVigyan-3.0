@@ -90,11 +90,12 @@ export function computeMixturePH(
 
   // 2. Strong acids (mol H+)
   const hclMoles = moles['hcl'] ?? 0;
+  const mineralAcidMoles = moles['mineral_acid'] ?? 0;
   const h2so4Moles = (moles['h2so4'] ?? 0) * 2;
   const hno3Moles = moles['hno3'] ?? 0;
   // Chromic acid (H2CrO4, pKa1 = 0.74) acts as strong diprotic acid in bench solutions
   const chromicMoles = (moles['chromic_acid'] ?? 0) * 1.05;
-  const totalAcidMoles = hclMoles + h2so4Moles + hno3Moles + chromicMoles;
+  const totalAcidMoles = hclMoles + mineralAcidMoles + h2so4Moles + hno3Moles + chromicMoles;
 
   // 3. Strong bases (mol OH-)
   const naohMoles = moles['naoh'] ?? 0;
@@ -151,11 +152,42 @@ export function computeMixturePH(
     return Math.max(1.8, Math.min(6.5, Math.round(-Math.log10(Math.max(1e-14, h)) * 100) / 100));
   }
 
+  // Carbonic acid / bicarbonate buffer (pKa1 = 6.35)
+  const h2co3Moles = moles['h2co3'] ?? 0;
+  const nahco3BufferMoles = moles['nahco3'] ?? 0;
+  if (h2co3Moles > 1e-7 && nahco3BufferMoles > 1e-7) {
+    const pKa1 = 6.35;
+    const ratio = Math.max(0.01, Math.min(100, nahco3BufferMoles / h2co3Moles));
+    return Math.round((pKa1 + Math.log10(ratio)) * 100) / 100;
+  }
+  if (h2co3Moles > 1e-7) {
+    const c = h2co3Moles / volumeL;
+    const ka1 = 4.47e-7;
+    const h = (-ka1 + Math.sqrt(ka1 * ka1 + 4 * ka1 * c)) / 2;
+    return Math.max(3.5, Math.min(6.5, Math.round(-Math.log10(Math.max(1e-14, h)) * 100) / 100));
+  }
+
   // Disodium EDTA solution is slightly acidic (pH ~ 4.8)
   if ((moles['edta'] ?? 0) > 1e-6) return 4.8;
 
-  // Vegetable oil with free fatty acids
-  if ((moles['oil_sample'] ?? 0) > 1e-6) return 5.8;
+  // Vegetable oil free fatty acids / potassium soap buffer (pKa ~ 4.9)
+  const ffaMoles = moles['oleic_ffa'] ?? 0;
+  const soapSaltMoles = moles['potassium_oleate'] ?? 0;
+  if (ffaMoles > 1e-7 && soapSaltMoles > 1e-7) {
+    const pKa = 4.9;
+    const ratio = Math.max(0.01, Math.min(200, soapSaltMoles / ffaMoles));
+    return Math.round((pKa + Math.log10(ratio)) * 100) / 100;
+  }
+  if (ffaMoles > 1e-7) {
+    const c = ffaMoles / volumeL;
+    const ka = 1.26e-5;
+    const h = Math.sqrt(ka * c);
+    return Math.max(2.8, Math.min(6.4, Math.round(-Math.log10(Math.max(1e-14, h)) * 100) / 100));
+  }
+  if (soapSaltMoles > 1e-7) return 8.65;
+
+  // Vegetable oil with free fatty acids (before neutralization reactions start)
+  if ((moles['oil_sample'] ?? 0) > 1e-6) return 4.2;
 
   // 6. Weak bases & basic salts
   const na2co3Moles = moles['na2co3'] ?? 0;
@@ -214,8 +246,49 @@ export function computeMixtureAppearance(
   const ebtMoles = moles['eriochrome_black_t'] ?? 0;
   const starchMoles = moles['starch'] ?? 0;
 
-  if (phenolphthaleinMoles > 1e-7) {
+  if (phenolphthaleinMoles > 1e-7 && methylOrangeMoles > 1e-7) {
     if (pH >= 8.3) {
+      // Combined yellow methyl orange + pink phenolphthalein yields salmon/rose-pink
+      baseR = 244;
+      baseG = 114;
+      baseB = 160;
+      baseA = 0.85;
+    } else if (pH < 3.1) {
+      baseR = 239;
+      baseG = 68;
+      baseB = 68;
+      baseA = 0.85;
+    } else if (pH > 4.4) {
+      baseR = 234;
+      baseG = 179;
+      baseB = 8;
+      baseA = 0.85;
+    } else {
+      baseR = 249;
+      baseG = 115;
+      baseB = 22;
+      baseA = 0.85;
+    }
+  } else if (phenolphthaleinMoles > 1e-7) {
+    const isOilMixture = (moles['oil_sample'] ?? 0) > 1e-6 || (moles['oleic_ffa'] ?? 0) > 1e-7 || (moles['potassium_oleate'] ?? 0) > 1e-7;
+    if (isOilMixture) {
+      if (pH >= 9.4) {
+        baseR = 190;
+        baseG = 24;
+        baseB = 93;
+        baseA = 0.88;
+      } else if (pH >= 8.3) {
+        baseR = 244;
+        baseG = 114;
+        baseB = 182;
+        baseA = 0.70;
+      } else {
+        baseR = 250;
+        baseG = 204;
+        baseB = 21;
+        baseA = 0.56;
+      }
+    } else if (pH >= 8.3) {
       // Vivid magenta/pink
       baseR = 236;
       baseG = 72;

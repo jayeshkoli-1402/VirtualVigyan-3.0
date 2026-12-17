@@ -671,18 +671,29 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
       hazards: [
         {
           chemical: 'Sodium Hydroxide Titrant (0.02 N NaOH)',
-          hazard: 'Caustic base, irritates skin and eyes, causes slippery chemical burns.',
+          hazard: 'Caustic base; irritates skin and eyes and can cause chemical burns.',
           icon: '☠️',
         },
         {
+          chemical: 'Methyl Orange Indicator (0.1% aqueous)',
+          hazard: 'Toxic azo dye if ingested; stains skin and lab coats.',
+          icon: '⚠️',
+        },
+        {
+          chemical: 'Phenolphthalein Indicator (alcoholic solution)',
+          hazard: 'Flammable ethanol carrier; skin/eye irritant and suspected carcinogen on repeated exposure.',
+          icon: '🔥',
+        },
+        {
           chemical: 'Sodium Thiosulphate (N/10 Na₂S₂O₃)',
-          hazard: 'Mild reducing agent; low toxicity.',
+          hazard: 'Mild reducing agent; low toxicity, may cause minor eye irritation.',
           icon: '🛡️',
         },
       ],
       precautions: [
         'Avoid contact with standardized NaOH; wash hands thoroughly after dispensing.',
-        'Swirl consistently during dropwise base addition near the phenolphthalein endpoint.',
+        'Keep alcoholic phenolphthalein away from open flames and dispense only 2–3 drops.',
+        'Swirl consistently during dropwise base addition near both methyl orange and phenolphthalein endpoints.',
       ],
       spillGuidance: [
         'Base Spill: Neutralize with dilute boric acid and flush with water.',
@@ -703,6 +714,11 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
           chemical: 'सोडियम थायोसल्फेट (N/10 Na₂S₂O₃)',
           hazard: 'कम विषाक्तता, सुरक्षित अपचायक।',
           icon: '🛡️',
+        },
+        {
+          chemical: 'मिथाइल ऑरेंज एवं फेनोल्फथेलिन सूचक',
+          hazard: 'मिथाइल ऑरेंज विषाक्त रंजक है; फेनोल्फथेलिन (एल्कोहॉल घोल) ज्वलनशील एवं जलनकारक है।',
+          icon: '⚠️',
         },
       ],
       precautions: [
@@ -728,6 +744,11 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
           chemical: 'सोडियम थायोसल्फेट (N/10)',
           hazard: 'कमी विषारी सुरक्षित रसायन.',
           icon: '🛡️',
+        },
+        {
+          chemical: 'मिथाईल ऑरेंज आणि फेनॉल्फथलीन दर्शक',
+          hazard: 'मिथाईल ऑरेंज विषारी रंगद्रव्य आहे; अल्कोहोलमधील फेनॉल्फथलीन ज्वलनशील आहे.',
+          icon: '⚠️',
         },
       ],
       precautions: [
@@ -1085,14 +1106,20 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
           icon: '🔥',
         },
         {
-          chemical: 'Potassium Hydroxide in Alcohol (0.1 N KOH)',
-          hazard: 'Corrosive and flammable caustic solution, causes severe eye burns.',
+          chemical: 'Potassium Hydroxide (0.1 N KOH)',
+          hazard: 'Corrosive caustic alkali solution; causes severe eye and skin burns.',
           icon: '☠️',
+        },
+        {
+          chemical: 'Phenolphthalein Indicator (1% in Ethanol)',
+          hazard: 'Flammable alcoholic indicator; suspected mutagen on ingestion/prolonged contact.',
+          icon: '⚠️',
         },
       ],
       precautions: [
-        'Warm the ethanol-oil mixture ONLY on a closed water bath; NEVER heat alcohol over an open flame.',
-        'Keep alcohol reagent bottles tightly capped when not in use to avoid explosive vapor accumulation.',
+        'Warm the ethanol-oil mixture ONLY on a water bath (60 °C); NEVER heat alcohol over an open flame.',
+        'Allow the warmed flask to cool to room temperature (25 °C) before titration so ethanol does not evaporate.',
+        'Keep alcohol and phenolphthalein bottles tightly capped away from ignition sources, and swirl gently without splashing.',
       ],
       spillGuidance: [
         'Alcohol Spill: Eliminate ignition sources, ventilate area, absorb with paper towels, and place in metal flammable waste can.',
@@ -1111,13 +1138,19 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
         },
         {
           chemical: 'पोटेशियम हाइड्रॉक्साइड (0.1 N KOH)',
-          hazard: 'संक्षारक एवं ज्वलनशील क्षारीय घोल, आंखों को गंभीर नुकसान।',
+          hazard: 'संक्षारक क्षारीय घोल, आंखों और त्वचा को गंभीर नुकसान पहुंचा सकता है।',
           icon: '☠️',
+        },
+        {
+          chemical: 'फेनोल्फथेलिन सूचक (एथेनॉल में 1%)',
+          hazard: 'ज्वलनशील अल्कोहलिक विलयन; निगलने या लंबे संपर्क से हानिकारक।',
+          icon: '⚠️',
         },
       ],
       precautions: [
-        'अल्कोहल और तेल के मिश्रण को केवल जल कुंड (Water Bath) में ही गर्म करें; खुली आग पर कभी न रखें।',
-        'अल्कोहल की बोतल को हमेशा कसकर बंद रखें ताकि वाष्प न फैले।',
+        'अल्कोहल और तेल के मिश्रण को केवल जल कुंड (60 °C Water Bath) में ही गर्म करें; खुली आग पर कभी न रखें।',
+        'अनुमापन से पहले फ्लास्क को कमरे के तापमान (25 °C) तक ठंडा होने दें ताकि एथेनॉल वाष्पित न हो।',
+        'अल्कोहल व सूचक की बोतलें कसकर बंद रखें और छींटे से बचने के लिए फ्लास्क को धीरे-धीरे हिलाएं।',
       ],
       spillGuidance: [
         'अल्कोहल रिसाव: आग के स्रोतों को तुरंत बुझाएं, खिड़कियां खोलें और सोखने वाले कपड़े से पोंछें।',
@@ -1136,13 +1169,19 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
         },
         {
           chemical: 'पोटॅशियम हायड्रॉक्साइड (0.1 N KOH)',
-          hazard: 'दाहक आणि ज्वलनशील अल्क द्रावण; डोळ्यांसाठी अत्यंत घातक.',
+          hazard: 'दाहक अल्क द्रावण; डोळे व त्वचेसाठी अत्यंत घातक.',
           icon: '☠️',
+        },
+        {
+          chemical: 'फेनॉल्फथलीन इंडिकेटर (इथेनॉलमध्ये १%)',
+          hazard: 'ज्वलनशील अल्कोहोलिक द्रावण; गिळल्यास किंवा दीर्घ संपर्कास हानिकारक.',
+          icon: '⚠️',
         },
       ],
       precautions: [
-        'अल्कोहोल-तेल मिश्रण फक्त वॉटर बाथवर कोमट करा; उघड्या आगीवर कधीही गरम करू नका.',
-        'अल्कोहोलची बाटली नेहमी घट्ट बंद ठेवा जेणेकरून वाफ पसरणार नाही.',
+        'अल्कोहोल-तेल मिश्रण फक्त वॉटर बाथवर (60 °C) कोमट करा; उघड्या आगीवर कधीही गरम करू नका.',
+        'टायट्रेशनपूर्वी पात्र खोलीच्या तापमानाला (25 °C) थंड होऊ द्या जेणेकरून इथेनॉल उडून जाणार नाही.',
+        'अल्कोहोल व इंडिकेटर बाटल्या घट्ट बंद ठेवा आणि थेंब उडू नयेत म्हणून शंकूपात्र हलक्या हाताने फिरवा.',
       ],
       spillGuidance: [
         'अल्कोहोल सांडल्यास: त्वरित ज्योती विझवा, हवा खेळती करा आणि शोषक कागदाने पुसा.',
@@ -1509,7 +1548,11 @@ export function getExperimentSafetyInfo(
   experimentId: string,
   lang: Language
 ): LocalizedSafetyProfile {
-  const expData = EXPERIMENT_SAFETY_DATA[experimentId];
+  const normalizedId =
+    experimentId === 'conservation-of-mass' || experimentId === 'conservation-vr'
+      ? 'conservation'
+      : experimentId;
+  const expData = EXPERIMENT_SAFETY_DATA[normalizedId];
   if (expData && expData[lang]) {
     return expData[lang];
   }

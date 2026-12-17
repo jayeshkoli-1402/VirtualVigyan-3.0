@@ -126,7 +126,7 @@ function graphTitle(type: GraphType): string {
     conductometric: 'Conductance vs Volume of NaOH — V-Shape Plot',
     'viscosity-comparison': 'Flow Time Comparison — Water vs Test Liquid',
     'do-titration': 'Iodometric Titration — Na₂S₂O₃ vs I₂',
-    'acidity-titration': 'Acidity Titration — NaOH vs Water Sample',
+    'acidity-titration': 'Illustrative Acidity Curve — 0.02 N NaOH vs Water Sample',
     'alkalinity-titration': 'Alkalinity Titration — H₂SO₄ vs Water Sample',
   };
   return map[type];
@@ -438,51 +438,72 @@ const DoTitrationCurve: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 
 const AcidityTitrationCurve: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  // Two-stage: pH rises from ~3 to ~4.5 (MO endpoint), then to ~8.3 (PP endpoint)
+  // Two-stage sigmoidal neutralization:
+  // 1) Strong mineral acid neutralized up to MO endpoint (~35% = Y ~2.4 mL, pH 4.5)
+  // 2) H2CO3 / HCO3- buffer (pKa1 = 6.35) rising to PP endpoint (~78% = Z ~5.4 mL, pH 8.3)
   const pts: [number, number][] = [];
-  for (let i = 0; i <= 100; i++) {
-    const frac = i / 100;
+  const yFrac = 0.35;
+  const zFrac = 0.78;
+  for (let i = 0; i <= 120; i++) {
+    const frac = i / 120;
     const x = frac * w;
     let pH: number;
-    if (frac <= 0.35) {
-      pH = 3 + (frac / 0.35) * 1.5;
-    } else if (frac <= 0.7) {
-      pH = 4.5 + ((frac - 0.35) / 0.35) * 3.8;
+    if (frac <= yFrac) {
+      // Strong acid region (pH ~3.3 -> inflection to ~4.5)
+      const u = frac / yFrac;
+      pH = 3.3 + 0.6 * u + 0.6 / (1 + Math.exp(-(u - 0.85) * 14));
+    } else if (frac <= zFrac) {
+      // Carbonic acid / bicarbonate buffer (pKa1 ~ 6.35) -> inflection to pH 8.3
+      const v = (frac - yFrac) / (zFrac - yFrac);
+      const clampedV = Math.max(0.03, Math.min(0.97, v));
+      const hh = 6.35 + 0.75 * Math.log10(clampedV / (1 - clampedV));
+      pH = Math.max(4.5, Math.min(8.3, hh));
     } else {
-      pH = 8.3 + ((frac - 0.7) / 0.3) * 2;
+      // Excess strong base (NaOH)
+      const e = (frac - zFrac) / (1 - zFrac);
+      pH = 8.3 + 2.4 * (1 - Math.exp(-e * 5));
     }
     const y = h - ((pH - 2) / 10) * h;
     pts.push([x, y]);
   }
   const path = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
 
-  const mo_x = 0.35 * w;
+  const mo_x = yFrac * w;
   const mo_y = h - ((4.5 - 2) / 10) * h;
-  const pp_x = 0.7 * w;
+  const pp_x = zFrac * w;
   const pp_y = h - ((8.3 - 2) / 10) * h;
 
   return (
     <>
       <defs>
         <linearGradient id="acidGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#f97316" stopOpacity="0.12" />
+          <stop offset="0%" stopColor="#f97316" stopOpacity="0.14" />
           <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={`${path} L${w},${h} L0,${h} Z`} fill="url(#acidGrad)" />
       <path d={path} fill="none" stroke="#f97316" strokeWidth={2.5} strokeLinecap="round" />
-      {/* MO endpoint */}
+      {/* MO endpoint (Y = 2.4 mL, pH 4.5) */}
       <line x1={mo_x} y1={0} x2={mo_x} y2={h} stroke="#ef4444" strokeDasharray="5 3" strokeWidth={1} />
       <circle cx={mo_x} cy={mo_y} r={4} fill="#ef4444" />
-      <text x={mo_x + 6} y={mo_y - 8} style={{ fontSize: 9, fill: '#ef4444', fontWeight: 700 }}>
-        MO (pH 4.5)
+      <text x={mo_x + 6} y={mo_y + 12} style={{ fontSize: 9, fill: '#ef4444', fontWeight: 700 }}>
+        MO: Y (pH 4.5)
       </text>
-      {/* PP endpoint */}
-      <line x1={pp_x} y1={0} x2={pp_x} y2={h} stroke="#a855f7" strokeDasharray="5 3" strokeWidth={1} />
-      <circle cx={pp_x} cy={pp_y} r={4} fill="#a855f7" />
-      <text x={pp_x + 6} y={pp_y - 8} style={{ fontSize: 9, fill: '#a855f7', fontWeight: 700 }}>
-        PP (pH 8.3)
+      {/* PP endpoint (Z = 5.4 mL, pH 8.3) */}
+      <line x1={pp_x} y1={0} x2={pp_x} y2={h} stroke="#ec4899" strokeDasharray="5 3" strokeWidth={1} />
+      <circle cx={pp_x} cy={pp_y} r={4} fill="#ec4899" />
+      <text x={pp_x - 6} y={pp_y - 8} textAnchor="end" style={{ fontSize: 9, fill: '#db2777', fontWeight: 700 }}>
+        PP: Z (pH 8.3)
       </text>
+      {/* pH axis ticks */}
+      <text x={-6} y={h} textAnchor="end" style={{ fontSize: 9, fill: 'var(--text-muted)' }}>2</text>
+      <text x={-6} y={mo_y + 3} textAnchor="end" style={{ fontSize: 8.5, fill: '#ef4444', fontWeight: 600 }}>4.5</text>
+      <text x={-6} y={pp_y + 3} textAnchor="end" style={{ fontSize: 8.5, fill: '#db2777', fontWeight: 600 }}>8.3</text>
+      <text x={-6} y={6} textAnchor="end" style={{ fontSize: 9, fill: 'var(--text-muted)' }}>12</text>
+      {/* X-axis reference ticks */}
+      <text x={0} y={h + 13} textAnchor="middle" style={{ fontSize: 8.5, fill: 'var(--text-muted)' }}>0</text>
+      <text x={mo_x} y={h + 13} textAnchor="middle" style={{ fontSize: 8.5, fill: '#ef4444', fontWeight: 600 }}>Y</text>
+      <text x={pp_x} y={h + 13} textAnchor="middle" style={{ fontSize: 8.5, fill: '#db2777', fontWeight: 600 }}>Z</text>
     </>
   );
 };

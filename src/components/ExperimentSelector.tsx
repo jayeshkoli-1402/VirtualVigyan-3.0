@@ -151,7 +151,7 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     classLevel: 'Class 9',
     categoryTag: 'CBSE Class 9 • Atoms and Molecules',
     difficulty: 'Medium',
-    thumbnailType: 'water-alkalinity',
+    thumbnailType: 'conservation-of-mass',
     order: 12,
   },
   {

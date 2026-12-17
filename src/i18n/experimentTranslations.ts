@@ -212,7 +212,7 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       description: 'Verify that mass is neither created nor destroyed in a chemical reaction using barium chloride and sodium sulphate in a closed system.',
       steps: {
         'SELECT': { title: 'Select Experiment', instruction: 'Select the Conservation of Mass experiment to begin.' },
-        'SETUP_FLASK': { title: 'Set Up Flask', instruction: 'Place the Conical Flask on the bench, then pour 5 mL of Na₂SO₄ solution into it.' },
+        'SETUP_FLASK': { title: 'Set Up Flask', instruction: 'Place the Conical Flask on the bench, then pour 10 mL of Na₂SO₄ solution into it.' },
         'PLACE_TUBE_ON_STAND': { title: 'Place Tube on Stand', instruction: 'Drag the Ignition Tube from the toolbox onto the Test Tube Stand.' },
         'FILL_TUBE': { title: 'Fill Ignition Tube', instruction: 'Drag the BaCl₂ bottle onto the Ignition Tube to fill it with 5 mL of BaCl₂ solution.' },
         'SUSPEND_TUBE': { title: 'Place Ignition Tube', instruction: 'Drag the filled Ignition Tube into the Conical Flask to suspend it inside.' },
@@ -230,7 +230,7 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       description: 'सत्यापित करें कि एक बंद अवक्षेपण अभिक्रिया में अभिकारकों का कुल द्रव्यमान उत्पादों के कुल द्रव्यमान के बराबर होता है।',
       steps: {
         'SELECT': { title: 'प्रयोग चुनें', instruction: 'शुरू करने के लिए द्रव्यमान संरक्षण प्रयोग का चयन करें।' },
-        'SETUP_FLASK': { title: 'फ्लास्क तैयार करें', instruction: 'शंक्वाकार फ्लास्क को बेंच पर रखें, फिर उसमें 5 mL Na₂SO₄ विलयन डालें।' },
+        'SETUP_FLASK': { title: 'फ्लास्क तैयार करें', instruction: 'शंक्वाकार फ्लास्क को बेंच पर रखें, फिर उसमें 10 mL Na₂SO₄ विलयन डालें।' },
         'PLACE_TUBE_ON_STAND': { title: 'दहन नली स्टैंड पर रखें', instruction: 'टूलबॉक्स से छोटी दहन नली को टेस्ट ट्यूब स्टैंड पर रखें।' },
         'FILL_TUBE': { title: 'दहन नली भरें', instruction: 'BaCl₂ की बोतल को दहन नली पर ले जाकर 5 mL BaCl₂ विलयन भरें।' },
         'SUSPEND_TUBE': { title: 'दहन नली फ्लास्क में रखें', instruction: 'भरी हुई दहन नली को शंक्वाकार फ्लास्क में सावधानीपूर्वक लटकाएं।' },
@@ -248,7 +248,7 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       description: 'एका बंद रासायनिक अवक्षेपण अभिक्रियेमध्ये अभिकारकांचे एकूण वस्तुमान उत्पादितांच्या एकूण वस्तुमानाइतकेच असते हे सिद्ध करा.',
       steps: {
         'SELECT': { title: 'प्रयोग निवडा', instruction: 'सुरू करण्यासाठी वस्तुमान संवर्धन प्रयोग निवडा.' },
-        'SETUP_FLASK': { title: 'शंकूपात्र तयार करा', instruction: 'शंकूपात्र बेंचवर ठेवा, नंतर त्यात 5 mL Na₂SO₄ द्रावण ओता.' },
+        'SETUP_FLASK': { title: 'शंकूपात्र तयार करा', instruction: 'शंकूपात्र बेंचवर ठेवा, नंतर त्यात 10 mL Na₂SO₄ द्रावण ओता.' },
         'PLACE_TUBE_ON_STAND': { title: 'ज्वलन नळी स्टँडवर ठेवा', instruction: 'टूलबॉक्समधून ज्वलन नळी परीक्षानळी स्टँडवर ठेवा.' },
         'FILL_TUBE': { title: 'ज्वलन नळी भरा', instruction: 'BaCl₂ बाटली ज्वलन नळीवर नेऊन त्यात 5 mL BaCl₂ द्रावण भरा.' },
         'SUSPEND_TUBE': { title: 'ज्वलन नळी पात्रात ठेवा', instruction: 'भरलेली ज्वलन नळी शंकूपात्रात काळजीपूर्वक लटकवा.' },
@@ -270,7 +270,7 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       description: 'Verify that mass is neither created nor destroyed in a chemical reaction using barium chloride and sodium sulphate in a closed system.',
       steps: {
         'SELECT': { title: 'Select Experiment', instruction: 'Select the Conservation of Mass experiment to begin.' },
-        'SETUP_FLASK': { title: 'Set Up Flask', instruction: 'Place the Conical Flask on the bench, then pour 5 mL of Na₂SO₄ solution into it.' },
+        'SETUP_FLASK': { title: 'Set Up Flask', instruction: 'Place the Conical Flask on the bench, then pour 10 mL of Na₂SO₄ solution into it.' },
         'PLACE_TUBE_ON_STAND': { title: 'Place Tube on Stand', instruction: 'Drag the Ignition Tube from the toolbox onto the Test Tube Stand.' },
         'FILL_TUBE': { title: 'Fill Ignition Tube', instruction: 'Drag the BaCl₂ bottle onto the Ignition Tube to fill it with 5 mL of BaCl₂ solution.' },
         'SUSPEND_TUBE': { title: 'Place Ignition Tube', instruction: 'Drag the filled Ignition Tube into the Conical Flask to suspend it inside.' },
@@ -288,7 +288,7 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       description: 'सत्यापित करें कि एक बंद अवक्षेपण अभिक्रिया में अभिकारकों का कुल द्रव्यमान उत्पादों के कुल द्रव्यमान के बराबर होता है।',
       steps: {
         'SELECT': { title: 'प्रयोग चुनें', instruction: 'शुरू करने के लिए द्रव्यमान संरक्षण प्रयोग का चयन करें।' },
-        'SETUP_FLASK': { title: 'फ्लास्क तैयार करें', instruction: 'शंक्वाकार फ्लास्क को बेंच पर रखें, फिर उसमें 5 mL Na₂SO₄ विलयन डालें।' },
+        'SETUP_FLASK': { title: 'फ्लास्क तैयार करें', instruction: 'शंक्वाकार फ्लास्क को बेंच पर रखें, फिर उसमें 10 mL Na₂SO₄ विलयन डालें।' },
         'PLACE_TUBE_ON_STAND': { title: 'दहन नली स्टैंड पर रखें', instruction: 'टूलबॉक्स से छोटी दहन नली को टेस्ट ट्यूब स्टैंड पर रखें।' },
         'FILL_TUBE': { title: 'दहन नली भरें', instruction: 'BaCl₂ की बोतल को दहन नली पर ले जाकर 5 mL BaCl₂ विलयन भरें।' },
         'SUSPEND_TUBE': { title: 'दहन नली फ्लास्क में रखें', instruction: 'भरी हुई दहन नली को शंक्वाकार फ्लास्क में सावधानीपूर्वक लटकाएं।' },
@@ -306,7 +306,7 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
       description: 'एका बंद रासायनिक अवक्षेपण अभिक्रियेमध्ये अभिकारकांचे एकूण वस्तुमान उत्पादितांच्या एकूण वस्तुमानाइतकेच असते हे सिद्ध करा.',
       steps: {
         'SELECT': { title: 'प्रयोग निवडा', instruction: 'सुरू करण्यासाठी वस्तुमान संवर्धन प्रयोग निवडा.' },
-        'SETUP_FLASK': { title: 'शंकूपात्र तयार करा', instruction: 'शंकूपात्र बेंचवर ठेवा, नंतर त्यात 5 mL Na₂SO₄ द्रावण ओता.' },
+        'SETUP_FLASK': { title: 'शंकूपात्र तयार करा', instruction: 'शंकूपात्र बेंचवर ठेवा, नंतर त्यात 10 mL Na₂SO₄ द्रावण ओता.' },
         'PLACE_TUBE_ON_STAND': { title: 'ज्वलन नळी स्टँडवर ठेवा', instruction: 'टूलबॉक्समधून ज्वलन नळी परीक्षानळी स्टँडवर ठेवा.' },
         'FILL_TUBE': { title: 'ज्वलन नळी भरा', instruction: 'BaCl₂ बाटली ज्वलन नळीवर नेऊन त्यात 5 mL BaCl₂ द्रावण भरा.' },
         'SUSPEND_TUBE': { title: 'ज्वलन नळी पात्रात ठेवा', instruction: 'भरलेली ज्वलन नळी शंकूपात्रात काळजीपूर्वक लटकवा.' },

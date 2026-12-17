@@ -95,7 +95,7 @@ export function getExperimentAssistantContext(
     };
   }
 
-  if (activeExperiment === 'conservation' || activeExperiment === 'conservation-vr') {
+  if (activeExperiment === 'conservation' || activeExperiment === 'conservation-of-mass' || activeExperiment === 'conservation-vr') {
     return {
       id: activeExperiment,
       title: 'Verification of Law of Conservation of Mass',
@@ -103,8 +103,8 @@ export function getExperimentAssistantContext(
       chapter: 'CBSE Class 9 • Atoms and Molecules',
       description: 'Verify mass invariance (m1 = m2) during BaCl2 + Na2SO4 precipitation inside a sealed conical flask.',
       apparatusList: [
-        'Conical Flask (150 mL)',
-        'Small Ignition Tube',
+        'Conical Flask (100 mL)',
+        'Small Ignition Tube (10x75 mm)',
         'Suspension Thread',
         'Airtight Rubber Cork',
         'Digital Balance (0.01 g precision)',

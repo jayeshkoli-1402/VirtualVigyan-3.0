@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import type { ConservationState, ConservationAction } from '../../engine/conservationState';
 import {
   ConservationStep,
@@ -28,6 +28,13 @@ const ConservationInstructions: React.FC<ConservationInstructionsProps> = ({
 }) => {
   const { t, tStep, language } = useLanguage();
   const [whyModalOpen, setWhyModalOpen] = useState<boolean>(false);
+  const mixTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (mixTimerRef.current !== null) window.clearTimeout(mixTimerRef.current);
+    };
+  }, []);
   const currentStepIndex = CONSERVATION_STEP_ORDER.indexOf(state.step);
 
   const progressSteps = CONSERVATION_STEP_ORDER.filter(
@@ -58,10 +65,10 @@ const ConservationInstructions: React.FC<ConservationInstructionsProps> = ({
           : 'Drag the Conical Flask from the toolbox onto the lab bench.';
     } else if (!state.na2so4Poured) {
       currentInstruction = language === 'hi'
-        ? '5 mL सोडियम सल्फेट विलयन डालने के लिए Na₂SO₄ बोतल को फ्लास्क पर ले जाएं।'
+        ? '10 mL सोडियम सल्फेट विलयन डालने के लिए Na₂SO₄ बोतल को फ्लास्क पर ले जाएं।'
         : language === 'mr'
-          ? '5 mL सोडियम सल्फेट द्रावण ओतण्यासाठी Na₂SO₄ बाटली फ्लास्कवर ओढा.'
-          : 'Drag the Na₂SO₄ bottle onto the flask to pour 5 mL of sodium sulfate solution.';
+          ? '10 mL सोडियम सल्फेट द्रावण ओतण्यासाठी Na₂SO₄ बाटली फ्लास्कवर ओढा.'
+          : 'Drag the Na₂SO₄ bottle onto the flask to pour 10 mL of sodium sulfate solution.';
     }
   }
 
@@ -215,13 +222,18 @@ const ConservationInstructions: React.FC<ConservationInstructionsProps> = ({
           type="button"
           className="btn-primary animate-fade-in"
           onClick={() => {
+            if (state.isMixing || state.reactantsMixed) return;
             const check = canMixReactants(state);
             if (!check.allowed) {
               if (check.message) dispatch({ type: 'ADD_MISTAKE', payload: { message: check.message } });
               return;
             }
             dispatch({ type: 'MIX_REACTANTS_START' });
-            setTimeout(() => dispatch({ type: 'MIX_REACTANTS_END' }), 2000);
+            if (mixTimerRef.current !== null) window.clearTimeout(mixTimerRef.current);
+            mixTimerRef.current = window.setTimeout(() => {
+              mixTimerRef.current = null;
+              dispatch({ type: 'MIX_REACTANTS_END' });
+            }, 2000);
           }}
           style={{
             fontSize: '0.85rem',

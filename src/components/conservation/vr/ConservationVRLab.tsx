@@ -191,6 +191,11 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
 
       if (renderer.xr.isPresenting) {
         cardboard.reticleMesh.visible = false;
+        webxr.pollGamepad(
+          delta,
+          () => scene3D.toggleCap(),
+          (dx, dy) => scene3D.orbitUserLook(dx, dy)
+        );
         if (scene3D.isHolding()) {
           const controller = webxr.controller1;
           controller.updateWorldMatrix(true, false);
@@ -344,6 +349,7 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
         window.removeEventListener('keyup', handleKeyUp);
         container.removeEventListener('wheel', handleWheel);
         if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+        webxr.dispose();
         cardboard.dispose();
         scene3D.dispose();
         renderer.dispose();
@@ -499,6 +505,24 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
   };
 
   const enterPhoneCardboardVR = async () => {
+    if (vrModeRef.current === 'cardboard') {
+      vrModeRef.current = 'desktop';
+      setVrMode('desktop');
+      phoneGyroRef.current = false;
+      setPhoneGyroActive(false);
+      if (rendererRef.current) {
+        rendererRef.current.setViewport(0, 0, window.innerWidth, window.innerHeight);
+      }
+      if (document.fullscreenElement) {
+        try {
+          await document.exitFullscreen();
+        } catch {
+          // Optional
+        }
+      }
+      showToast('Returned to Desktop 3D View.');
+      return;
+    }
     if (!cardboardRef.current) return;
     const granted = await cardboardRef.current.enableGyro();
     if (!granted) {
@@ -615,7 +639,7 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
           backdropFilter: 'blur(10px)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, maxWidth: 'calc(50% - 160px)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 auto' }}>
           <button
             id="btn-vr-menu"
             onClick={(e) => {
@@ -677,17 +701,15 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
           </div>
         </div>
 
-        {/* Progress bar */}
+        {/* Progress bar (desktop centered, compact on small screens) */}
         <div
           style={{
-            position: 'absolute',
-            left: '50%',
-            top: '50%',
-            transform: 'translate(-50%, -50%)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            width: 280,
+            width: 'clamp(130px, 24vw, 260px)',
+            margin: '0 8px',
+            flexShrink: 1,
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', marginBottom: 3 }}>
@@ -1055,10 +1077,10 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
               {controlDevice === 'desktop' && (
                 <>
                   <div>• <strong>Left-Drag:</strong> Pick up &amp; move apparatus</div>
-                  <div>• <strong>Right-Drag / Space:</strong> Tilt &amp; pour held bottle</div>
-                  <div>• <strong>E Key:</strong> Open / close cap or cork</div>
-                  <div>• <strong>Scroll / + −:</strong> Zoom (up to 500%) &amp; inspect</div>
-                  <div>• <strong>Right-Drag (empty):</strong> Look around lab</div>
+                  <div>• <strong>Left-Drag (empty):</strong> Look around lab</div>
+                  <div>• <strong>Right-Drag / Space:</strong> Tilt &amp; pour held item</div>
+                  <div>• <strong>E Key:</strong> Open / close bottle cap</div>
+                  <div>• <strong>Scroll / + −:</strong> Zoom &amp; inspect</div>
                 </>
               )}
               {controlDevice === 'webxr' && (
@@ -1090,6 +1112,26 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
             >
               <strong>{snapshot.stepTitle}:</strong> {snapshot.instruction}
             </div>
+            {snapshot.complete && snapshot.mass1 !== null && snapshot.mass2 !== null && (
+              <div
+                style={{
+                  marginTop: 8,
+                  padding: '8px 10px',
+                  borderRadius: 8,
+                  background: 'rgba(16, 185, 129, 0.2)',
+                  border: '1px solid rgba(52, 211, 153, 0.45)',
+                  fontSize: '0.7rem',
+                  color: '#ecfdf5',
+                }}
+              >
+                <div style={{ fontWeight: 800, color: '#34d399', marginBottom: 2 }}>
+                  ✅ Law of Conservation of Mass Verified
+                </div>
+                <div style={{ fontFamily: 'monospace' }}>
+                  M₁ = {snapshot.mass1.toFixed(2)} g • M₂ = {snapshot.mass2.toFixed(2)} g • ΔM = {Math.abs(snapshot.mass2 - snapshot.mass1).toFixed(2)} g
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>
@@ -1181,20 +1223,26 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
         </div>
       )}
 
-      {/* ── 5. VR HARDWARE LAUNCHER (BOTTOM-RIGHT) ── */}
+      {/* ── 5. VR HARDWARE LAUNCHER (BOTTOM-RIGHT, RESPONSIVE) ── */}
       <div
         style={{
           position: 'absolute',
-          bottom: 24,
-          right: 24,
+          bottom: 14,
+          right: 14,
+          left: 14,
           display: 'flex',
-          gap: 10,
+          flexWrap: 'wrap',
+          justifyContent: 'flex-end',
+          gap: 8,
           zIndex: 80,
-          pointerEvents: 'auto',
+          pointerEvents: 'none',
         }}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => e.stopPropagation()}
       >
+        <div
+          style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8, pointerEvents: 'auto' }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+        >
         <button
           onClick={togglePhoneGyro}
           title="Toggle Mobile 360° Gyroscope Head Tracking"
@@ -1220,7 +1268,7 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
 
         <button
           onClick={enterPhoneCardboardVR}
-          title="Launch 360° Phone VR Stereoscopic Mode for Google Cardboard"
+          title={vrMode === 'cardboard' ? 'Exit Cardboard VR Mode' : 'Launch 360° Phone VR Stereoscopic Mode for Google Cardboard'}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -1238,7 +1286,7 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
           }}
         >
           <span>📱</span>
-          <span>Cardboard VR</span>
+          <span>{vrMode === 'cardboard' ? 'Exit Cardboard' : 'Cardboard VR'}</span>
         </button>
 
         <button
@@ -1263,6 +1311,7 @@ const ConservationVRLab: React.FC<ConservationVRLabProps> = ({ onBackToLab }) =>
           <span>🥽</span>
           <span>{isXRSupported ? 'Enter Meta Quest' : 'WebXR VR'}</span>
         </button>
+        </div>
       </div>
 
       {/* ── 6. FLOATING TOAST ── */}

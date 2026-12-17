@@ -66,14 +66,6 @@ const toolItems: ToolItem[] = [
     enabledAt: [ConservationStep.SEAL_FLASK],
     isUsed: (s) => s.flaskSealed,
   },
-  {
-    id: CONSERVATION_DRAG_ITEMS.MEASURING_CYLINDER,
-    icon: '📏',
-    labelKey: 'conservation.itemMeasuringCylinder',
-    defaultLabel: 'Measuring Cylinder',
-    enabledAt: [ConservationStep.SETUP_FLASK],
-    isUsed: (s) => s.na2so4Poured,
-  },
 ];
 
 const DraggableItem: React.FC<{

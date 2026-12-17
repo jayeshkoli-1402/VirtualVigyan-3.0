@@ -43,6 +43,15 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
     startTubeX: 29,
     startTubeY: 320,
   });
+  const didDragFlaskRef = useRef<boolean>(false);
+  const didDragTubeRef = useRef<boolean>(false);
+  const mixTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (mixTimerRef.current !== null) window.clearTimeout(mixTimerRef.current);
+    };
+  }, []);
 
   const [tubeHovered, setTubeHovered] = useState<boolean>(false);
   const [showInspection, setShowInspection] = useState<boolean>(false);
@@ -117,6 +126,7 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
 
     if (isDraggingFlask) {
       const deltaX = svgCoords.x - flaskDragRef.current.startSvgX;
+      if (Math.abs(deltaX) > 3) didDragFlaskRef.current = true;
       const newX = Math.max(50, Math.min(235, flaskDragRef.current.startFlaskX + deltaX));
       setFlaskPosX(newX);
     }
@@ -124,6 +134,7 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
     if (isDraggingTube) {
       const dx = svgCoords.x - tubeDragRef.current.startSvgX;
       const dy = svgCoords.y - tubeDragRef.current.startSvgY;
+      if (Math.hypot(dx, dy) > 3) didDragTubeRef.current = true;
       setTubePosX(tubeDragRef.current.startTubeX + dx);
       setTubePosY(tubeDragRef.current.startTubeY + dy);
     }
@@ -132,25 +143,28 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
   const handlePointerUpRoot = () => {
     if (isDraggingFlask) {
       setIsDraggingFlask(false);
-      if (flaskPosX >= 155) {
-        const check = canPlaceOnBalance(state);
-        if (!check.allowed) {
+      if (didDragFlaskRef.current) {
+        if (flaskPosX >= 155) {
+          const check = canPlaceOnBalance(state);
+          if (!check.allowed) {
+            setFlaskPosX(90);
+            dispatch({ type: 'REMOVE_FROM_BALANCE' });
+            if (check.message) dispatch({ type: 'ADD_MISTAKE', payload: { message: check.message } });
+          } else {
+            setFlaskPosX(220);
+            dispatch({ type: 'PLACE_ON_BALANCE' });
+          }
+        } else {
           setFlaskPosX(90);
           dispatch({ type: 'REMOVE_FROM_BALANCE' });
-          if (check.message) dispatch({ type: 'ADD_MISTAKE', payload: { message: check.message } });
-        } else {
-          setFlaskPosX(220);
-          dispatch({ type: 'PLACE_ON_BALANCE' });
         }
-      } else {
-        setFlaskPosX(90);
-        dispatch({ type: 'REMOVE_FROM_BALANCE' });
       }
+      window.setTimeout(() => { didDragFlaskRef.current = false; }, 50);
     }
 
     if (isDraggingTube) {
       setIsDraggingTube(false);
-      if (tubePosX >= 55 || Math.abs(tubePosX - flaskPosX) < 50) {
+      if (didDragTubeRef.current && (tubePosX >= 55 || Math.abs(tubePosX - flaskPosX) < 50)) {
         const check = canSuspendTube(state);
         if (!check.allowed) {
           if (check.message) dispatch({ type: 'ADD_MISTAKE', payload: { message: check.message } });
@@ -160,12 +174,14 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
       }
       setTubePosX(29);
       setTubePosY(320);
+      window.setTimeout(() => { didDragTubeRef.current = false; }, 50);
     }
   };
 
   // ── Flask drag initiation ──
   const handleFlaskPointerDown = (e: React.PointerEvent) => {
     if (!state.flaskPlaced) return;
+    didDragFlaskRef.current = false;
     const svgCoords = getSvgCoords(e.clientX, e.clientY);
     setIsDraggingFlask(true);
     flaskDragRef.current = {
@@ -178,6 +194,7 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
   const handleTubePointerDown = (e: React.PointerEvent) => {
     if (!state.tubeFilled || state.tubeSuspended) return;
     e.stopPropagation();
+    didDragTubeRef.current = false;
     const svgCoords = getSvgCoords(e.clientX, e.clientY);
     setIsDraggingTube(true);
     tubeDragRef.current = {
@@ -266,52 +283,60 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
         </div>
       </div>
 
-      {/* ── Top-Left Subtle Tip Pill ── */}
+      {/* ── Top Responsive Bar (Tip Pill + VR + Zoom & Pan, zero mobile overlap) ── */}
       <div
         style={{
           position: 'absolute',
-          top: 12,
-          left: 12,
+          top: 10,
+          left: 10,
+          right: 10,
           zIndex: 25,
           display: 'flex',
+          flexWrap: 'wrap',
           alignItems: 'center',
+          justifyContent: 'space-between',
           gap: 6,
-          padding: '4px 10px',
-          background: 'rgba(255, 255, 255, 0.92)',
-          backdropFilter: 'blur(10px)',
-          borderRadius: 'var(--radius-md, 8px)',
-          border: '1px solid var(--border)',
-          boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.06))',
-          fontSize: '0.68rem',
-          color: 'var(--text-secondary)',
-          fontWeight: 500,
           pointerEvents: 'none',
         }}
       >
-        <span>💡</span>
-        <span>
-          {t('conservation.doubleClickTip', 'Double-click flask to move on/off scale')}
-        </span>
-      </div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '4px 10px',
+            background: 'rgba(255, 255, 255, 0.92)',
+            backdropFilter: 'blur(10px)',
+            borderRadius: 'var(--radius-md, 8px)',
+            border: '1px solid var(--border)',
+            boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.06))',
+            fontSize: '0.68rem',
+            color: 'var(--text-secondary)',
+            fontWeight: 500,
+          }}
+        >
+          <span>💡</span>
+          <span>
+            {t('conservation.doubleClickTip', 'Click flask or balance to move on/off scale')}
+          </span>
+        </div>
 
-      {/* ── Top-Right Floating Controls (VR + Zoom & Pan) ── */}
-      <div
-        style={{
-          position: 'absolute',
-          top: 12,
-          right: 12,
-          zIndex: 25,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          background: 'rgba(255, 255, 255, 0.92)',
-          backdropFilter: 'blur(10px)',
-          padding: '3px 8px',
-          borderRadius: 'var(--radius-md, 8px)',
-          border: '1px solid var(--border)',
-          boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.06))',
-        }}
-      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 6,
+            background: 'rgba(255, 255, 255, 0.92)',
+            backdropFilter: 'blur(10px)',
+            padding: '3px 8px',
+            borderRadius: 'var(--radius-md, 8px)',
+            border: '1px solid var(--border)',
+            boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.06))',
+            pointerEvents: 'auto',
+            marginLeft: 'auto',
+          }}
+        >
         {onLaunchVR && (
           <button
             id="btn-launch-3d-vr"
@@ -400,6 +425,7 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
           <button onClick={handlePanUp} title="Pan Up" style={{ all: 'unset', cursor: 'pointer', padding: '2px 5px', fontSize: '0.65rem', color: 'var(--text-secondary)', background: '#fff', borderRadius: 3, border: '1px solid var(--border)' }}>↑</button>
           <button onClick={handlePanDown} title="Pan Down" style={{ all: 'unset', cursor: 'pointer', padding: '2px 5px', fontSize: '0.65rem', color: 'var(--text-secondary)', background: '#fff', borderRadius: 3, border: '1px solid var(--border)' }}>↓</button>
           <button onClick={handlePanRight} title="Pan Right" style={{ all: 'unset', cursor: 'pointer', padding: '2px 5px', fontSize: '0.65rem', color: 'var(--text-secondary)', background: '#fff', borderRadius: 3, border: '1px solid var(--border)' }}>→</button>
+        </div>
         </div>
       </div>
 
@@ -684,17 +710,8 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
                 {state.tubePlacedOnStand && (
                   <g
                     onPointerDown={handleTubePointerDown}
-                    onDoubleClick={() => {
-                      if (state.tubeFilled && !state.tubeSuspended) {
-                        const check = canSuspendTube(state);
-                        if (!check.allowed) {
-                          if (check.message) dispatch({ type: 'ADD_MISTAKE', payload: { message: check.message } });
-                        } else {
-                          dispatch({ type: 'SUSPEND_TUBE' });
-                        }
-                      }
-                    }}
                     onClick={() => {
+                      if (didDragTubeRef.current) return;
                       if (state.tubeFilled && !state.tubeSuspended) {
                         const check = canSuspendTube(state);
                         if (!check.allowed) {
@@ -784,10 +801,9 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
               </g>
             )}
 
-            {/* ── Digital Electronic Balance (Double click / click to toggle flask on/off pan) ── */}
+            {/* ── Digital Electronic Balance (click to toggle flask on/off pan) ── */}
             <g
               onClick={toggleFlaskOnBalance}
-              onDoubleClick={toggleFlaskOnBalance}
               style={{ cursor: state.flaskPlaced ? 'pointer' : 'default' }}
             >
               <DigitalBalance
@@ -807,17 +823,22 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
 
             {/* ── Drop Zone: Digital Balance Pan (Active at ANY phase for weighing) ── */}
             {!state.flaskOnBalance && (
-              <DropZoneOverlay
-                zoneId={CONSERVATION_DROP_ZONES.BALANCE_ZONE}
-                x={180} y={245} width={80} height={85}
-                label={language === 'hi' ? 'तोलने के लिए डबल-क्लिक करें' : language === 'mr' ? 'वजन करण्यासाठी डबल-क्लिक करा' : 'Double-click to Weigh'}
-                isActive={activeDropZone === CONSERVATION_DROP_ZONES.BALANCE_ZONE}
-                step={state.step}
-                targetStep={state.step}
-              />
+              <g
+                onClick={toggleFlaskOnBalance}
+                style={{ cursor: state.flaskPlaced ? 'pointer' : 'default' }}
+              >
+                <DropZoneOverlay
+                  zoneId={CONSERVATION_DROP_ZONES.BALANCE_ZONE}
+                  x={180} y={245} width={80} height={85}
+                  label={language === 'hi' ? 'तोलने के लिए क्लिक करें' : language === 'mr' ? 'वजन करण्यासाठी क्लिक करा' : 'Click or Drop to Weigh'}
+                  isActive={activeDropZone === CONSERVATION_DROP_ZONES.BALANCE_ZONE}
+                  step={state.step}
+                  targetStep={state.step}
+                />
+              </g>
             )}
 
-            {/* ── Conical Flask (Double click, click, or drag to move on/off scale) ── */}
+            {/* ── Conical Flask (click or drag to move on/off scale) ── */}
             {state.flaskPlaced && (
               <g
                 onPointerDown={handleFlaskPointerDown}
@@ -833,6 +854,7 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
                   onBalance={state.flaskOnBalance}
                   customX={isDraggingFlask ? flaskPosX : state.flaskOnBalance ? 220 : 90}
                   onPlaceOnBalance={() => {
+                    if (didDragFlaskRef.current) return;
                     const check = canPlaceOnBalance(state);
                     if (!check.allowed) {
                       if (check.message) dispatch({ type: 'ADD_MISTAKE', payload: { message: check.message } });
@@ -842,6 +864,7 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
                     dispatch({ type: 'PLACE_ON_BALANCE' });
                   }}
                   onMoveToBench={() => {
+                    if (didDragFlaskRef.current) return;
                     setFlaskPosX(90);
                     dispatch({ type: 'REMOVE_FROM_BALANCE' });
                   }}
@@ -963,10 +986,10 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
                     <span style={{ fontSize: '0.85rem' }}>🧴</span>
                     <span>
                       {language === 'hi'
-                        ? '5 mL Na₂SO₄ डाला जा रहा है...'
+                        ? '10 mL Na₂SO₄ डाला जा रहा है...'
                         : language === 'mr'
-                          ? '5 mL Na₂SO₄ ओतले जात आहे...'
-                          : 'Pouring 5 mL Na₂SO₄...'}
+                          ? '10 mL Na₂SO₄ ओतले जात आहे...'
+                          : 'Pouring 10 mL Na₂SO₄...'}
                     </span>
                   </div>
                 </foreignObject>
@@ -1050,13 +1073,18 @@ const ConservationLabBench: React.FC<ConservationLabBenchProps> = ({
                   id="btn-mix-reactants-bench"
                   className="btn-primary"
                   onClick={() => {
+                    if (state.isMixing || state.reactantsMixed) return;
                     const check = canMixReactants(state);
                     if (!check.allowed) {
                       if (check.message) dispatch({ type: 'ADD_MISTAKE', payload: { message: check.message } });
                       return;
                     }
                     dispatch({ type: 'MIX_REACTANTS_START' });
-                    setTimeout(() => dispatch({ type: 'MIX_REACTANTS_END' }), 2000);
+                    if (mixTimerRef.current !== null) window.clearTimeout(mixTimerRef.current);
+                    mixTimerRef.current = window.setTimeout(() => {
+                      mixTimerRef.current = null;
+                      dispatch({ type: 'MIX_REACTANTS_END' });
+                    }, 2000);
                   }}
                   style={{
                     fontSize: '0.62rem',

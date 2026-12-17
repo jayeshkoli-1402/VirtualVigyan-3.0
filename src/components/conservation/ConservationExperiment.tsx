@@ -1,4 +1,4 @@
-import React, { useReducer, useState, useCallback, useEffect } from 'react';
+import React, { useReducer, useState, useCallback, useEffect, useRef } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -60,6 +60,31 @@ const ConservationExperiment: React.FC<ConservationExperimentProps> = ({
 
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
+  const timersRef = useRef<number[]>([]);
+  const startTimeRef = useRef<number>(Date.now());
+
+  const scheduleTimeout = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      timersRef.current = timersRef.current.filter((tId) => tId !== id);
+      fn();
+    }, ms);
+    timersRef.current.push(id);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
+
+  useEffect(() => {
+    if (state.step === ConservationStep.SETUP_FLASK && !state.flaskPlaced && !state.na2so4Poured && state.mistakes.length === 0) {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+      startTimeRef.current = Date.now();
+    }
+  }, [state.step, state.flaskPlaced, state.na2so4Poured, state.mistakes.length]);
 
   // Sensors
   const pointerSensor = useSensor(PointerSensor, {
@@ -164,21 +189,24 @@ const ConservationExperiment: React.FC<ConservationExperimentProps> = ({
           dispatch({ type: 'ADD_MISTAKE', payload: { message: msg } });
           return;
         }
+        if (state.na2so4Poured || state.isPouringNa2SO4) return;
         dispatch({ type: 'POUR_NA2SO4_START' });
-        setTimeout(() => dispatch({ type: 'POUR_NA2SO4_END' }), 1500);
+        scheduleTimeout(() => dispatch({ type: 'POUR_NA2SO4_END' }), 1500);
         return;
       }
 
       // Ignition tube → stand
       if (zoneId === CONSERVATION_DROP_ZONES.TUBE_STAND_ZONE && itemId === CONSERVATION_DRAG_ITEMS.IGNITION_TUBE) {
+        if (state.tubePlacedOnStand) return;
         dispatch({ type: 'PLACE_TUBE_ON_STAND' });
         return;
       }
 
       // BaCl₂ → tube fill zone
       if (zoneId === CONSERVATION_DROP_ZONES.TUBE_FILL_ZONE && itemId === CONSERVATION_DRAG_ITEMS.BACL2_BOTTLE) {
+        if (!state.tubePlacedOnStand || state.tubeFilled || state.isFillingTube) return;
         dispatch({ type: 'FILL_TUBE_START' });
-        setTimeout(() => dispatch({ type: 'FILL_TUBE_END' }), 1200);
+        scheduleTimeout(() => dispatch({ type: 'FILL_TUBE_END' }), 1200);
         return;
       }
 
@@ -218,7 +246,7 @@ const ConservationExperiment: React.FC<ConservationExperimentProps> = ({
         return;
       }
     },
-    [state]
+    [state, scheduleTimeout]
   );
 
   const showFullLab = state.step !== ConservationStep.CALCULATION && state.step !== ConservationStep.RESULTS;
@@ -275,6 +303,7 @@ const ConservationExperiment: React.FC<ConservationExperimentProps> = ({
               dispatch={dispatch}
               onBackToSelector={onBackToSelector}
               privateLabContext={privateLabContext}
+              startedAtMs={startTimeRef.current}
             />
           </div>
         )}

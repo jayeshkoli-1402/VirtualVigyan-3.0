@@ -16,6 +16,7 @@ interface ConservationResultsProps {
   dispatch: React.Dispatch<ConservationAction>;
   onBackToSelector: () => void;
   privateLabContext?: PrivateLabContext;
+  startedAtMs?: number;
 }
 
 const ConservationResults: React.FC<ConservationResultsProps> = ({
@@ -23,6 +24,7 @@ const ConservationResults: React.FC<ConservationResultsProps> = ({
   dispatch,
   onBackToSelector,
   privateLabContext,
+  startedAtMs,
 }) => {
   const { t, language, tDynamic } = useLanguage();
   const { user } = useAuth();
@@ -64,6 +66,9 @@ const ConservationResults: React.FC<ConservationResultsProps> = ({
 
     if (effectiveUser && !recordedRef.current) {
       recordedRef.current = true;
+      const elapsedSeconds = startedAtMs
+        ? Math.max(10, Math.round((Date.now() - startedAtMs) / 1000))
+        : 160;
       const mistakes: string[] = [...state.mistakes];
       if (Math.abs(expectedDeviation) > 2) {
         mistakes.push('Mass balance deviation recorded');
@@ -81,7 +86,7 @@ const ConservationResults: React.FC<ConservationResultsProps> = ({
           score,
           maxScore: 100,
           attemptNumber: privateLabContext.attemptNumber || 1,
-          timeSpentSeconds: 160,
+          timeSpentSeconds: elapsedSeconds,
           mistakes,
           calculationAnswers: {
             deltaM: state.studentDeltaM ?? 0,
@@ -100,7 +105,7 @@ const ConservationResults: React.FC<ConservationResultsProps> = ({
           score,
           maxScore: 100,
           attemptNumber: 1,
-          timeSpentSeconds: 160,
+          timeSpentSeconds: elapsedSeconds,
           mistakes,
           calculationAnswers: {
             deltaM: state.studentDeltaM ?? 0,
@@ -109,7 +114,7 @@ const ConservationResults: React.FC<ConservationResultsProps> = ({
         });
       }
     }
-  }, [user, privateLabContext, score, state, expectedDeviation]);
+  }, [user, privateLabContext, score, state, expectedDeviation, startedAtMs]);
 
   // Score count-up animation
   useEffect(() => {
@@ -174,7 +179,7 @@ const ConservationResults: React.FC<ConservationResultsProps> = ({
     },
     {
       name: t('conservation.m1Recorded', 'Initial Mass Recording (m₁)'),
-      points: state.initialMass !== null ? 15 : 0,
+      points: state.initialMass !== null && !state.mistakes.some((m) => m.includes('initial mass')) ? 15 : 0,
       maxPoints: 15,
       explanation: state.initialMass !== null
         ? t('conservation.expM1Good', 'Initial mass of sealed apparatus recorded accurately on electronic balance.')

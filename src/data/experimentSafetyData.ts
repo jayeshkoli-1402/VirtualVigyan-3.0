@@ -1548,7 +1548,11 @@ export function getExperimentSafetyInfo(
   experimentId: string,
   lang: Language
 ): LocalizedSafetyProfile {
-  const expData = EXPERIMENT_SAFETY_DATA[experimentId];
+  const normalizedId =
+    experimentId === 'conservation-of-mass' || experimentId === 'conservation-vr'
+      ? 'conservation'
+      : experimentId;
+  const expData = EXPERIMENT_SAFETY_DATA[normalizedId];
   if (expData && expData[lang]) {
     return expData[lang];
   }

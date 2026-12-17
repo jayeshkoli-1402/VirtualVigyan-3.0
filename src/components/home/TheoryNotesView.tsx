@@ -315,6 +315,35 @@ const topics: Topic[] = [
       { q: 'Why does zinc react with dilute H₂SO₄ but copper does not?', a: 'Zinc is above hydrogen in the reactivity series and can displace it. Copper is below hydrogen and cannot.' },
     ],
   },
+
+  // ─── 11. Law of Conservation of Mass (Class 9) ───
+  {
+    id: 'conservation-of-mass',
+    title: 'Law of Conservation of Mass',
+    classLevel: 'CBSE Class 9 • Atoms and Molecules',
+    expId: 'conservation-of-mass',
+    formulaTex: 'm_{\\text{initial}} (m_1) = m_{\\text{final}} (m_2), \\qquad \\Delta m = |m_2 - m_1| \\approx 0.00\\text{ g}',
+    secondaryFormulas: [
+      { label: 'Percentage Mass Deviation', tex: '\\%\\text{ Deviation} = \\frac{|m_2 - m_1|}{m_1} \\times 100' },
+    ],
+    theory:
+      'Formulated by Antoine Lavoisier (1789), the Law of Conservation of Mass states that matter is neither created nor destroyed during a chemical reaction—atoms only rearrange into new substances. In this closed-system experiment, aqueous barium chloride (5 mL 5% BaCl₂ in an ignition tube) and sodium sulphate (10 mL 5% Na₂SO₄ in a 100 mL conical flask) are kept separate, corked airtight, weighed (m₁), tilted to mix and form insoluble white BaSO₄↓ precipitate, and re-weighed (m₂ = m₁). Strictly distinguish closed vs. open systems: in a reaction that evolves a gas (such as CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑), an airtight closed flask keeps m₂ = m₁, whereas an open container lets CO₂ escape into the air so the balance reading drops—mass is not destroyed, it simply leaves the open vessel.',
+    reactions: [
+      'BaCl₂(aq) + Na₂SO₄(aq) → BaSO₄(s)↓ (white precipitate) + 2NaCl(aq)',
+      'Net Ionic: Ba²⁺(aq) + SO₄²⁻(aq) → BaSO₄(s)↓',
+    ],
+    keyConcepts: [
+      'Total mass of reactants equals total mass of products in a closed system',
+      'Rubber cork prevents vapour evaporation, aerosol droplets, or gas exchange with air',
+      'Open-system gas evolution (e.g. CO₂ escaping) lowers balance reading without violating conservation of matter',
+      'Measured Δm = |m₂ − m₁| ≤ ±0.02 g lies within digital analytical balance precision',
+    ],
+    viva: [
+      { q: 'Why must the conical flask be sealed airtight with a rubber cork?', a: 'To create a closed system so no vapour, liquid droplets, or gas can enter or escape, ensuring an accurate comparison between m₁ and m₂.' },
+      { q: 'Why is the BaCl₂ solution kept inside a suspended ignition tube before weighing m₁?', a: 'So the reactants remain separated inside the closed vessel while measuring initial mass m₁, before mixing is triggered.' },
+      { q: 'If calcium carbonate reacts with HCl in an open beaker, the scale reading decreases. Does this violate conservation of mass?', a: 'No. Carbon dioxide (CO₂) gas escapes into the atmosphere from the open beaker. When enclosed in a sealed flask, the total mass stays completely unchanged.' },
+    ],
+  },
 ];
 
 /* ── Component ── */

@@ -31,6 +31,8 @@ export class CardboardStereoManager {
   private reticleTexture: THREE.CanvasTexture;
   public gazeDwellProgress: number = 0; // 0 to 1
   public isGazingAtTarget: boolean = false;
+  private boundOrientationChange: () => void;
+  private boundDeviceOrientation: (event: DeviceOrientationEvent) => void;
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
     this.renderer = renderer;
@@ -58,6 +60,19 @@ export class CardboardStereoManager {
     this.reticleMesh.position.set(0, 0, -0.8);
     this.camera.add(this.reticleMesh);
 
+    this.boundOrientationChange = () => {
+      this.screenOrientation = window.orientation ? Number(window.orientation) : 0;
+    };
+    this.boundDeviceOrientation = (event: DeviceOrientationEvent) => {
+      if (event.alpha !== null && event.beta !== null && event.gamma !== null) {
+        this.deviceOrientation = {
+          alpha: event.alpha,
+          beta: event.beta,
+          gamma: event.gamma,
+        };
+      }
+    };
+
     this.drawReticle(0, false);
     this.setupOrientationListeners();
   }
@@ -76,6 +91,7 @@ export class CardboardStereoManager {
         const response = await deviceOrientationEvent.requestPermission();
         if (response !== 'granted') {
           console.warn('[CardboardVR] Gyroscope permission denied');
+          this.isGyroEnabled = false;
           return false;
         }
       }
@@ -84,25 +100,14 @@ export class CardboardStereoManager {
       return true;
     } catch (err) {
       console.warn('[CardboardVR] Error requesting orientation permission', err);
-      this.isGyroEnabled = true;
-      return true;
+      this.isGyroEnabled = false;
+      return false;
     }
   }
 
   private setupOrientationListeners() {
-    window.addEventListener('orientationchange', () => {
-      this.screenOrientation = window.orientation ? Number(window.orientation) : 0;
-    });
-
-    window.addEventListener('deviceorientation', (event) => {
-      if (event.alpha !== null && event.beta !== null && event.gamma !== null) {
-        this.deviceOrientation = {
-          alpha: event.alpha,
-          beta: event.beta,
-          gamma: event.gamma,
-        };
-      }
-    });
+    window.addEventListener('orientationchange', this.boundOrientationChange);
+    window.addEventListener('deviceorientation', this.boundDeviceOrientation);
   }
 
   /**
@@ -200,9 +205,12 @@ export class CardboardStereoManager {
     this.renderer.render(this.scene, this.rightCamera);
 
     this.renderer.setScissorTest(false);
+    this.renderer.setViewport(0, 0, size.x, size.y);
   }
 
   public dispose() {
+    window.removeEventListener('orientationchange', this.boundOrientationChange);
+    window.removeEventListener('deviceorientation', this.boundDeviceOrientation);
     this.reticleTexture.dispose();
     this.reticleMesh.geometry.dispose();
     (this.reticleMesh.material as THREE.Material).dispose();

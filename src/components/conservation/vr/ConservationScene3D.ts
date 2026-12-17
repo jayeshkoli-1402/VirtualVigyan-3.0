@@ -482,8 +482,8 @@ export class ConservationScene3D {
     if (id === 'tube' && overFlask) {
       if (this.isSealed) {
         this.notify('Remove the cork before placing the ignition tube.');
-      } else if (this.tubeBacl2Ml < 0.5) {
-        this.notify('Fill the ignition tube with BaCl₂ first.');
+      } else if (this.tubeBacl2Ml < 4.0) {
+        this.notify(`Fill the ignition tube with ~5 mL BaCl₂ first (${this.tubeBacl2Ml.toFixed(1)} mL filled).`);
       } else {
         this.tubeInFlask = true;
         this.suspended = true;
@@ -497,12 +497,16 @@ export class ConservationScene3D {
     }
 
     if (id === 'cork' && overFlask) {
-      this.isSealed = true;
-      this.syncFlaskAttachments();
-      labAudio.playGlassClink();
-      this.notify(this.tubeInFlask ? 'Flask sealed airtight with the rubber cork.' : 'Cork placed on the flask. Suspend the filled tube inside first.');
-      this.refreshSnapshot(true);
-      return;
+      if (!this.tubeInFlask) {
+        this.warn('Suspend the filled BaCl₂ ignition tube inside the flask before sealing with the rubber cork.');
+      } else {
+        this.isSealed = true;
+        this.syncFlaskAttachments();
+        labAudio.playGlassClink();
+        this.notify('Flask sealed airtight with the rubber cork.');
+        this.refreshSnapshot(true);
+        return;
+      }
     }
 
     if (overBalance) {
@@ -651,17 +655,21 @@ export class ConservationScene3D {
 
     if (id === 'flask') {
       if (obj.rotation.z > MIX_TILT) {
-        if (this.isSealed && this.tubeInFlask && !this.isMixed && this.tubeBacl2Ml >= 0.5) {
+        if (this.isSealed && this.tubeInFlask && !this.isMixed && this.tubeBacl2Ml >= 4.0) {
           this.mixWithTube();
-        } else if (!this.isSealed && this.flaskVol > 0.05) {
+        } else if (!this.isSealed && (this.flaskVol > 0.05 || (this.tubeInFlask && this.tubeVol > 0.05))) {
           const amt = Math.min(POUR_RATE * dt, this.flaskVol);
           this.flaskVol -= amt;
           if (this.flaskVol <= 0.02) {
             this.flaskVol = 0;
             this.hasSulfateInFlask = false;
           }
+          if (this.tubeInFlask && this.tubeVol > 0.05) {
+            const tAmt = Math.min(POUR_RATE * dt, this.tubeVol);
+            this.consumeSource('tube', tAmt);
+          }
           this.showStream(obj, new THREE.Vector3(obj.position.x, BENCH_TOP_Y + 0.002, obj.position.z), '#aad7e6');
-          this.warn('The flask is open. Seal it with the cork before tilting.');
+          this.warn('Open vessel tilted! Liquid spilled — seal with the cork before mixing to conserve total mass.');
         }
       }
       return;
@@ -676,6 +684,10 @@ export class ConservationScene3D {
     let amount = Math.min(POUR_RATE * dt, available);
 
     if (target === 'tube') {
+      if (id === 'na2so4') {
+        this.warn('Pour BaCl₂ into the ignition tube — the conical flask already holds 10 mL Na₂SO₄.');
+        return;
+      }
       const space = TUBE_CAPACITY - this.tubeVol;
       if (space <= 0.01) {
         this.warn('The ignition tube is full.');
@@ -683,9 +695,8 @@ export class ConservationScene3D {
       }
       amount = Math.min(amount, space);
       if (id === 'bacl2') this.tubeBacl2Ml += amount;
-      else if (id === 'na2so4') this.tubeOtherMl += amount;
       this.consumeSource(id, amount);
-      if (this.tubeBacl2Ml >= 4.5) this.filled = true;
+      if (this.tubeBacl2Ml >= 4.0) this.filled = true;
       this.showStream(obj, this.tubeMouthWorld(), '#aad7e6');
       return;
     }
@@ -899,7 +910,7 @@ export class ConservationScene3D {
       this.updateBalanceDisplay(reading);
     }
     if (this.balanceObject === 'flask' && this.isSealed && this.tubeInFlask && this.holding !== 'flask') {
-      if (!this.isMixed && this.mass1 === null && this.tubeBacl2Ml >= 0.5) {
+      if (!this.isMixed && this.mass1 === null && this.tubeBacl2Ml >= 4.0) {
         this.mass1 = reading;
         this.notify(`Initial mass M₁ = ${reading.toFixed(2)} g recorded.`);
         this.refreshSnapshot(true);
@@ -949,7 +960,7 @@ export class ConservationScene3D {
       y = flaskMouth.y + 0.006;
       z = flaskMouth.z;
       radius = 0.03;
-      color = !this.isSealed && this.tubeBacl2Ml >= 0.5 ? MARKER_GREEN : MARKER_RED;
+      color = !this.isSealed && this.tubeBacl2Ml >= 4.0 ? MARKER_GREEN : MARKER_RED;
     } else if (id === 'cork' && overFlask) {
       x = flaskMouth.x;
       y = flaskMouth.y + 0.006;
@@ -999,7 +1010,7 @@ export class ConservationScene3D {
       {
         title: 'Step 1 · Fill the ignition tube',
         instruction: 'Pick up the BaCl₂ bottle and drag it over the ignition tube. Open the cap (E), then hold right-click or Space to pour about 5 mL.',
-        done: this.filled || this.tubeBacl2Ml >= 4.5 || this.isMixed,
+        done: this.filled || this.tubeBacl2Ml >= 4.0 || this.isMixed,
       },
       {
         title: 'Step 2 · Suspend the tube in the flask',

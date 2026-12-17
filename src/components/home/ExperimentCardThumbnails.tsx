@@ -370,7 +370,56 @@ export const ExperimentThumbnail: React.FC<ThumbnailProps> = ({ type, width = 28
         </svg>
       );
 
-    // ── 8a. Acid Value of Vegetable Oil (Golden oil-ethanol & faint pink endpoint) ──
+    // ── 8a. Conservation of Mass (Sealed Flask with Suspended Ignition Tube on Digital Balance) ──
+    case 'conservation-of-mass':
+      return (
+        <svg width={width} height={height} viewBox="0 0 280 135" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
+          <defs>
+            <linearGradient id="consThumbBalanceGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#f8fafc" />
+              <stop offset="100%" stopColor="#cbd5e1" />
+            </linearGradient>
+            <linearGradient id="consThumbPrecipGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.65" />
+              <stop offset="65%" stopColor="#f8fafc" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#ffffff" />
+            </linearGradient>
+          </defs>
+
+          {/* Digital Balance Base */}
+          <g transform="translate(86, 86)">
+            <rect x="0" y="10" width="108" height="32" rx="5" fill="url(#consThumbBalanceGrad)" stroke="#94a3b8" strokeWidth="1.2" />
+            <rect x="14" y="4" width="80" height="6" rx="2" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
+            <rect x="20" y="15" width="68" height="20" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="1" />
+            <text x="54" y="29" textAnchor="middle" fontSize="10" fontWeight="800" fill="#4ade80" fontFamily="monospace">
+              125.40 g
+            </text>
+          </g>
+
+          {/* Airtight Corked Conical Flask on Balance Pan */}
+          <g transform="translate(106, 16)">
+            {/* Rubber Cork */}
+            <polygon points="24,2 44,2 41,14 27,14" fill="#92400e" stroke="#451a03" strokeWidth="1" />
+            <ellipse cx="34" cy="2" rx="10" ry="2.2" fill="#b45309" stroke="#451a03" strokeWidth="0.9" />
+
+            {/* Flask Glass */}
+            <path d="M 27 12 L 41 12 L 41 26 L 60 66 Q 63 74 53 74 L 15 74 Q 5 74 8 66 L 27 26 Z" fill="rgba(255,255,255,0.86)" stroke="#94a3b8" strokeWidth="1.3" />
+
+            {/* Liquid + White BaSO4 Precipitate */}
+            <path d="M 14 52 L 54 52 L 59 66 Q 61 72 53 72 L 15 72 Q 7 72 9 66 Z" fill="url(#consThumbPrecipGrad)" />
+            <ellipse cx="34" cy="52" rx="20" ry="2.4" fill="#e2e8f0" opacity="0.85" />
+
+            {/* Suspended Ignition Tube & Thread */}
+            <line x1="34" y1="14" x2="34" y2="27" stroke="#b45309" strokeWidth="1" strokeDasharray="2 1" />
+            <g transform="translate(30, 27) rotate(8)">
+              <rect x="0" y="0" width="8" height="24" rx="3.5" fill="rgba(224,242,254,0.65)" stroke="#64748b" strokeWidth="0.9" />
+              <rect x="1.5" y="10" width="5" height="12" rx="2" fill="rgba(56,189,248,0.45)" />
+            </g>
+          </g>
+        </svg>
+      );
+
+    // ── 8b. Acid Value of Vegetable Oil (Golden oil-ethanol & faint pink endpoint) ──
     case 'acid-value-oil':
       return (
         <svg width={width} height={height} viewBox="0 0 280 135" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>

@@ -129,26 +129,28 @@ export class VRFloatingHUD {
     ctx.font = 'bold 22px "JetBrains Mono", monospace';
     ctx.fillText(data.reaction || 'BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl', 56, 292);
 
-    // Digital Balance Live Mass Readouts
+    // Digital Balance Live Mass Readouts (safely bounded within 40..984 px)
+    const hasM1 = data.mass1 !== null && data.mass1 !== undefined;
+    const hasM2 = data.mass2 !== null && data.mass2 !== undefined;
     ctx.fillStyle = '#94a3b8';
     ctx.font = '20px Inter, sans-serif';
-    ctx.fillText('Scale Initial (M₁):', 40, 360);
-    ctx.fillStyle = data.mass1 ? '#34d399' : '#64748b';
-    ctx.font = 'bold 24px "JetBrains Mono", monospace';
-    ctx.fillText(data.mass1 ? `${data.mass1.toFixed(2)} g` : '---.-- g', 230, 360);
+    ctx.fillText('Scale M₁:', 40, 360);
+    ctx.fillStyle = hasM1 ? '#34d399' : '#64748b';
+    ctx.font = 'bold 23px "JetBrains Mono", monospace';
+    ctx.fillText(hasM1 ? `${data.mass1!.toFixed(2)} g` : '---.-- g', 142, 360);
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '20px Inter, sans-serif';
-    ctx.fillText('Scale Final (M₂):', 420, 360);
-    ctx.fillStyle = data.mass2 ? '#34d399' : '#64748b';
-    ctx.font = 'bold 24px "JetBrains Mono", monospace';
-    ctx.fillText(data.mass2 ? `${data.mass2.toFixed(2)} g` : '---.-- g', 590, 360);
+    ctx.fillText('Scale M₂:', 340, 360);
+    ctx.fillStyle = hasM2 ? '#34d399' : '#64748b';
+    ctx.font = 'bold 23px "JetBrains Mono", monospace';
+    ctx.fillText(hasM2 ? `${data.mass2!.toFixed(2)} g` : '---.-- g', 442, 360);
 
-    if (data.mass1 && data.mass2) {
-      const diff = Math.abs(data.mass1 - data.mass2);
+    if (hasM1 && hasM2) {
+      const diff = Math.abs(data.mass1! - data.mass2!);
       ctx.fillStyle = diff < 0.05 ? '#34d399' : '#f59e0b';
       ctx.font = 'bold 20px Inter, sans-serif';
-      ctx.fillText(`ΔM = ${diff.toFixed(2)} g (Mass Conserved ✓)`, 780, 360);
+      ctx.fillText(`ΔM = ${diff.toFixed(2)} g (${diff < 0.05 ? 'Conserved ✓' : 'Check Seal'})`, 630, 360);
     }
 
     // Action button if available

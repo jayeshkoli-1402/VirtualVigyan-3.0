@@ -179,8 +179,19 @@ export function detectChemicalAddition(
     return { substanceId: 'al', massGrams: 1.0 };
   }
 
+  if (config?.id === 'chloride-mohr-method') {
+    if (norm.includes('water') || norm.includes('sample')) {
+      const sampleVol = (config?.chemistry?.constants?.sampleVolume as number | undefined) ?? 10;
+      return { substanceId: 'nacl', volumeMl: sampleVol, molarity: 0.0164 };
+    }
+    if (norm.includes('k2cro4') || norm.includes('chromate')) {
+      // 3-4 drops of 5% K2CrO4 (~0.05 mL per drop = 0.20 mL)
+      return { substanceId: 'k2cro4', volumeMl: 0.2, molarity: 0.05 };
+    }
+  }
+
   // Indicators & Complexation
-  if (norm.includes('phenolphthalein') || (norm.includes('indicator') && !norm.includes('methyl') && !norm.includes('ebt') && !norm.includes('starch'))) {
+  if (norm.includes('phenolphthalein') || (norm.includes('indicator') && !norm.includes('methyl') && !norm.includes('ebt') && !norm.includes('starch') && !norm.includes('k2cro4'))) {
     return { substanceId: 'phenolphthalein', volumeMl: 0.1, molarity: 0.005 };
   }
   if (norm.includes('methyl') || norm.includes('methyl-orange')) {
@@ -405,17 +416,29 @@ export function findTargetVesselId(
   return null;
 }
 
+/** Extract optional calibrated volume scale from an apparatus's initialProps */
+function getVesselMaxScaleMl(config: ExperimentConfig, vesselId: string): number | undefined {
+  const raw = config.apparatus.find(a => a.id === vesselId)?.initialProps?.maxScaleMl;
+  return typeof raw === 'number' && raw > 0 ? raw : undefined;
+}
+
 /** Calculate visual liquid level (0.0 to 0.95) based on physical volume and vessel type */
-export function calculateVesselLevel(volumeMl: number, component?: string): number {
+export function calculateVesselLevel(volumeMl: number, component?: string, maxCapOverride?: number): number {
   if (volumeMl <= 0) return 0;
-  let maxCap = 100;
-  if (component === 'TestTube') maxCap = 25;
-  else if (component === 'Beaker') maxCap = 100;
-  else if (component === 'ConicalFlask') maxCap = 150;
-  else if (component === 'MeasuringCylinder') maxCap = 100;
-  else if (component === 'BODBottle') maxCap = 300;
-  else if (component === 'VolumetricFlask') maxCap = 100;
-  else if (component === 'Viscometer' || component === 'OstwaldViscometer') maxCap = 25;
+  let maxCap = maxCapOverride && maxCapOverride > 0 ? maxCapOverride : 100;
+  if (!maxCapOverride || maxCapOverride <= 0) {
+    if (component === 'TestTube') maxCap = 25;
+    else if (component === 'Beaker') maxCap = 100;
+    else if (component === 'ConicalFlask') maxCap = 150;
+    else if (component === 'MeasuringCylinder') maxCap = 100;
+    else if (component === 'BODBottle') maxCap = 300;
+    else if (component === 'VolumetricFlask') maxCap = 100;
+    else if (component === 'Viscometer' || component === 'OstwaldViscometer') maxCap = 25;
+  }
+  const rawLevel = Math.round((volumeMl / maxCap) * 1000) / 1000;
+  if (maxCapOverride && maxCapOverride > 0) {
+    return Math.min(0.95, Math.max(0.03, rawLevel));
+  }
   return Math.min(0.95, Math.max(0.18, Math.round((volumeMl / maxCap) * 100) / 100));
 }
 
@@ -1087,7 +1110,7 @@ export function createExperimentReducer(
           e => e.type === 'setApparatusProp' && e.apparatusId === targetVessel && e.prop === 'liquidLevel' && e.value === 0
         );
         const deferChemForProperties =
-          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action') &&
+          (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'chloride-mohr-method') &&
           Boolean(interaction.animation?.effectsAfterAnimation);
 
         if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
@@ -1097,7 +1120,11 @@ export function createExperimentReducer(
           mixtures[targetVessel] = updatedMix;
 
           const appSpec = config.apparatus.find(a => a.id === targetVessel);
-          const newLevel = calculateVesselLevel(updatedMix.volumeMl, appSpec?.component);
+          const newLevel = calculateVesselLevel(
+            updatedMix.volumeMl,
+            appSpec?.component,
+            getVesselMaxScaleMl(config, targetVessel)
+          );
 
           // Check if interaction effects explicitly specify liquidLevel or liquidColor
           const explicitLevel = interaction.effects?.find(
@@ -1510,6 +1537,15 @@ export function createExperimentReducer(
             molarity: titrant.molarity,
           });
           mixtures[receivingVesselId] = updatedMix;
+
+          const maxScaleMl = getVesselMaxScaleMl(config, receivingVesselId);
+          if (maxScaleMl && apparatusProps[receivingVesselId]) {
+            const appSpec = config.apparatus.find(a => a.id === receivingVesselId);
+            apparatusProps[receivingVesselId] = {
+              ...apparatusProps[receivingVesselId],
+              liquidLevel: calculateVesselLevel(updatedMix.volumeMl, appSpec?.component, maxScaleMl),
+            };
+          }
         }
 
         let newStateResult: ExperimentState = {
@@ -1776,12 +1812,34 @@ export function createExperimentReducer(
           config.apparatus.find(a => ['ConicalFlask', 'Beaker'].includes(a.component))?.id ??
           'flask';
 
+        const mixtures = { ...(state.vesselMixtures ?? {}) };
+        const maxScaleMl = receivingVesselId ? getVesselMaxScaleMl(config, receivingVesselId) : undefined;
+        let updatedDropMix: VesselMixture | undefined;
+        if (receivingVesselId) {
+          const titrant = detectBuretteTitrant(config, state);
+          const currentMix = mixtures[receivingVesselId] ?? createEmptyMixture(receivingVesselId, 0);
+          updatedDropMix = mixChemicals(currentMix, {
+            substanceId: titrant.substanceId,
+            volumeMl: dropVol,
+            molarity: titrant.molarity,
+          });
+          mixtures[receivingVesselId] = updatedDropMix;
+        }
+
         if (receivingVesselId && apparatusProps[receivingVesselId]) {
-          const currentVesselLevel = (apparatusProps[receivingVesselId].liquidLevel as number) ?? 0.35;
-          apparatusProps[receivingVesselId] = {
-            ...apparatusProps[receivingVesselId],
-            liquidLevel: Math.min(0.82, Math.round((currentVesselLevel + (dropVol / 80)) * 1000) / 1000),
-          };
+          if (maxScaleMl && updatedDropMix) {
+            const appSpec = config.apparatus.find(a => a.id === receivingVesselId);
+            apparatusProps[receivingVesselId] = {
+              ...apparatusProps[receivingVesselId],
+              liquidLevel: calculateVesselLevel(updatedDropMix.volumeMl, appSpec?.component, maxScaleMl),
+            };
+          } else {
+            const currentVesselLevel = (apparatusProps[receivingVesselId].liquidLevel as number) ?? 0.35;
+            apparatusProps[receivingVesselId] = {
+              ...apparatusProps[receivingVesselId],
+              liquidLevel: Math.min(0.82, Math.round((currentVesselLevel + (dropVol / 80)) * 1000) / 1000),
+            };
+          }
         }
 
         if (config.id === 'conductometric-titration' && state.flags['condWaterAdded'] && newVariables['conductance'] !== undefined) {
@@ -1801,18 +1859,6 @@ export function createExperimentReducer(
             variables: { conductance: curG },
             readings: nextReadings,
           };
-        }
-
-        const mixtures = { ...(state.vesselMixtures ?? {}) };
-        if (receivingVesselId) {
-          const titrant = detectBuretteTitrant(config, state);
-          const currentMix = mixtures[receivingVesselId] ?? createEmptyMixture(receivingVesselId, 0);
-          const updatedMix = mixChemicals(currentMix, {
-            substanceId: titrant.substanceId,
-            volumeMl: dropVol,
-            molarity: titrant.molarity,
-          });
-          mixtures[receivingVesselId] = updatedMix;
         }
 
         let newDropStateResult: ExperimentState = {
@@ -2008,7 +2054,11 @@ export function createExperimentReducer(
                 mixtures[targetVessel] = updatedMix;
 
                 const appSpec = config.apparatus.find(a => a.id === targetVessel);
-                const newLevel = calculateVesselLevel(updatedMix.volumeMl, appSpec?.component);
+                const newLevel = calculateVesselLevel(
+                  updatedMix.volumeMl,
+                  appSpec?.component,
+                  getVesselMaxScaleMl(config, targetVessel)
+                );
 
                 const explicitLevel = interaction.effects?.find(
                   (e): e is Extract<InteractionEffect, { type: 'setApparatusProp' }> =>

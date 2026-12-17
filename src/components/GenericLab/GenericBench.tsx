@@ -256,8 +256,10 @@ const GenericBench: React.FC<GenericBenchProps> = ({
       ? Math.max(0.45, Math.min(2.2, effectiveBenchWidth / 640))
       : config.id === 'reactivity-of-metals'
         ? Math.max(0.55, Math.min(1.65, effectiveBenchWidth / 640))
-        : config.id === 'ph-metric-titration' || config.id === 'conductometric-titration'
-          ? Math.max(0.55, Math.min(1.25, Math.min(effectiveBenchWidth / 680, effectiveBenchHeight / 540)))
+        : config.id === 'chloride-mohr-method'
+          ? Math.max(0.58, Math.min(1.38, Math.min(effectiveBenchWidth / 680, effectiveBenchHeight / 560)))
+          : config.id === 'ph-metric-titration' || config.id === 'conductometric-titration'
+            ? Math.max(0.55, Math.min(1.25, Math.min(effectiveBenchWidth / 680, effectiveBenchHeight / 540)))
       : config.id === 'ph-common-samples'
         ? windowWidth < 768
           ? 0.68
@@ -509,7 +511,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         minHeight:
           config.id === 'reactivity-of-metals' && windowWidth < 768
             ? 380
-            : config.id === 'ph-metric-titration' || config.id === 'conductometric-titration'
+            : config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'chloride-mohr-method'
               ? windowWidth < 768
                 ? 420
                 : 0
@@ -1381,7 +1383,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
         let isDragCompatible = Boolean(activeDragId && zone.accepts?.includes(activeDragId));
 
-        if (isDragCompatible && activeDragId && (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'conductometric-titration')) {
+        if (isDragCompatible && activeDragId && (config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'conductometric-titration' || config.id === 'chloride-mohr-method')) {
           const dropValidation = validateDrop(config, state, activeDragId, zone.id);
           if (dropValidation && !dropValidation.allowed) {
             isDragCompatible = false;
@@ -2958,7 +2960,7 @@ const DropZone: React.FC<DropZoneProps> = ({
 
   const isTargetOfCurrentDrag = Boolean(
     activeDragId &&
-    (config?.id === 'properties-acids-bases' || config?.id === 'properties-acetic-acid' || config?.id === 'soap-cleaning-action' || config?.id === 'conductometric-titration' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
+    (config?.id === 'properties-acids-bases' || config?.id === 'properties-acetic-acid' || config?.id === 'soap-cleaning-action' || config?.id === 'conductometric-titration' || config?.id === 'chloride-mohr-method' ? isDragCompatible : zone.accepts?.includes(activeDragId)) &&
     (!hasItem || isDraggingAcceptedTool)
   );
 

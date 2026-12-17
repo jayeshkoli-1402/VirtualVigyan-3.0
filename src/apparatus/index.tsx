@@ -72,7 +72,10 @@ const ConicalFlask: React.FC<ApparatusProps> = ({
   flags = {},
   extraProps = {},
   effervescenceRate,
+  ...rest
 }) => {
+  const rawMaxScaleMl = (rest as Record<string, unknown>).maxScaleMl ?? extraProps?.maxScaleMl;
+  const maxScaleMl = typeof rawMaxScaleMl === 'number' && rawMaxScaleMl > 0 ? rawMaxScaleMl : undefined;
   const isSwirling = Boolean(flags?.swirling || extraProps?.swirling || flags?.shaking || extraProps?.shaking);
   const effRate = typeof effervescenceRate === 'number'
     ? effervescenceRate
@@ -267,18 +270,36 @@ const ConicalFlask: React.FC<ApparatusProps> = ({
       <line x1="26" y1="123.5" x2="94" y2="123.5" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeLinecap="round" />
 
       {/* Volume Graduations etched on glass */}
-      {[
-        { level: 0.25, label: '50mL', y: 104, x: 23, len: 9 },
-        { level: 0.5, label: '100mL', y: 88, x: 30, len: 11 },
-        { level: 0.75, label: '150mL', y: 72, x: 37, len: 11 },
-        { level: 1.0, label: '200mL', y: 56, x: 44, len: 9 },
-      ].map((g, i) => (
+      {(maxScaleMl
+        ? [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0].map((lvl) => {
+            const y = 121 - 65 * lvl;
+            const x = 46 - ((y - 48) / 73) * 29;
+            const major = Math.abs(Math.round(lvl * 10) % 2) === 0;
+            const volLabel = major ? `${Math.round(lvl * maxScaleMl)}mL` : '';
+            return { level: lvl, label: volLabel, y, x, len: major ? 10 : 5, major };
+          })
+        : [
+            { level: 0.25, label: '50mL', y: 104, x: 23, len: 9, major: true },
+            { level: 0.5, label: '100mL', y: 88, x: 30, len: 11, major: true },
+            { level: 0.75, label: '150mL', y: 72, x: 37, len: 11, major: true },
+            { level: 1.0, label: '200mL', y: 56, x: 44, len: 9, major: true },
+          ]
+      ).map((g, i) => (
         <g key={i}>
-          <line x1={g.x} y1={g.y} x2={g.x + g.len} y2={g.y} stroke="rgba(255,255,255,0.7)" strokeWidth="1" />
-          <line x1={g.x} y1={g.y} x2={g.x + g.len} y2={g.y} stroke="#64748b" strokeWidth="0.8" />
-          <text x={g.x + g.len + 3} y={g.y + 2.5} fontSize="6" fill="#64748b" fontFamily="var(--font-mono, monospace)">
-            {g.label}
-          </text>
+          <line x1={g.x} y1={g.y} x2={g.x + g.len} y2={g.y} stroke="rgba(255,255,255,0.75)" strokeWidth={g.major ? 1.15 : 0.85} />
+          <line x1={g.x} y1={g.y} x2={g.x + g.len} y2={g.y} stroke={g.major ? '#475569' : '#64748b'} strokeWidth={g.major ? 0.95 : 0.7} />
+          {g.label && (
+            <text
+              x={g.x + g.len + 3}
+              y={g.y + 2.5}
+              fontSize={maxScaleMl ? '6.6' : '6'}
+              fontWeight={maxScaleMl ? '600' : undefined}
+              fill={maxScaleMl ? '#334155' : '#64748b'}
+              fontFamily="var(--font-mono, monospace)"
+            >
+              {g.label}
+            </text>
+          )}
         </g>
       ))}
 

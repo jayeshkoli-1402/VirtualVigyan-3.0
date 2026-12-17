@@ -784,7 +784,8 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 config.id === 'soap-cleaning-action' ||
                 config.id === 'types-of-reactions' ||
                 config.id === 'ph-metric-titration' ||
-                config.id === 'conductometric-titration'
+                config.id === 'conductometric-titration' ||
+                config.id === 'chloride-mohr-method'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }
@@ -817,7 +818,7 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
               dispatch={dispatch}
               onBackToSelector={onBackToSelector}
               onBackToLab={
-                config.id === 'conductometric-titration' || config.id === 'ph-metric-titration'
+                config.id === 'conductometric-titration' || config.id === 'ph-metric-titration' || config.id === 'chloride-mohr-method'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }

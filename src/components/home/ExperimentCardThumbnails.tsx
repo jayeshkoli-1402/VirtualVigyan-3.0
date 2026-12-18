@@ -495,6 +495,38 @@ export const ExperimentThumbnail: React.FC<ThumbnailProps> = ({ type, width = 28
         </svg>
       );
 
+    // ── 8d. True Solution, Suspension & Colloid (3 Beakers + Tyndall Laser) ──
+    case 'true-solution-colloid-suspension':
+      return (
+        <svg width={width} height={height} viewBox="0 0 280 135" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
+          {/* Beaker A: Clear True Solution */}
+          <g transform="translate(36, 40)">
+            <rect x="4" y="8" width="42" height="58" rx="3" fill="rgba(255,255,255,0.88)" stroke="#94a3b8" strokeWidth="1.2" />
+            <rect x="5.5" y="28" width="39" height="36" rx="2" fill="rgba(186,230,253,0.42)" />
+            <line x1="6" y1="45" x2="44" y2="45" stroke="rgba(239,68,68,0.35)" strokeWidth="1" strokeDasharray="2 2" />
+            <text x="25" y="80" textAnchor="middle" fontSize="8" fontWeight="700" fill="#475569">A: Solution</text>
+          </g>
+          {/* Beaker B: Settled Soil Suspension */}
+          <g transform="translate(115, 40)">
+            <rect x="4" y="8" width="42" height="58" rx="3" fill="rgba(255,255,255,0.88)" stroke="#94a3b8" strokeWidth="1.2" />
+            <rect x="5.5" y="28" width="39" height="36" rx="2" fill="rgba(180,145,80,0.45)" />
+            <path d="M 6 54 Q 25 51 44 54 L 44 64 L 6 64 Z" fill="#6d3911" opacity="0.9" />
+            <ellipse cx="9" cy="45" rx="4" ry="5" fill="#ef4444" opacity="0.7" />
+            <text x="25" y="80" textAnchor="middle" fontSize="8" fontWeight="700" fill="#475569">B: Suspension</text>
+          </g>
+          {/* Beaker C: Translucent Colloid + Red Tyndall Scattering Cone */}
+          <g transform="translate(194, 40)">
+            <rect x="-14" y="42" width="14" height="6" rx="1.5" fill="#334155" />
+            <line x1="0" y1="45" x2="6" y2="45" stroke="#ef4444" strokeWidth="2.2" />
+            <rect x="4" y="8" width="42" height="58" rx="3" fill="rgba(255,255,255,0.88)" stroke="#94a3b8" strokeWidth="1.2" />
+            <rect x="5.5" y="28" width="39" height="36" rx="2" fill="rgba(226,232,240,0.82)" />
+            <polygon points="6,43 44,41 44,49 6,47" fill="rgba(239,68,68,0.65)" />
+            <line x1="6" y1="45" x2="44" y2="45" stroke="#ffffff" strokeWidth="1.1" />
+            <text x="25" y="80" textAnchor="middle" fontSize="8" fontWeight="700" fill="#475569">C: Colloid</text>
+          </g>
+        </svg>
+      );
+
     // ── 8b. Estimation of Iron / Reaction Beaker (Dissolved Oxygen Winkler) ──
     case 'dissolved-oxygen-winkler':
     default:

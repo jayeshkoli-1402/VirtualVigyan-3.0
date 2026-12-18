@@ -401,6 +401,7 @@ const Beaker: React.FC<ApparatusProps> = ({
   // Step-aware settling: only in post-stability steps ('test-tyndall', 'calculation', 'results') or when flags.stabilityObserved is true
   const currentStep = extraProps?.currentStepId as string | undefined;
   const isPostStabilityStep =
+    currentStep === 'test-filtration' ||
     currentStep === 'test-tyndall' ||
     currentStep === 'calculation' ||
     currentStep === 'results';

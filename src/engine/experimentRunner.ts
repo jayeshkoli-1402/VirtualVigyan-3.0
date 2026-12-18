@@ -664,6 +664,20 @@ function applyEffects(
 
 // ── Interaction Matching ─────────────────────────────────────────
 
+function appendCompletedActions(completed: string[], interaction: InteractionConfig): string[] {
+  const toAdd: string[] = [];
+  if (interaction.completesAction) toAdd.push(interaction.completesAction);
+  if (interaction.completesActions && interaction.completesActions.length > 0) {
+    toAdd.push(...interaction.completesActions);
+  }
+  if (toAdd.length === 0) return completed;
+  const next = [...completed];
+  for (const act of toAdd) {
+    if (!next.includes(act)) next.push(act);
+  }
+  return next;
+}
+
 /**
  * Find all interactions that match a given trigger.
  */
@@ -1385,7 +1399,10 @@ export function createExperimentReducer(
           (config.id === 'properties-acids-bases' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'chloride-mohr-method' || config.id === 'dissolved-oxygen-winkler') &&
           Boolean(interaction.animation?.effectsAfterAnimation);
 
-        if (!deferChemForProperties && !emptiesVessel && chemAddition && targetVessel && itemId !== targetVessel) {
+        const skipSolidAdditionVolume =
+          config.id === 'true-solution-colloid-suspension' && itemId !== 'water-bottle';
+
+        if (!deferChemForProperties && !emptiesVessel && !skipSolidAdditionVolume && chemAddition && targetVessel && itemId !== targetVessel) {
           const mixtures = { ...(newState.vesselMixtures ?? {}) };
           const currentMix = mixtures[targetVessel] ?? createEmptyMixture(targetVessel, 0);
           const updatedMix =
@@ -1442,11 +1459,11 @@ export function createExperimentReducer(
           };
         }
 
-        // Mark action as completed (deferred to ANIMATION_COMPLETE if effects are deferred)
-        if (interaction.completesAction && !interaction.animation?.effectsAfterAnimation) {
+        // Mark action(s) as completed (deferred to ANIMATION_COMPLETE if effects are deferred)
+        if ((interaction.completesAction || interaction.completesActions?.length) && !interaction.animation?.effectsAfterAnimation) {
           newState = {
             ...newState,
-            completedActions: [...newState.completedActions, interaction.completesAction],
+            completedActions: appendCompletedActions(newState.completedActions, interaction),
           };
         }
 
@@ -1536,10 +1553,10 @@ export function createExperimentReducer(
           }
         }
 
-        if (interaction.completesAction && !interaction.animation?.effectsAfterAnimation) {
+        if ((interaction.completesAction || interaction.completesActions?.length) && !interaction.animation?.effectsAfterAnimation) {
           newState = {
             ...newState,
-            completedActions: [...newState.completedActions, interaction.completesAction],
+            completedActions: appendCompletedActions(newState.completedActions, interaction),
           };
         }
 
@@ -2810,11 +2827,10 @@ export function createExperimentReducer(
             }
           }
 
-          if (interaction.completesAction &&
-              !newState.completedActions.includes(interaction.completesAction)) {
+          if (interaction.completesAction || interaction.completesActions?.length) {
             newState = {
               ...newState,
-              completedActions: [...newState.completedActions, interaction.completesAction],
+              completedActions: appendCompletedActions(newState.completedActions, interaction),
             };
           }
 

@@ -162,7 +162,7 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     classLevel: 'Class 9',
     categoryTag: 'CBSE Class 9 • Is Matter Around Us Pure?',
     difficulty: 'Easy',
-    thumbnailType: 'water-hardness-edta',
+    thumbnailType: 'true-solution-colloid-suspension',
     order: 13,
   },
   {

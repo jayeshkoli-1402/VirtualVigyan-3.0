@@ -801,7 +801,7 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                 boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
               }}
             >
-              {tDynamic('Tyndall Test')} →
+              {config.id === 'true-solution-colloid-suspension' ? tDynamic('Filtration Test') : tDynamic('Tyndall Test')} →
             </button>
           )}
         </div>
@@ -1426,6 +1426,201 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         );
       })()}
 
+      {/* ── Filtration Station & Residue vs Filtrate Observation Toolbar (True Solution, Suspension & Colloid) ── */}
+      {config.id === 'true-solution-colloid-suspension' && config.steps[state.currentStepIndex]?.id === 'test-filtration' && (() => {
+        const activeFilter = state.flags['filterTargetAll']
+          ? 'all'
+          : state.flags['filterTargetA']
+            ? 'a'
+            : state.flags['filterTargetB']
+              ? 'b'
+              : state.flags['filterTargetC']
+                ? 'c'
+                : (state.flags['filteredC'] ? 'c' : state.flags['filteredB'] ? 'b' : state.flags['filteredA'] ? 'a' : 'none');
+        const filteredA = Boolean(state.flags['filteredA'] || state.completedActions.includes('filtered-a'));
+        const filteredB = Boolean(state.flags['filteredB'] || state.completedActions.includes('filtered-b'));
+        const filteredC = Boolean(state.flags['filteredC'] || state.completedActions.includes('filtered-c'));
+        const allFiltered = filteredA && filteredB && filteredC;
+
+        const handleFilter = (targetId: 'a' | 'b' | 'c' | 'all') => {
+          dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: `btn-filter-${targetId}` } });
+        };
+
+        const renderFunnelPreview = (sample: 'a' | 'b' | 'c') => {
+          const isB = sample === 'b';
+          const isC = sample === 'c';
+          const filtrateColor = isC ? 'rgba(226, 232, 240, 0.85)' : isB ? 'rgba(214, 228, 240, 0.65)' : 'rgba(224, 242, 254, 0.55)';
+          const badge = sample === 'a' ? 'A: True Solution' : isB ? 'B: Suspension' : 'C: Colloid';
+          return (
+            <div key={sample} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+              <svg width="78" height="84" viewBox="0 0 80 86" fill="none">
+                {/* Filter Funnel Cone & Filter Paper */}
+                <polygon points="14,10 66,10 44,40 36,40" fill="rgba(255,255,255,0.92)" stroke="#94a3b8" strokeWidth="1.2" />
+                <path d="M 36 40 L 36 58 L 44 55 L 44 40 Z" fill="rgba(226,232,240,0.8)" stroke="#94a3b8" strokeWidth="1" />
+                {/* Mud residue trapped on filter paper ONLY for Suspension (Beaker B) */}
+                {isB && (
+                  <g id={`filter-residue-${sample}`}>
+                    <path d="M 24 19 Q 40 28 56 19 L 44 38 L 36 38 Z" fill="#6d3911" opacity="0.92" />
+                    <circle cx="34" cy="24" r="1.8" fill="#3e1d08" />
+                    <circle cx="43" cy="27" r="2.0" fill="#2b1404" />
+                    <circle cx="48" cy="22" r="1.5" fill="#432107" />
+                  </g>
+                )}
+                {/* Dripping filtrate drop */}
+                <ellipse cx="40" cy="61" rx="2" ry="3" fill={filtrateColor} />
+                {/* Lower filtrate collection beaker */}
+                <rect x="24" y="64" width="32" height="19" rx="2" fill="rgba(255,255,255,0.22)" stroke="#94a3b8" strokeWidth="1.1" />
+                <rect x="25" y="70" width="30" height="12" rx="1" fill={filtrateColor} />
+              </svg>
+              <span style={{ fontSize: '0.66rem', fontWeight: 700, color: isB ? '#fdba74' : '#cbd5e1' }}>
+                {tDynamic(badge)}
+              </span>
+              <span style={{ fontSize: '0.62rem', color: isB ? '#fb923c' : '#86efac', fontWeight: 600 }}>
+                {isB ? tDynamic('Mud Residue Left') : tDynamic('No Residue')}
+              </span>
+            </div>
+          );
+        };
+
+        return (
+          <div
+            id="filtration-observation-banner"
+            style={{
+              position: 'absolute',
+              top: 14,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 35,
+              background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96))',
+              border: '1.5px solid rgba(56, 189, 248, 0.45)',
+              borderRadius: 14,
+              padding: '10px 16px',
+              boxShadow: '0 12px 32px rgba(2, 132, 199, 0.25), 0 4px 14px rgba(0, 0, 0, 0.55)',
+              backdropFilter: 'blur(12px)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+              maxWidth: '94%',
+              color: '#f8fafc',
+              animation: 'fadeIn 0.3s ease-out',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 18 }}>🧪</span>
+                <div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#38bdf8' }}>
+                    {tDynamic('Filtration Through Filter Paper (Pore Separation Test)')}
+                  </div>
+                  <div style={{ fontSize: '0.73rem', color: '#94a3b8' }}>
+                    {tDynamic('Drag the Filter Funnel onto each beaker or select below to compare residue vs filtrate.')}
+                  </div>
+                </div>
+              </div>
+              {allFiltered && (
+                <button
+                  id="btn-advance-from-filtration"
+                  onClick={() => {
+                    dispatch({ type: 'CLICK_ELEMENT', payload: { elementId: 'advance-step' } });
+                    dispatch({ type: 'ADVANCE_STEP' });
+                  }}
+                  style={{
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    padding: '7px 14px',
+                    borderRadius: 8,
+                    border: 'none',
+                    cursor: 'pointer',
+                    background: 'linear-gradient(135deg, #10b981, #059669)',
+                    color: '#ffffff',
+                    boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <span>{tDynamic('Proceed to Tyndall Test')}</span>
+                  <span>➔</span>
+                </button>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                id="btn-filter-a"
+                onClick={() => handleFilter('a')}
+                style={{
+                  fontSize: '0.74rem', fontWeight: 600, padding: '5px 11px', borderRadius: 6, cursor: 'pointer',
+                  border: activeFilter === 'a' ? '1.5px solid #38bdf8' : '1px solid rgba(255,255,255,0.16)',
+                  background: activeFilter === 'a' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.06)',
+                  color: activeFilter === 'a' ? '#7dd3fc' : '#e2e8f0',
+                  display: 'flex', alignItems: 'center', gap: 5,
+                }}
+              >
+                <span>{filteredA ? '✅' : '⚪'}</span>
+                <span>{tDynamic('Beaker A (Salt)')}</span>
+              </button>
+              <button
+                id="btn-filter-b"
+                onClick={() => handleFilter('b')}
+                style={{
+                  fontSize: '0.74rem', fontWeight: 600, padding: '5px 11px', borderRadius: 6, cursor: 'pointer',
+                  border: activeFilter === 'b' ? '1.5px solid #38bdf8' : '1px solid rgba(255,255,255,0.16)',
+                  background: activeFilter === 'b' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.06)',
+                  color: activeFilter === 'b' ? '#7dd3fc' : '#e2e8f0',
+                  display: 'flex', alignItems: 'center', gap: 5,
+                }}
+              >
+                <span>{filteredB ? '✅' : '⚪'}</span>
+                <span>{tDynamic('Beaker B (Soil)')}</span>
+              </button>
+              <button
+                id="btn-filter-c"
+                onClick={() => handleFilter('c')}
+                style={{
+                  fontSize: '0.74rem', fontWeight: 600, padding: '5px 11px', borderRadius: 6, cursor: 'pointer',
+                  border: activeFilter === 'c' ? '1.5px solid #38bdf8' : '1px solid rgba(255,255,255,0.16)',
+                  background: activeFilter === 'c' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.06)',
+                  color: activeFilter === 'c' ? '#7dd3fc' : '#e2e8f0',
+                  display: 'flex', alignItems: 'center', gap: 5,
+                }}
+              >
+                <span>{filteredC ? '✅' : '⚪'}</span>
+                <span>{tDynamic('Beaker C (Starch)')}</span>
+              </button>
+              <button
+                id="btn-filter-all"
+                onClick={() => handleFilter('all')}
+                style={{
+                  fontSize: '0.74rem', fontWeight: 600, padding: '5px 11px', borderRadius: 6, cursor: 'pointer',
+                  border: activeFilter === 'all' ? '1.5px solid #10b981' : '1px solid rgba(16,185,129,0.35)',
+                  background: activeFilter === 'all' ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16,185,129,0.08)',
+                  color: activeFilter === 'all' ? '#6ee7b7' : '#a7f3d0',
+                  display: 'flex', alignItems: 'center', gap: 5,
+                }}
+              >
+                <span>🔬</span>
+                <span>{tDynamic('Compare All 3 Filtrations')}</span>
+              </button>
+            </div>
+
+            {activeFilter !== 'none' && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '6px 10px', borderRadius: 8, background: 'rgba(0,0,0,0.35)', borderLeft: '3px solid #38bdf8', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                  {activeFilter === 'all' ? (['a', 'b', 'c'] as const).map(renderFunnelPreview) : renderFunnelPreview(activeFilter as 'a' | 'b' | 'c')}
+                </div>
+                <div style={{ flex: 1, minWidth: 190, fontSize: '0.72rem', lineHeight: 1.45, color: '#cbd5e1' }}>
+                  {activeFilter === 'a' && tDynamic('Beaker A (Salt True Solution): Dissolved Na⁺ and Cl⁻ ions (<1 nm) pass straight through filter paper pores — clear filtrate, zero residue.')}
+                  {activeFilter === 'b' && tDynamic('Beaker B (Soil Suspension): Coarse soil particles (>1000 nm) cannot pass through filter paper pores — dark brown mud residue remains on paper while filtrate becomes clear.')}
+                  {activeFilter === 'c' && tDynamic('Beaker C (Starch Colloid): Colloidal particles (1–1000 nm) pass completely through ordinary filter paper pores — translucent milky filtrate, zero residue.')}
+                  {activeFilter === 'all' && tDynamic('Filtration Summary: Only Suspension (Beaker B) leaves solid mud residue on filter paper. Both True Solution (A) and Colloid (C) pass completely through without residue!')}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       {/* ── Tyndall Effect Laser Scattering & Real-World Optics Observation Toolbar ── */}
       {config.steps[state.currentStepIndex]?.id === 'test-tyndall' && (() => {
         const activeTarget = state.flags['tyndallTargetAll']
@@ -1620,27 +1815,27 @@ const GenericBench: React.FC<GenericBenchProps> = ({
             >
               {activeTarget === 'a' && (
                 <span>
-                  <strong style={{ color: '#67e8f9' }}>Beaker A (True Solution, &lt;1 nm):</strong> Ions are completely dissolved and smaller than the wavelength of light. Rayleigh scattering is zero — <em>the beam path through the liquid is completely INVISIBLE</em>, passing straight through to the exit wall.
+                  {tDynamic('Beaker A (True Solution, <1 nm): Dissolved ions are smaller than light wavelength — the laser path through the liquid is completely invisible.')}
                 </span>
               )}
               {activeTarget === 'b' && (
                 <span>
-                  <strong style={{ color: '#fb923c' }}>Beaker B (Suspension, &gt;1000 nm):</strong> Coarse mud/soil particles block, absorb, and diffusely scatter photons at the entrance surface. The laser beam is <em>totally extinguished</em> within a few millimeters — zero light emerges.
+                  {tDynamic('Beaker B (Suspension, >1000 nm): Coarse mud particles block and diffusely extinguish the laser beam — zero light emerges across the liquid.')}
                 </span>
               )}
               {activeTarget === 'c' && (
                 <span>
-                  <strong style={{ color: '#f472b6' }}>Beaker C (Colloid, 1–1000 nm):</strong> Intermediate starch macromolecules scatter light in all directions (<strong>Tyndall Effect</strong>). A <em>brilliant luminous red beam cone</em> with scintillating Brownian particles is visible across the entire beaker!
+                  {tDynamic('Beaker C (Colloid, 1–1000 nm): Intermediate starch particles scatter light in all directions (Tyndall Effect), producing a luminous red beam cone.')}
                 </span>
               )}
               {activeTarget === 'all' && (
                 <span>
-                  <strong style={{ color: '#38bdf8' }}>Comparative Observation:</strong> Notice how identical 650 nm laser light reveals particle nature: <em>Invisible</em> in True Solution (&lt;1 nm) vs <em>Extinguished</em> in Suspension (&gt;1000 nm) vs <em>Glowing Tyndall Corridor</em> in Colloid (1–1000 nm)!
+                  {tDynamic('Comparative Observation: Identical 650 nm laser light is invisible in True Solution (<1 nm), extinguished in Suspension (>1000 nm), and scattered as a glowing Tyndall cone in Colloid (1–1000 nm).')}
                 </span>
               )}
               {activeTarget === 'none' && (
                 <span>
-                  Select any beaker above or drag the Laser Pointer from the tray onto a beaker to test.
+                  {tDynamic('Select any beaker above or drag the Laser Pointer from the tray onto a beaker to test.')}
                 </span>
               )}
             </div>

@@ -225,6 +225,8 @@ export function buildReportData(
         formattedVal = rv.decimals !== undefined ? rawVal.toFixed(rv.decimals) : Number(rawVal.toFixed(4));
       } else if (rawVal === undefined || rawVal === null) {
         formattedVal = '—';
+      } else {
+        formattedVal = tDynamic(String(rawVal));
       }
       observations.push({
         label: tDynamic(rv.label),

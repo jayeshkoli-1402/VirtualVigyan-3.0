@@ -539,10 +539,10 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevWinklerMistakesLenRef.current = state.mistakes.length;
   }, [config.id, state.flags, state.mistakes, state.currentStepIndex, state.finished, state.completedActions.length]);
 
-  // Surface guard/safety alerts (including CS₂ open-flame hazard) for mixture-compound-iron-sulphur
+  // Surface guard/safety alerts for mixture-compound-iron-sulphur and true-solution-colloid-suspension
   const prevMixCompoundMistakesLenRef = useRef<number>(0);
   useEffect(() => {
-    if (config.id !== 'mixture-compound-iron-sulphur') return;
+    if (config.id !== 'mixture-compound-iron-sulphur' && config.id !== 'true-solution-colloid-suspension') return;
     if (
       state.currentStepIndex === 0 &&
       !state.finished &&
@@ -1012,7 +1012,8 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 config.id === 'water-alkalinity' ||
                 config.id === 'acid-value-oil' ||
                 config.id === 'dissolved-oxygen-winkler' ||
-                config.id === 'mixture-compound-iron-sulphur'
+                config.id === 'mixture-compound-iron-sulphur' ||
+                config.id === 'true-solution-colloid-suspension'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }

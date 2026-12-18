@@ -1647,6 +1647,115 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
       ],
     },
   },
+
+  // ── 13. True Solution, Suspension and Colloid ──
+  'true-solution-colloid-suspension': {
+    en: {
+      ppe: ['Safety Goggles', 'Lab Coat / Apron', 'Closed-Toe Shoes', 'Nitrile Gloves (Soil Handling)'],
+      hazards: [
+        {
+          chemical: 'Class 3R 650 nm Diode Laser Pointer',
+          hazard: 'Direct beam or specular glass reflections can irritate eyes—never shine toward eyes or face.',
+          icon: '🔴',
+        },
+        {
+          chemical: 'Borosilicate Beakers & Glass Stirring Rod',
+          hazard: 'Gentle stirring prevents chipping glass bottoms; broken glass creates sharp cut hazards.',
+          icon: '🧪',
+        },
+        {
+          chemical: 'Garden Soil Sample & Starch Paste',
+          hazard: 'Garden soil contains fine dust and microbes; avoid inhalation and wash hands after handling.',
+          icon: '🪨',
+        },
+      ],
+      precautions: [
+        'Aim the 650 nm laser pointer horizontally through the beaker walls at eye-safe bench height—never aim upwards.',
+        'Keep the three beakers clearly labeled (A: Salt Solution, B: Soil Suspension, C: Starch Colloid) to avoid cross-contamination.',
+        'Do not touch the inside of folded filter paper after filtering Beaker B so mud residue stays intact for inspection.',
+        'Stir gently with the glass rod without striking beaker walls.',
+        'Allow Beaker B to stand completely undisturbed for 5 minutes when observing sedimentation.',
+      ],
+      spillGuidance: [
+        'Aqueous Salt, Starch, or Soil Spills: Wipe bench dry with paper towels and rinse area with clean water.',
+        'Broken Glassware: Do not pick up fragments bare-handed; use a brush and dustpan for sharps disposal.',
+      ],
+      disposal: [
+        'Flush clear salt solution and dilute starch filtrate down the sink with plenty of running water.',
+        'Dispose of soil filter-paper residue and settled mud into solid laboratory waste—do not clog sink drains with soil.',
+      ],
+    },
+    hi: {
+      ppe: ['सुरक्षा चश्मा (Safety Goggles)', 'लैब कोट / एप्रन', 'बंद जूते', 'दस्ताने (मिट्टी के लिए)'],
+      hazards: [
+        {
+          chemical: 'क्लास 3R 650 nm डायोड लेज़र पॉइंटर',
+          hazard: 'लेज़र किरण या कांच से परावर्तन आंखों को नुकसान पहुंचा सकता है—कभी आंखों की ओर न चमकाएं।',
+          icon: '🔴',
+        },
+        {
+          chemical: 'कांच के बीकर एवं विलोडन छड़',
+          hazard: 'तेज हिलाने से कांच टूटने और कटने का खतरा हो सकता है।',
+          icon: '🧪',
+        },
+        {
+          chemical: 'बगीचे की मिट्टी एवं स्टार्च पेस्ट',
+          hazard: 'मिट्टी के महीन कण व सूक्ष्मजीव हो सकते हैं; प्रयोग के बाद हाथ अच्छी तरह धोएं।',
+          icon: '🪨',
+        },
+      ],
+      precautions: [
+        'लेज़र किरण को केवल कार्य-बेंच स्तर पर क्षैतिज रूप से बीकर के पार डालें—आंखों के स्तर पर नहीं।',
+        'क्रॉस-संदूषण रोकने के लिए तीनों बीकर (A: नमक, B: मिट्टी, C: स्टार्च) स्पष्ट रखें।',
+        'फ़िल्टर पेपर पर बचे अवशेष (कीचड़) को छूकर खराब न करें।',
+        'कांच की छड़ से बीकर की दीवार से टकराए बिना धीरे-धीरे हिलाएं।',
+        'अवसादन देखने के लिए बीकरों को बिना हिलाए 5 मिनट शांत रखें।',
+      ],
+      spillGuidance: [
+        'द्रव गिरने पर: टिशू/कपड़े से पोंछकर पानी से साफ करें।',
+        'टूटा कांच: सीधे हाथ से न उठाएं; झाड़ू और डस्टपैन का उपयोग करें।',
+      ],
+      disposal: [
+        'स्वच्छ नमक घोल और स्टार्च निस्यंद को पर्याप्त पानी के साथ सिंक में बहा दें।',
+        'फ़िल्टर पेपर की मिट्टी और तलछट को ठोस अपशिष्ट पात्र में डालें—सिंक जाम न करें।',
+      ],
+    },
+    mr: {
+      ppe: ['सुरक्षा चष्मा (Safety Goggles)', 'लॅब कोट / अ‍ॅप्रन', 'बंद बूट', 'हातमोजे (माती हाताळण्यासाठी)'],
+      hazards: [
+        {
+          chemical: 'क्लास 3R 650 nm लेझर पॉइंटर',
+          hazard: 'थेट लेझर किरण किंवा काचेवरून परावर्तित किरण डोळ्यांना हानी पोहोचवू शकतात—कधीही डोळ्यांकडे धरू नका.',
+          icon: '🔴',
+        },
+        {
+          chemical: 'काचेचे बीकर व काचेची कांडी',
+          hazard: 'जोरदार ढवळल्यास काच फुटून इजा होऊ शकते.',
+          icon: '🧪',
+        },
+        {
+          chemical: 'बागेतील माती व स्टार्च पेस्ट',
+          hazard: 'मातीतील धुळीचे कण व सूक्ष्मजीव त्रासदायक ठरू शकतात; प्रयोगानंतर हात स्वच्छ धुवा.',
+          icon: '🪨',
+        },
+      ],
+      precautions: [
+        '650 nm लेझर किरण केवळ बेंचच्या पातळीवर बीकरमधून आडवा सोडा—डोळ्यांच्या दिशेने धरू नका.',
+        'मिश्रणे एकत्र होऊ नयेत म्हणून तिन्ही बीकर (A: मीठ, B: माती, C: स्टार्च) स्वतंत्र ठेवा.',
+        'बीकर B गाळल्यानंतर गाळण कागदावरील मातीचा अवशेष हाताळू नका.',
+        'काचेच्या कांडीने बीकरच्या तळावर न आपटता हळुवार ढवळा.',
+        'गाळ खाली बसण्याचे निरीक्षण करताना बीकर 5 मिनिटे न हलवता स्थिर ठेवा.',
+      ],
+      spillGuidance: [
+        'मिश्रण सांडल्यास: कागदाने पुसून स्वच्छ पाण्याने धुवा.',
+        'काच फुटल्यास: उघड्या हाताने तुकडे उचलू नका; ब्रश व डस्टपॅन वापरा.',
+      ],
+      disposal: [
+        'मिठाचे द्रावण व स्टार्च गाळण पाण्यासोबत सिंकमध्ये सोडा.',
+        'मातीचा गाळ व गाळण कागद सिंकमध्ये न टाकता घन कचरा डब्यात टाका.',
+      ],
+    },
+  },
 };
 
 /**

@@ -299,6 +299,9 @@ export type InteractionConfig = {
    */
   completesAction?: string;
 
+  /** Optional multiple action IDs completed simultaneously by a comparative interaction */
+  completesActions?: string[];
+
   /** Animation to play */
   animation?: AnimationConfig;
 };
@@ -682,6 +685,9 @@ export type ContinuousUpdateConfig = {
     condition: ConditionConfig;
     effects: InteractionEffect[];
     completesAction?: string;
+
+  /** Optional multiple action IDs completed simultaneously by a comparative interaction */
+  completesActions?: string[];
   }>;
 
   /**

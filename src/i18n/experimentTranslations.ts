@@ -376,6 +376,52 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
     },
   },
 
+  // ── True Solution, Suspension and Colloid ──
+  'true-solution-colloid-suspension': {
+    en: {
+      title: 'True Solution, Suspension and Colloid',
+      description: 'Prepare mixtures of salt, soil, and starch in water. Classify them by transparency, stability, filtration residue, and Tyndall effect.',
+      steps: {
+        'setup-beakers': { title: 'Place Beakers', instruction: 'Place Beakers A, B, and C on the bench.' },
+        'add-water': { title: 'Add Distilled Water', instruction: 'Pour 50 mL distilled water into Beakers A, B, and C.' },
+        'add-solutes': { title: 'Add Solutes & Stir', instruction: 'Add Salt (A), Soil (B), and Starch (C), then stir each with the glass rod.' },
+        'observe-stability': { title: 'Observe Stability & Settling', instruction: 'Allow mixtures to stand undisturbed to test gravitational settling.' },
+        'test-filtration': { title: 'Filtration Test', instruction: 'Pass Beakers A, B, and C through filter paper to inspect residue vs filtrate.' },
+        'test-tyndall': { title: 'Tyndall Effect Test', instruction: 'Aim the 650 nm laser beam at Beakers A, B, and C to observe light scattering.' },
+        'calculation': { title: 'Classification & Analysis', instruction: 'Classify Beakers A, B, and C and answer Viva questions.' },
+        'results': { title: 'Results & Marks', instruction: 'Review your laboratory score, observations, and report.' },
+      },
+    },
+    hi: {
+      title: 'वास्तविक विलयन, निलंबन एवं कोलॉइड',
+      description: 'नमक, मिट्टी और स्टार्च के जलीय मिश्रण तैयार करें तथा पारदर्शिता, स्थिरता, निस्पंदन और टिंडल प्रभाव द्वारा उनका वर्गीकरण करें।',
+      steps: {
+        'setup-beakers': { title: 'बीकर रखें', instruction: 'कार्य-बेंच पर बीकर A, B और C निर्धारित स्थानों पर रखें।' },
+        'add-water': { title: 'आसुत जल डालें', instruction: 'बीकर A, B और C में 50 mL आसुत जल डालें।' },
+        'add-solutes': { title: 'विलेय डालें एवं घोलें', instruction: 'बीकर A में नमक, B में मिट्टी और C में स्टार्च डालकर कांच की छड़ से हिलाएं।' },
+        'observe-stability': { title: 'स्थिरता एवं अवसादन जांचें', instruction: 'मिश्रणों को शांत रखकर अवसादन का अवलोकन करें।' },
+        'test-filtration': { title: 'निस्पंदन (फ़िल्ट्रेशन) परीक्षण', instruction: 'अवशेष व निस्यंद जांचने के लिए तीनों मिश्रणों को फ़िल्टर पेपर से छानें।' },
+        'test-tyndall': { title: 'टिंडल प्रभाव परीक्षण', instruction: 'प्रकाश प्रकीर्णन देखने के लिए बीकर A, B और C पर 650 nm लेज़र डालें।' },
+        'calculation': { title: 'वर्गीकरण एवं विश्लेषण', instruction: 'अवलोकन के आधार पर बीकर A, B, C का वर्गीकरण व मौखिक प्रश्न हल करें।' },
+        'results': { title: 'परिणाम एवं अंक', instruction: 'अपना स्कोर, अवलोकन सारणी और प्रयोग रिपोर्ट देखें।' },
+      },
+    },
+    mr: {
+      title: 'खरे द्रावण, निलंबन आणि कलिल',
+      description: 'मीठ, माती आणि स्टार्च यांचे पाण्यातील मिश्रण तयार करा आणि पारदर्शकता, स्थिरता, गाळण व टिंडल परिणामाद्वारे वर्गीकरण करा.',
+      steps: {
+        'setup-beakers': { title: 'बीकर ठेवा', instruction: 'प्रयोग बेंचवर बीकर A, B आणि C योग्य जागी ठेवा.' },
+        'add-water': { title: 'डिस्टिल्ड पाणी घाला', instruction: 'तिन्ही बीकर A, B आणि C मध्ये 50 mL डिस्टिल्ड पाणी ओता.' },
+        'add-solutes': { title: 'पदार्थ टाका व ढवळा', instruction: 'बीकर A मध्ये मीठ, B मध्ये माती आणि C मध्ये स्टार्च टाकून काचेच्या कांडीने ढवळा.' },
+        'observe-stability': { title: 'स्थिरता व तळाशी बसणे पहा', instruction: 'मिश्रणे न हलवता स्थिर ठेवून कण खाली बसतात का ते पहा.' },
+        'test-filtration': { title: 'गाळण (Filtration) चाचणी', instruction: 'अवशेष तपासण्यासाठी तिन्ही मिश्रणे गाळण कागदातून गाळा.' },
+        'test-tyndall': { title: 'टिंडल परिणाम चाचणी', instruction: 'प्रकाश प्रकीर्णन पाहण्यासाठी बीकर A, B, C वर 650 nm लेझर किरण सोडा.' },
+        'calculation': { title: 'वर्गीकरण व विश्लेषण', instruction: 'निरीक्षणावरून बीकर A, B, C चे वर्गीकरण आणि तोंडी प्रश्नांची उत्तरे द्या.' },
+        'results': { title: 'निकाल व गुण', instruction: 'तुमचे गुण, निरीक्षणे आणि प्रयोग अहवाल पहा.' },
+      },
+    },
+  },
+
   // ── Zinc Acid Reaction ──
   'zinc-acid-reaction': {
     en: {

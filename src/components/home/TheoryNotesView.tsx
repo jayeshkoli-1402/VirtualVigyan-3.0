@@ -373,6 +373,33 @@ const topics: Topic[] = [
       { q: 'What indicates that a chemical reaction has taken place during heating of Part B?', a: 'The mixture glows red-hot spontaneously (exothermic heat), emits slight heat after removing the burner, and leaves a uniform black mass of FeS that is non-magnetic.' },
     ],
   },
+
+  // ─── 13. True Solution, Suspension and Colloid (Class 9) ───
+  {
+    id: 'true-solution-colloid-suspension',
+    title: 'True Solution, Suspension and Colloid',
+    classLevel: 'CBSE Class 9 • Is Matter Around Us Pure?',
+    expId: 'true-solution-colloid-suspension',
+    formulaTex: '\\text{True Solution } (<1\\text{ nm}) \\quad|\\quad \\text{Colloid } (1\\text{–}1000\\text{ nm}) \\quad|\\quad \\text{Suspension } (>1000\\text{ nm})',
+    secondaryFormulas: [],
+    theory:
+      'Aqueous mixtures are classified by dispersed particle size into True Solutions (<1 nm, homogeneous, transparent, stable, no filter-paper residue, no Tyndall scattering — e.g. NaCl in water), Colloids (1–1000 nm, heterogeneous at microscopic scale yet macroscopically uniform translucent sol, stable, passes through filter paper without residue, and scatters a beam of light via the Tyndall effect — e.g. starch paste in water), and Suspensions (>1000 nm, heterogeneous opaque mixture whose coarse soil/chalk particles settle on standing, leave mud residue on filter paper, and block/extinguish an incident laser beam).',
+    reactions: [
+      'Physical Dissolution (Beaker A): NaCl(s) + H₂O(l) → Na⁺(aq) + Cl⁻(aq) [Transparent true solution, < 1 nm]',
+      'Coarse Suspension (Beaker B): Soil(s) + H₂O(l) → Heterogeneous suspension (particles > 1000 nm settle under gravity)',
+      'Colloidal Sol (Beaker C): Starch paste + H₂O(l) → Colloidal dispersion (1–1000 nm; exhibits Tyndall light scattering)',
+    ],
+    keyConcepts: [
+      'Transparency: True solution is clear transparent; Colloid is translucent/milky; Suspension is cloudy/opaque',
+      'Stability & Filtration: True solution and Colloid stay stable and pass through ordinary filter paper; Suspension settles on standing and leaves solid residue',
+      'Tyndall Effect: Colloids scatter a 650 nm beam brightly; True solutions show an invisible path; opaque Suspensions block/extinguish the beam',
+    ],
+    viva: [
+      { q: 'Which mixture clearly exhibits the Tyndall effect?', a: 'Colloidal starch dispersion (1–1000 nm), whose particles are large enough to scatter visible light along the beam cone.' },
+      { q: 'Why does a starch colloid pass through filter paper without leaving residue?', a: 'Colloidal particles (1–1000 nm) are smaller than the pores of ordinary laboratory filter paper, unlike coarse suspension particles (>1000 nm).' },
+      { q: 'What happens to a soil-in-water suspension when left undisturbed for 5 minutes?', a: 'Being unstable and coarse (>1000 nm), soil particles settle to the bottom under gravity as mud sediment.' },
+    ],
+  },
 ];
 
 /* ── Component ── */

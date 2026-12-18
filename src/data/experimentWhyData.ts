@@ -1096,6 +1096,66 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
       },
     },
   },
+
+  // ── True Solution, Suspension and Colloid ──
+  'true-solution-colloid-suspension': {
+    'add-solutes': {
+      en: {
+        conceptTitle: 'Why Do Salt, Soil, and Starch Form Three Different Mixtures?',
+        explanation: 'Common salt dissolves into ions smaller than 1 nm (True Solution); coarse soil exceeds 1000 nm and cannot dissolve (Suspension); pre-gelatinized starch forms 1–1000 nm macromolecules dispersed evenly in water (Colloidal Sol).',
+      },
+      hi: {
+        conceptTitle: 'नमक, मिट्टी और स्टार्च तीन अलग प्रकार के मिश्रण क्यों बनाते हैं?',
+        explanation: 'नमक 1 nm से छोटे आयनों में घुलकर वास्तविक विलयन बनाता है; मिट्टी के कण 1000 nm से बड़े होने से अघुलनशील निलंबन बनाते हैं; स्टार्च पेस्ट 1–1000 nm आकार के कणों वाला कोलॉइडी घोल बनाता है।',
+      },
+      mr: {
+        conceptTitle: 'मीठ, माती आणि स्टार्च यांपासून तीन वेगळे मिश्रण प्रकार का तयार होतात?',
+        explanation: 'मीठ 1 nm पेक्षा लहान आयनांमध्ये विरघळून खरे द्रावण बनवते; मातीचे कण 1000 nm पेक्षा मोठे असल्याने निलंबन तयार होते; स्टार्च पेस्ट 1–1000 nm कणांसह कलिल द्रावण तयार करते.',
+      },
+    },
+    'observe-stability': {
+      en: {
+        conceptTitle: 'Why Does Soil Settle Under Gravity While Salt and Starch Stay Dispersed?',
+        explanation: 'Coarse suspension particles (>1000 nm) experience stronger downward gravitational pull than thermal Brownian motion, so they settle out on standing. True solution ions (<1 nm) and colloidal starch (1–1000 nm) stay permanently suspended.',
+      },
+      hi: {
+        conceptTitle: 'मिट्टी नीचे क्यों बैठती है जबकि नमक व स्टार्च स्थिर रहते हैं?',
+        explanation: 'निलंबन के बड़े कणों (>1000 nm) पर गुरुत्वाकर्षण बल ब्राउनी गति से अधिक होने के कारण वे तली में बैठ जाते हैं, जबकि वास्तविक विलयन और कोलॉइड स्थिर रहते हैं।',
+      },
+      mr: {
+        conceptTitle: 'माती गुरुत्वाकर्षणाने तळाशी का बसते तर मीठ व स्टार्च स्थिर का राहतात?',
+        explanation: 'निलंबनातील जड कणांवर (>1000 nm) गुरुत्वीय बल ब्राउनीय गतीपेक्षा जास्त असल्याने ते खाली बसतात, तर खरे द्रावण व कलिल स्थिर राहतात.',
+      },
+    },
+    'test-filtration': {
+      en: {
+        conceptTitle: 'Why Does Only the Suspension Leave Residue on Filter Paper?',
+        explanation: 'Ordinary laboratory filter paper pores block coarse particles larger than ~1000 nm (Soil Suspension leaves mud residue), whereas dissolved ions (<1 nm) and colloidal starch (1–1000 nm) pass straight through leaving clean filter paper.',
+      },
+      hi: {
+        conceptTitle: 'केवल निलंबन ही फ़िल्टर पेपर पर अवशेष क्यों छोड़ता है?',
+        explanation: 'सामान्य फ़िल्टर पेपर के छिद्र केवल 1000 nm से बड़े मिट्टी कणों को रोकते हैं, जबकि नमक के आयन और कोलॉइडी स्टार्च कण बिना अवशेष छोड़े पार निकल जाते हैं।',
+      },
+      mr: {
+        conceptTitle: 'फक्त निलंबनच गाळण कागदावर अवशेष का सोडते?',
+        explanation: 'साध्या गाळण कागदाची छिद्रे 1000 nm पेक्षा मोठ्या मातीच्या कणांना अडकवतात, तर मीठ व कलिल स्टार्च कण कोणताही अवशेष न ठेवता सहज पार जातात.',
+      },
+    },
+    'test-tyndall': {
+      en: {
+        conceptTitle: 'Why Does Only the Colloid Illuminate a Visible Red Laser Cone?',
+        explanation: 'Colloidal starch particles (1–1000 nm) match visible light wavelengths (~650 nm) and scatter light in all directions (Tyndall effect). Dissolved ions (<1 nm) are too small to scatter light, while dense opaque mud blocks and extinguishes the beam.',
+      },
+      hi: {
+        conceptTitle: 'केवल कोलॉइड में ही चमकता हुआ लाल टिंडल प्रकाश पथ क्यों दिखता है?',
+        explanation: 'कोलॉइड के 1–1000 nm कण 650 nm लेज़र प्रकाश को चारों ओर प्रकीर्णित (टिंडल प्रभाव) करते हैं। वास्तविक विलयन के कण बहुत छोटे होते हैं और निलंबन प्रकाश को रोक देता है।',
+      },
+      mr: {
+        conceptTitle: 'फक्त कलिलातच चमकणारा लाल टिंडल प्रकाश मार्ग का दिसतो?',
+        explanation: 'कलिलातील 1–1000 nm कण 650 nm लेझर किरणांचे सर्व दिशांनी प्रकीर्णन करतात (टिंडल परिणाम). खऱ्या द्रावणातील कण अतिसूक्ष्म असतात तर निलंबन प्रकाश अडवते.',
+      },
+    },
+  },
 };
 
 /**

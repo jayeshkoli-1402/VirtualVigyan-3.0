@@ -1,4 +1,4 @@
-import React, { useReducer, useState, useCallback, useEffect } from 'react';
+import React, { useReducer, useState, useCallback, useEffect, useRef } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -56,37 +56,32 @@ import ExperimentSafetyModal from './components/common/ExperimentSafetyModal';
 import ExitConfirmationModal from './components/common/ExitConfirmationModal';
 import ResetConfirmationModal from './components/common/ResetConfirmationModal';
 import { ChatbotEmbed } from './components/common/ChatbotEmbed';
+import { parseAppRoute, buildPathForRoute } from './utils/appRoute';
 
 type ActiveExperiment = 'select' | 'auth' | 'admin' | 'teacher' | 'titration' | 'conservation' | 'conservation-vr' | string;
 
 const AppContent: React.FC = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { t, language } = useLanguage();
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<'login' | 'register'>('login');
   const [authRole, setAuthRole] = useState<'student' | 'teacher'>('student');
   const isDevVR = typeof window !== 'undefined' && import.meta.env.DEV && new URLSearchParams(window.location.search).has('vr');
   const isDevSandbox = typeof window !== 'undefined' && import.meta.env.DEV && new URLSearchParams(window.location.search).has('sandbox');
-  const [showLanding, setShowLanding] = useState(() => (isDevVR || isDevSandbox ? false : true));
-
-  const [activeExperiment, setActiveExperiment] = useState<ActiveExperiment>(() => {
-    if (isDevSandbox) return 'sandbox-vr';
-    if (isDevVR) return 'conservation-vr';
-    const stored = sessionStorage.getItem('vv_activeExperiment');
-    if (stored) return stored as ActiveExperiment;
-    const cachedUser = localStorage.getItem('vv_active_user');
-    if (cachedUser) {
-      try {
-        const parsed = JSON.parse(cachedUser);
-        if (parsed.role === 'teacher') return 'teacher';
-        if (parsed.role === 'admin') return 'admin';
-      } catch {}
-    }
-    return 'select';
+  const [initialRoute] = useState(() =>
+    typeof window !== 'undefined'
+      ? parseAppRoute(window.location.pathname, window.location.search, import.meta.env.DEV)
+      : { showLanding: true, activeExperiment: 'select', activeTab: 'experiments' as NavItem, isValid: true },
+  );
+  const [showLanding, setShowLanding] = useState<boolean>(initialRoute.showLanding);
+  const [activeExperiment, setActiveExperiment] = useState<ActiveExperiment>(initialRoute.activeExperiment);
+  const [activeTab, setActiveTab] = useState<NavItem>(initialRoute.activeTab);
+  const prevRouteStateRef = useRef({
+    showLanding: initialRoute.showLanding,
+    activeExperiment: initialRoute.activeExperiment,
+    activeTab: initialRoute.activeTab,
   });
-  const [activeTab, setActiveTab] = useState<NavItem>(() => {
-    return (sessionStorage.getItem('vv_activeTab') as NavItem) || 'experiments';
-  });
+  const shouldReplaceUrlRef = useRef(false);
   const [headerSafetyModalOpen, setHeaderSafetyModalOpen] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
@@ -96,7 +91,6 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     if (user && activeExperiment === 'auth') {
       setShowLanding(false);
-      sessionStorage.setItem('vv_showLanding', 'false');
       if (user.role === 'admin') {
         setActiveExperiment('admin');
       } else if (user.role === 'teacher') {
@@ -149,18 +143,65 @@ const AppContent: React.FC = () => {
     setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  // Persist navigation state to sessionStorage for refresh resilience
+  // Synchronize URL pathname when user navigates in-app, keeping initial/refreshed query, hash & invalid fallback URLs intact
   useEffect(() => {
-    sessionStorage.setItem('vv_showLanding', String(showLanding));
-  }, [showLanding]);
+    const prev = prevRouteStateRef.current;
+    const stateChanged =
+      prev.showLanding !== showLanding ||
+      prev.activeExperiment !== activeExperiment ||
+      prev.activeTab !== activeTab;
 
-  useEffect(() => {
-    sessionStorage.setItem('vv_activeExperiment', activeExperiment);
-  }, [activeExperiment]);
+    prevRouteStateRef.current = { showLanding, activeExperiment, activeTab };
 
+    if (!stateChanged) {
+      shouldReplaceUrlRef.current = false;
+      return;
+    }
+
+    const useReplace = shouldReplaceUrlRef.current;
+    shouldReplaceUrlRef.current = false;
+
+    const currentParsed = parseAppRoute(window.location.pathname, window.location.search, import.meta.env.DEV);
+    const matchesCurrentUrl =
+      currentParsed.isValid &&
+      currentParsed.showLanding === showLanding &&
+      currentParsed.activeExperiment === activeExperiment &&
+      currentParsed.activeTab === activeTab;
+    if (matchesCurrentUrl) return;
+
+    const targetPath = buildPathForRoute(showLanding, activeExperiment, activeTab);
+    if (window.location.pathname !== targetPath) {
+      if (useReplace) {
+        window.history.replaceState(null, '', targetPath);
+      } else {
+        window.history.pushState(null, '', targetPath);
+      }
+    }
+  }, [showLanding, activeExperiment, activeTab]);
+
+  // Restore route state when navigating via browser Back / Forward buttons
   useEffect(() => {
-    sessionStorage.setItem('vv_activeTab', activeTab);
-  }, [activeTab]);
+    const handlePopState = () => {
+      const nextRoute = parseAppRoute(window.location.pathname, window.location.search, import.meta.env.DEV);
+      prevRouteStateRef.current = {
+        showLanding: nextRoute.showLanding,
+        activeExperiment: nextRoute.activeExperiment,
+        activeTab: nextRoute.activeTab,
+      };
+      setExitModalOpen(false);
+      setResetModalOpen(false);
+      setShowLanding(nextRoute.showLanding);
+      setActiveExperiment((prev) => {
+        if (prev === 'titration' && nextRoute.activeExperiment !== 'titration') {
+          dispatch({ type: 'RESET' });
+        }
+        return nextRoute.activeExperiment;
+      });
+      setActiveTab(nextRoute.activeTab);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     if (activePrivateLabContext) {
@@ -178,29 +219,30 @@ const AppContent: React.FC = () => {
     }
   }, [user?.role, activeTab]);
 
-  // SECURITY: Ensure unauthorized users cannot navigate to admin or teacher command centers
+  // SECURITY: Wait for auth initialization before redirecting unauthorized role routes on reload
   useEffect(() => {
+    if (authLoading) return;
     if (activeExperiment === 'admin' && user?.role !== 'admin') {
+      shouldReplaceUrlRef.current = true;
       setActiveExperiment('select');
       setActiveTab('experiments');
-      sessionStorage.setItem('vv_activeExperiment', 'select');
     }
     if (activeExperiment === 'teacher' && user?.role !== 'teacher' && user?.role !== 'admin') {
+      shouldReplaceUrlRef.current = true;
       setActiveExperiment('select');
       setActiveTab('experiments');
-      sessionStorage.setItem('vv_activeExperiment', 'select');
     }
     if (activeExperiment === 'conservation-vr' && user?.role !== 'admin' && !isDevVR) {
+      shouldReplaceUrlRef.current = true;
       setActiveExperiment('select');
       setActiveTab('experiments');
-      sessionStorage.setItem('vv_activeExperiment', 'select');
     }
     if (activeExperiment === 'sandbox-vr' && user?.role !== 'admin' && !isDevSandbox) {
+      shouldReplaceUrlRef.current = true;
       setActiveExperiment('select');
       setActiveTab('experiments');
-      sessionStorage.setItem('vv_activeExperiment', 'select');
     }
-  }, [activeExperiment, user?.role, isDevVR, isDevSandbox]);
+  }, [activeExperiment, user?.role, authLoading, isDevVR, isDevSandbox]);
 
   // Automatically open pre-lab Safety Briefing when entering an experiment
   useEffect(() => {
@@ -213,6 +255,8 @@ const AppContent: React.FC = () => {
 
     if (isActualExperiment) {
       setHeaderSafetyModalOpen(true);
+    } else {
+      setHeaderSafetyModalOpen(false);
     }
   }, [activeExperiment, showLanding]);
 
@@ -504,7 +548,6 @@ const AppContent: React.FC = () => {
         <LandingPage
           onEnterApp={() => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             setActiveTab('experiments');
             setActiveExperiment('select');
           }}
@@ -514,13 +557,11 @@ const AppContent: React.FC = () => {
           }}
           onOpenTeacherPortal={() => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             setActiveTab('teacher');
             setActiveExperiment('teacher');
           }}
           onStartExperiment={(expId?: string) => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             if (expId) {
               if (expId === 'titration') handleSelectExperiment('titration');
               else if (expId === 'conservation') handleSelectExperiment('conservation');
@@ -539,14 +580,12 @@ const AppContent: React.FC = () => {
           initialTab={authModalTab}
           onOpenProfileSetup={() => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             setActiveExperiment('select');
             setActiveTab('experiments');
             setProfileSetupOpen(true);
           }}
           onRoleRedirect={(role) => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             if (role === 'admin') {
               setActiveExperiment('admin');
             } else if (role === 'teacher') {
@@ -608,7 +647,6 @@ const AppContent: React.FC = () => {
           onSelectTab={(tab) => {
             if (tab === 'home') {
               setShowLanding(true);
-              sessionStorage.setItem('vv_showLanding', 'true');
               setActiveExperiment('select');
             } else if (tab === 'settings') {
               setSettingsModalOpen(true);
@@ -631,7 +669,6 @@ const AppContent: React.FC = () => {
           }}
           onReturnToLanding={() => {
             setShowLanding(true);
-            sessionStorage.setItem('vv_showLanding', 'true');
             setActiveExperiment('select');
           }}
           onNavigateToAuth={handleNavigateToAuth}
@@ -974,6 +1011,18 @@ const AppContent: React.FC = () => {
           overflowX: 'hidden',
         }}
       >
+        {/* Loading indicator while auth session restores on protected routes */}
+        {authLoading && (
+          activeExperiment === 'admin' ||
+          activeExperiment === 'teacher' ||
+          (activeExperiment === 'conservation-vr' && !isDevVR) ||
+          (activeExperiment === 'sandbox-vr' && !isDevSandbox)
+        ) && (
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            Restoring session...
+          </div>
+        )}
+
         {/* Admin Command Center (SECURITY: Guarded by user.role === 'admin') */}
         {activeExperiment === 'admin' && user?.role === 'admin' && (
           <AdminPanel

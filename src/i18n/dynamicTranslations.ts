@@ -1237,6 +1237,239 @@ const DYNAMIC_MESSAGES: Record<string, Record<Exclude<Language, 'en'>, string>> 
   'Fe + CuSO₄ classified as Displacement': { hi: 'Fe + CuSO₄ विस्थापन के रूप में वर्गीकृत', mr: 'Fe + CuSO₄ विस्थापन म्हणून वर्गीकृत' },
   'Na₂SO₄ + BaCl₂ classified as Double Displacement': { hi: 'Na₂SO₄ + BaCl₂ द्वि-विस्थापन के रूप में वर्गीकृत', mr: 'Na₂SO₄ + BaCl₂ दुहेरी विस्थापन म्हणून वर्गीकृत' },
   'Viva Voce Examination': { hi: 'मौखिक परीक्षा (Viva Voce)', mr: 'तोंडी परीक्षा (Viva Voce)' },
+
+  // ── Mixture & Compound (Iron and Sulphur) ──
+  'Watch Glass': { hi: 'वॉच ग्लास', mr: 'वॉच ग्लास' },
+  'Iron Filings (7 g)': { hi: 'लोहे का बुरादा (7 g)', mr: 'लोखंडाचा कीस (7 g)' },
+  'Sulphur Powder (4 g)': { hi: 'गंधक चूर्ण (4 g)', mr: 'गंधक भुकटी (4 g)' },
+  'Horseshoe Magnet': { hi: 'नाल चुंबक', mr: 'नाल चुंबक' },
+  'Test Tube (Solvent Test)': { hi: 'परखनली (विलेयता परीक्षण)', mr: 'परीक्षानळी (द्राव्यता चाचणी)' },
+  'Lab Spatula': { hi: 'प्रयोगशाला स्पैचुला', mr: 'प्रयोगशाळा स्पॅचुला' },
+  'Carbon Disulphide (CS₂)': { hi: 'कार्बन डाइसल्फ़ाइड (CS₂)', mr: 'कार्बन डायसल्फाईड (CS₂)' },
+  'Rubber Stopper': { hi: 'रबर कॉर्क', mr: 'रबर बूच' },
+  'Mortar': { hi: 'खरल (Mortar)', mr: 'खलबत्ता (Mortar)' },
+  'Pestle': { hi: 'मूसल (Pestle)', mr: 'बत्ता (Pestle)' },
+  'Magnifying Glass': { hi: 'आवर्धक लेंस', mr: 'भिंग (Magnifying Glass)' },
+  'Step 1: Drag the Digital Balance from the toolbox onto the left side of the workbench.': {
+    hi: 'चरण 1: टूलबॉक्स से डिजिटल तुला को कार्य-बेंच के बाईं ओर रखें।',
+    mr: 'पायरी 1: टूलबॉक्समधून डिजिटल तराजू कार्य-बेंचच्या डाव्या बाजूला ठेवा.',
+  },
+  'Step 2: Place the Watch Glass directly onto the weighing platform of the Digital Balance.': {
+    hi: 'चरण 2: वॉच ग्लास को सीधे डिजिटल तुला के तौल प्लेटफॉर्म पर रखें।',
+    mr: 'पायरी 2: वॉच ग्लास थेट डिजिटल तराजूच्या प्लॅटफॉर्मवर ठेवा.',
+  },
+  'Step 3: Drag the Bunsen Burner from the toolbox onto the right side of the workbench.': {
+    hi: 'चरण 3: टूलबॉक्स से बन्सन बर्नर को कार्य-बेंच के दाईं ओर रखें।',
+    mr: 'पायरी 3: टूलबॉक्समधून बन्सन बर्नर कार्य-बेंचच्या उजव्या बाजूला ठेवा.',
+  },
+  'Step 4: Mount the Hard Glass Boiling Tube securely above the Bunsen Burner.': {
+    hi: 'चरण 4: बन्सन बर्नर के ऊपर कठोर कांच की क्वथन नली सुरक्षित रूप से लगाएं।',
+    mr: 'पायरी 4: बन्सन बर्नरच्या वर कठीण काचेची उकळती नळी सुरक्षितपणे बसवा.',
+  },
+  '✓ Laboratory apparatus successfully assembled! Setup is complete.': {
+    hi: '✓ प्रयोगशाला उपकरण सफलतापूर्वक व्यवस्थित हो गए! सेटअप पूर्ण है।',
+    mr: '✓ प्रयोगशाळा उपकरणे यशस्वीरित्या मांडली गेली! मांडणी पूर्ण झाली.',
+  },
+  'Step 1: Drag the Iron Filings (7 g) from the toolbox onto the Watch Glass on the digital balance.': {
+    hi: 'चरण 1: टूलबॉक्स से लोहे का बुरादा (7 g) तुला पर रखे वॉच ग्लास पर डालें।',
+    mr: 'पायरी 1: टूलबॉक्समधून लोखंडाचा कीस (7 g) तराजूवरील वॉच ग्लासवर घ्या.',
+  },
+  'Step 2: Iron filings added (Balance: 7.00 g). Now drag the Sulphur Powder (4 g) onto the same Watch Glass.': {
+    hi: 'चरण 2: लोहा जोड़ा गया (तुला: 7.00 g)। अब उसी वॉच ग्लास पर गंधक चूर्ण (4 g) डालें।',
+    mr: 'पायरी 2: लोखंडाचा कीस घातला (तराजू: 7.00 g). आता त्याच वॉच ग्लासवर गंधक भुकटी (4 g) घाला.',
+  },
+  '✓ Physical mixture prepared! (Balance: 11.00 g). Notice the intermixed grey iron and yellow sulphur grains.': {
+    hi: '✓ भौतिक मिश्रण तैयार है! (तुला: 11.00 g)। भूरे लोहे और पीले गंधक के कण अलग-अलग दिखाई देते हैं।',
+    mr: '✓ भौतिक मिश्रण तयार झाले! (तराजू: 11.00 g). राखाडी लोह आणि पिवळ्या गंधकाचे कण स्पष्ट वेगळे दिसतात.',
+  },
+  'Step 1: Drag the Horseshoe Magnet from the toolbox over the Watch Glass to test magnetic separation.': {
+    hi: 'चरण 1: चुंबकीय पृथक्करण जांचने के लिए वॉच ग्लास के ऊपर नाल चुंबक ले जाएं।',
+    mr: 'पायरी 1: चुंबकीय पृथक्करण तपासण्यासाठी वॉच ग्लासवर नाल चुंबक फिरवा.',
+  },
+  'Step 2: Iron filings separated on magnet poles! Click "↩ Release Iron" near the magnet to return the iron filings to the mixture.': {
+    hi: 'चरण 2: चुंबक के ध्रुवों पर लोहे के कण अलग हो गए! वापस मिश्रण में मिलाने के लिए "↩ Release Iron" दबाएं।',
+    mr: 'पायरी 2: चुंबकाच्या ध्रुवांवर लोखंडाचा कीस वेगळा झाला! तो परत मिश्रणात टाकण्यासाठी "↩ Release Iron" दाबा.',
+  },
+  '✓ Iron filings returned and physical mixture restored! (Balance: 11.00 g). Click "Proceed" to continue.': {
+    hi: '✓ लौह कण वापस मिलाए गए और मिश्रण बहाल हुआ (11.00 g)। आगे बढ़ने के लिए "Proceed" क्लिक करें।',
+    mr: '✓ लोखंडाचा कीस परत मिसळला आणि मिश्रण पूर्ववत झाले (11.00 g). पुढे जाण्यासाठी "Proceed" वर क्लिक करा.',
+  },
+  'Step 1: Drag the Test Tube from the toolbox onto the center of the workbench.': {
+    hi: 'चरण 1: टूलबॉक्स से परखनली को कार्य-बेंच के मध्य में रखें।',
+    mr: 'पायरी 1: टूलबॉक्समधून परीक्षानळी बेंचच्या मध्यभागी ठेवा.',
+  },
+  'Step 2: Drag the Lab Spatula to the Watch Glass to take a small pinch/sample of the restored Fe + S mixture.': {
+    hi: 'चरण 2: वॉच ग्लास से Fe + S मिश्रण का छोटा नमूना लेने के लिए स्पैचुला ले जाएं।',
+    mr: 'पायरी 2: वॉच ग्लासमधून Fe + S मिश्रणाचा नमुना घेण्यासाठी स्पॅचुला न्या.',
+  },
+  'Step 3: Drag the Spatula over the Test Tube to transfer the Fe + S sample into the tube.': {
+    hi: 'चरण 3: मिश्रण का नमूना डालने के लिए स्पैचुला को परखनली के ऊपर ले जाएं।',
+    mr: 'पायरी 3: Fe + S नमुना टाकण्यासाठी स्पॅचुला परीक्षानळीवर न्या.',
+  },
+  '⚠️ FIRE HAZARD: Click the Bunsen Burner on the right to extinguish the open flame before adding flammable Carbon Disulphide (CS₂)!': {
+    hi: '⚠️ अग्नि खतरा: ज्वलनशील कार्बन डाइसल्फ़ाइड (CS₂) डालने से पहले दाईं ओर बन्सन बर्नर की लौ बंद करें!',
+    mr: '⚠️ आगीचा धोका: ज्वालाग्राही कार्बन डायसल्फाईड (CS₂) घालण्यापूर्वी उजवीकडील बन्सन बर्नरची ज्योत बंद करा!',
+  },
+  '🔥 FIRE HAZARD: Turn off the Bunsen burner open flame first! Never dispense Carbon Disulphide (CS₂) near a lit flame.': {
+    hi: '🔥 अग्नि खतरा: पहले बन्सन बर्नर की लौ बंद करें! खुली लौ के पास कभी CS₂ न डालें।',
+    mr: '🔥 आगीचा धोका: आधी बन्सन बर्नरची ज्योत बंद करा! ज्योतीजवळ कधीही CS₂ ओतू नका.',
+  },
+  'Step 4: Drag the Carbon Disulphide (CS₂) bottle over the Test Tube to add 3 mL of solvent (keep Bunsen burner OFF — CS₂ is highly flammable!).': {
+    hi: 'चरण 4: 3 mL विलायक डालने के लिए CS₂ बोतल परखनली पर ले जाएं (बर्नर बंद रखें — CS₂ अत्यंत ज्वलनशील है!)।',
+    mr: 'पायरी 4: 3 mL द्रावक घालण्यासाठी CS₂ बाटली परीक्षानळीवर न्या (बर्नर बंद ठेवा — CS₂ अतिशय ज्वालाग्राही आहे!).',
+  },
+  'Step 5: Drag the Rubber Stopper over the Test Tube to cork it securely before shaking.': {
+    hi: 'चरण 5: हिलाने से पहले परखनली को सुरक्षित बंद करने के लिए रबर कॉर्क लगाएं।',
+    mr: 'पायरी 5: हलवण्यापूर्वी परीक्षानळी बंद करण्यासाठी रबर बूच लावा.',
+  },
+  'Step 6: Click "Shake Tube" to thoroughly agitate the corked mixture and dissolve soluble components.': {
+    hi: 'चरण 6: घुलनशील घटक घोलने के लिए "Shake Tube" पर क्लिक करें।',
+    mr: 'पायरी 6: विद्राव्य घटक विरघळण्यासाठी "Shake Tube" वर क्लिक करा.',
+  },
+  'Step 7: Click "Allow to Settle" to observe the separation of dissolved and insoluble components.': {
+    hi: 'चरण 7: अवलोकन के लिए "Allow to Settle" पर क्लिक करें।',
+    mr: 'पायरी 7: पृथक्करण पाहण्यासाठी "Allow to Settle" वर क्लिक करा.',
+  },
+  '✓ Observation Complete: Sulphur has dissolved into the CS₂ solvent forming a clear yellow solution, while insoluble dark Iron filings have settled to the bottom! Click "Proceed" to continue.': {
+    hi: '✓ अवलोकन पूर्ण: सल्फर CS₂ में घुलकर पीला विलयन बनाता है जबकि अघुलनशील लोहे के कण नीचे बैठ जाते हैं! आगे "Proceed" दबाएं।',
+    mr: '✓ निरीक्षण पूर्ण: गंधक CS₂ मध्ये विरघळून पिवळे द्रावण तयार करतो व अद्राव्य लोह तळाशी बसते! पुढे "Proceed" दाबा.',
+  },
+  'Step 1: Drag the Lab Spatula onto the Watch Glass to scoop Part B (remaining Fe + S mixture).': {
+    hi: 'चरण 1: भाग B (शेष Fe + S मिश्रण) निकालने के लिए स्पैचुला वॉच ग्लास पर ले जाएं।',
+    mr: 'पायरी 1: भाग B (उर्वरित Fe + S मिश्रण) घेण्यासाठी स्पॅचुला वॉच ग्लासवर न्या.',
+  },
+  'Step 1b: Drag the filled Lab Spatula over the Hard Glass Boiling Tube mouth to transfer Part B.': {
+    hi: 'चरण 1b: भाग B डालने के लिए स्पैचुला को कठोर कांच की क्वथन नली के मुंह पर ले जाएं।',
+    mr: 'पायरी 1b: भाग B टाकण्यासाठी भरलेला स्पॅचुला उकळत्या नळीच्या तोंडावर न्या.',
+  },
+  'Step 2: Part B is loaded in the boiling tube. Click "🔥 Start Heating" to ignite the Bunsen burner flame.': {
+    hi: 'चरण 2: क्वथन नली में भाग B तैयार है। बर्नर जलाने के लिए "🔥 Start Heating" क्लिक करें।',
+    mr: 'पायरी 2: भाग B उकळत्या नळीत भरला आहे. बर्नर पेटवण्यासाठी "🔥 Start Heating" क्लिक करा.',
+  },
+  'Step 3: Burner lit! Click "🔥 Heat Strongly" to heat strongly until an exothermic red-hot glow spreads through the mixture (Fe + S → FeS).': {
+    hi: 'चरण 3: बर्नर जल रहा है! लाल दमकने तक तेज गर्म करने के लिए "🔥 Heat Strongly" क्लिक करें (Fe + S → FeS)।',
+    mr: 'पायरी 3: बर्नर पेटला आहे! लाल चमक येईपर्यंत तीव्र गरम करण्यासाठी "🔥 Heat Strongly" क्लिक करा (Fe + S → FeS).',
+  },
+  'Step 4: Reaction glowing red-hot! Click "⚡ Form FeS" as the elements combine chemically into uniform black Iron(II) Sulfide.': {
+    hi: 'चरण 4: अभिक्रिया लाल दमक रही है! काला आयरन(II) सल्फ़ाइड बनने पर "⚡ Form FeS" क्लिक करें।',
+    mr: 'पायरी 4: अभिक्रिया लाल चमकत आहे! काळे आयर्न(II) सल्फाईड तयार होण्यासाठी "⚡ Form FeS" क्लिक करा.',
+  },
+  'Step 5: Black FeS solid formed! Click "❄️ Remove from Heat" to extinguish the Bunsen burner flame.': {
+    hi: 'चरण 5: काला FeS ठोस बन गया! बर्नर बंद करने के लिए "❄️ Remove from Heat" क्लिक करें।',
+    mr: 'पायरी 5: काळा FeS घन पदार्थ तयार झाला! बर्नर बंद करण्यासाठी "❄️ Remove from Heat" क्लिक करा.',
+  },
+  'Step 6: Burner turned off. Click "⏳ Allow to Cool" to let the FeS solid cool completely before proceeding.': {
+    hi: 'चरण 6: बर्नर बंद है। आगे बढ़ने से पहले FeS को पूरी तरह ठंडा करने के लिए "⏳ Allow to Cool" क्लिक करें।',
+    mr: 'पायरी 6: बर्नर बंद केला आहे. पुढे जाण्यापूर्वी FeS पूर्ण थंड होण्यासाठी "⏳ Allow to Cool" क्लिक करा.',
+  },
+  '✓ FeS synthesis and cooling complete! Notice the uniform black Iron(II) Sulfide solid inside the boiling tube. Click "Proceed" to grind the solid.': {
+    hi: '✓ FeS निर्माण व शीतलन पूर्ण! नली में समांग काला आयरन(II) सल्फ़ाइड बनता है। पीसने के लिए "Proceed" क्लिक करें।',
+    mr: '✓ FeS संश्लेषण आणि शीतलन पूर्ण! नळीत एकसंध काळे आयर्न(II) सल्फाईड तयार झाले आहे. वाटण्यासाठी "Proceed" क्लिक करा.',
+  },
+  'Step 1: Drag the Mortar from the toolbox onto the center of the workbench.': {
+    hi: 'चरण 1: टूलबॉक्स से खरल (Mortar) को कार्य-बेंच के मध्य में रखें।',
+    mr: 'पायरी 1: टूलबॉक्समधून खलबत्ता (Mortar) बेंचच्या मध्यभागी ठेवा.',
+  },
+  'Step 2: Click "Transfer FeS to Mortar" below the Boiling Tube (or drag the Pestle directly onto the Mortar) to move the cooled black FeS solid.': {
+    hi: 'चरण 2: ठंडा FeS डालने के लिए नली के नीचे "Transfer FeS to Mortar" क्लिक करें (या मूसल खरल पर लाएं)।',
+    mr: 'पायरी 2: थंड FeS खलबत्त्यात टाकण्यासाठी नळीखाली "Transfer FeS to Mortar" क्लिक करा (किंवा बत्ता खलबत्त्यावर न्या).',
+  },
+  'Step 3: Drag the Pestle over the Mortar (or click "Crush / Grind FeS") to grind the solid into a fine black powder.': {
+    hi: 'चरण 3: महीन काला चूर्ण बनाने के लिए मूसल को खरल पर लाएं (या "Crush / Grind FeS" क्लिक करें)।',
+    mr: 'पायरी 3: बारीक काळी भुकटी करण्यासाठी बत्ता खलबत्त्यावर न्या (किंवा "Crush / Grind FeS" क्लिक करा).',
+  },
+  '✓ FeS solid successfully ground into fine black powder! Click "Proceed" to record visual observations.': {
+    hi: '✓ FeS ठोस सफलतापूर्वक बारीक काले चूर्ण में पिस गया! अवलोकन के लिए "Proceed" क्लिक करें।',
+    mr: '✓ FeS घनाची बारीक काळी भुकटी झाली! निरीक्षणासाठी "Proceed" क्लिक करा.',
+  },
+  'Step 1: Inspect the FeS powder closely. Click "👁️ Record Visual Observation" to confirm its homogeneous black appearance.': {
+    hi: 'चरण 1: काले FeS चूर्ण की समांगता जांचें और "👁️ Record Visual Observation" क्लिक करें।',
+    mr: 'पायरी 1: FeS भुकटीचे निरीक्षण करा आणि "👁️ Record Visual Observation" क्लिक करा.',
+  },
+  '✓ Observation Recorded: FeS is a uniform, homogeneous black chemical compound (unlike the heterogeneous Fe + S mixture). Click "Proceed" for the magnet test.': {
+    hi: '✓ अवलोकन दर्ज: FeS एक समांग काला रासायनिक यौगिक है। चुंबकीय परीक्षण के लिए "Proceed" क्लिक करें।',
+    mr: '✓ निरीक्षण नोंदवले: FeS हे एकसंध काळे रासायनिक संयुग आहे. चुंबकीय चाचणीसाठी "Proceed" क्लिक करा.',
+  },
+  'Step 1: Drag the Horseshoe Magnet over the Mortar containing FeS powder to test magnetic attraction.': {
+    hi: 'चरण 1: चुंबकीय आकर्षण जांचने के लिए नाल चुंबक को FeS चूर्ण वाले खरल पर ले जाएं।',
+    mr: 'पायरी 1: चुंबकीय आकर्षण तपासण्यासाठी नाल चुंबक FeS भुकटी असलेल्या खलबत्त्यावर न्या.',
+  },
+  '✓ Observation Recorded: The black FeS powder is NOT attracted by the magnet! Iron has chemically bonded with sulphur and lost its magnetic property. Click "Proceed" for the CS₂ solubility test.': {
+    hi: '✓ अवलोकन दर्ज: काला FeS चूर्ण चुंबक से आकर्षित नहीं होता! CS₂ विलेयता परीक्षण के लिए "Proceed" क्लिक करें।',
+    mr: '✓ निरीक्षण नोंदवले: काळी FeS भुकटी चुंबकाकडे आकर्षित होत नाही! CS₂ चाचणीसाठी "Proceed" क्लिक करा.',
+  },
+  'Step 1: Drag the Lab Spatula over the Mortar to take a pinch of black FeS powder.': {
+    hi: 'चरण 1: खरल से काले FeS चूर्ण का थोड़ा नमूना लेने के लिए स्पैचुला ले जाएं।',
+    mr: 'पायरी 1: खलबत्त्यातून काळी FeS भुकटी घेण्यासाठी स्पॅचुला न्या.',
+  },
+  'Step 2: Drag the Spatula over the clean Test Tube to transfer the FeS sample.': {
+    hi: 'चरण 2: FeS नमूना डालने के लिए स्पैचुला को साफ परखनली के ऊपर ले जाएं।',
+    mr: 'पायरी 2: FeS नमुना टाकण्यासाठी स्पॅचुला स्वच्छ परीक्षानळीवर न्या.',
+  },
+  'Step 3: Drag the Carbon Disulphide (CS₂) bottle over the Test Tube to add 3 mL of solvent (keep Bunsen burner OFF — CS₂ is highly flammable!).': {
+    hi: 'चरण 3: 3 mL विलायक डालने के लिए CS₂ बोतल परखनली पर ले जाएं (बर्नर बंद रखें — CS₂ अत्यंत ज्वलनशील है!)।',
+    mr: 'पायरी 3: 3 mL द्रावक घालण्यासाठी CS₂ बाटली परीक्षानळीवर न्या (बर्नर बंद ठेवा — CS₂ अतिशय ज्वालाग्राही आहे!).',
+  },
+  'Step 4: Drag the Rubber Stopper over the Test Tube to cork it securely.': {
+    hi: 'चरण 4: परखनली बंद करने के लिए रबर कॉर्क लगाएं।',
+    mr: 'पायरी 4: परीक्षानळी घट्ट बंद करण्यासाठी रबर बूच लावा.',
+  },
+  'Step 5: Click "Shake Tube" to thoroughly agitate the corked FeS in CS₂ solvent.': {
+    hi: 'चरण 5: बंद नली को हिलाने के लिए "Shake Tube" क्लिक करें।',
+    mr: 'पायरी 5: बंद नळी हलवण्यासाठी "Shake Tube" वर क्लिक करा.',
+  },
+  'Step 6: Click "Allow to Settle" to observe solubility of FeS in CS₂.': {
+    hi: 'चरण 6: FeS की CS₂ में घुलनशीलता देखने के लिए "Allow to Settle" क्लिक करें।',
+    mr: 'पायरी 6: FeS ची CS₂ मधील द्राव्यता पाहण्यासाठी "Allow to Settle" क्लिक करा.',
+  },
+  '✓ Observation Recorded: FeS is completely INSOLUBLE in CS₂! The solvent remains clear and colorless (no yellow sulfur dissolves), and black FeS settles to the bottom unchanged. Click "Proceed" for the final comparative analysis.': {
+    hi: '✓ अवलोकन दर्ज: FeS, CS₂ में पूर्णतः अघुलनशील है! द्रव रंगहीन रहता है और काला FeS नीचे बैठ जाता है। तुलनात्मक विश्लेषण के लिए "Proceed" क्लिक करें।',
+    mr: '✓ निरीक्षण नोंदवले: FeS हे CS₂ मध्ये पूर्णपणे अद्राव्य आहे! द्रावक रंगहीन राहतो आणि काळा FeS तळाशी बसतो. विश्लेषणासाठी "Proceed" क्लिक करा.',
+  },
+  'Mixture vs Compound: Observation & Quantitative Assessment': {
+    hi: 'मिश्रण बनाम यौगिक: अवलोकन एवं मात्रात्मक मूल्यांकन',
+    mr: 'मिश्रण विरुद्ध संयुग: निरीक्षण आणि परिमाणात्मक मूल्यमापन',
+  },
+  'Mass of Iron Filings used (g)': { hi: 'प्रयुक्त लोहे के बुरादे का द्रव्यमान (g)', mr: 'वापरलेल्या लोखंडाच्या किसाचे वस्तुमान (g)' },
+  'Mass of Sulphur Powder used (g)': { hi: 'प्रयुक्त गंधक चूर्ण का द्रव्यमान (g)', mr: 'वापरलेल्या गंधक भुकटीचे वस्तुमान (g)' },
+  'Correct Ratio Setup: mass(Fe) / mass(S) quotient setup': { hi: 'सही अनुपात सूत्र: द्रव्यमान(Fe) / द्रव्यमान(S)', mr: 'योग्य गुणोत्तर मांडणी: वस्तुमान(Fe) / वस्तुमान(S)' },
+  'Observed Mass Ratio (Fe / S)': { hi: 'प्रेक्षित द्रव्यमान अनुपात (Fe / S)', mr: 'निरीक्षित वस्तुमान गुणोत्तर (Fe / S)' },
+  'MCQ 1 — What did you observe for the original iron + sulfur mixture?': {
+    hi: 'MCQ 1 — मूल लोहा + गंधक मिश्रण में आपने क्या देखा?',
+    mr: 'MCQ 1 — मूळ लोह + गंधक मिश्रणात तुम्ही काय निरीक्षण केले?',
+  },
+  'MCQ 2 — What happened when the bar magnet was moved over the original Fe + S mixture?': {
+    hi: 'MCQ 2 — मूल Fe + S मिश्रण पर चुंबक घुमाने पर क्या हुआ?',
+    mr: 'MCQ 2 — मूळ Fe + S मिश्रणावर चुंबक फिरवल्यावर काय झाले?',
+  },
+  'MCQ 3 — After adding CS₂ to the Fe + S mixture and allowing it to separate, what was observed?': {
+    hi: 'MCQ 3 — Fe + S मिश्रण में CS₂ डालकर स्थिर छोड़ने पर क्या देखा गया?',
+    mr: 'MCQ 3 — Fe + S मिश्रणात CS₂ घालून स्थिर ठेवल्यावर काय दिसले?',
+  },
+  'MCQ 4 — What was observed after strongly heating the Fe + S mixture?': {
+    hi: 'MCQ 4 — Fe + S मिश्रण को तेज गर्म करने के बाद क्या देखा गया?',
+    mr: 'MCQ 4 — Fe + S मिश्रण तीव्र गरम केल्यानंतर काय दिसले?',
+  },
+  'MCQ 5 — What did you observe when the bar magnet was applied to the FeS product?': {
+    hi: 'MCQ 5 — FeS उत्पाद पर चुंबक लगाने पर क्या देखा गया?',
+    mr: 'MCQ 5 — FeS संयुगावर चुंबक लावल्यावर तुम्ही काय पाहिले?',
+  },
+  'What is the black solid formed upon strongly heating iron filings with sulphur?': {
+    hi: 'लोहे के बुरादे को गंधक के साथ तेज गर्म करने पर कौन सा काला ठोस बनता है?',
+    mr: 'लोखंडाचा कीस गंधकासोबत तीव्र गरम केल्यावर कोणता काळा घन पदार्थ तयार होतो?',
+  },
+  'Which sample is attracted by a permanent magnet?': {
+    hi: 'कौन सा नमूना स्थायी चुंबक से आकर्षित होता है?',
+    mr: 'कोणता नमुना कायमस्वरूपी चुंबकाकडे आकर्षित होतो?',
+  },
+  'How does the chemical compound (FeS) behave in carbon disulphide (CS₂) solvent compared to elemental sulphur?': {
+    hi: 'रासायनिक यौगिक (FeS) मुक्त सल्फर की तुलना में CS₂ विलायक में कैसा व्यवहार करता है?',
+    mr: 'मूलद्रव्यी गंधकाच्या तुलनेत रासायनिक संयुग (FeS) CS₂ द्रावकात कसे वर्तन करते?',
+  },
+  'Why does the Fe + S mixture exhibit properties of both constituents whereas FeS does not?': {
+    hi: 'Fe + S मिश्रण अपने दोनों घटकों के गुण क्यों दर्शाता है जबकि FeS नहीं?',
+    mr: 'Fe + S मिश्रण दोन्ही घटकांचे गुणधर्म का दाखवते पण FeS का दाखवत नाही?',
+  },
 };
 
 /**

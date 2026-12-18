@@ -1350,7 +1350,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         height={height}
         viewBox="0 0 200 320"
         fill="none"
-        style={{ overflow: 'visible' }}
+        style={{ overflow: 'visible', pointerEvents: 'none' }}
       >
         <defs>
           <linearGradient id="clampRodMetal" x1="0" y1="0" x2="1" y2="0">
@@ -1624,7 +1624,7 @@ const TestTube: React.FC<ApparatusProps> = ({
 
         {/* ── Interactive Action Pills for Heating & FeS Synthesis ── */}
         {flags?.partBPrepared && !flags?.heatingStarted && (
-          <foreignObject x="35" y="140" width="130" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="35" y="140" width="130" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-start-heating"
@@ -1655,7 +1655,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {flags?.heatingStarted && !flags?.reactionGlowing && (
-          <foreignObject x="30" y="140" width="140" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="30" y="140" width="140" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-observe-glow"
@@ -1686,7 +1686,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {flags?.reactionGlowing && !flags?.feSFormed && (
-          <foreignObject x="30" y="140" width="140" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="30" y="140" width="140" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-form-fes"
@@ -1717,7 +1717,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {flags?.feSFormed && !flags?.removedFromHeat && (
-          <foreignObject x="25" y="140" width="150" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="25" y="140" width="150" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-remove-heat"
@@ -1748,7 +1748,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {flags?.removedFromHeat && !flags?.feSCooled && (
-          <foreignObject x="25" y="140" width="150" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="25" y="140" width="150" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-complete-cooling"
@@ -1778,9 +1778,40 @@ const TestTube: React.FC<ApparatusProps> = ({
           </foreignObject>
         )}
 
+        {flags?.feSCooled && flags?.mortarPlaced && !flags?.feSInMortar && !flags?.feSPowderReady && (
+          <foreignObject x="15" y="140" width="170" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
+            <button
+              type="button"
+              id="btn-transfer-fes-mortar"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'transfer-fes-to-mortar-btn' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#334155',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(51, 65, 85, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🥣</span>
+              <span>Transfer FeS to Mortar</span>
+            </button>
+          </foreignObject>
+        )}
+
         {/* ── Interactive Action Pills for FeSO4 Thermal Decomposition (types-of-reactions) ── */}
         {isFeSO4Tube && !flags?.burnerLit && !flags?.feso4Decomposed && (
-          <foreignObject x="28" y="146" width="150" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="28" y="146" width="150" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-feso4-ignite"
@@ -1812,7 +1843,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {isFeSO4Tube && flags?.burnerLit && !flags?.feso4Dehydrated && !flags?.isDehydratingFeSO4 && (
-          <foreignObject x="16" y="146" width="175" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="16" y="146" width="175" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-feso4-dehydrate"
@@ -1843,7 +1874,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {isFeSO4Tube && flags?.burnerLit && flags?.feso4Dehydrated && !flags?.feso4Decomposed && !flags?.isDecomposingFeSO4 && (
-          <foreignObject x="14" y="146" width="180" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="14" y="146" width="180" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-feso4-decompose"

@@ -1936,7 +1936,8 @@ const GenericBench: React.FC<GenericBenchProps> = ({
                 : 'drop-shadow(0 14px 14px rgba(0,0,0,0.25))',
               zIndex: apparatusZIndex,
               transition: 'transform 0.2s ease',
-              cursor: 'pointer',
+              cursor: config.id === 'mixture-compound-iron-sulphur' && apparatusId === 'boiling-tube' ? 'default' : 'pointer',
+              pointerEvents: config.id === 'mixture-compound-iron-sulphur' && apparatusId === 'boiling-tube' ? 'none' : undefined,
             }}
           >
             <div

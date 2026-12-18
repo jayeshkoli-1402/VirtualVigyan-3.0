@@ -126,8 +126,9 @@ export function computeScore(
     });
   }
 
-  const grade = getGrade(totalScore);
-  let feedback = generateFeedback(totalScore, breakdown);
+  const percentageScore = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+  const grade = getGrade(percentageScore);
+  let feedback = generateFeedback(percentageScore, breakdown);
   if (penalties.length > 0) {
     feedback += ` Note: ${totalPenalties} marks were deducted for procedure sequence and mixing technique errors.`;
   }

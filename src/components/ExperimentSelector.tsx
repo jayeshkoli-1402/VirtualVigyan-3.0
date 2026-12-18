@@ -169,11 +169,11 @@ export const ALL_EXPERIMENTS: ExperimentItem[] = [
     id: 'mixture-compound-iron-sulphur',
     type: 'generic',
     title: 'Mixture & Compound (Iron and Sulphur)',
-    description: 'Prepare physical mixture and chemical compound (FeS). Test magnetism, CS₂ solubility, and dilute HCl reaction.',
+    description: 'Prepare physical mixture and chemical compound (FeS). Test appearance, magnet behavior, and CS₂ solubility.',
     classLevel: 'Class 9',
     categoryTag: 'CBSE Class 9 • Is Matter Around Us Pure?',
     difficulty: 'Medium',
-    thumbnailType: 'acid-value-oil',
+    thumbnailType: 'mixture-compound-iron-sulphur',
     order: 14,
   },
   {

@@ -353,7 +353,7 @@ export function buildReportData(
 
   // 10. Scoring & Rubric
   const score = scoreResult.totalScore;
-  const maxScore = 100;
+  const maxScore = scoreResult.maxScore || 100;
   const grade = scoreResult.grade;
   const rubricBreakdown = scoreResult.breakdown.map((cat) => ({
     name: tDynamic(cat.name),

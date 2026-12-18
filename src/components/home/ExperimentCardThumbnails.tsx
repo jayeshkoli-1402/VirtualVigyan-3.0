@@ -449,6 +449,52 @@ export const ExperimentThumbnail: React.FC<ThumbnailProps> = ({ type, width = 28
         </svg>
       );
 
+    // ── 8c. Mixture & Compound (Iron and Sulphur) ──
+    case 'mixture-compound-iron-sulphur':
+      return (
+        <svg width={width} height={height} viewBox="0 0 280 135" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
+          <defs>
+            <linearGradient id="fesTubeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="rgba(255,255,255,0.88)" />
+              <stop offset="50%" stopColor="rgba(226,232,240,0.35)" />
+              <stop offset="100%" stopColor="rgba(255,255,255,0.82)" />
+            </linearGradient>
+            <linearGradient id="ironSulphurMagnet" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ef4444" />
+              <stop offset="100%" stopColor="#b91c1c" />
+            </linearGradient>
+          </defs>
+
+          {/* Left: Watch Glass with Fe + S physical mixture */}
+          <g transform="translate(46, 72)">
+            <path d="M 4 22 Q 44 40 84 22" fill="rgba(226,232,240,0.55)" stroke="#94a3b8" strokeWidth="1.4" />
+            <ellipse cx="44" cy="22" rx="34" ry="8" fill="#eab308" opacity="0.72" />
+            <circle cx="33" cy="21" r="2.2" fill="#334155" />
+            <circle cx="42" cy="19" r="2" fill="#1e293b" />
+            <circle cx="51" cy="22" r="2.3" fill="#334155" />
+            <circle cx="38" cy="25" r="1.8" fill="#475569" />
+            <circle cx="48" cy="24" r="2" fill="#1e293b" />
+            <circle cx="29" cy="24" r="1.7" fill="#334155" />
+          </g>
+
+          {/* Center-Left: Horseshoe Magnet attracting iron */}
+          <g transform="translate(76, 20) rotate(-14)">
+            <path d="M 6 24 L 6 12 A 14 14 0 0 1 34 12 L 34 24" stroke="url(#ironSulphurMagnet)" strokeWidth="7" strokeLinecap="butt" fill="none" />
+            <rect x="2.5" y="23" width="7" height="7" fill="#cbd5e1" />
+            <rect x="30.5" y="23" width="7" height="7" fill="#cbd5e1" />
+          </g>
+
+          {/* Right: Boiling Tube with black FeS compound over gentle glow */}
+          <g transform="translate(178, 18)">
+            <ellipse cx="20" cy="96" rx="18" ry="5" fill="#f97316" opacity="0.35" />
+            <path d="M 22 86 Q 20 75 24 68 Q 27 77 23 86 Z" fill="#38bdf8" opacity="0.75" />
+            <rect x="8" y="8" width="24" height="62" rx="11" fill="url(#fesTubeGrad)" stroke="#94a3b8" strokeWidth="1.3" />
+            <path d="M 10 48 L 30 48 L 30 60 A 10 10 0 0 1 10 60 Z" fill="#1e293b" />
+            <ellipse cx="20" cy="8" rx="12" ry="2.6" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+          </g>
+        </svg>
+      );
+
     // ── 8b. Estimation of Iron / Reaction Beaker (Dissolved Oxygen Winkler) ──
     case 'dissolved-oxygen-winkler':
     default:

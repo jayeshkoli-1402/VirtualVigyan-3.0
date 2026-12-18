@@ -344,6 +344,35 @@ const topics: Topic[] = [
       { q: 'If calcium carbonate reacts with HCl in an open beaker, the scale reading decreases. Does this violate conservation of mass?', a: 'No. Carbon dioxide (CO₂) gas escapes into the atmosphere from the open beaker. When enclosed in a sealed flask, the total mass stays completely unchanged.' },
     ],
   },
+
+  // ─── 12. Mixture & Compound (Iron and Sulphur) (Class 9) ───
+  {
+    id: 'mixture-compound-iron-sulphur',
+    title: 'Mixture and Compound (Iron and Sulphur)',
+    classLevel: 'CBSE Class 9 • Is Matter Around Us Pure?',
+    expId: 'mixture-compound-iron-sulphur',
+    formulaTex: '\\text{Fe}(s) + \\text{S}(s) \\xrightarrow{\\Delta} \\text{FeS}(s) \\quad (7\\text{ g Fe} : 4\\text{ g S})',
+    secondaryFormulas: [
+      { label: 'Stoichiometric Combining Ratio', tex: '\\frac{m_{\\text{Fe}}}{m_{\\text{S}}} = \\frac{56}{32} = \\frac{7}{4} = 1.75' },
+    ],
+    theory:
+      'Mixing 7.0 g iron filings and 4.0 g yellow sulphur powder at room temperature produces a heterogeneous physical mixture (Part A) in which individual grey Fe and yellow S particles remain visible, iron clings to a magnet, and sulphur dissolves in carbon disulphide (CS₂) to form a yellow solution. Heating the mixture strongly in a hard glass boiling tube initiates an exothermic reaction (glow spreads throughout the mass) to yield a homogeneous black compound, iron(II) sulphide (FeS), whose particles are neither attracted by a magnet nor soluble in CS₂.',
+    reactions: [
+      'Physical Mixing (Part A, cold): Fe(s) + S(s) → Heterogeneous mixture (no chemical reaction)',
+      'Chemical Synthesis (Part B, heat): Fe(s) + S(s) —Δ→ FeS(s) [Iron(II) sulphide, black solid]',
+    ],
+    keyConcepts: [
+      'Physical mixtures retain the individual physical properties of their components (Fe magnetism, S solubility in CS₂)',
+      'Chemical compounds have completely new properties distinct from their constituent elements (FeS is non-magnetic and CS₂-insoluble)',
+      'Elements in FeS combine in a fixed mass ratio (Fe : S = 56 : 32 = 7 : 4 = 1.75) with release of heat and glow',
+      'Mixture components can be separated mechanically or by selective solvents, whereas FeS requires chemical methods',
+    ],
+    viva: [
+      { q: 'Why does carbon disulphide (CS₂) turn yellow with the mixture (Fe + S) but remain colourless with heated FeS?', a: 'Free sulphur in the mixture dissolves in CS₂ forming a yellow solution while Fe settles. In FeS, sulphur is chemically bonded with iron so no free sulphur remains to dissolve.' },
+      { q: 'Why is the mass ratio 7 g Iron to 4 g Sulphur used to prepare FeS?', a: 'Atomic masses are Fe = 56 u and S = 32 u; their 1 : 1 molar ratio equals 56 : 32 = 7 : 4 by mass.' },
+      { q: 'What indicates that a chemical reaction has taken place during heating of Part B?', a: 'The mixture glows red-hot spontaneously (exothermic heat), emits slight heat after removing the burner, and leaves a uniform black mass of FeS that is non-magnetic.' },
+    ],
+  },
 ];
 
 /* ── Component ── */

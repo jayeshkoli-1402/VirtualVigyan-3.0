@@ -1538,6 +1538,115 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
       ],
     },
   },
+
+  // ── 12. Mixture & Compound (Iron and Sulphur) ──
+  'mixture-compound-iron-sulphur': {
+    en: {
+      ppe: ['Safety Goggles', 'Nitrile Protective Gloves', 'Lab Coat / Apron', 'Closed-Toe Shoes'],
+      hazards: [
+        {
+          chemical: 'Carbon Disulphide (CS₂)',
+          hazard: 'Extremely volatile and highly flammable toxic organic solvent. Vapours ignite easily near open flames.',
+          icon: '🔥',
+        },
+        {
+          chemical: 'Bunsen Burner & Heated Boiling Tube (Fe + S → FeS)',
+          hazard: 'Exothermic glowing reaction heats glass above 500 °C; handle only with tongs/holder and allow cooling before crushing.',
+          icon: '♨️',
+        },
+        {
+          chemical: 'Sulphur Powder & Fine Iron Filings',
+          hazard: 'Fine particles irritate eyes and airways; burning sulphur in excess air can emit irritating SO₂ fumes.',
+          icon: '⚠️',
+        },
+      ],
+      precautions: [
+        'Keep Carbon Disulphide (CS₂) completely away from the lit Bunsen burner; perform CS₂ solubility tests at room temperature in a stoppered test tube.',
+        'Always stopper the test tube tightly with the rubber cork before shaking CS₂ mixtures.',
+        'Use the ratio 7 g Iron Filings : 4 g Sulphur Powder (56 : 32 atomic mass ratio) for complete FeS synthesis.',
+        'Wait for the heated hard glass boiling tube to cool completely before transferring solid FeS into the mortar for grinding.',
+        'Do not touch iron filings directly with bare fingers if splinters are present; use the magnet or lab spatula.',
+      ],
+      spillGuidance: [
+        'CS₂ Spill: Extinguish all flames immediately, ventilate the bench, and absorb liquid with dry sand or absorbent pads.',
+        'Hot Glass Contact: Cool minor burns under cold running water for 15 minutes and notify the lab instructor.',
+      ],
+      disposal: [
+        'Dispose of CS₂-sulphur solution in the designated halogenated/organic chemical waste bottle—never pour CS₂ down the sink.',
+        'Place solid iron filings and crushed FeS residue in the dry chemical waste container.',
+      ],
+    },
+    hi: {
+      ppe: ['सुरक्षा चश्मा (Safety Goggles)', 'नाइट्राइल सुरक्षा दस्ताने', 'लैब कोट / एप्रन', 'बंद जूते'],
+      hazards: [
+        {
+          chemical: 'कार्बन डाइसल्फ़ाइड (CS₂)',
+          hazard: 'अत्यंत वाष्पशील एवं ज्वलनशील विषैला विलायक; खुली लौ के पास इसकी वाष्प तुरंत आग पकड़ सकती है।',
+          icon: '🔥',
+        },
+        {
+          chemical: 'बन्सन बर्नर एवं गर्म क्वथन नली (Fe + S → FeS)',
+          hazard: 'ऊष्माक्षेपी अभिक्रिया से कांच अत्यधिक गर्म होता है; पीसने से पहले नली को पूरी तरह ठंडा होने दें।',
+          icon: '♨️',
+        },
+        {
+          chemical: 'गंधक चूर्ण और लोहे का बुरादा',
+          hazard: 'महीन कण आंखों में जलन कर सकते हैं; अधिक हवा में सल्फर जलने पर SO₂ गैस बनती है।',
+          icon: '⚠️',
+        },
+      ],
+      precautions: [
+        'CS₂ को जलते बन्सन बर्नर की लौ से पूरी तरह दूर रखें और कमरे के तापमान पर बंद परखनली में परीक्षण करें।',
+        'CS₂ वाली परखनली को हिलाने से पहले रबर कॉर्क कसकर लगाएं।',
+        'पूर्ण FeS निर्माण के लिए 7 g लोहा : 4 g सल्फर (56 : 32 अनुपात) लें।',
+        'मॉर्टार में FeS डालने और पीसने से पहले गर्म क्वथन नली को अच्छी तरह ठंडा होने दें।',
+        'बुरादा और चूर्ण निकालने के लिए स्पैचुला या चुंबक का उपयोग करें।',
+      ],
+      spillGuidance: [
+        'CS₂ गिरने पर: तुरंत सभी बर्नर बंद करें, हवादार क्षेत्र रखें और सूखी रेत या सोखने वाले पैड से साफ करें।',
+        'गर्म कांच से जलने पर: प्रभावित स्थान को 15 मिनट तक ठंडे बहते पानी से धोएं।',
+      ],
+      disposal: [
+        'CS₂ विलयन को कभी सिंक में न बहाएं; इसे निर्धारित कार्बनिक रासायनिक अपशिष्ट बोतल में डालें।',
+        'ठोस FeS और लौह कणों को सूखे रासायनिक अपशिष्ट पात्र में एकत्र करें।',
+      ],
+    },
+    mr: {
+      ppe: ['सुरक्षा चष्मा (Safety Goggles)', 'नायट्राइल संरक्षक हातमोजे', 'लॅब कोट / अ‍ॅप्रन', 'बंद बूट'],
+      hazards: [
+        {
+          chemical: 'कार्बन डायसल्फाईड (CS₂)',
+          hazard: 'अतिशय बाष्पशील आणि ज्वालाग्राही विषारी द्रावक; उघड्या ज्योतीजवळ याची वाफ लगेच पेट घेऊ शकते.',
+          icon: '🔥',
+        },
+        {
+          chemical: 'बन्सन बर्नर व गरम उकळती नळी (Fe + S → FeS)',
+          hazard: 'उष्मादायी अभिक्रियेमुळे काच अतिशय गरम होते; वाटण्यापूर्वी नळी पूर्णपणे थंड होऊ द्या.',
+          icon: '♨️',
+        },
+        {
+          chemical: 'गंधक भुकटी आणि लोखंडाचा कीस',
+          hazard: 'बारीक कण डोळ्यांना व श्वसनमार्गास त्रास देऊ शकतात; गंधक जळल्यास SO₂ वायू तयार होतो.',
+          icon: '⚠️',
+        },
+      ],
+      precautions: [
+        'CS₂ पेटलेल्या बन्सन बर्नरच्या ज्योतीपासून पूर्णपणे दूर ठेवा आणि बंद परीक्षानळीत खोलीच्या तापमानाला चाचणी घ्या.',
+        'CS₂ द्रावण हलवण्यापूर्वी परीक्षानळीचे रबर बूच घट्ट बसवा.',
+        'संपूर्ण FeS संयुगासाठी 7 g लोह : 4 g गंधक (56 : 32 अणुवस्तुमान गुणोत्तर) वापरा.',
+        'खलबत्त्यात FeS वाटण्यापूर्वी गरम काचेची उकळती नळी पूर्णपणे थंड होऊ द्या.',
+        'लोखंडाचा कीस व सल्फर घेण्यासाठी स्पॅचुला किंवा चुंबकाचा वापर करा.',
+      ],
+      spillGuidance: [
+        'CS₂ सांडल्यास: सर्व ज्योती तात्काळ बंद करा, हवा खेळती ठेवा आणि कोरड्या वाळूने शोषून साफ करा.',
+        'गरम काचेचा चटका बसल्यास: किमान 15 मिनिटे थंड वाहत्या पाण्याखाली धरा.',
+      ],
+      disposal: [
+        'CS₂ युक्त द्रावण सिंकमध्ये ओतू नका; ते रासायनिक सेंद्रिय कचरा बाटलीत जमा करा.',
+        'उरलेला लोखंडाचा कीस व FeS भुकटी कोरड्या रासायनिक कचरा डब्यात टाका.',
+      ],
+    },
+  },
 };
 
 /**

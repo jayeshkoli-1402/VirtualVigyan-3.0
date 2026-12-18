@@ -151,20 +151,6 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
       activeInSteps: ['observe-fes'],
       initialProps: { width: 65, height: 85, label: 'Magnifier' },
     },
-    {
-      id: 'tripod-stand',
-      component: 'Tripod',
-      label: 'Tripod Stand',
-      icon: '🪜',
-      initialProps: { width: 80, height: 80 },
-    },
-    {
-      id: 'wire-gauze',
-      component: 'WireGauze',
-      label: 'Wire Gauze',
-      icon: '▦',
-      initialProps: { width: 80, height: 20 },
-    },
   ],
 
   // ── Drop Zones ──
@@ -271,7 +257,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'tube-mouth',
       label: 'Into Boiling Tube',
-      accepts: ['watch-glass', 'spatula', 'bar-magnet', 'lab-bar-magnet'],
+      accepts: ['watch-glass', 'spatula'],
       position: { x: 71, y: 35 },
       size: { width: 14, height: 16 },
       rejectMessage: 'Transfer Part B mixture into the boiling tube.',
@@ -479,10 +465,21 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
             type: 'and',
             conditions: [
               { type: 'flag', key: 'cs2SamplePrepared', equals: true },
+              { type: 'flag', key: 'burnerLit', equals: true },
               { type: 'not', condition: { type: 'flag', key: 'cs2Added', equals: true } },
             ],
           },
-          instruction: 'Step 4: Drag the Carbon Disulphide (CS₂) bottle over the Test Tube to add 3 mL of solvent.',
+          instruction: '⚠️ FIRE HAZARD: Click the Bunsen Burner on the right to extinguish the open flame before adding flammable Carbon Disulphide (CS₂)!',
+        },
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'cs2SamplePrepared', equals: true },
+              { type: 'not', condition: { type: 'flag', key: 'cs2Added', equals: true } },
+            ],
+          },
+          instruction: 'Step 4: Drag the Carbon Disulphide (CS₂) bottle over the Test Tube to add 3 mL of solvent (keep Bunsen burner OFF — CS₂ is highly flammable!).',
         },
         {
           condition: {
@@ -538,11 +535,25 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
       dynamicInstructions: [
         {
           condition: {
-            type: 'not',
-            condition: { type: 'flag', key: 'partBPrepared', equals: true },
+            type: 'and',
+            conditions: [
+              { type: 'not', condition: { type: 'flag', key: 'partBPrepared', equals: true } },
+              { type: 'not', condition: { type: 'flag', key: 'spatulaHasPartB', equals: true } },
+            ],
           },
           instruction:
-            'Step 1: Transfer Part B (the remaining Fe + S mixture from the watch glass) into the hard-glass boiling tube mounted above the Bunsen burner.',
+            'Step 1: Drag the Lab Spatula onto the Watch Glass to scoop Part B (remaining Fe + S mixture).',
+        },
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'spatulaHasPartB', equals: true },
+              { type: 'not', condition: { type: 'flag', key: 'partBPrepared', equals: true } },
+            ],
+          },
+          instruction:
+            'Step 1b: Drag the filled Lab Spatula over the Hard Glass Boiling Tube mouth to transfer Part B.',
         },
         {
           condition: {
@@ -628,7 +639,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
               { type: 'not', condition: { type: 'flag', key: 'feSPowderReady', equals: true } },
             ],
           },
-          instruction: 'Step 2: Drag the Boiling Tube over the Mortar to transfer the cooled black FeS solid chunk into the mortar.',
+          instruction: 'Step 2: Click "Transfer FeS to Mortar" below the Boiling Tube (or drag the Pestle directly onto the Mortar) to move the cooled black FeS solid.',
         },
         {
           condition: {
@@ -694,19 +705,15 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         'Test the solubility of FeS powder in carbon disulphide (CS₂). Transfer a pinch of FeS into a test tube, add CS₂, cork, shake, and allow to settle.',
       dynamicInstructions: [
         {
-          condition: { type: 'not', condition: { type: 'apparatusPlaced', apparatusId: 'cs2-test-tube' } },
-          instruction: 'Step 1: Place the Test Tube on the workbench for the FeS solubility test.',
-        },
-        {
           condition: {
             type: 'and',
             conditions: [
-              { type: 'apparatusPlaced', apparatusId: 'cs2-test-tube' },
+              { type: 'apparatusPlaced', apparatusId: 'mortar' },
               { type: 'not', condition: { type: 'flag', key: 'spatulaHasFeSSample', equals: true } },
               { type: 'not', condition: { type: 'flag', key: 'feSCS2SamplePrepared', equals: true } },
             ],
           },
-          instruction: 'Step 2: Drag the Lab Spatula over the Mortar to take a pinch of black FeS powder.',
+          instruction: 'Step 1: Drag the Lab Spatula over the Mortar to take a pinch of black FeS powder.',
         },
         {
           condition: {
@@ -716,7 +723,18 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
               { type: 'not', condition: { type: 'flag', key: 'feSCS2SamplePrepared', equals: true } },
             ],
           },
-          instruction: 'Step 3: Drag the Spatula over the Test Tube to transfer the FeS sample.',
+          instruction: 'Step 2: Drag the Spatula over the clean Test Tube to transfer the FeS sample.',
+        },
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'feSCS2SamplePrepared', equals: true },
+              { type: 'flag', key: 'burnerLit', equals: true },
+              { type: 'not', condition: { type: 'flag', key: 'feSCS2Added', equals: true } },
+            ],
+          },
+          instruction: '⚠️ FIRE HAZARD: Click the Bunsen Burner on the right to extinguish the open flame before adding flammable Carbon Disulphide (CS₂)!',
         },
         {
           condition: {
@@ -726,7 +744,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
               { type: 'not', condition: { type: 'flag', key: 'feSCS2Added', equals: true } },
             ],
           },
-          instruction: 'Step 4: Drag the Carbon Disulphide (CS₂) bottle over the Test Tube to add 3 mL of solvent.',
+          instruction: 'Step 3: Drag the Carbon Disulphide (CS₂) bottle over the Test Tube to add 3 mL of solvent (keep Bunsen burner OFF — CS₂ is highly flammable!).',
         },
         {
           condition: {
@@ -736,7 +754,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
               { type: 'not', condition: { type: 'flag', key: 'feSCS2Corked', equals: true } },
             ],
           },
-          instruction: 'Step 5: Drag the Rubber Stopper over the Test Tube to cork it securely.',
+          instruction: 'Step 4: Drag the Rubber Stopper over the Test Tube to cork it securely.',
         },
         {
           condition: {
@@ -746,7 +764,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
               { type: 'not', condition: { type: 'flag', key: 'feSCS2Shaken', equals: true } },
             ],
           },
-          instruction: 'Step 6: Click "Shake Tube" to thoroughly agitate the corked FeS in CS₂ solvent.',
+          instruction: 'Step 5: Click "Shake Tube" to thoroughly agitate the corked FeS in CS₂ solvent.',
         },
         {
           condition: {
@@ -756,7 +774,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
               { type: 'not', condition: { type: 'flag', key: 'feSCS2Settled', equals: true } },
             ],
           },
-          instruction: 'Step 7: Click "Allow to Settle" to observe solubility of FeS in CS₂.',
+          instruction: 'Step 6: Click "Allow to Settle" to observe solubility of FeS in CS₂.',
         },
         {
           condition: { type: 'flag', key: 'feSCS2Settled', equals: true },
@@ -923,6 +941,47 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Sulphur (Yellow Powder remains)' },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: true },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Magnet with Attracted Fe Filings' },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: true },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Magnet with Attracted Fe Filings' },
+      ],
+      completesAction: 'tested-magnet-mixture',
+    },
+    {
+      id: 'test-magnet-mix-lab-fallback',
+      trigger: { type: 'drop', source: 'lab-bar-magnet', target: 'watch-glass-mouth' },
+      conditions: [
+        { type: 'flag', key: 'hasIron', equals: true },
+        { type: 'flag', key: 'hasSulphur', equals: true },
+        { type: 'flag', key: 'mixtureReady', equals: true },
+      ],
+      blockMessage: 'Prepare the physical mixture of Iron and Sulphur first before testing with the magnet.',
+      guard: {
+        condition: {
+          type: 'or',
+          conditions: [
+            { type: 'flag', key: 'magnetSeparationComplete', equals: true },
+            { type: 'flag', key: 'mixtureRestored', equals: true },
+          ],
+        },
+        message: 'The magnet is already holding the separated iron filings in the laboratory. Click "↩ Release Iron" to return them.',
+      },
+      animation: {
+        type: 'settle',
+        durationMs: 3000,
+        animatingFlag: 'isSeparatingMagnet',
+      },
+      effects: [
+        { type: 'setFlag', key: 'magnetSeparationComplete', value: true },
+        { type: 'setFlag', key: 'magnetTestedMix', value: true },
+        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'powderType', value: 'sulphur' },
+        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'hasPowder', value: true },
+        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'powderLevel', value: 0.40 },
+        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'hasIronSeparated', value: true },
+        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Sulphur (Yellow Powder remains)' },
+        { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: true },
+        { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Magnet with Attracted Fe Filings' },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: true },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Magnet with Attracted Fe Filings' },
       ],
       completesAction: 'tested-magnet-mixture',
     },
@@ -956,6 +1015,8 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Fe + S Mixture (11.00 g Restored)' },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: false },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Horseshoe Magnet' },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: false },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Horseshoe Magnet' },
       ],
       completesAction: 'released-iron-mixture',
     },
@@ -984,13 +1045,18 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Fe + S Mixture (11.00 g Restored)' },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: false },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Horseshoe Magnet' },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: false },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Horseshoe Magnet' },
       ],
       completesAction: 'released-iron-mixture',
     },
     {
       id: 'place-cs2-tube',
       trigger: { type: 'drop', source: 'cs2-test-tube', target: 'cs2-tube-zone' },
-      conditions: [{ type: 'flag', key: 'mixtureRestored', equals: true }],
+      conditions: [
+        { type: 'flag', key: 'mixtureRestored', equals: true },
+        { type: 'not', condition: { type: 'flag', key: 'feSCooled', equals: true } },
+      ],
       blockMessage: 'Restore the Fe + S physical mixture first before setting up the CS₂ test.',
       effects: [
         { type: 'placeApparatus', apparatusId: 'cs2-test-tube', zoneId: 'cs2-tube-zone' },
@@ -1005,6 +1071,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
       conditions: [
         { type: 'flag', key: 'mixtureRestored', equals: true },
         { type: 'apparatusPlaced', apparatusId: 'cs2-test-tube' },
+        { type: 'not', condition: { type: 'flag', key: 'feSCooled', equals: true } },
       ],
       blockMessage: 'Place the test tube on the workbench first before scooping the Fe + S sample.',
       guard: {
@@ -1032,8 +1099,11 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'transfer-cs2-sample',
       trigger: { type: 'drop', source: 'spatula', target: 'cs2-tube-mouth' },
-      conditions: [{ type: 'flag', key: 'spatulaHasSample', equals: true }],
-      blockMessage: 'Drag the spatula to the watch glass to scoop a pinch of the Fe + S mixture first.',
+      conditions: [
+        { type: 'flag', key: 'spatulaHasSample', equals: true },
+        { type: 'not', condition: { type: 'flag', key: 'feSCooled', equals: true } },
+      ],
+      blockMessage: 'Use the lab spatula to scoop a sample first before transferring it into the test tube.',
       guard: {
         condition: { type: 'flag', key: 'cs2SamplePrepared', equals: true },
         message: 'The Fe + S sample has already been transferred into the test tube.',
@@ -1057,8 +1127,12 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'add-cs2-act',
       trigger: { type: 'drop', source: 'cs2-bottle', target: 'cs2-tube-mouth' },
-      conditions: [{ type: 'flag', key: 'cs2SamplePrepared', equals: true }],
-      blockMessage: 'Prepare and transfer a sample of the Fe + S mixture into the test tube first before adding CS₂.',
+      conditions: [
+        { type: 'flag', key: 'cs2SamplePrepared', equals: true },
+        { type: 'not', condition: { type: 'flag', key: 'feSCooled', equals: true } },
+        { type: 'not', condition: { type: 'flag', key: 'burnerLit', equals: true } },
+      ],
+      blockMessage: 'Scoop and transfer a sample into the test tube first before adding CS₂.',
       guard: {
         condition: { type: 'flag', key: 'cs2Added', equals: true },
         message: 'CS₂ solvent (3 mL) has already been added to the test tube.',
@@ -1077,9 +1151,23 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
       completesAction: 'added-cs2',
     },
     {
+      id: 'block-cs2-near-flame',
+      trigger: { type: 'drop', source: 'cs2-bottle', target: 'cs2-tube-mouth' },
+      conditions: [{ type: 'flag', key: 'burnerLit', equals: true }],
+      effects: [
+        {
+          type: 'addMistake',
+          message: '🔥 FIRE HAZARD: Turn off the Bunsen burner open flame first! Never dispense Carbon Disulphide (CS₂) near a lit flame.',
+        },
+      ],
+    },
+    {
       id: 'cork-cs2-tube-act',
       trigger: { type: 'drop', source: 'rubber-cork', target: 'cs2-tube-mouth' },
-      conditions: [{ type: 'flag', key: 'cs2Added', equals: true }],
+      conditions: [
+        { type: 'flag', key: 'cs2Added', equals: true },
+        { type: 'not', condition: { type: 'flag', key: 'feSCooled', equals: true } },
+      ],
       blockMessage: 'Add CS₂ solvent to the test tube first before corking.',
       guard: {
         condition: { type: 'flag', key: 'cs2Corked', equals: true },
@@ -1339,6 +1427,19 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
       effects: [
         { type: 'setFlag', key: 'feSCooled', value: true },
         { type: 'setFlag', key: 'compoundSynthesized', value: true },
+        { type: 'setFlag', key: 'cs2Corked', value: false },
+        { type: 'setFlag', key: 'cs2Shaken', value: false },
+        { type: 'setFlag', key: 'cs2Settled', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasCork', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'isCorked', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasSediment', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'isShaken', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'liquidLevel', value: 0 },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'liquidColor', value: 'transparent' },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'sedimentColor', value: '#09090b' },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'powderType', value: 'fes' },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'label', value: 'Clean Test Tube (FeS Test)' },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'powderType', value: 'fes' },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'liquidColor', value: '#18181b' },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'FeS Compound (Cooled Black Solid)' },
@@ -1370,6 +1471,36 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'transfer-fes-to-mortar-act',
       trigger: { type: 'drop', source: 'boiling-tube', target: 'mortar-mouth' },
+      conditions: [{ type: 'flag', key: 'feSCooled', equals: true }],
+      blockMessage: 'Allow FeS to cool completely before transferring to the mortar.',
+      guard: {
+        condition: {
+          type: 'or',
+          conditions: [
+            { type: 'flag', key: 'feSInMortar', equals: true },
+            { type: 'flag', key: 'feSPowderReady', equals: true },
+          ],
+        },
+        message: 'FeS solid has already been transferred to the mortar.',
+      },
+      animation: {
+        type: 'settle',
+        durationMs: 800,
+        animatingFlag: 'isTransferringFeSToMortar',
+      },
+      effects: [
+        { type: 'setFlag', key: 'feSInMortar', value: true },
+        { type: 'setFlag', key: 'feSTransferredToMortar', value: true },
+        { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'hasSolid', value: true },
+        { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'Mortar (with Black FeS Solid)' },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'Hard Glass Boiling Tube (Empty)' },
+      ],
+      completesAction: 'transferred-fes-to-mortar',
+    },
+    {
+      id: 'transfer-fes-to-mortar-btn-act',
+      trigger: { type: 'click', elementId: 'transfer-fes-to-mortar-btn' },
       conditions: [{ type: 'flag', key: 'feSCooled', equals: true }],
       blockMessage: 'Allow FeS to cool completely before transferring to the mortar.',
       guard: {
@@ -1431,6 +1562,8 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'hasPowder', value: true },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'powderType', value: 'fes' },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'Mortar (FeS Fine Black Powder)' },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'Hard Glass Boiling Tube (Empty)' },
         { type: 'setApparatusProp', apparatusId: 'pestle', prop: 'label', value: 'Pestle' },
       ],
       completesAction: 'crushed-fes',
@@ -1469,6 +1602,8 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'hasPowder', value: true },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'powderType', value: 'fes' },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'Mortar (FeS Fine Black Powder)' },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'Hard Glass Boiling Tube (Empty)' },
         { type: 'setApparatusProp', apparatusId: 'pestle', prop: 'label', value: 'Pestle' },
       ],
       completesAction: 'crushed-fes',
@@ -1546,7 +1681,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'test-fes-magnet-act',
       trigger: { type: 'drop', source: 'bar-magnet', target: 'mortar-mouth' },
-      conditions: [{ type: 'flag', key: 'feSPowderReady', equals: true }],
+      conditions: [
+        { type: 'flag', key: 'feSPowderReady', equals: true },
+        { type: 'flag', key: 'feSObserved', equals: true },
+      ],
       blockMessage: 'Grind FeS into fine powder and observe its appearance first.',
       guard: {
         condition: { type: 'flag', key: 'feSMagnetTested', equals: true },
@@ -1562,13 +1700,30 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'FeS: Non-Magnetic! No attraction to magnet.' },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: false },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Horseshoe Magnet (FeS is Non-Magnetic)' },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasCork', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'isCorked', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasSediment', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'isShaken', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'liquidLevel', value: 0 },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'liquidColor', value: 'transparent' },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'powderType', value: 'fes' },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'label', value: 'Clean Test Tube (Ready for FeS Sample)' },
       ],
       completesAction: 'tested-fes-magnet',
     },
     {
       id: 'test-fes-lab-magnet-fallback',
       trigger: { type: 'drop', source: 'lab-bar-magnet', target: 'mortar-mouth' },
-      conditions: [{ type: 'flag', key: 'feSPowderReady', equals: true }],
+      conditions: [
+        { type: 'flag', key: 'feSPowderReady', equals: true },
+        { type: 'flag', key: 'feSObserved', equals: true },
+      ],
+      blockMessage: 'Grind FeS into fine powder and observe its appearance first.',
+      guard: {
+        condition: { type: 'flag', key: 'feSMagnetTested', equals: true },
+        message: 'The magnetism test on FeS powder has already been performed.',
+      },
       animation: {
         type: 'settle',
         durationMs: 1500,
@@ -1577,6 +1732,18 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
       effects: [
         { type: 'setFlag', key: 'feSMagnetTested', value: true },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'FeS: Non-Magnetic! No attraction to magnet.' },
+        { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: false },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: false },
+        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Horseshoe Magnet (FeS is Non-Magnetic)' },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasCork', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'isCorked', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasSediment', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'isShaken', value: false },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'liquidLevel', value: 0 },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'liquidColor', value: 'transparent' },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'powderType', value: 'fes' },
+        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'label', value: 'Clean Test Tube (Ready for FeS Sample)' },
       ],
       completesAction: 'tested-fes-magnet',
     },
@@ -1666,7 +1833,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'add-cs2-fes-act',
       trigger: { type: 'drop', source: 'cs2-bottle', target: 'cs2-tube-mouth' },
-      conditions: [{ type: 'flag', key: 'feSCS2SamplePrepared', equals: true }],
+      conditions: [
+        { type: 'flag', key: 'feSCS2SamplePrepared', equals: true },
+        { type: 'not', condition: { type: 'flag', key: 'burnerLit', equals: true } },
+      ],
       blockMessage: 'Transfer a pinch of FeS powder into the test tube first before adding CS₂.',
       guard: {
         condition: { type: 'flag', key: 'feSCS2Added', equals: true },
@@ -1796,12 +1966,16 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         id: 'massRatioSetup',
         section: 'Section 2 — Your Calculation',
         label: 'Correct Ratio Setup: mass(Fe) / mass(S) quotient setup',
-        placeholder: 'Enter quotient setup (7.0 / 4.0)',
         unit: '',
-        expectedValue: 1.75,
-        tolerance: 0.01,
-        toleranceType: 'absolute',
-        helperText: 'Mass Ratio Setup = mass(Fe) / mass(S)',
+        expectedValue: 1,
+        tolerance: 0,
+        options: [
+          'A. 7.0 g / 4.0 g (= 1.75)',
+          'B. 4.0 g / 7.0 g (= 0.57)',
+          'C. 7.0 g × 4.0 g (= 28.0)',
+          'D. 7.0 g + 4.0 g (= 11.0)',
+        ],
+        helperText: 'Select the correct quotient setup for Mass Ratio = mass(Fe) / mass(S)',
       },
       {
         id: 'massRatio',

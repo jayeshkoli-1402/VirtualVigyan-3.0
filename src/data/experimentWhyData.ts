@@ -1008,6 +1008,94 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
       },
     },
   },
+
+  // ── Mixture & Compound (Iron and Sulphur) ──
+  'mixture-compound-iron-sulphur': {
+    'weigh-mix': {
+      en: {
+        conceptTitle: 'Why Mix 7.0 g Iron and 4.0 g Sulphur?',
+        explanation: 'Iron (atomic mass 56 u) and Sulphur (atomic mass 32 u) react in a 1 : 1 molar ratio (Fe : S = 56 : 32 = 7 : 4 by mass). Before heating, stirring them produces only a heterogeneous physical mixture totaling 11.0 g.',
+      },
+      hi: {
+        conceptTitle: '7.0 g लोहा और 4.0 g गंधक का अनुपात क्यों लिया जाता है?',
+        explanation: 'लोहा (परमाणु द्रव्यमान 56 u) और गंधक (32 u) 1 : 1 मोल अनुपात (56 : 32 = 7 : 4 द्रव्यमान अनुपात) में अभिक्रिया करते हैं। बिना गर्म किए मिलाने पर केवल 11.0 g का विषमांगी भौतिक मिश्रण बनता है।',
+      },
+      mr: {
+        conceptTitle: '7.0 g लोह आणि 4.0 g गंधक हेच प्रमाण का घेतात?',
+        explanation: 'लोह (अणुवस्तुमान 56 u) व गंधक (32 u) हे 1 : 1 मोल गुणोत्तरात (56 : 32 = 7 : 4 वस्तुमान प्रमाण) संयोग पावतात. उष्णता न देता मिसळल्यास फक्त 11.0 g चे विषमांगी भौतिक मिश्रण तयार होते.',
+      },
+    },
+    'test-magnet-mix': {
+      en: {
+        conceptTitle: 'Why Does a Magnet Separate Iron from the Mixture?',
+        explanation: 'In a physical mixture (Part A), no chemical bond forms between Fe and S. Both elements keep their original properties, so the ferromagnetic iron filings cling to the magnet while non-magnetic yellow sulphur stays behind.',
+      },
+      hi: {
+        conceptTitle: 'मिश्रण से चुंबक लोहे को अलग क्यों कर लेता है?',
+        explanation: 'भौतिक मिश्रण (भाग A) में Fe और S के बीच कोई रासायनिक बंध नहीं बनता। दोनों अपने मूल गुण बनाए रखते हैं, इसलिए चुंबक लौह कणों को आकर्षित कर लेता है और पीला सल्फर पीछे रह जाता है।',
+      },
+      mr: {
+        conceptTitle: 'भौतिक मिश्रणातून चुंबक लोह वेगळे का करू शकतो?',
+        explanation: 'भौतिक मिश्रणात (भाग A) लोह व गंधक यांच्यात रासायनिक बंध नसतात. दोन्ही घटक स्वतःचे मूळ गुणधर्म टिकवतात, त्यामुळे लोहचुंबकीय लोह चुंबकाला चिकटते आणि पिवळा गंधक मागे राहतो.',
+      },
+    },
+    'test-cs2-mix': {
+      en: {
+        conceptTitle: 'Why Does Sulphur Dissolve in CS₂ While Iron Settles?',
+        explanation: 'Non-polar Sulphur (S₈) dissolves readily in non-polar Carbon Disulphide (CS₂) to give a clear yellow solution, whereas metallic iron is completely insoluble in CS₂ and settles at the bottom—showing mixture components remain individually separable.',
+      },
+      hi: {
+        conceptTitle: 'CS₂ में सल्फर क्यों घुलता है जबकि लोहा नीचे बैठ जाता है?',
+        explanation: 'अध्रुवीय सल्फर (S₈) कार्बन डाइसल्फ़ाइड (CS₂) में घुलकर पीला विलयन बनाता है, जबकि धातु लोहा CS₂ में अघुलनशील होकर तली में बैठ जाता है। इससे सिद्ध होता है कि मिश्रण के घटक अलग किए जा सकते हैं।',
+      },
+      mr: {
+        conceptTitle: 'CS₂ मध्ये गंधक का विरघळतो पण लोह तळाशी का बसते?',
+        explanation: 'अध्रुवीय गंधक (S₈) कार्बन डायसल्फाईड (CS₂) मध्ये विरघळून पिवळे द्रावण तयार करतो, तर धातूरूप लोह अद्राव्य राहून तळाशी साठते. यामुळे मिश्रणातील घटक स्वतंत्र राहतात हे सिद्ध होते.',
+      },
+    },
+    'synthesize-compound': {
+      en: {
+        conceptTitle: 'Why Strong Heating Triggers an Exothermic Glow (Fe + S → FeS)',
+        explanation: 'Activation energy from strong heating initiates a chemical combination reaction (Fe(s) + S(s) → FeS(s) + heat). Once started, it glows brightly on its own and forms a completely new black chemical compound, Iron(II) Sulphide.',
+      },
+      hi: {
+        conceptTitle: 'तेज गर्म करने पर चमक और नया यौगिक (FeS) क्यों बनता है?',
+        explanation: 'गर्म करने से प्राप्त सक्रियण ऊर्जा रासायनिक संयोजन अभिक्रिया (Fe + S → FeS + ऊष्मा) शुरू करती है। एक बार शुरू होने पर मिश्रण स्वतः लाल दमकता है और एक नया काला यौगिक आयरन(II) सल्फ़ाइड (FeS) बनता है।',
+      },
+      mr: {
+        conceptTitle: 'तीव्र उष्णतेमुळे तेजस्वी चमक व नवीन संयुग (FeS) का तयार होते?',
+        explanation: 'तीव्र उष्णतेमुळे मिळालेली सक्रियण ऊर्जा रासायनिक संयोग अभिक्रिया (Fe + S → FeS + उष्णता) सुरू करते. अभिक्रिया उष्मादायी असल्याने नळी आपोआप लाल चमकते आणि काळे आयर्न(II) सल्फाईड संयुग तयार होते.',
+      },
+    },
+    'test-fes-magnet': {
+      en: {
+        conceptTitle: 'Why Is Iron(II) Sulphide (FeS) Not Attracted to a Magnet?',
+        explanation: 'In the compound FeS, iron atoms are chemically bonded to sulphur atoms in a new crystal lattice rather than existing as free metallic iron. Hence iron loses its ferromagnetic property and does not stick to a bar/horseshoe magnet.',
+      },
+      hi: {
+        conceptTitle: 'आयरन सल्फ़ाइड (FeS) चुंबक से आकर्षित क्यों नहीं होता?',
+        explanation: 'यौगिक FeS में लोहे के परमाणु सल्फर के साथ रासायनिक रूप से बंधकर नया क्रिस्टल बनाते हैं और मुक्त धात्विक लोहा शेष नहीं रहता। इसलिए FeS अपना चुंबकीय गुण खो देता है।',
+      },
+      mr: {
+        conceptTitle: 'आयर्न(II) सल्फाईड (FeS) चुंबकाकडे का आकर्षित होत नाही?',
+        explanation: 'FeS या संयुगात लोहाचे अणू गंधकाशी रासायनिक बंधाने जोडले जाऊन नवीन स्फटिक रचनेत जातात. मुक्त लोह शिल्लक न राहिल्यामुळे त्याचे चुंबकीय गुणधर्म नष्ट होतात.',
+      },
+    },
+    'test-fes-cs2': {
+      en: {
+        conceptTitle: 'Why Does FeS Remain Insoluble in CS₂ Without Turning Yellow?',
+        explanation: 'FeS is a single homogeneous chemical compound containing no free elemental S₈ molecules. Therefore Carbon Disulphide cannot dissolve sulphur out of it—the liquid stays colourless and black FeS powder settles unchanged.',
+      },
+      hi: {
+        conceptTitle: 'FeS कार्बन डाइसल्फ़ाइड (CS₂) में घुलकर पीला रंग क्यों नहीं देता?',
+        explanation: 'FeS एक शुद्ध रासायनिक यौगिक है जिसमें मुक्त सल्फर (S₈) मौजूद नहीं होता। इसलिए CS₂ इसमें से सल्फर नहीं घोल पाता—द्रव रंगहीन रहता है और काला FeS चूर्ण तली में बैठ जाता है।',
+      },
+      mr: {
+        conceptTitle: 'FeS चा रंग CS₂ मध्ये पिवळा का होत नाही?',
+        explanation: 'FeS हे एकसंध रासायनिक संयुग असून त्यात मुक्त गंधक (S₈) नसतो. त्यामुळे CS₂ त्यातून गंधक विरघळवू शकत नाही—द्रावक रंगहीन राहतो आणि काळी FeS भुकटी तळाशी बसते.',
+      },
+    },
+  },
 };
 
 /**

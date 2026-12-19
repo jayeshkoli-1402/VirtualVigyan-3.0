@@ -85,8 +85,9 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
     },
     TITRATING: {
       en: {
-        conceptTitle: 'Dropwise Addition Near Equivalence Point',
-        explanation: 'Near the stoichiometric endpoint, a single drop changes the pH exponentially by several units. Continuous swirling ensures instantaneous reagent mixing before adding the next drop.',
+        conceptTitle: 'Phenolphthalein Endpoint & Neutralization',
+        explanation:
+          'Phenolphthalein is colourless in acidic solution and faint pink in slightly alkaline solution. At the equivalence point, a tiny excess of NaOH causes a faint pink colour that persists after swirling (~30 seconds). This indicates that neutralization is complete — the true endpoint is the first persistent faint pink colour, not a deep pink or magenta solution.',
       },
       hi: {
         conceptTitle: 'समतुल्यता बिंदु के निकट बूंद-बूंद अनुमापन',
@@ -95,6 +96,21 @@ export const EXPERIMENT_WHY_DATA: ExperimentWhyRegistry = {
       mr: {
         conceptTitle: 'अंतिम बिंदूजवळ थेंब-थेंब द्रावण घालणे',
         explanation: 'तुल्यता बिंदूजवळ एका थेंबानेही pH वेगाने बदलतो. शंकूपात्र सतत हलवल्याने प्रत्येक थेंब तात्काळ मिसळतो आणि अंतिम बिंदू पुढे जात नाही.',
+      },
+    },
+    ENDPOINT_MARKED: {
+      en: {
+        conceptTitle: 'Recording Titre Volume (V₂ − V₁)',
+        explanation:
+          'Phenolphthalein is colourless in acidic solution and faint pink in slightly alkaline solution. At the equivalence point, a tiny excess of NaOH causes a faint pink colour that persists after swirling. Subtracting the initial burette reading (V₁) from the final reading (V₂) gives the exact volume of NaOH consumed.',
+      },
+      hi: {
+        conceptTitle: 'अंतिम पाठ्यांक व अनुमापन आयतन (V₂ − V₁)',
+        explanation: 'अंतिम पाठ्यांक में से प्रारंभिक पाठ्यांक घटाने पर प्रयुक्त NaOH का वास्तविक आयतन प्राप्त होता है।',
+      },
+      mr: {
+        conceptTitle: 'अंतिम मोजमाप आणि टायटर आकारमान (V₂ − V₁)',
+        explanation: 'अंतिम ब्युरेट वाचनातून प्रारंभिक वाचन वजा केल्यावर वापरलेल्या NaOH चे अचूक आकारमान मिळते.',
       },
     },
   },

@@ -19,6 +19,9 @@ import { EXPERIMENT_SAFETY_DATA } from '../data/experimentSafetyData';
 import type { ConservationState } from '../engine/conservationState';
 import { calculateExpectedDeltaM, calculateExpectedDeviation, REACTION_EQUATION } from '../engine/conservationRules';
 import { computeScore as computeConservationScore } from '../engine/conservationValidation';
+import type { TitrationState } from '../engine/titrationState';
+import { HCL_VOLUME_ML, getEquivalenceVolumeMl } from '../engine/chemistryRules';
+import { evaluateEndpoint, evaluateIndicatorControl } from '../engine/validation';
 
 export interface ReportStudentInfo {
   name: string;
@@ -599,6 +602,309 @@ export function buildConservationReportData(
     corrections,
     score,
     maxScore,
+    grade,
+    rubricBreakdown,
+    filename,
+  };
+}
+
+/**
+ * Adapter specifically for the Acid-Base Titration (HCl vs NaOH) laboratory report.
+ * Returns null if required titration readings or calculations are missing.
+ */
+export function buildTitrationReportData(
+  state: TitrationState,
+  user: User | null | undefined,
+  language: Language,
+  t: (key: string, paramsOrFallback?: Record<string, string | number> | string, fallback?: string) => string,
+  tDynamic: (s: string | null | undefined) => string
+): ReportData | null {
+  const titreVol = state.titreVolume ?? state.endpointMarkedAt ?? 0;
+  if (titreVol <= 0 || !state.calculationSteps) {
+    return null;
+  }
+
+  const initRead = state.initialBuretteReading ?? 0;
+  const finalRead = state.finalBuretteReading ?? initRead + titreVol;
+  const eqMl = getEquivalenceVolumeMl(state.unknownHclMolarity, state.naohMolarity, HCL_VOLUME_ML);
+  const endpointEval = evaluateEndpoint(titreVol, eqMl);
+  const unswirledCount = state.mistakes.filter((m) => m.toLowerCase().includes('swirl')).length;
+  const indicatorEval = evaluateIndicatorControl({
+    hasIndicator: state.hasIndicator,
+    unswirledMistakeCount: unswirledCount,
+    pinkPersisted30s: state.pinkPersisted30s,
+    endpointMarked: state.endpointMarkedAt !== null,
+    titreVolume: titreVol,
+    equivalenceMl: eqMl,
+  });
+
+  const HCL_MOLAR_MASS = 36.46;
+  const expectedMolesNaOH = state.naohMolarity * (titreVol / 1000);
+  const expectedMolesHCl = expectedMolesNaOH;
+  const derivedMolarity = (state.naohMolarity * titreVol) / HCL_VOLUME_ML;
+  const expectedStrengthGPerL = derivedMolarity * HCL_MOLAR_MASS;
+  const actualSampleStrengthGPerL = state.unknownHclMolarity * HCL_MOLAR_MASS;
+
+  const notProvided = t('report.notProvided', 'Not provided');
+  const studentName = user?.name?.trim() || notProvided;
+  const userPrn =
+    (user as any)?.prn ||
+    (user?.rollNumber && user.rollNumber.toUpperCase().includes('PRN') ? user.rollNumber : '') ||
+    (user?.username && !user.username.includes(' ') && user.username.length >= 8 && /\d/.test(user.username)
+      ? user.username
+      : '');
+  const prn = userPrn?.trim() || notProvided;
+  const rollNo = user?.rollNumber?.trim() || notProvided;
+  const className = user?.grade?.trim() || 'CBSE Class 11 • Chemistry';
+  const dateLocale = language === 'mr' ? 'mr-IN' : language === 'hi' ? 'hi-IN' : 'en-US';
+  const experimentDate = new Date().toLocaleDateString(dateLocale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+
+  const experimentTitle = tDynamic('Acid-Base Titration (HCl vs NaOH)');
+  const objective = tDynamic(
+    'To determine the unknown molarity and strength (g/L) of hydrochloric acid (HCl) solution by volumetric titration against standardized 0.100 M sodium hydroxide (NaOH) solution using phenolphthalein indicator.'
+  );
+
+  const apparatusList = [
+    tDynamic('50 mL Calibrated Burette'),
+    tDynamic('Retort Stand with Burette Clamp'),
+    tDynamic('25 mL Volumetric Pipette'),
+    tDynamic('250 mL Conical Flask'),
+    tDynamic('Small Beaker for HCl Sample'),
+    tDynamic('White Porcelain Tile'),
+    tDynamic('Distilled Water Wash Bottle'),
+    tDynamic('Phenolphthalein Indicator Dropper'),
+  ];
+
+  const chemicalsList = [
+    tDynamic(`Standardized Sodium Hydroxide Solution (${state.naohMolarity.toFixed(3)} M NaOH)`),
+    tDynamic('Unknown Hydrochloric Acid Solution (25.0 mL HCl aliquot)'),
+    tDynamic('Phenolphthalein Indicator (2–3 drops)'),
+    tDynamic('Distilled Water (rinsing)'),
+  ];
+
+  const chemicalEquations = [
+    { label: tDynamic('Balanced Neutralization Equation (1:1 ratio)'), equation: 'HCl + NaOH → NaCl + H₂O' },
+    { label: tDynamic('Net Ionic Equation'), equation: 'H⁺(aq) + OH⁻(aq) → H₂O(l)' },
+  ];
+
+  const safetyPrecautions =
+    EXPERIMENT_SAFETY_DATA['titration']?.[language]?.precautions ||
+    EXPERIMENT_SAFETY_DATA['titration']?.['en']?.precautions;
+
+  const procedure: ReportProcedureStep[] = [
+    { stepNumber: 1, title: tDynamic('Apparatus Setup'), instruction: tDynamic('Place the retort stand and white porcelain tile, clamp the 50 mL burette vertically, and position the rinsed 250 mL conical flask beneath the burette tip.') },
+    { stepNumber: 2, title: tDynamic('Fill Burette'), instruction: tDynamic(`Fill the burette with standardized ${state.naohMolarity.toFixed(3)} M NaOH, remove tip air bubbles, and record the initial reading (${initRead.toFixed(2)} mL).`) },
+    { stepNumber: 3, title: tDynamic('Pipette HCl Aliquot'), instruction: tDynamic(`Measure 25.0 mL of the unknown HCl sample from the beaker using the 25 mL volumetric pipette and transfer it into the conical flask.`) },
+    { stepNumber: 4, title: tDynamic('Add Indicator'), instruction: tDynamic('Add 2–3 drops of phenolphthalein indicator into the acidic HCl flask (solution remains colourless).') },
+    { stepNumber: 5, title: tDynamic('Titration & Endpoint'), instruction: tDynamic(`Add NaOH gradually while swirling, switch to dropwise addition near equivalence, and confirm the first pale-pink endpoint persisting 30 seconds at ${finalRead.toFixed(2)} mL.`) },
+  ];
+
+  const observations: ReportObservation[] = [
+    { label: tDynamic('Initial Burette Reading (V₁)'), value: initRead.toFixed(2), unit: 'mL' },
+    { label: tDynamic('Final Burette Reading (V₂)'), value: finalRead.toFixed(2), unit: 'mL' },
+    { label: tDynamic('Actual Titre Volume (V₂ − V₁)'), value: titreVol.toFixed(2), unit: 'mL' },
+    { label: tDynamic('HCl Aliquot Volume (V_HCl)'), value: HCL_VOLUME_ML.toFixed(1), unit: 'mL' },
+    { label: tDynamic('Standard NaOH Concentration (M_NaOH)'), value: state.naohMolarity.toFixed(3), unit: 'M' },
+    { label: tDynamic('Endpoint Observation'), value: state.pinkPersisted30s ? tDynamic('Colourless to persistent pale pink (30 s)') : tDynamic('Colourless to pale pink endpoint marked') },
+  ];
+
+  const sd = state.calculationSteps.stepDetails;
+  const calculations: ReportCalculationItem[] = [
+    {
+      label: tDynamic('1. Titre Volume of NaOH'),
+      symbol: 'V(NaOH)',
+      formula: 'Titre = V₂ − V₁',
+      studentValue: sd?.step1.studentAnswerDisplay ?? `${state.calculationSteps.titreVolumeInput ?? titreVol} mL`,
+      expectedValue: `${titreVol.toFixed(2)}`,
+      unit: '',
+      notes: sd
+        ? `Status: ${sd.step1.score === 7 ? 'Correct' : 'Incorrect'} (${sd.step1.score}/7 marks) • Correct Answer: ${titreVol.toFixed(2)} mL`
+        : undefined,
+    },
+    {
+      label: tDynamic('2. Moles of NaOH Used'),
+      symbol: 'n(NaOH)',
+      formula: 'n(NaOH) = M(NaOH) × V(NaOH in L)',
+      studentValue: sd?.step2.studentAnswerDisplay ?? `${state.calculationSteps.naohMolesInput ?? expectedMolesNaOH.toFixed(5)} mol`,
+      expectedValue: `${expectedMolesNaOH.toFixed(5)}`,
+      unit: '',
+      notes: sd
+        ? `Status: ${sd.step2.score === 7 ? 'Correct' : 'Incorrect'} (${sd.step2.score}/7 marks) • Correct Answer: ${expectedMolesNaOH.toFixed(5)} mol`
+        : undefined,
+    },
+    {
+      label: tDynamic('3. Moles of HCl Neutralized (1:1 ratio)'),
+      symbol: 'n(HCl)',
+      formula: 'n(HCl) = n(NaOH)',
+      studentValue: sd?.step3.studentAnswerDisplay ?? `${state.calculationSteps.hclMolesInput ?? expectedMolesHCl.toFixed(5)} mol`,
+      expectedValue: `${expectedMolesHCl.toFixed(5)}`,
+      unit: '',
+      notes: sd
+        ? `Status: ${sd.step3.score === 7 ? 'Correct' : 'Incorrect'} (${sd.step3.score}/7 marks) • Correct Answer: ${expectedMolesHCl.toFixed(5)} mol`
+        : undefined,
+    },
+    {
+      label: tDynamic('4. Unknown HCl Molarity'),
+      symbol: 'M(HCl)',
+      formula: 'M(HCl) = [M(NaOH) × V(NaOH)] / V(HCl)',
+      studentValue: sd?.step4.studentAnswerDisplay ?? `${state.calculationSteps.hclMolarityInput ?? derivedMolarity.toFixed(4)} M`,
+      expectedValue: `${derivedMolarity.toFixed(4)}`,
+      unit: '',
+      notes: sd
+        ? `Status: ${sd.step4.score === 7 ? 'Correct' : 'Incorrect'} (${sd.step4.score}/7 marks) • Correct Answer: ${derivedMolarity.toFixed(4)} M`
+        : undefined,
+    },
+    {
+      label: tDynamic('5. Strength of HCl'),
+      symbol: 'Strength',
+      formula: 'Strength (g/L) = M(HCl) × 36.46',
+      studentValue: sd?.step5.studentAnswerDisplay ?? `${state.calculationSteps.hclStrengthInput ?? expectedStrengthGPerL.toFixed(2)} g/L`,
+      expectedValue: `${expectedStrengthGPerL.toFixed(2)}`,
+      unit: '',
+      notes: sd
+        ? `Status: ${sd.step5.score === 7 ? 'Correct' : 'Incorrect'} (${sd.step5.score}/7 marks) • Correct Answer: ${expectedStrengthGPerL.toFixed(2)} g/L`
+        : undefined,
+    },
+    ...(state.vivaSummary
+      ? [
+          {
+            label: tDynamic('Viva Voce Examination (Q1–Q5)'),
+            symbol: 'Viva',
+            formula: '5 Conceptual Questions × 5 Marks Each',
+            studentValue: `${state.vivaSummary.correctCount}/${state.vivaSummary.totalQuestions} correct`,
+            expectedValue: '5/5',
+            unit: '',
+            notes: [1, 2, 3, 4, 5]
+              .map((qNum) => {
+                const expectedIdx = [0, 1, 2, 2, 1][qNum - 1];
+                const ok = state.vivaSummary?.answers?.[qNum] === expectedIdx;
+                return `Q${qNum}: ${ok ? '5/5' : '0/5'}`;
+              })
+              .join(' • '),
+          },
+        ]
+      : []),
+  ];
+
+  const calcMarks = sd
+    ? sd.step1.score + sd.step2.score + sd.step3.score + sd.step4.score + sd.step5.score
+    : state.calculationSteps.calculationMarks;
+  const calcCorrectCount = sd
+    ? [sd.step1, sd.step2, sd.step3, sd.step4, sd.step5].filter((s) => s.score === 7).length
+    : state.calculationSteps.correctStepsCount;
+  const vivaMarks = state.vivaSummary?.marks ?? 0;
+  const totalScore = endpointEval.score + indicatorEval.score + calcMarks + vivaMarks;
+  const grade =
+    totalScore >= 90
+      ? 'Outstanding Mastery'
+      : totalScore >= 75
+      ? 'Excellent Work'
+      : totalScore >= 60
+      ? 'Good Understanding'
+      : totalScore >= 45
+      ? 'Fair Progress'
+      : 'Needs Practice';
+
+  const stepScoreLine = sd
+    ? `${calcCorrectCount}/5 correct — Step 1: ${sd.step1.score}/7, Step 2: ${sd.step2.score}/7, Step 3: ${sd.step3.score}/7, Step 4: ${sd.step4.score}/7, Step 5: ${sd.step5.score}/7.`
+    : '';
+
+  const rubricBreakdown = [
+    {
+      name: tDynamic('Endpoint Precision'),
+      points: endpointEval.score,
+      maxPoints: 30,
+      explanation: endpointEval.explanation,
+    },
+    {
+      name: tDynamic('Indicator & Endpoint Control'),
+      points: indicatorEval.score,
+      maxPoints: 10,
+      explanation: indicatorEval.summary,
+    },
+    {
+      name: tDynamic('Five-Step Calculations'),
+      points: calcMarks,
+      maxPoints: 35,
+      explanation: stepScoreLine || `${calcCorrectCount}/5 correct — ${calcMarks}/35 marks.`,
+    },
+    {
+      name: tDynamic('Viva Voce (5 Questions)'),
+      points: vivaMarks,
+      maxPoints: 25,
+      explanation: state.vivaSummary
+        ? `${state.vivaSummary.correctCount} out of ${state.vivaSummary.totalQuestions} viva voce questions answered correctly (${vivaMarks}/25 marks).`
+        : 'Viva voce completed.',
+    },
+  ];
+
+  const studentMolarity = state.calculationSteps.hclMolarityInput ?? derivedMolarity;
+  const studentStrength = state.calculationSteps.hclStrengthInput ?? studentMolarity * HCL_MOLAR_MASS;
+
+  const result = tDynamic(
+    `Determined HCl molarity = ${studentMolarity.toFixed(4)} M and strength = ${studentStrength.toFixed(2)} g/L using ${titreVol.toFixed(2)} mL of ${state.naohMolarity.toFixed(3)} M NaOH (calculated from titre: ${derivedMolarity.toFixed(4)} M, ${expectedStrengthGPerL.toFixed(2)} g/L; actual sample: ${state.unknownHclMolarity.toFixed(4)} M, ${actualSampleStrengthGPerL.toFixed(2)} g/L).`
+  );
+
+  const conclusion = tDynamic(
+    `25.0 mL of unknown HCl was neutralized completely by ${titreVol.toFixed(2)} mL of standardized ${state.naohMolarity.toFixed(3)} M NaOH in a 1:1 molar ratio (HCl + NaOH → NaCl + H₂O), marked by phenolphthalein turning from colourless to a persistent faint pink colour. From the recorded titre volume, the molarity of the unknown HCl solution is ${derivedMolarity.toFixed(4)} M and its strength is ${expectedStrengthGPerL.toFixed(2)} g/L.`
+  );
+
+  const recordedMistakes: string[] = [];
+  const improvementSuggestions: string[] = [];
+  if (state.mistakes && state.mistakes.length > 0) {
+    const uniqueLabMistakes = [...new Set(state.mistakes)];
+    recordedMistakes.push(...uniqueLabMistakes.map((m) => tDynamic(m)));
+    improvementSuggestions.push(...uniqueLabMistakes.map((m) => getMistakeCorrection(m, tDynamic)));
+  }
+  if (calcCorrectCount < 5) {
+    recordedMistakes.push(tDynamic(`${5 - calcCorrectCount} of 5 calculation answer(s) did not match expected values.`));
+    improvementSuggestions.push(
+      tDynamic('Double-check Titre = V₂ − V₁, M(HCl) = [M(NaOH) × V(NaOH)] / 25.0, unit conversions (mL ÷ 1000 = L), and Strength = M(HCl) × 36.46.')
+    );
+  }
+  if (endpointEval.score < 27) {
+    recordedMistakes.push(tDynamic(`Endpoint reading deviated by ${endpointEval.deviation.toFixed(2)} mL from equivalence.`));
+    improvementSuggestions.push(
+      tDynamic('Switch to single-drop addition near the equivalence point and swirl for 30 s persistence at the first faint pink tint.')
+    );
+  }
+
+  const mistakes = recordedMistakes.length > 0 ? recordedMistakes : [t('report.noneRecorded', 'None recorded')];
+  const corrections =
+    improvementSuggestions.length > 0
+      ? [...new Set(improvementSuggestions)]
+      : [t('report.noCorrectionsRequired', 'No corrections required')];
+
+  const cleanStudent = sanitizeFilename(user?.name || 'Student');
+  const filename = `VirtualVigyan_Lab_Report_Acid_Base_Titration_${cleanStudent}.pdf`;
+
+  return {
+    student: {
+      name: studentName,
+      prn,
+      rollNo,
+      className,
+      date: experimentDate,
+    },
+    experimentTitle,
+    objective,
+    apparatus: apparatusList,
+    chemicals: chemicalsList,
+    chemicalEquations,
+    safetyPrecautions,
+    procedure,
+    observations,
+    calculations,
+    result,
+    conclusion,
+    mistakes,
+    corrections,
+    score: totalScore,
+    maxScore: 100,
     grade,
     rubricBreakdown,
     filename,

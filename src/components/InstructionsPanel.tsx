@@ -26,6 +26,9 @@ const InstructionsPanel: React.FC<InstructionsPanelProps> = ({
   const currentStepIndex = STEP_ORDER.indexOf(state.step);
 
   const getLocalizedInstruction = (): string => {
+    if (language === 'en') {
+      return getStepInstruction(state);
+    }
     const expTrans = EXPERIMENT_TRANSLATIONS['titration']?.[language];
     if (expTrans?.steps[state.step]) {
       const stepTrans = expTrans.steps[state.step];
@@ -41,7 +44,7 @@ const InstructionsPanel: React.FC<InstructionsPanelProps> = ({
         }
       }
       if (state.step === Step.MEASURE_ACID && stepTrans.dynamicInstructions) {
-        if (!state.hclPlaced) {
+        if (!state.beakerHasHcl && !state.hclPlaced) {
           return stepTrans.dynamicInstructions['place_hcl'];
         }
         if (!state.pipetteFilled) {
@@ -231,6 +234,61 @@ const InstructionsPanel: React.FC<InstructionsPanelProps> = ({
           );
         })()}
 
+          {/* ── 5-Stage Titration Procedure Sub-Checklist (During TITRATING) ── */}
+          {state.step === Step.TITRATING && (() => {
+            const eqVol = (state.unknownHclMolarity > 0 && state.naohMolarity > 0)
+              ? (state.unknownHclMolarity * 25) / state.naohMolarity
+              : 25;
+            const stage1Done = state.volumeAdded >= eqVol * 0.8;
+            const stage2Done = state.volumeAdded >= eqVol * 0.9;
+            const stage3Done = state.pinkPersisted30s;
+            const stage4Done = state.pinkPersisted30s && state.stopcockOpen === 0;
+            const subSteps = [
+              { title: '1. Initial Titration', done: stage1Done, active: !stage1Done },
+              { title: '2. Approaching Endpoint (Dropwise)', done: stage2Done, active: stage1Done && !stage2Done },
+              { title: '3. Observe 30s Persistent Faint Pink', done: stage3Done, active: stage2Done && !stage3Done },
+              { title: '4. Close Stopcock Immediately', done: stage4Done, active: stage3Done && !stage4Done },
+              { title: '5. Click "Mark Endpoint"', done: false, active: stage4Done },
+            ];
+            return (
+              <div
+                id="titration-substeps-card"
+                style={{
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '10px 12px',
+                }}
+              >
+                <div style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 6 }}>
+                  {tDynamic('Titration Endpoint Steps')}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {subSteps.map((s) => (
+                    <div
+                      key={s.title}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 7,
+                        padding: '4px 6px',
+                        borderRadius: 6,
+                        background: s.active ? '#eff6ff' : 'transparent',
+                        border: s.active ? '1px solid #bfdbfe' : '1px solid transparent',
+                        fontSize: '0.71rem',
+                        fontWeight: s.active ? 700 : 500,
+                        color: s.done ? '#16a34a' : s.active ? '#1d4ed8' : 'var(--text-secondary)',
+                      }}
+                    >
+                      <span>{s.done ? '✓' : s.active ? '▶' : '○'}</span>
+                      <span>{tDynamic(s.title)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* ── Educational Neutralization Reaction Card ── */}
           <div
             style={{
@@ -255,17 +313,19 @@ const InstructionsPanel: React.FC<InstructionsPanelProps> = ({
             <div
               style={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: '0.78rem',
+                fontSize: '0.76rem',
                 fontWeight: 700,
                 color: 'var(--primary)',
                 textAlign: 'center',
                 padding: '4px 0',
+                lineHeight: 1.5,
               }}
             >
-              HCl (aq) + NaOH (aq) → NaCl (aq) + H₂O (l)
+              <div>HCl (aq) + NaOH (aq) → NaCl (aq) + H₂O (l)</div>
+              <div style={{ fontSize: '0.71rem', color: '#0369a1' }}>Net Ionic: H⁺ (aq) + OH⁻ (aq) → H₂O (l)</div>
             </div>
             <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', textAlign: 'center', marginTop: 2 }}>
-              1 mol HCl reacts with 1 mol NaOH (1:1 stoichiometry)
+              1:1 mole ratio (1 mol HCl reacts with 1 mol NaOH)
             </div>
           </div>
 
@@ -312,16 +372,39 @@ const InstructionsPanel: React.FC<InstructionsPanelProps> = ({
             </div>
           )}
 
-          {/* Action button for ENDPOINT_MARKED */}
-          {state.step === Step.ENDPOINT_MARKED && dispatch && (
-            <button
-              id="btn-proceed-calculation"
-              className="btn-primary"
-              onClick={() => dispatch({ type: 'PROCEED_TO_CALCULATION' })}
-              style={{ width: '100%', padding: '10px 14px' }}
+          {/* Confirmation & Action button for ENDPOINT_MARKED */}
+          {state.step === Step.ENDPOINT_MARKED && (
+            <div
+              id="endpoint-confirmation-panel"
+              style={{
+                background: '#f0fdf4',
+                border: '1.5px solid #22c55e',
+                borderRadius: 'var(--radius-md)',
+                padding: '10px 12px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
             >
-              {t('lab.proceedCalculation', 'Proceed to Calculation →')}
-            </button>
+              <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#15803d' }}>
+                ✓ {tDynamic('Endpoint Marked & Recorded')}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#166534', fontFamily: 'var(--font-mono)', lineHeight: 1.5 }}>
+                <div>V₁ (Initial): {state.initialBuretteReading.toFixed(2)} mL</div>
+                <div>V₂ (Final): {(state.finalBuretteReading ?? state.volumeAdded).toFixed(2)} mL</div>
+                <div style={{ fontWeight: 800 }}>Titre (V₂ − V₁): {(state.titreVolume ?? state.volumeAdded).toFixed(2)} mL</div>
+              </div>
+              {dispatch && (
+                <button
+                  id="btn-proceed-calculation"
+                  className="btn-primary"
+                  onClick={() => dispatch({ type: 'PROCEED_TO_CALCULATION' })}
+                  style={{ width: '100%', padding: '10px 14px' }}
+                >
+                  {t('lab.proceedCalculation', 'Proceed to Calculation →')}
+                </button>
+              )}
+            </div>
           )}
 
           {/* Mistake message */}

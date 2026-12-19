@@ -4471,7 +4471,6 @@ const BuretteStand: React.FC<ApparatusProps> = ({
     extraProps?.isFilled !== false
   );
 
-  const instantLevel = Boolean(extraProps?.instantLevel || flags?.instantLevel);
   const fillProgress =
     typeof extraProps?.fillProgress === 'number'
       ? Math.max(0, Math.min(1, extraProps.fillProgress))

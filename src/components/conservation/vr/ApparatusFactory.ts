@@ -37,7 +37,7 @@ export interface BalanceHandles {
   texture: THREE.CanvasTexture;
 }
 
-const FLASK_LIQUID_BASE_Y = 0.008;
+const FLASK_LIQUID_BASE_Y = 0.012;
 const FLASK_LIQUID_HEIGHT = 0.086;
 
 /* ─────────────────────────── LIQUIDS ─────────────────────────── */
@@ -72,15 +72,15 @@ function softDotTexture(): THREE.CanvasTexture {
   });
 }
 
-// Inner glass wall of the flask, measured from the liquid base (world y = 0.008).
+// Inner glass wall of the flask, measured from the liquid base (world y = 0.012).
 const FLASK_INNER_WALL: Array<[number, number]> = [
-  [0, 0.05],
-  [0.004, 0.07],
-  [0.010, 0.0725],
-  [0.016, 0.0715],
-  [0.054, 0.0545],
-  [0.092, 0.0375],
-  [0.126, 0.0245],
+  [0, 0.07],
+  [0.006, 0.0725],
+  [0.012, 0.0715],
+  [0.050, 0.0545],
+  [0.088, 0.0375],
+  [0.122, 0.0245],
+  [0.174, 0.023],
 ];
 
 function flaskInnerRadius(localY: number): number {
@@ -100,22 +100,27 @@ function flaskInnerRadius(localY: number): number {
 /** Rebuilds the conical liquid volume so its surface always stays just inside the flask wall. */
 export function rebuildFlaskLiquid(mesh: THREE.Mesh, meniscus: THREE.Mesh, frac: number): void {
   const f = THREE.MathUtils.clamp(frac, 0, 1);
-  const h = Math.max(0.002, FLASK_LIQUID_HEIGHT * f);
-  const margin = 0.0013;
+  const h = Math.max(0.0004, FLASK_LIQUID_HEIGHT * f);
+  const margin = 0.0004;
   const rAt = (hh: number) => Math.max(0.004, flaskInnerRadius(hh) - margin);
-  const pts: THREE.Vector2[] = [
-    new THREE.Vector2(0, 0),
-    new THREE.Vector2(rAt(0), 0),
-  ];
+  // Open bottom: the glass base covers it. A bottom face caused a jagged edge at the rim.
+  const pts: THREE.Vector2[] = [new THREE.Vector2(rAt(0), 0)];
   for (const lv of [0.004, 0.010, 0.016, 0.030, 0.054, 0.072, 0.086]) {
     if (lv < h - 0.0015) pts.push(new THREE.Vector2(rAt(lv), lv));
   }
-  pts.push(new THREE.Vector2(rAt(h), h));
-  pts.push(new THREE.Vector2(0, h));
+  const rTop = rAt(h);
+  // Slightly dished meniscus: the edge sits a little higher than the centre.
+  // Scale it down on thin layers so it never dips below the base.
+  const sag = Math.min(1, h / 0.003);
+  pts.push(new THREE.Vector2(rTop, h));
+  pts.push(new THREE.Vector2(rTop * 0.96, h + 0.0005 * sag));
+  pts.push(new THREE.Vector2(rTop * 0.82, h + 0.0002 * sag));
+  pts.push(new THREE.Vector2(rTop * 0.56, h - 0.0005 * sag));
+  pts.push(new THREE.Vector2(rTop * 0.27, h - 0.0012 * sag));
+  pts.push(new THREE.Vector2(0, h - 0.0014 * sag));
   mesh.geometry.dispose();
   mesh.geometry = new THREE.LatheGeometry(pts, 48);
   mesh.position.y = FLASK_LIQUID_BASE_Y;
-  const rTop = rAt(h);
   meniscus.position.set(0, FLASK_LIQUID_BASE_Y + h + 0.0003, 0);
   meniscus.scale.set(rTop * 0.99, rTop * 0.99, 1);
 }
@@ -191,6 +196,7 @@ export function populateFlask(group: THREE.Group): FlaskHandles {
   meniscus.renderOrder = 1;
   meniscus.raycast = () => {};
   rebuildFlaskLiquid(liquidMesh, meniscus, 0.25);
+  liquidMesh.rotation.y = Math.PI; // Keep the lathe seam at the back.
   liquidPivot.add(liquidMesh, meniscus);
 
   // White BaSO4 precipitate particles (shown after mixing)
@@ -228,10 +234,10 @@ export function populateFlask(group: THREE.Group): FlaskHandles {
 
   // Thick-walled borosilicate glass body
   const profile = [
+    // Solid thick glass base with the cavity floor at y = 0.012.
     new THREE.Vector2(0, 0.0025),
-    new THREE.Vector2(0.05, 0.0025),
-    new THREE.Vector2(0.07, 0.0035),
-    new THREE.Vector2(0.076, 0.01),
+    new THREE.Vector2(0.076, 0.0025),
+    new THREE.Vector2(0.076, 0.012),
     new THREE.Vector2(0.0765, 0.018),
     new THREE.Vector2(0.074, 0.024),
     new THREE.Vector2(0.057, 0.062),
@@ -251,15 +257,14 @@ export function populateFlask(group: THREE.Group): FlaskHandles {
     new THREE.Vector2(0.0715, 0.024),
     new THREE.Vector2(0.0725, 0.018),
     new THREE.Vector2(0.07, 0.012),
-    new THREE.Vector2(0.05, 0.008),
-    new THREE.Vector2(0, 0.008),
+    new THREE.Vector2(0, 0.012),
   ];
   const glassGeo = new THREE.LatheGeometry(profile, 56);
-  glassGeo.computeVertexNormals();
   const glassMat = glassMaterial({ thickness: 0.012, attenuation: 0xd6ece6, attenuationDistance: 0.35, roughness: 0.028 });
   const glass = new THREE.Mesh(glassGeo, glassMat);
   glass.castShadow = true;
   glass.renderOrder = 3;
+  glass.rotation.y = Math.PI; // Keep the lathe seam at the back.
   group.add(glass);
 
   // Printed enamel graduation decal on the front of the cone

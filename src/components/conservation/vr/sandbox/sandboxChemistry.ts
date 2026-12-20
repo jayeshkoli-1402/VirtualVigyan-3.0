@@ -26,6 +26,16 @@ export interface ChemicalDef {
   indicator?: IndicatorKind;
   flammable?: boolean;
   hazard?: string;
+  /** Short description of how the chemical looks (for the palette and the info panel). */
+  appearance?: string;
+  /** Melting point in °C. */
+  meltingPoint?: number;
+  /** Boiling point in °C (approximate for solutions). */
+  boilingPoint?: number;
+  /** Evaporation speed compared with water (water = 1). */
+  volatility?: number;
+  /** Hidden solid left behind when this liquid evaporates completely. */
+  residueId?: string;
   /** Product-only chemicals are not shown in the palette. */
   hidden?: boolean;
 }
@@ -45,16 +55,24 @@ export const CHEMICALS: ChemicalDef[] = [
   { id: 'water', name: 'Water', formula: 'H₂O', state: 'liquid', color: '#c9e8f7', density: 1.0, category: 'Solvent' },
   { id: 'ethanol', name: 'Ethanol', formula: 'C₂H₅OH', state: 'liquid', color: '#eef6ff', density: 0.79, category: 'Solvent', flammable: true, hazard: 'Flammable liquid' },
   { id: 'glycerol', name: 'Glycerol', formula: 'C₃H₈O₃', state: 'liquid', color: '#f4f0e6', density: 1.26, category: 'Solvent' },
+  { id: 'acetone', name: 'Propanone (Acetone)', formula: 'C₃H₆O', state: 'liquid', color: '#eef4ff', density: 0.79, category: 'Solvent', flammable: true, hazard: 'Flammable liquid' },
 
   // ── Acids ─────────────────────────────────────────────────────────
   { id: 'hcl', name: 'Hydrochloric Acid', formula: 'HCl', state: 'liquid', color: '#eef6ff', density: 1.05, category: 'Acid', acid: 1, hazard: 'Corrosive' },
   { id: 'h2so4', name: 'Sulphuric Acid', formula: 'H₂SO₄', state: 'liquid', color: '#f2f7ff', density: 1.10, category: 'Acid', acid: 2, hazard: 'Corrosive' },
   { id: 'hno3', name: 'Nitric Acid', formula: 'HNO₃', state: 'liquid', color: '#f5f9ff', density: 1.05, category: 'Acid', acid: 1, hazard: 'Corrosive' },
+  { id: 'acetic', name: 'Acetic Acid', formula: 'CH₃COOH', state: 'liquid', color: '#f4f9ff', density: 1.05, category: 'Acid', acid: 1, hazard: 'Corrosive' },
+  { id: 'h3po4', name: 'Phosphoric Acid', formula: 'H₃PO₄', state: 'liquid', color: '#f4f9ff', density: 1.05, category: 'Acid', acid: 1, hazard: 'Corrosive' },
+  { id: 'oxalic', name: 'Oxalic Acid', formula: 'H₂C₂O₄', state: 'solid', color: '#f2f2f2', density: 1.90, category: 'Acid', acid: 1, hazard: 'Harmful' },
 
   // ── Bases ─────────────────────────────────────────────────────────
   { id: 'naoh', name: 'Sodium Hydroxide', formula: 'NaOH', state: 'liquid', color: '#eef7ff', density: 1.05, category: 'Base', base: 1, hazard: 'Caustic' },
   { id: 'koh', name: 'Potassium Hydroxide', formula: 'KOH', state: 'liquid', color: '#eef7ff', density: 1.05, category: 'Base', base: 1, hazard: 'Caustic' },
   { id: 'caoh2', name: 'Lime Water', formula: 'Ca(OH)₂', state: 'liquid', color: '#f2f8f8', density: 1.0, category: 'Base', base: 2 },
+  { id: 'ammonia', name: 'Ammonia Solution', formula: 'NH₃(aq)', state: 'liquid', color: '#eef7ff', density: 0.96, category: 'Base', base: 1, hazard: 'Pungent vapour' },
+  { id: 'naoh_s', name: 'Sodium Hydroxide Pellets', formula: 'NaOH', state: 'solid', color: '#f4f4f4', density: 2.13, category: 'Base', base: 1, hazard: 'Caustic' },
+  { id: 'cao', name: 'Calcium Oxide (Quicklime)', formula: 'CaO', state: 'solid', color: '#f0ede4', density: 3.34, category: 'Base', hazard: 'Reacts with water' },
+  { id: 'mgo', name: 'Magnesium Oxide', formula: 'MgO', state: 'solid', color: '#f2f2f2', density: 3.58, category: 'Base' },
 
   // ── Salt solutions ────────────────────────────────────────────────
   { id: 'cuso4', name: 'Copper(II) Sulphate', formula: 'CuSO₄', state: 'liquid', color: '#1e90ff', density: 1.10, category: 'Salt' },
@@ -78,6 +96,15 @@ export const CHEMICALS: ChemicalDef[] = [
   { id: 'aq', name: 'Aqueous Solution', formula: '(aq)', state: 'liquid', color: '#d4e9f5', density: 1.0, category: 'Salt', hidden: true },
   { id: 'starch_iodine', name: 'Starch–Iodine Complex', formula: 'I₂·starch', state: 'liquid', color: '#1a1a5e', density: 1.0, category: 'Indicator', hidden: true },
 
+  // ── More salt solutions ───────────────────────────────────────────
+  { id: 'cacl2', name: 'Calcium Chloride', formula: 'CaCl₂', state: 'liquid', color: '#eef4f8', density: 1.05, category: 'Salt' },
+  { id: 'mgcl2', name: 'Magnesium Chloride', formula: 'MgCl₂', state: 'liquid', color: '#eef4f8', density: 1.05, category: 'Salt' },
+  { id: 'alcl3', name: 'Aluminium Chloride', formula: 'AlCl₃', state: 'liquid', color: '#eef4f8', density: 1.05, category: 'Salt', acid: 0.4 },
+  { id: 'kcl', name: 'Potassium Chloride', formula: 'KCl', state: 'liquid', color: '#eef4f8', density: 1.05, category: 'Salt' },
+  { id: 'k2co3', name: 'Potassium Carbonate', formula: 'K₂CO₃', state: 'liquid', color: '#eef4f8', density: 1.05, category: 'Salt', base: 1 },
+  { id: 'nano3', name: 'Sodium Nitrate', formula: 'NaNO₃', state: 'liquid', color: '#eef4f8', density: 1.05, category: 'Salt' },
+  { id: 'cucl2', name: 'Copper(II) Chloride', formula: 'CuCl₂', state: 'liquid', color: '#2f9e8f', density: 1.10, category: 'Salt' },
+
   // ── Oxidisers ─────────────────────────────────────────────────────
   { id: 'kmno4', name: 'Potassium Permanganate', formula: 'KMnO₄', state: 'liquid', color: '#7b1fa2', density: 1.05, category: 'Oxidizer' },
   { id: 'h2o2', name: 'Hydrogen Peroxide', formula: 'H₂O₂', state: 'liquid', color: '#eaf6ff', density: 1.05, category: 'Oxidizer' },
@@ -97,12 +124,152 @@ export const CHEMICALS: ChemicalDef[] = [
   { id: 'fe', name: 'Iron Filings', formula: 'Fe', state: 'solid', color: '#6b6e73', density: 7.87, category: 'Metal' },
   { id: 'cu', name: 'Copper Turnings', formula: 'Cu', state: 'solid', color: '#c87533', density: 8.96, category: 'Metal' },
   { id: 'na', name: 'Sodium Metal', formula: 'Na', state: 'solid', color: '#d9d9d9', density: 0.97, category: 'Metal', hazard: 'Reacts violently with water' },
+  { id: 'k', name: 'Potassium Metal', formula: 'K', state: 'solid', color: '#d6d6d6', density: 0.86, category: 'Metal', hazard: 'Reacts violently with water' },
+  { id: 'ca', name: 'Calcium Metal', formula: 'Ca', state: 'solid', color: '#cfd3d6', density: 1.55, category: 'Metal', hazard: 'Reacts with water' },
+  { id: 'pb', name: 'Lead Granules', formula: 'Pb', state: 'solid', color: '#6c7076', density: 11.34, category: 'Metal', hazard: 'Toxic' },
+  { id: 'sn', name: 'Tin Granules', formula: 'Sn', state: 'solid', color: '#c6cacd', density: 7.31, category: 'Metal' },
 
   // ── Other solids ──────────────────────────────────────────────────
   { id: 'caco3', name: 'Calcium Carbonate', formula: 'CaCO₃', state: 'solid', color: '#e8e4d8', density: 2.70, category: 'Salt' },
   { id: 'fe2o3', name: 'Iron(III) Oxide', formula: 'Fe₂O₃', state: 'solid', color: '#8b3a1a', density: 5.24, category: 'Salt' },
   { id: 'i2', name: 'Iodine Crystals', formula: 'I₂', state: 'solid', color: '#4b2e83', density: 4.93, category: 'Salt' },
+  { id: 'cuso4_s', name: 'Copper(II) Sulphate Crystals', formula: 'CuSO₄·5H₂O', state: 'solid', color: '#2a7fff', density: 2.28, category: 'Salt' },
+  { id: 'kno3', name: 'Potassium Nitrate', formula: 'KNO₃', state: 'solid', color: '#f4f4f4', density: 2.11, category: 'Oxidizer', hazard: 'Strong oxidiser' },
+  { id: 'kclo3', name: 'Potassium Chlorate', formula: 'KClO₃', state: 'solid', color: '#f5f5f5', density: 2.34, category: 'Oxidizer', hazard: 'Strong oxidiser' },
+  { id: 'nh4no3', name: 'Ammonium Nitrate', formula: 'NH₄NO₃', state: 'solid', color: '#f6f6f6', density: 1.72, category: 'Salt' },
+  { id: 'mno2', name: 'Manganese(IV) Oxide', formula: 'MnO₂', state: 'solid', color: '#232323', density: 5.03, category: 'Salt', hazard: 'Harmful dust' },
+  { id: 'cuo', name: 'Copper(II) Oxide', formula: 'CuO', state: 'solid', color: '#1c1c1c', density: 6.31, category: 'Salt', hazard: 'Harmful' },
+  { id: 's', name: 'Sulphur Powder', formula: 'S', state: 'solid', color: '#f2d12b', density: 2.07, category: 'Salt', flammable: true },
+  { id: 'c', name: 'Charcoal', formula: 'C', state: 'solid', color: '#222222', density: 1.8, category: 'Salt', flammable: true },
+  { id: 'p_red', name: 'Red Phosphorus', formula: 'P', state: 'solid', color: '#b3261e', density: 2.34, category: 'Salt', flammable: true, hazard: 'Flammable solid' },
+  { id: 'sucrose', name: 'Sugar (Sucrose)', formula: 'C₁₂H₂₂O₁₁', state: 'solid', color: '#faf8f2', density: 1.59, category: 'Salt' },
+  { id: 'caoh2_s', name: 'Calcium Hydroxide', formula: 'Ca(OH)₂', state: 'solid', color: '#f4f4f0', density: 2.21, category: 'Base', base: 1 },
 ];
+
+// Physical constants and accurate colours. The sandbox uses approximate school-lab values.
+const PHYSICAL: Record<string, Partial<ChemicalDef>> = {
+  water: { meltingPoint: 0, boilingPoint: 100, volatility: 1, appearance: 'clear, colourless liquid' },
+  ethanol: { meltingPoint: -114, boilingPoint: 78, volatility: 2.5, color: '#f2f9ff', appearance: 'clear, colourless liquid with a wine smell' },
+  glycerol: { meltingPoint: 18, boilingPoint: 290, volatility: 0.01, color: '#f5f8fa', appearance: 'clear, colourless, thick syrupy liquid' },
+  acetone: { meltingPoint: -95, boilingPoint: 56, volatility: 5, color: '#f2f7ff', appearance: 'clear, colourless liquid with a sweet smell' },
+  hcl: { boilingPoint: 110, volatility: 0.8, appearance: 'clear, colourless, fuming acidic liquid' },
+  h2so4: { meltingPoint: 10, boilingPoint: 337, volatility: 0.02, appearance: 'clear, colourless, oily liquid' },
+  hno3: { meltingPoint: -42, boilingPoint: 121, volatility: 1.5, appearance: 'clear, colourless liquid' },
+  acetic: { meltingPoint: 17, boilingPoint: 118, volatility: 0.6, appearance: 'clear, colourless liquid with a vinegar smell' },
+  h3po4: { meltingPoint: 42, boilingPoint: 158, volatility: 0.005, appearance: 'clear, colourless, syrupy liquid' },
+  oxalic: { meltingPoint: 190, appearance: 'white crystals' },
+  naoh: { boilingPoint: 110, volatility: 1, appearance: 'clear, colourless, soapy alkaline solution' },
+  koh: { boilingPoint: 110, volatility: 1, appearance: 'clear, colourless, soapy alkaline solution' },
+  caoh2: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless alkaline liquid' },
+  ammonia: { boilingPoint: 38, volatility: 4, appearance: 'clear, colourless liquid with a strong pungent smell' },
+  naoh_s: { meltingPoint: 318, appearance: 'white, waxy pellets' },
+  cao: { meltingPoint: 2572, appearance: 'white, hard lumps' },
+  mgo: { meltingPoint: 2852, appearance: 'white, fine powder' },
+  cuso4: { boilingPoint: 100, volatility: 1, color: '#1a7fe0', appearance: 'clear bright blue solution' },
+  feso4: { boilingPoint: 100, volatility: 1, color: '#8fd2a8', appearance: 'pale green solution' },
+  fecl2: { boilingPoint: 100, volatility: 1, color: '#a9d6bd', appearance: 'pale green solution' },
+  fecl3: { boilingPoint: 100, volatility: 1, color: '#b5762a', appearance: 'yellow-brown solution' },
+  znso4: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  agno3: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  nacl: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  na2so4: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  bacl2: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  ki: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  pbno3: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  na2co3: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  nahco3: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  nh4cl: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  kscn: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  cuso4_s: { meltingPoint: 110, appearance: 'bright blue crystals' },
+  cu_no3: { boilingPoint: 100, volatility: 1, color: '#1a7fe0', appearance: 'clear blue solution' },
+  fescn: { boilingPoint: 100, volatility: 1, appearance: 'blood-red solution' },
+  mgso4: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  aq: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  starch_iodine: { boilingPoint: 100, volatility: 1, appearance: 'deep blue-black solution' },
+  cacl2: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  mgcl2: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  alcl3: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  kcl: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  k2co3: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  nano3: { boilingPoint: 100, volatility: 1, appearance: 'clear, colourless solution' },
+  cucl2: { boilingPoint: 100, volatility: 1, color: '#1f9a8c', appearance: 'green-blue solution' },
+  kmno4: { boilingPoint: 100, volatility: 1, color: '#5c1a8c', appearance: 'deep purple solution' },
+  h2o2: { boilingPoint: 150, volatility: 0.9, appearance: 'clear, colourless liquid' },
+  bleach: { boilingPoint: 102, volatility: 1, color: '#e6f0cf', appearance: 'pale yellow-green solution with a chlorine smell' },
+  phenolphthalein: { boilingPoint: 95, volatility: 1.2, color: '#f4f4f4', appearance: 'clear, colourless liquid' },
+  litmus: { boilingPoint: 100, volatility: 1, color: '#6a52b8', appearance: 'purple-blue solution' },
+  methylorange: { boilingPoint: 100, volatility: 1, color: '#f57c00', appearance: 'orange solution' },
+  universal: { boilingPoint: 95, volatility: 1.2, color: '#43a047', appearance: 'green solution' },
+  starch: { boilingPoint: 100, volatility: 1, color: '#f2f4f4', appearance: 'cloudy, colourless liquid' },
+  mg: { meltingPoint: 650, color: '#c9cdd1', appearance: 'silvery-grey metal ribbon' },
+  al: { meltingPoint: 660, appearance: 'light silvery-grey powder' },
+  zn: { meltingPoint: 420, color: '#a9aeb5', appearance: 'bluish-grey metal granules' },
+  fe: { meltingPoint: 1538, color: '#4d5156', appearance: 'dark grey metal filings' },
+  cu: { meltingPoint: 1085, color: '#b87333', appearance: 'reddish-brown metal turnings' },
+  na: { meltingPoint: 98, appearance: 'soft silvery metal, stored under oil' },
+  k: { meltingPoint: 63, appearance: 'soft silvery metal, stored under oil' },
+  ca: { meltingPoint: 842, appearance: 'silvery-grey metal granules' },
+  pb: { meltingPoint: 327, appearance: 'dull bluish-grey metal granules' },
+  sn: { meltingPoint: 232, appearance: 'silvery-white metal granules' },
+  caco3: { color: '#f0ede4', appearance: 'white powder or small marble chips' },
+  fe2o3: { appearance: 'reddish-brown powder' },
+  i2: { meltingPoint: 114, color: '#3a2b5c', appearance: 'dark violet-black shiny crystals' },
+  kno3: { meltingPoint: 334, appearance: 'white crystals' },
+  kclo3: { meltingPoint: 356, appearance: 'white crystals' },
+  nh4no3: { meltingPoint: 170, appearance: 'white crystalline solid' },
+  mno2: { color: '#2a2522', appearance: 'black-brown powder' },
+  cuo: { meltingPoint: 1326, color: '#171717', appearance: 'black powder' },
+  s: { meltingPoint: 115, boilingPoint: 445, color: '#f5d12b', appearance: 'bright yellow powder' },
+  c: { appearance: 'black porous pieces' },
+  p_red: { meltingPoint: 590, appearance: 'red-brown powder' },
+  sucrose: { meltingPoint: 186, appearance: 'white sugar crystals' },
+  caoh2_s: { meltingPoint: 580, appearance: 'white powder' },
+};
+
+// Dry residue colours for salt and hydroxide solutions. Anhydrous salts are mostly white.
+const RESIDUE_COLORS: Record<string, string> = {
+  cuso4: '#2a7fff',
+  cu_no3: '#2a7fff',
+  feso4: '#cfe3d4',
+  fecl2: '#cfe3d4',
+  fecl3: '#8a5a1f',
+  cucl2: '#2f9e8f',
+  kmno4: '#2f2140',
+  fescn: '#6b1a16',
+  starch_iodine: '#e8e4dc',
+};
+
+for (const c of CHEMICALS) {
+  const p = PHYSICAL[c.id];
+  if (p) Object.assign(c, p);
+  if (c.state === 'liquid' && c.boilingPoint === undefined) c.boilingPoint = 100;
+  if (c.state === 'liquid' && c.volatility === undefined) c.volatility = 1;
+  if (!c.appearance) c.appearance = c.state === 'liquid' ? 'clear, colourless solution' : 'solid reagent';
+}
+
+// Every salt or hydroxide solution leaves its dissolved solid behind when the water boils away.
+for (const c of [...CHEMICALS]) {
+  if (c.state !== 'liquid' || c.hidden || c.residueId) continue;
+  const isSalt = c.category === 'Salt';
+  const isAlkali = (c.id === 'naoh' || c.id === 'koh') && c.category === 'Base';
+  const isSpecial = c.id === 'kmno4' || c.id === 'bleach';
+  if (!isSalt && !isAlkali && !isSpecial) continue;
+  const resId = `${c.id}_residue`;
+  const [r, g, b] = hexToRgb(c.color);
+  const saturated = Math.max(r, g, b) - Math.min(r, g, b) > 0.12;
+  CHEMICALS.push({
+    id: resId,
+    name: `${c.name} dry residue`,
+    formula: c.formula,
+    state: 'solid',
+    color: RESIDUE_COLORS[c.id] ?? (saturated ? c.color : '#f2f2f0'),
+    density: 2.2,
+    category: 'Salt',
+    appearance: 'solid residue left after evaporation',
+    hidden: true,
+  });
+  c.residueId = resId;
+}
 
 export const CHEMICAL_MAP: Record<string, ChemicalDef> = Object.fromEntries(
   CHEMICALS.map((c) => [c.id, c]),
@@ -114,7 +281,7 @@ export const PALETTE_CHEMICALS: ChemicalDef[] = CHEMICALS.filter((c) => !c.hidde
 //  APPARATUS
 // ═══════════════════════════════════════════════════════════════════
 
-export type VesselKind = 'beaker' | 'flask' | 'round' | 'cylinder' | 'dish' | 'watch' | 'tube';
+export type VesselKind = 'beaker' | 'flask' | 'round' | 'cylinder' | 'dish' | 'watch' | 'tube' | 'funnel' | 'volumetric' | 'crucible' | 'gasjar';
 
 export interface VesselTemplate {
   kind: VesselKind;
@@ -137,9 +304,25 @@ export const VESSEL_TEMPLATES: Record<VesselKind, VesselTemplate> = {
   dish: { kind: 'dish', name: 'Evaporating Dish', capacityMl: 40, footprint: 0.085, height: 0.045, mouthRadius: 0.07, description: '40 mL · heating and evaporation' },
   watch: { kind: 'watch', name: 'Watch Glass', capacityMl: 20, footprint: 0.075, height: 0.02, mouthRadius: 0.06, description: '20 mL · small samples' },
   round: { kind: 'round', name: 'Round Flask', capacityMl: 100, footprint: 0.08, height: 0.17, mouthRadius: 0.018, description: '100 mL · boiling and heating' },
+  funnel: { kind: 'funnel', name: 'Funnel', capacityMl: 50, footprint: 0.05, height: 0.146, mouthRadius: 0.046, description: '50 mL · filter and pour liquids' },
+  volumetric: { kind: 'volumetric', name: 'Volumetric Flask', capacityMl: 100, footprint: 0.07, height: 0.196, mouthRadius: 0.012, description: '100 mL · exact volume preparation' },
+  crucible: { kind: 'crucible', name: 'Crucible', capacityMl: 20, footprint: 0.04, height: 0.055, mouthRadius: 0.03, description: '20 mL · strong heating of solids' },
+  gasjar: { kind: 'gasjar', name: 'Gas Jar', capacityMl: 250, footprint: 0.06, height: 0.16, mouthRadius: 0.047, description: '250 mL · collect and test gases' },
 };
 
-export const APPARATUS_ORDER: VesselKind[] = ['flask', 'beaker', 'tube', 'cylinder', 'dish', 'watch', 'round'];
+export const APPARATUS_ORDER: VesselKind[] = [
+  'flask',
+  'beaker',
+  'tube',
+  'cylinder',
+  'round',
+  'volumetric',
+  'funnel',
+  'dish',
+  'crucible',
+  'watch',
+  'gasjar',
+];
 
 // ═══════════════════════════════════════════════════════════════════
 //  VESSEL STATE
@@ -172,12 +355,18 @@ export interface VesselState {
   precipitate: PrecipitateState | null;
   gas: GasState | null;
   flame: FlameKind;
+  /** Colour of the vessel flame (chemical flame test or burning reaction). */
+  flameColor: string | null;
   flameTimer: number;
   smoke: number;
   boiling: boolean;
   heatOn: boolean;
   /** Heat multiplier from the flame control (1 = normal burner). */
   heatPower: number;
+  /** Liquid that is boiling or evaporating strongly (for steam and the UI). */
+  boilingLiquid: string | null;
+  /** Millilitres of each liquid that have evaporated, used to weigh the dry residue. */
+  evaporated: Record<string, number>;
   explosionSeq: number;
   reactionSeq: number;
   ruleCooldowns: Record<string, number>;
@@ -218,11 +407,14 @@ export function createVesselState(id: string, kind: VesselKind = 'beaker', name?
     precipitate: null,
     gas: null,
     flame: 'none',
+    flameColor: null,
     flameTimer: 0,
     smoke: 0,
     boiling: false,
     heatOn: false,
     heatPower: 1,
+    boilingLiquid: null,
+    evaporated: {},
     explosionSeq: 0,
     reactionSeq: 0,
     ruleCooldowns: {},
@@ -387,8 +579,12 @@ interface ReactionRule {
   reactants: RuleReactant[];
   products?: RuleProduct[];
   minTemp?: number;
+  /** Rule fires only while the vessel sits on a flame. */
+  requiresHeat?: boolean;
   requiresGas?: string;
   requiresPrecipitate?: string;
+  /** Rule needs this chemical in the vessel but does not consume it (catalyst / test reagent). */
+  requiresPresence?: string;
   maxExtent?: number;
   cooldown?: number;
   /** Message-only rule: do not consume anything. */
@@ -401,6 +597,8 @@ interface ReactionRule {
     gas?: { id: string; label: string; color: string; duration?: number };
     heat?: number;
     flame?: FlameKind;
+    /** Accurate flame colour for this reaction (for example blue for ethanol). */
+    flameColor?: string;
     flameDuration?: number;
     smoke?: number;
     clearPrecipitate?: boolean;
@@ -422,6 +620,7 @@ const RULES: ReactionRule[] = [
       gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
       heat: 90,
       flame: 'explosion',
+      flameColor: '#ffb347',
       flameDuration: 1.4,
       smoke: 0.9,
       color: '#3a3a3a',
@@ -439,6 +638,7 @@ const RULES: ReactionRule[] = [
       gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
       heat: 55,
       flame: 'fire',
+      flameColor: '#ffb347',
       flameDuration: 4,
       smoke: 0.5,
       message: 'Sodium fizzes and burns on the water: 2Na + 2H₂O → 2NaOH + H₂↑.',
@@ -452,6 +652,7 @@ const RULES: ReactionRule[] = [
     cooldown: 0.6,
     effects: {
       flame: 'fire',
+      flameColor: '#d05cff',
       flameDuration: 4.5,
       heat: 60,
       smoke: 0.7,
@@ -920,9 +1121,10 @@ const RULES: ReactionRule[] = [
     cooldown: 1.5,
     effects: {
       flame: 'fire',
+      flameColor: '#4d8cff',
       flameDuration: 4.5,
       heat: 15,
-      message: 'Ethanol vapour ignites! C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O.',
+      message: 'Ethanol vapour ignites with a pale blue flame! C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O.',
     },
   },
   {
@@ -933,6 +1135,7 @@ const RULES: ReactionRule[] = [
     cooldown: 1.6,
     effects: {
       flame: 'white',
+      flameColor: '#ffffff',
       flameDuration: 2.6,
       heat: 120,
       smoke: 0.4,
@@ -949,7 +1152,9 @@ const RULES: ReactionRule[] = [
     effects: {
       clearGas: true,
       flame: 'explosion',
+      flameColor: '#9cd4ff',
       flameDuration: 1.3,
+      smoke: 0.25,
       heat: 40,
       message: 'Hydrogen gas ignites with a pop! 2H₂ + O₂ → 2H₂O.',
       intensity: 0.9,
@@ -963,6 +1168,7 @@ const RULES: ReactionRule[] = [
     cooldown: 2,
     effects: {
       flame: 'explosion',
+      flameColor: '#ffcf66',
       flameDuration: 1.5,
       heat: 250,
       smoke: 0.9,
@@ -1020,7 +1226,328 @@ const RULES: ReactionRule[] = [
       message: 'Potassium permanganate decomposes on strong heating: 2KMnO₄ → K₂MnO₄ + MnO₂ + O₂↑.',
     },
   },
+
+  // ── Catalysts and oxygen preparation ─────────────────────────────
+  {
+    id: 'h2o2-mno2',
+    reactants: [{ id: 'h2o2', coeff: 1, min: 0.5 }],
+    requiresPresence: 'mno2',
+    products: [{ id: 'water', coeff: 1 }],
+    maxExtent: 20,
+    effects: {
+      gas: { id: 'O2', label: 'O₂', color: '#e8f4ff', duration: 7 },
+      heat: 18,
+      message: 'Manganese dioxide catalyses the breakdown of hydrogen peroxide: 2H₂O₂ → 2H₂O + O₂↑. Oxygen bubbles out rapidly.',
+    },
+  },
+  {
+    id: 'kclo3-mno2',
+    reactants: [{ id: 'kclo3', coeff: 1, min: 0.5 }],
+    requiresPresence: 'mno2',
+    minTemp: 130,
+    maxExtent: 1.5,
+    cooldown: 0.9,
+    effects: {
+      gas: { id: 'O2', label: 'O₂', color: '#e8f4ff', duration: 8 },
+      message: 'Manganese dioxide speeds up oxygen release from potassium chlorate: 2KClO₃ → 2KCl + 3O₂↑.',
+    },
+  },
+  {
+    id: 'kclo3-decompose',
+    reactants: [{ id: 'kclo3', coeff: 1, min: 0.5 }],
+    minTemp: 220,
+    maxExtent: 1.5,
+    cooldown: 1.6,
+    effects: {
+      gas: { id: 'O2', label: 'O₂', color: '#e8f4ff', duration: 8 },
+      message: 'Potassium chlorate decomposes on strong heating: 2KClO₃ → 2KCl + 3O₂↑.',
+    },
+  },
+
+  // ── Burning non-metals ───────────────────────────────────────────
+  {
+    id: 's-burn',
+    reactants: [{ id: 's', coeff: 1, min: 0.4 }],
+    minTemp: 120,
+    maxExtent: 1,
+    cooldown: 1.5,
+    effects: {
+      flame: 'fire',
+      flameColor: '#4f7dff',
+      flameDuration: 3,
+      heat: 25,
+      smoke: 0.5,
+      gas: { id: 'SO2', label: 'SO₂', color: '#eef4ff', duration: 6 },
+      message: 'Sulphur melts and burns with a blue flame: S + O₂ → SO₂↑. The gas smells choking.',
+    },
+  },
+  {
+    id: 'c-burn',
+    reactants: [{ id: 'c', coeff: 1, min: 0.4 }],
+    minTemp: 200,
+    maxExtent: 1,
+    cooldown: 1.6,
+    effects: {
+      flame: 'fire',
+      flameColor: '#ff7a1a',
+      flameDuration: 3.2,
+      heat: 30,
+      gas: { id: 'CO2', label: 'CO₂', color: '#f0f4f8', duration: 6 },
+      message: 'Charcoal glows red and burns: C + O₂ → CO₂↑.',
+    },
+  },
+  {
+    id: 'p-red-burn',
+    reactants: [{ id: 'p_red', coeff: 1, min: 0.4 }],
+    minTemp: 150,
+    maxExtent: 1,
+    cooldown: 1.6,
+    effects: {
+      flame: 'fire',
+      flameColor: '#ffd166',
+      flameDuration: 2.6,
+      heat: 25,
+      smoke: 1.0,
+      message: 'Red phosphorus burns with a bright flame and thick white fumes of P₄O₁₀: 4P + 5O₂ → P₄O₁₀.',
+    },
+  },
+
+  // ── Reactive metals + water ───────────────────────────────────────
+  {
+    id: 'k-water',
+    reactants: [{ id: 'k', coeff: 1, min: 0.3 }, { id: 'water', coeff: 1, min: 1 }],
+    products: [{ id: 'koh', coeff: 1 }, { id: 'aq', coeff: 1 }],
+    cooldown: 1.2,
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
+      heat: 70,
+      flame: 'fire',
+      flameColor: '#c77dff',
+      flameDuration: 3.2,
+      smoke: 0.6,
+      message: 'Potassium reacts very violently with water: 2K + 2H₂O → 2KOH + H₂↑. The hydrogen burns with a lilac flame.',
+    },
+  },
+  {
+    id: 'ca-water',
+    reactants: [{ id: 'ca', coeff: 1, min: 0.4 }, { id: 'water', coeff: 1, min: 1 }],
+    products: [{ id: 'caoh2', coeff: 1 }],
+    cooldown: 1.2,
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
+      heat: 35,
+      message: 'Calcium fizzes in water: Ca + 2H₂O → Ca(OH)₂ + H₂↑. The water turns milky as lime water forms.',
+    },
+  },
+  {
+    id: 'cao-water',
+    reactants: [{ id: 'cao', coeff: 1, min: 0.5 }, { id: 'water', coeff: 1, min: 1 }],
+    products: [{ id: 'caoh2', coeff: 1 }],
+    cooldown: 1.5,
+    effects: {
+      heat: 35,
+      smoke: 0.25,
+      message: 'Quicklime slakes with a hiss and gives out much heat: CaO + H₂O → Ca(OH)₂.',
+    },
+  },
+  {
+    id: 'naoh-s-dissolve',
+    reactants: [{ id: 'naoh_s', coeff: 1, min: 0.5 }, { id: 'water', coeff: 1, min: 1 }],
+    products: [{ id: 'naoh', coeff: 1 }],
+    cooldown: 1.5,
+    effects: { heat: 22, message: 'Sodium hydroxide pellets dissolve in water and give out heat. The solution becomes strongly alkaline.' },
+  },
+
+  // ── Sugar charring ────────────────────────────────────────────────
+  {
+    id: 'sucrose-decompose',
+    reactants: [{ id: 'sucrose', coeff: 1, min: 0.5 }],
+    products: [{ id: 'c', coeff: 0.5 }, { id: 'water', coeff: 0.3 }],
+    minTemp: 150,
+    maxExtent: 1,
+    cooldown: 1.5,
+    effects: {
+      smoke: 0.8,
+      color: '#2a1a10',
+      heat: 8,
+      message: 'Sugar melts, turns brown and chars to black carbon: C₁₂H₂₂O₁₁ → 12C + 11H₂O. It smells of burnt toffee.',
+    },
+  },
+
+  // ── New acid / base / salt reactions ─────────────────────────────
+  {
+    id: 'acetic-naoh',
+    reactants: [{ id: 'acetic', coeff: 1, min: 0.5 }, { id: 'naoh', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 2 }],
+    effects: { heat: 15, message: 'Neutralisation: CH₃COOH + NaOH → CH₃COONa + H₂O. The mixture warms up.' },
+  },
+  {
+    id: 'acetic-nahco3',
+    reactants: [{ id: 'acetic', coeff: 1, min: 0.5 }, { id: 'nahco3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 1 }, { id: 'aq', coeff: 2 }],
+    effects: {
+      gas: { id: 'CO2', label: 'CO₂', color: '#f0f4f8', duration: 6 },
+      heat: 5,
+      message: 'Brisk fizzing: CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂↑.',
+    },
+  },
+  {
+    id: 'acetic-caco3',
+    reactants: [{ id: 'acetic', coeff: 2, min: 0.5 }, { id: 'caco3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 1 }, { id: 'aq', coeff: 2 }],
+    effects: {
+      gas: { id: 'CO2', label: 'CO₂', color: '#f0f4f8', duration: 6 },
+      heat: 5,
+      message: 'Marble chips fizz in acetic acid: CaCO₃ + 2CH₃COOH → (CH₃COO)₂Ca + H₂O + CO₂↑.',
+    },
+  },
+  {
+    id: 'ammonia-hcl',
+    reactants: [{ id: 'ammonia', coeff: 1, min: 0.5 }, { id: 'hcl', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 1 }, { id: 'aq', coeff: 1 }],
+    effects: {
+      heat: 12,
+      smoke: 0.7,
+      message: 'Dense white fumes of ammonium chloride form: NH₃ + HCl → NH₄Cl. This is the classic white smoke test.',
+    },
+  },
+  {
+    id: 'ammonia-cuso4',
+    reactants: [{ id: 'cuso4', coeff: 1, min: 0.5 }, { id: 'ammonia', coeff: 4, min: 1 }],
+    products: [{ id: 'aq', coeff: 5 }],
+    effects: {
+      color: '#1a4fe0',
+      message: 'Ammonia first gives a pale blue precipitate, then dissolves it to a deep royal-blue complex: Cu²⁺ + 4NH₃ → [Cu(NH₃)₄]²⁺.',
+    },
+  },
+
+  // ── More precipitates ─────────────────────────────────────────────
+  {
+    id: 'agno3-kcl',
+    reactants: [{ id: 'agno3', coeff: 1, min: 0.5 }, { id: 'kcl', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'AgCl' },
+      message: 'White precipitate of AgCl forms: AgNO₃ + KCl → AgCl↓ + KNO₃.',
+    },
+  },
+  {
+    id: 'agno3-na2co3',
+    reactants: [{ id: 'agno3', coeff: 2, min: 0.5 }, { id: 'na2co3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#f3e5c0', label: 'Ag₂CO₃' },
+      message: 'Cream precipitate of silver carbonate forms: 2AgNO₃ + Na₂CO₃ → Ag₂CO₃↓ + 2NaNO₃.',
+    },
+  },
+  {
+    id: 'pbno3-na2so4',
+    reactants: [{ id: 'pbno3', coeff: 1, min: 0.5 }, { id: 'na2so4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'PbSO₄' },
+      message: 'White precipitate of PbSO₄ forms: Pb(NO₃)₂ + Na₂SO₄ → PbSO₄↓ + 2NaNO₃.',
+    },
+  },
+  {
+    id: 'cacl2-na2co3',
+    reactants: [{ id: 'cacl2', coeff: 1, min: 0.5 }, { id: 'na2co3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'CaCO₃' },
+      message: 'White precipitate of CaCO₃ forms: CaCl₂ + Na₂CO₃ → CaCO₃↓ + 2NaCl.',
+    },
+  },
+  {
+    id: 'mgcl2-naoh',
+    reactants: [{ id: 'mgcl2', coeff: 1, min: 0.5 }, { id: 'naoh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#f2f2f2', label: 'Mg(OH)₂' },
+      message: 'White gelatinous precipitate of Mg(OH)₂ forms: MgCl₂ + 2NaOH → Mg(OH)₂↓ + 2NaCl.',
+    },
+  },
+  {
+    id: 'cuso4_s-dissolve',
+    reactants: [{ id: 'cuso4_s', coeff: 1, min: 0.3 }, { id: 'water', coeff: 1, min: 1 }],
+    products: [{ id: 'cuso4', coeff: 1 }],
+    cooldown: 1.5,
+    effects: { message: 'Blue copper sulphate crystals dissolve in water to give a blue solution. Heat the dry crystals first and they turn white as the water of crystallisation is lost.' },
+  },
+
+  // ── Metal oxides + acids ──────────────────────────────────────────
+  {
+    id: 'cuo-h2so4',
+    reactants: [{ id: 'cuo', coeff: 1, min: 0.5 }, { id: 'h2so4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'cuso4', coeff: 1 }, { id: 'water', coeff: 1 }],
+    effects: { heat: 14, message: 'Black copper oxide dissolves in hot dilute acid to give a blue solution: CuO + H₂SO₄ → CuSO₄ + H₂O.' },
+  },
+  {
+    id: 'cuo-hcl',
+    reactants: [{ id: 'cuo', coeff: 1, min: 0.5 }, { id: 'hcl', coeff: 2, min: 0.5 }],
+    products: [{ id: 'cucl2', coeff: 1 }, { id: 'water', coeff: 1 }],
+    effects: { heat: 14, message: 'Black copper oxide dissolves to give a blue-green solution: CuO + 2HCl → CuCl₂ + H₂O.' },
+  },
+  {
+    id: 'mgo-hcl',
+    reactants: [{ id: 'mgo', coeff: 1, min: 0.5 }, { id: 'hcl', coeff: 2, min: 0.5 }],
+    products: [{ id: 'mgcl2', coeff: 1 }, { id: 'water', coeff: 1 }],
+    effects: { heat: 16, message: 'White magnesium oxide dissolves: MgO + 2HCl → MgCl₂ + H₂O. The mixture warms up.' },
+  },
+  {
+    id: 'cao-hcl',
+    reactants: [{ id: 'cao', coeff: 1, min: 0.5 }, { id: 'hcl', coeff: 2, min: 0.5 }],
+    products: [{ id: 'cacl2', coeff: 1 }, { id: 'water', coeff: 1 }],
+    effects: { heat: 18, message: 'Calcium oxide reacts with hydrochloric acid: CaO + 2HCl → CaCl₂ + H₂O.' },
+  },
+  {
+    id: 'acetone-fire',
+    reactants: [{ id: 'acetone', coeff: 1, min: 1 }],
+    minTemp: 56,
+    maxExtent: 1,
+    cooldown: 1.5,
+    effects: {
+      flame: 'fire',
+      flameColor: '#ff9f43',
+      flameDuration: 3.6,
+      heat: 15,
+      message: 'Propanone vapour ignites with an orange flame: C₃H₆O + 4O₂ → 3CO₂ + 3H₂O.',
+    },
+  },
 ];
+
+// Flame tests: heating a metal compound gives its characteristic flame colour.
+const FLAME_TESTS: Array<{ id: string; chemicals: string[]; minTemp: number; color: string; label: string }> = [
+  { id: 'flame-cu', chemicals: ['cuso4', 'cu', 'cucl2', 'cuso4_s'], minTemp: 140, color: '#2fe0a8', label: 'blue-green copper flame' },
+  { id: 'flame-na', chemicals: ['nacl', 'na2co3', 'nahco3', 'naoh', 'na2so4', 'nano3', 'naoh_s'], minTemp: 150, color: '#ffc93c', label: 'golden-yellow sodium flame' },
+  { id: 'flame-k', chemicals: ['ki', 'koh', 'kscn', 'kmno4', 'kcl', 'k2co3', 'kno3', 'k'], minTemp: 160, color: '#c77dff', label: 'lilac potassium flame' },
+  { id: 'flame-ca', chemicals: ['caco3', 'caoh2', 'cacl2', 'cao', 'ca'], minTemp: 170, color: '#ff6b3d', label: 'brick-red calcium flame' },
+  { id: 'flame-ba', chemicals: ['bacl2'], minTemp: 150, color: '#a4e05a', label: 'apple-green barium flame' },
+];
+for (const test of FLAME_TESTS) {
+  for (const chem of test.chemicals) {
+    RULES.push({
+      id: `${test.id}-${chem}`,
+      reactants: [{ id: chem, coeff: 1, min: 0.4 }],
+      minTemp: test.minTemp,
+      requiresHeat: true,
+      noConsume: true,
+      cooldown: 0.9,
+      effects: {
+        flame: 'fire',
+        flameColor: test.color,
+        flameDuration: 1.2,
+        message: `Flame test: ${test.label}.`,
+      },
+    });
+  }
+}
+
+/** Equilibrium temperature of the burner flame at a flame control setting (0.1 to 1). */
+export function maxHeatTemp(power: number): number {
+  const p = Math.max(0.1, Math.min(1, power));
+  return 35 + 365 * p;
+}
 
 // ═══════════════════════════════════════════════════════════════════
 //  RULE ENGINE
@@ -1028,8 +1555,10 @@ const RULES: ReactionRule[] = [
 
 function ruleMatches(vessel: VesselState, rule: ReactionRule): boolean {
   if (rule.minTemp !== undefined && vessel.temperature < rule.minTemp) return false;
+  if (rule.requiresHeat && !vessel.heatOn) return false;
   if (rule.requiresGas && vessel.gas?.id !== rule.requiresGas) return false;
   if (rule.requiresPrecipitate && vessel.precipitate?.label !== rule.requiresPrecipitate) return false;
+  if (rule.requiresPresence && (vessel.contents[rule.requiresPresence] ?? 0) < 0.1) return false;
   for (const r of rule.reactants) {
     const have = vessel.contents[r.id] ?? 0;
     if (have < (r.min ?? 0.5)) return false;
@@ -1077,13 +1606,23 @@ function applyRule(vessel: VesselState, rule: ReactionRule, events: SandboxEvent
   }
   const alreadyBurning = fx.flame !== undefined && fx.flame !== 'explosion' && vessel.flame === fx.flame && vessel.flameTimer > 0;
   if (fx.flame) {
+    const fallbackColor = fx.flame === 'white' ? '#ffffff' : fx.flame === 'explosion' ? '#ffb347' : '#ff8a00';
     vessel.flame = fx.flame;
+    vessel.flameColor = fx.flameColor ?? fallbackColor;
     vessel.flameTimer = fx.flameDuration ?? (fx.flame === 'explosion' ? 1.3 : fx.flame === 'white' ? 2.6 : 4.5);
     if (fx.flame === 'explosion') vessel.explosionSeq += 1;
   }
   if (fx.smoke) vessel.smoke = Math.max(vessel.smoke, fx.smoke);
   if (fx.color) vessel.colorOverride = fx.color;
-  if (rule.cooldown) vessel.ruleCooldowns[rule.id] = rule.cooldown;
+  if (rule.cooldown) {
+    // Heat reactions run faster at higher temperature. A hotter flame gives more reaction.
+    let cooldown = rule.cooldown;
+    if (rule.minTemp !== undefined) {
+      const over = Math.max(0, vessel.temperature - rule.minTemp);
+      cooldown *= 1.4 - 0.75 * Math.min(1, over / 140);
+    }
+    vessel.ruleCooldowns[rule.id] = cooldown;
+  }
   vessel.reactionSeq += 1;
 
   if (!alreadyBurning) {
@@ -1096,9 +1635,9 @@ function applyRule(vessel: VesselState, rule: ReactionRule, events: SandboxEvent
     });
   }
   if (fx.flame === 'explosion') {
-    events.push({ kind: 'explosion', vesselId: vessel.id, intensity: fx.intensity ?? 1 });
+    events.push({ kind: 'explosion', vesselId: vessel.id, intensity: fx.intensity ?? 1, color: vessel.flameColor ?? '#ffb347' });
   } else if (fx.flame && !alreadyBurning) {
-    events.push({ kind: 'fire', vesselId: vessel.id, color: fx.flame === 'white' ? '#ffffff' : '#ff8a00' });
+    events.push({ kind: 'fire', vesselId: vessel.id, color: vessel.flameColor ?? '#ff8a00' });
   }
   if (fx.gas) events.push({ kind: 'gas', vesselId: vessel.id });
   if (fx.precipitate) events.push({ kind: 'precipitate', vesselId: vessel.id, color: fx.precipitate.color });
@@ -1155,6 +1694,7 @@ export function addChemical(vessel: VesselState, chemicalId: string, amount: num
   // Water cools and puts out a flame before it mixes.
   if (vessel.flame !== 'none' && chemicalId === 'water') {
     vessel.flame = 'none';
+    vessel.flameColor = null;
     vessel.flameTimer = 0;
     vessel.smoke = Math.max(vessel.smoke, 0.8);
     events.push({
@@ -1237,6 +1777,87 @@ export function transferContents(source: VesselState, target: VesselState, amoun
   return events;
 }
 
+/**
+ * Evaporates liquids in a vessel. Each liquid boils at its own boiling point and evaporates
+ * faster when it is more volatile. A low flame cannot boil a liquid whose boiling point is
+ * above the flame temperature. Salt solutions leave a solid residue when they boil dry.
+ */
+function evaporateLiquids(vessel: VesselState, dt: number, events: SandboxEvent[]): void {
+  const power = vessel.heatOn ? Math.max(0.1, Math.min(1, vessel.heatPower ?? 1)) : 0;
+  let boilingId: string | null = null;
+  for (const id of Object.keys(vessel.contents)) {
+    const def = CHEMICAL_MAP[id];
+    if (!def || def.state !== 'liquid') continue;
+    let amount = vessel.contents[id];
+    if (amount <= 0.001) continue;
+    const before = amount;
+    const bp = def.boilingPoint ?? 100;
+    const vol = Math.min(8, Math.max(0.06, def.volatility ?? 1));
+    const T = vessel.temperature;
+    let removed = 0;
+    if (T >= bp - 0.5 && (vessel.heatOn || T > bp + 2)) {
+      // Boiling: steady loss in mL per second, scaled by the flame and by volatility.
+      const speed = 1.35 * vol * (vessel.heatOn ? 0.4 + 0.6 * power : 0.25);
+      removed = Math.min(amount, speed * dt);
+      if (boilingId === null) boilingId = id;
+    } else if (T > 29) {
+      // Below the boiling point: slow surface evaporation that speeds up as it gets hotter.
+      const span = Math.max(8, bp - 25);
+      const drive = Math.max(0, (T - 25) / span);
+      if (drive > 0.03) {
+        const rate = 0.006 * vol * Math.pow(drive, 2.2);
+        removed = Math.min(amount, amount * rate * dt);
+      }
+    }
+    if (removed <= 0) continue;
+    amount -= removed;
+    const totalGone = (vessel.evaporated[id] ?? 0) + removed;
+    vessel.evaporated[id] = totalGone;
+    if (amount <= 0.002) {
+      delete vessel.contents[id];
+      events.push({
+        kind: 'boil',
+        vesselId: vessel.id,
+        text: `${def.name} has completely evaporated.`,
+      });
+      const resId = def.residueId;
+      if (resId) {
+        const resDef = CHEMICAL_MAP[resId];
+        const grams = Math.max(0.1, Math.round((totalGone || before) * 0.12 * 10) / 10);
+        delete vessel.evaporated[id];
+        vessel.contents[resId] = (vessel.contents[resId] ?? 0) + grams;
+        events.push({
+          kind: 'message',
+          vesselId: vessel.id,
+          text: `A dry residue of ${grams.toFixed(1)} g of ${resDef?.name ?? 'solid'} is left in the ${vessel.name}.`,
+        });
+      }
+    } else {
+      vessel.contents[id] = amount;
+    }
+  }
+
+  if (boilingId) {
+    const def = CHEMICAL_MAP[boilingId];
+    if (!vessel.boiling || vessel.boilingLiquid !== boilingId) {
+      vessel.boiling = true;
+      vessel.boilingLiquid = boilingId;
+      vessel.smoke = Math.max(vessel.smoke, 0.7);
+      events.push({
+        kind: 'boil',
+        vesselId: vessel.id,
+        text: `${def.name} boils at ${def.boilingPoint ?? 100} °C. Steam rises from the vessel.`,
+      });
+    } else {
+      vessel.boiling = true;
+      vessel.smoke = Math.max(vessel.smoke, 0.45);
+    }
+  } else {
+    vessel.boiling = false;
+    vessel.boilingLiquid = null;
+  }
+}
+
 export function tickVessel(vessel: VesselState, dt: number): SandboxEvent[] {
   const events: SandboxEvent[] = [];
 
@@ -1247,15 +1868,32 @@ export function tickVessel(vessel: VesselState, dt: number): SandboxEvent[] {
   }
 
   if (vessel.heatOn) {
-    vessel.temperature = Math.min(400, vessel.temperature + 55 * (vessel.heatPower ?? 1) * dt);
+    // A low flame heats slowly and stops at a low temperature. A high flame heats fast and hot.
+    const power = Math.max(0.1, Math.min(1, vessel.heatPower ?? 1));
+    // While a liquid boils, the temperature stays at its boiling point until the liquid is gone.
+    let boilCap = Infinity;
+    for (const [id, amount] of Object.entries(vessel.contents)) {
+      const def = CHEMICAL_MAP[id];
+      if (def?.state === 'liquid' && amount > 0.004) {
+        boilCap = Math.min(boilCap, def.boilingPoint ?? 100);
+      }
+    }
+    const limit = Math.min(maxHeatTemp(power), boilCap);
+    if (vessel.temperature < limit) {
+      vessel.temperature = Math.min(limit, vessel.temperature + 55 * power * dt);
+    } else if (vessel.temperature > limit + 0.5) {
+      vessel.temperature = limit;
+    }
   } else {
-    vessel.temperature += (25 - vessel.temperature) * Math.min(1, 0.25 * dt);
+    vessel.temperature += (25 - vessel.temperature) * Math.min(1, 0.35 * dt);
+    if (vessel.temperature < 26) vessel.temperature = 25;
   }
 
   if (vessel.flame !== 'none') {
     vessel.flameTimer -= dt;
     if (vessel.flameTimer <= 0) {
       vessel.flame = 'none';
+      vessel.flameColor = null;
       vessel.flameTimer = 0;
       events.push({ kind: 'extinguish', vesselId: vessel.id, text: 'The flame dies down.' });
     }
@@ -1268,18 +1906,7 @@ export function tickVessel(vessel: VesselState, dt: number): SandboxEvent[] {
 
   if (vessel.smoke > 0) vessel.smoke = Math.max(0, vessel.smoke - dt * 0.22);
 
-  const water = vessel.contents['water'] ?? 0;
-  if (water > 0.5 && vessel.temperature >= 100 && !vessel.boiling) {
-    vessel.boiling = true;
-    vessel.smoke = Math.max(vessel.smoke, 0.7);
-    events.push({
-      kind: 'boil',
-      vesselId: vessel.id,
-      text: 'Water boils at 100°C. Steam rises from the vessel.',
-    });
-  } else if (vessel.temperature < 95) {
-    vessel.boiling = false;
-  }
+  evaporateLiquids(vessel, dt, events);
 
   if (vessel.heatOn || vessel.temperature >= 55) {
     runRules(vessel, events, true);
@@ -1316,9 +1943,12 @@ export function clearVessel(vessel: VesselState): void {
   vessel.precipitate = null;
   vessel.gas = null;
   vessel.flame = 'none';
+  vessel.flameColor = null;
   vessel.flameTimer = 0;
   vessel.smoke = 0;
   vessel.boiling = false;
+  vessel.boilingLiquid = null;
+  vessel.evaporated = {};
   vessel.heatOn = false;
   vessel.ruleCooldowns = {};
 }

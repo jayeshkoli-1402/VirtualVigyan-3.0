@@ -12,13 +12,113 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { canvasTexture, contactShadow, glassMaterial } from '../LabVisuals';
-import { populateDigitalBalance, populateFlask } from '../ApparatusFactory';
+import { populateDigitalBalance, populateFlask, rebuildFlaskLiquid } from '../ApparatusFactory';
 import {
   VESSEL_TEMPLATES,
   type ChemicalCategory,
   type ChemicalDef,
   type VesselKind,
 } from './sandboxChemistry';
+
+let glowTex: THREE.CanvasTexture | null = null;
+
+/** Soft radial glow texture shared by flames, sparks and smoke. */
+export function flameGlowTexture(): THREE.CanvasTexture {
+  if (glowTex) return glowTex;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.35, 'rgba(255,255,255,0.5)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  glowTex = tex;
+  return tex;
+}
+
+let flameGradTex: THREE.CanvasTexture | null = null;
+
+/** Vertical alpha gradient for flame shells: soft base, bright body, faded tip, faint streaks. */
+export function flameGradientTexture(): THREE.CanvasTexture {
+  if (flameGradTex) return flameGradTex;
+  const w = 64;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const img = ctx.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      const v = 1 - y / (h - 1);
+      let a: number;
+      if (v < 0.12) a = 0.3 + (v / 0.12) * 0.6;
+      else if (v < 0.5) a = 0.9;
+      else a = Math.max(0, 0.9 * (1 - (v - 0.5) / 0.5));
+      a = Math.pow(a, 1.1);
+      for (let x = 0; x < w; x++) {
+        const u = x / (w - 1);
+        const streak = 0.85 + 0.15 * Math.sin(u * Math.PI * 2 * 9);
+        const idx = (y * w + x) * 4;
+        img.data[idx] = 255;
+        img.data[idx + 1] = 255;
+        img.data[idx + 2] = 255;
+        img.data[idx + 3] = Math.round(Math.max(0, Math.min(1, a * streak)) * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  flameGradTex = tex;
+  return tex;
+}
+
+/**
+ * Alive flame motion: each frame the shell bends and ripples more toward the tip,
+ * so the flame licks from side to side instead of scaling as one rigid shape.
+ */
+export function wobbleFlame(mesh: THREE.Mesh, time: number, seed: number, strength: number): void {
+  const geo = mesh.geometry;
+  const data = geo.userData as { flameBase?: Float32Array; flameTop?: number };
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  if (!data.flameBase) {
+    data.flameBase = new Float32Array(pos.array as Float32Array);
+    let top = 0;
+    for (let i = 1; i < data.flameBase.length; i += 3) top = Math.max(top, data.flameBase[i]);
+    data.flameTop = Math.max(top, 0.001);
+  }
+  const base = data.flameBase;
+  const top = data.flameTop ?? 1;
+  for (let i = 0; i < pos.count; i++) {
+    const n = i * 3;
+    const bx = base[n];
+    const by = base[n + 1];
+    const bz = base[n + 2];
+    const h = Math.max(0, by / top);
+    // Sway grows toward the tip. Keep the offset small next to the flame radius (about 0.012 m),
+    // or the shell tears into wide sheets instead of licking from side to side.
+    const bend = h * h * 0.045;
+    const dx =
+      (Math.sin(time * 8.5 + by * 55 + seed) * 0.45 + Math.sin(time * 15.2 + by * 120 + seed * 2.1) * 0.25) *
+      strength *
+      bend;
+    const dz =
+      (Math.cos(time * 7.3 + by * 48 + seed * 1.7) * 0.4 + Math.sin(time * 12.9 + by * 90 + seed) * 0.22) *
+      strength *
+      bend;
+    pos.setXYZ(i, bx + dx, by, bz + dz);
+  }
+  pos.needsUpdate = true;
+}
 
 export interface BubbleSeed {
   x: number;
@@ -44,6 +144,8 @@ export interface VesselVisual {
   liquidBaseY: number;
   liquidMaxH: number;
   liquidRadius: number;
+  /** Inner glass wall radius as a function of height above the liquid base. */
+  liquidWall: ((y: number) => number) | null;
   mouthY: number;
   flameY: number;
   flameScale: number;
@@ -57,6 +159,10 @@ export interface VesselVisual {
   flameGroup: THREE.Group;
   flameOuterMat: THREE.MeshBasicMaterial;
   flameInnerMat: THREE.MeshBasicMaterial;
+  flameCoreMat: THREE.MeshBasicMaterial;
+  flameGlowMat: THREE.SpriteMaterial;
+  /** Flame shells that get per-frame vertex wobble. */
+  flameWobble: THREE.Mesh[];
   smoke: THREE.Points;
   smokeMat: THREE.PointsMaterial;
   smokeSeeds: SmokeSeed[];
@@ -91,6 +197,10 @@ export interface BurnerVisual {
   flameGroup: THREE.Group;
   flameOuterMat: THREE.MeshBasicMaterial;
   flameInnerMat: THREE.MeshBasicMaterial;
+  flameMantleMat: THREE.MeshBasicMaterial;
+  flameGlowMat: THREE.SpriteMaterial;
+  /** Flame shells that get per-frame vertex wobble. */
+  flameWobble: THREE.Mesh[];
   flameLight: THREE.PointLight;
   /** Gas valve wheel; turns when the gas is switched ON. */
   knob: THREE.Group;
@@ -163,20 +273,53 @@ function isNearWhite(hex: string): boolean {
 function liquidMaterial(color: number): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.03,
+    roughness: 0.06,
     metalness: 0,
-    transmission: 0.9,
-    thickness: 0.03,
+    transmission: 0,
     ior: 1.333,
     transparent: true,
-    opacity: 1,
-    attenuationColor: new THREE.Color(color),
-    attenuationDistance: 0.06,
+    opacity: 0.82,
     depthWrite: false,
-    envMapIntensity: 1.05,
+    envMapIntensity: 1.25,
     specularIntensity: 1.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
     side: THREE.DoubleSide,
   });
+}
+
+/** Thin additive selection ring with a faint outer glow. */
+function createSelectionRing(radius: number): { ring: THREE.Mesh; ringMat: THREE.MeshBasicMaterial } {
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x7dd3fc,
+    transparent: true,
+    opacity: 0.55,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(radius * 0.93, radius, 64), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.003;
+  ring.renderOrder = 20;
+  ring.visible = false;
+  ring.raycast = () => {};
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.14,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+  const glow = new THREE.Mesh(new THREE.RingGeometry(radius * 1.05, radius * 1.24, 64), glowMat);
+  glow.position.z = 0.0004;
+  glow.renderOrder = 19;
+  glow.raycast = () => {};
+  ring.add(glow);
+  return { ring, ringMat };
 }
 
 /* ─────────────────────────── GRADUATION DECALS ─────────────────────────── */
@@ -251,31 +394,84 @@ function decalMaterial(map: THREE.CanvasTexture): THREE.MeshStandardMaterial {
   });
 }
 
+/**
+ * Realistic clear glass look: thin transparent body with bright Fresnel edges and sharp
+ * reflections. The edge highlight is added in the fragment shader so it stays crisp at any zoom.
+ */
+function applyGlassLook(mat: THREE.MeshPhysicalMaterial, opacity = 0.15): THREE.MeshPhysicalMaterial {
+  mat.transmission = 0;
+  mat.transparent = true;
+  mat.opacity = opacity;
+  mat.roughness = 0.02;
+  mat.metalness = 0;
+  mat.ior = 1.5;
+  mat.clearcoat = 1;
+  mat.clearcoatRoughness = 0.02;
+  mat.envMapIntensity = 1.9;
+  mat.specularIntensity = 1.15;
+  mat.depthWrite = false;
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `#include <opaque_fragment>
+       float sbxFres = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0), 2.4);
+       gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.80, 0.93, 1.0), sbxFres * 0.85);
+       gl_FragColor.a = clamp(gl_FragColor.a + sbxFres * 0.8, 0.0, 1.0);`
+    );
+  };
+  mat.customProgramCacheKey = () => 'sandbox-glass-fresnel';
+  return mat;
+}
+
 /* ─────────────────────────── VESSEL BUILDER ─────────────────────────── */
 
-export function buildRoundLiquidGeometry(fill: number): THREE.BufferGeometry {
-  const cy = 0.062;
-  const R = 0.0535;
-  const baseY = 0.0085;
-  const maxH = 0.107;
-  const topY = baseY + Math.max(0.004, Math.min(1, fill) * maxH);
-  const pts: THREE.Vector2[] = [new THREE.Vector2(0, baseY)];
-  const steps = 16;
-  for (let i = 0; i <= steps; i++) {
-    const y = baseY + (topY - baseY) * (i / steps);
-    const dy = y - cy;
-    const radius = Math.sqrt(Math.max(0.000001, R * R - dy * dy));
-    pts.push(new THREE.Vector2(radius, y));
+/** Piecewise inner-wall radius (metres, measured up from the liquid base). */
+function wallFrom(pairs: Array<[number, number]>): (y: number) => number {
+  return (y: number) => {
+    if (y <= pairs[0][0]) return pairs[0][1];
+    for (let i = 1; i < pairs.length; i++) {
+      if (y <= pairs[i][0]) {
+        const [y0, r0] = pairs[i - 1];
+        const [y1, r1] = pairs[i];
+        const k = (y - y0) / Math.max(0.0001, y1 - y0);
+        return r0 + (r1 - r0) * k;
+      }
+    }
+    return pairs[pairs.length - 1][1];
+  };
+}
+
+/**
+ * Liquid body that follows the inner glass wall with a small clearance, an open bottom
+ * (the glass floor sits under it) and a concave meniscus on top.
+ */
+export function buildWallLiquidGeometry(wall: (y: number) => number, h: number): THREE.BufferGeometry {
+  const margin = 0.0007;
+  const rAt = (y: number) => Math.max(0.0015, wall(y) - margin);
+  const height = Math.max(0.0004, h);
+  const pts: THREE.Vector2[] = [new THREE.Vector2(rAt(0), 0)];
+  const steps = 18;
+  for (let i = 1; i <= steps; i++) {
+    const y = height * (i / steps);
+    pts.push(new THREE.Vector2(rAt(y), y));
   }
-  pts.push(new THREE.Vector2(0, topY));
-  return new THREE.LatheGeometry(pts, 32);
+  const rTop = rAt(height);
+  // Keep the meniscus curve small on thin layers so it never dips below the base.
+  const sag = Math.min(1, height / 0.003);
+  pts.push(new THREE.Vector2(rTop * 0.97, height + 0.0005 * sag));
+  pts.push(new THREE.Vector2(rTop * 0.84, height + 0.0002 * sag));
+  pts.push(new THREE.Vector2(rTop * 0.58, height - 0.0005 * sag));
+  pts.push(new THREE.Vector2(rTop * 0.28, height - 0.0012 * sag));
+  pts.push(new THREE.Vector2(0, height - 0.0014 * sag));
+  return new THREE.LatheGeometry(pts, 72);
 }
 
 export function createVesselVisual(kind: VesselKind): VesselVisual {
   const tpl = VESSEL_TEMPLATES[kind];
   const group = new THREE.Group();
-  const glassMat = glassMaterial({ thickness: 0.004, attenuation: 0xe2f3ef, attenuationDistance: 0.4, roughness: 0.03 });
+  const glassMat = applyGlassLook(glassMaterial({ thickness: 0.012, attenuation: 0xd8efef, attenuationDistance: 0.35, roughness: 0.02 }), 0.06);
 
+  let ringRadius = 0.06;
   let liquidMat: THREE.MeshPhysicalMaterial;
   let liquidMesh: THREE.Mesh;
   let meniscus: THREE.Mesh | null = null;
@@ -283,6 +479,7 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
   let liquidBaseY = 0.006;
   let liquidMaxH = 0.08;
   let liquidRadius = 0.04;
+  let liquidWall: ((y: number) => number) | null = null;
   let mouthY = tpl.height;
   let flameY = tpl.height + 0.02;
   let precipRadius = 0.03;
@@ -298,61 +495,77 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
 
   if (kind === 'flask') {
     const handles = populateFlask(group);
+    // Use the same glass material as the other sandbox vessels so all glassware looks consistent.
+    group.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh && mesh.renderOrder === 3 && (mesh.material as THREE.MeshPhysicalMaterial)?.isMeshPhysicalMaterial) {
+        (mesh.material as THREE.Material).dispose();
+        mesh.material = glassMat;
+      }
+    });
     liquidMesh = handles.liquidMesh;
     meniscus = handles.meniscus;
     handles.particles.visible = false;
+    rebuildFlaskLiquid(liquidMesh, meniscus, 0);
     liquidMat = liquidMesh.material as THREE.MeshPhysicalMaterial;
     liquidKind = 'flask';
-    liquidBaseY = 0.008;
+    liquidBaseY = 0.012;
     liquidMaxH = 0.086;
     liquidRadius = 0.055;
     mouthY = 0.19;
     flameY = 0.21;
     precipRadius = 0.05;
+    ringRadius = 0.08;
   } else {
     liquidMat = liquidMaterial(0xcfe9f0);
 
     if (kind === 'beaker') {
       group.add(contactShadow(0.075, 0.5));
       const profile = [
-        new THREE.Vector2(0, 0.003), new THREE.Vector2(0.042, 0.003), new THREE.Vector2(0.047, 0.006),
-        new THREE.Vector2(0.047, 0.101), new THREE.Vector2(0.05, 0.103), new THREE.Vector2(0.0495, 0.107),
-        new THREE.Vector2(0.046, 0.105), new THREE.Vector2(0.044, 0.101), new THREE.Vector2(0.044, 0.008),
-        new THREE.Vector2(0.04, 0.006), new THREE.Vector2(0, 0.006),
+        new THREE.Vector2(0, 0.0040), new THREE.Vector2(0.036, 0.0040), new THREE.Vector2(0.0400, 0.0055),
+        new THREE.Vector2(0.0422, 0.0100), new THREE.Vector2(0.0428, 0.0600), new THREE.Vector2(0.0434, 0.0960),
+        new THREE.Vector2(0.0446, 0.1005), new THREE.Vector2(0.0462, 0.1042), new THREE.Vector2(0.0468, 0.1062),
+        new THREE.Vector2(0.0458, 0.1072), new THREE.Vector2(0.0442, 0.1068), new THREE.Vector2(0.0432, 0.1045),
+        new THREE.Vector2(0.0418, 0.1000), new THREE.Vector2(0.0412, 0.0960), new THREE.Vector2(0.0405, 0.0600),
+        new THREE.Vector2(0.0402, 0.0110), new THREE.Vector2(0.0365, 0.0072), new THREE.Vector2(0, 0.0072),
       ];
-      addGlass(new THREE.LatheGeometry(profile, 44));
-      const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 0.07), decalMaterial(beakerMarksTexture()));
-      decal.position.set(0, 0.055, 0.0472);
+      addGlass(new THREE.LatheGeometry(profile, 72));
+      const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.038, 0.068), decalMaterial(beakerMarksTexture()));
+      decal.position.set(0, 0.055, 0.0434);
       decal.renderOrder = 4;
       decal.raycast = () => {};
       group.add(decal);
-      liquidRadius = 0.0435;
-      liquidBaseY = 0.007;
-      liquidMaxH = 0.09;
-      mouthY = 0.107;
+      liquidWall = wallFrom([[0, 0.0398], [0.088, 0.0410]]);
+      liquidRadius = 0.0405;
+      liquidBaseY = 0.0072;
+      liquidMaxH = 0.0888;
+      mouthY = 0.1072;
       flameY = 0.12;
-      precipRadius = 0.04;
+      precipRadius = 0.036;
+      ringRadius = 0.054;
     } else if (kind === 'tube') {
       group.add(contactShadow(0.028, 0.45));
       const profile = [
-        new THREE.Vector2(0, 0.001), new THREE.Vector2(0.007, 0.002), new THREE.Vector2(0.0115, 0.006),
-        new THREE.Vector2(0.013, 0.013), new THREE.Vector2(0.013, 0.126), new THREE.Vector2(0.0145, 0.128),
-        new THREE.Vector2(0.014, 0.131), new THREE.Vector2(0.0115, 0.129), new THREE.Vector2(0.011, 0.126),
-        new THREE.Vector2(0.011, 0.013), new THREE.Vector2(0.009, 0.006), new THREE.Vector2(0.006, 0.004),
-        new THREE.Vector2(0, 0.004),
+        new THREE.Vector2(0, 0.0012), new THREE.Vector2(0.0065, 0.0020), new THREE.Vector2(0.0098, 0.0055),
+        new THREE.Vector2(0.0112, 0.0120), new THREE.Vector2(0.0112, 0.1200), new THREE.Vector2(0.0126, 0.1245),
+        new THREE.Vector2(0.0134, 0.1275), new THREE.Vector2(0.0126, 0.1300), new THREE.Vector2(0.0112, 0.1298),
+        new THREE.Vector2(0.0100, 0.1265), new THREE.Vector2(0.0100, 0.0140), new THREE.Vector2(0.0082, 0.0075),
+        new THREE.Vector2(0.0055, 0.0045), new THREE.Vector2(0, 0.0045),
       ];
-      addGlass(new THREE.LatheGeometry(profile, 28));
-      const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.014, 0.045), decalMaterial(tubeMarksTexture()));
-      decal.position.set(0, 0.075, 0.0132);
+      addGlass(new THREE.LatheGeometry(profile, 48));
+      const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.013, 0.042), decalMaterial(tubeMarksTexture()));
+      decal.position.set(0, 0.075, 0.0114);
       decal.renderOrder = 4;
       decal.raycast = () => {};
       group.add(decal);
-      liquidRadius = 0.0105;
-      liquidBaseY = 0.006;
-      liquidMaxH = 0.112;
-      mouthY = 0.131;
+      liquidWall = wallFrom([[0, 0.0098], [0.115, 0.0098]]);
+      liquidRadius = 0.0098;
+      liquidBaseY = 0.0045;
+      liquidMaxH = 0.114;
+      mouthY = 0.13;
       flameY = 0.15;
-      precipRadius = 0.0095;
+      precipRadius = 0.0085;
+      ringRadius = 0.02;
     } else if (kind === 'cylinder') {
       group.add(contactShadow(0.06, 0.5));
       const baseMat = new THREE.MeshStandardMaterial({ color: 0x353b42, roughness: 0.5, metalness: 0.35 });
@@ -362,26 +575,29 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
       base.receiveShadow = true;
       group.add(base);
       const profile = [
-        new THREE.Vector2(0, 0.002), new THREE.Vector2(0.016, 0.002), new THREE.Vector2(0.019, 0.005),
-        new THREE.Vector2(0.019, 0.24), new THREE.Vector2(0.021, 0.243), new THREE.Vector2(0.02, 0.247),
-        new THREE.Vector2(0.0175, 0.244), new THREE.Vector2(0.0165, 0.24), new THREE.Vector2(0.0165, 0.006),
-        new THREE.Vector2(0.013, 0.004), new THREE.Vector2(0, 0.004),
+        new THREE.Vector2(0, 0.002), new THREE.Vector2(0.014, 0.002), new THREE.Vector2(0.0178, 0.005),
+        new THREE.Vector2(0.0188, 0.010), new THREE.Vector2(0.0188, 0.234), new THREE.Vector2(0.0196, 0.238),
+        new THREE.Vector2(0.0212, 0.241), new THREE.Vector2(0.0214, 0.2445), new THREE.Vector2(0.0204, 0.2462),
+        new THREE.Vector2(0.0190, 0.2455), new THREE.Vector2(0.0178, 0.240), new THREE.Vector2(0.0166, 0.234),
+        new THREE.Vector2(0.0166, 0.010), new THREE.Vector2(0.0135, 0.0045), new THREE.Vector2(0, 0.0045),
       ];
-      addGlass(new THREE.LatheGeometry(profile, 32), 0.012);
+      addGlass(new THREE.LatheGeometry(profile, 64), 0.012);
       const decal = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.0193, 0.0193, 0.19, 12, 1, true, -Math.PI * 0.35, Math.PI * 0.7),
+        new THREE.CylinderGeometry(0.0191, 0.0191, 0.19, 12, 1, true, -Math.PI * 0.35, Math.PI * 0.7),
         decalMaterial(cylinderMarksTexture())
       );
       decal.position.y = 0.152;
       decal.renderOrder = 4;
       decal.raycast = () => {};
       group.add(decal);
-      liquidRadius = 0.0158;
-      liquidBaseY = 0.018;
-      liquidMaxH = 0.215;
+      liquidWall = wallFrom([[0, 0.0163], [0.228, 0.0163]]);
+      liquidRadius = 0.0163;
+      liquidBaseY = 0.0165;
+      liquidMaxH = 0.226;
       mouthY = 0.259;
       flameY = 0.275;
       precipRadius = 0.014;
+      ringRadius = 0.056;
     } else if (kind === 'dish') {
       group.add(contactShadow(0.085, 0.5));
       const profile = [
@@ -390,13 +606,15 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
         new THREE.Vector2(0.068, 0.034), new THREE.Vector2(0.058, 0.018), new THREE.Vector2(0.042, 0.008),
         new THREE.Vector2(0, 0.008),
       ];
-      addGlass(new THREE.LatheGeometry(profile, 44));
+      addGlass(new THREE.LatheGeometry(profile, 64));
+      liquidWall = wallFrom([[0, 0.040], [0.010, 0.055], [0.022, 0.065], [0.030, 0.068]]);
       liquidRadius = 0.046;
-      liquidBaseY = 0.01;
-      liquidMaxH = 0.022;
+      liquidBaseY = 0.008;
+      liquidMaxH = 0.03;
       mouthY = 0.042;
       flameY = 0.06;
-      precipRadius = 0.04;
+      precipRadius = 0.036;
+      ringRadius = 0.082;
     } else if (kind === 'watch') {
       group.add(contactShadow(0.075, 0.45));
       const profile = [
@@ -404,47 +622,128 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
         new THREE.Vector2(0.064, 0.016), new THREE.Vector2(0.066, 0.02), new THREE.Vector2(0.063, 0.02),
         new THREE.Vector2(0.051, 0.011), new THREE.Vector2(0.03, 0.005), new THREE.Vector2(0, 0.005),
       ];
-      addGlass(new THREE.LatheGeometry(profile, 44));
+      addGlass(new THREE.LatheGeometry(profile, 64));
+      liquidWall = wallFrom([[0, 0.034], [0.006, 0.051], [0.013, 0.061]]);
       liquidRadius = 0.048;
-      liquidBaseY = 0.006;
-      liquidMaxH = 0.011;
+      liquidBaseY = 0.005;
+      liquidMaxH = 0.014;
       mouthY = 0.02;
       flameY = 0.04;
+      precipRadius = 0.036;
+      ringRadius = 0.072;
+    } else if (kind === 'crucible') {
+      group.add(contactShadow(0.04, 0.45));
+      const porcelain = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.55, metalness: 0.02, envMapIntensity: 0.7 });
+      const profile = [
+        new THREE.Vector2(0, 0.002), new THREE.Vector2(0.018, 0.002), new THREE.Vector2(0.024, 0.006),
+        new THREE.Vector2(0.029, 0.034), new THREE.Vector2(0.033, 0.048), new THREE.Vector2(0.0345, 0.054),
+        new THREE.Vector2(0.0315, 0.054), new THREE.Vector2(0.028, 0.042), new THREE.Vector2(0.022, 0.009),
+        new THREE.Vector2(0.016, 0.006), new THREE.Vector2(0, 0.006),
+      ];
+      const body = new THREE.Mesh(new THREE.LatheGeometry(profile, 48), porcelain);
+      body.castShadow = true;
+      body.renderOrder = 3;
+      group.add(body);
+      liquidWall = wallFrom([[0, 0.016], [0.004, 0.021], [0.034, 0.027], [0.040, 0.029]]);
+      liquidRadius = 0.019;
+      liquidBaseY = 0.008;
+      liquidMaxH = 0.036;
+      mouthY = 0.054;
+      flameY = 0.06;
+      precipRadius = 0.015;
+      ringRadius = 0.04;
+    } else if (kind === 'funnel') {
+      group.add(contactShadow(0.03, 0.35));
+      const profile = [
+        new THREE.Vector2(0, 0), new THREE.Vector2(0.005, 0), new THREE.Vector2(0.005, 0.06),
+        new THREE.Vector2(0.012, 0.072), new THREE.Vector2(0.045, 0.14), new THREE.Vector2(0.048, 0.146),
+        new THREE.Vector2(0.0455, 0.147), new THREE.Vector2(0.041, 0.14), new THREE.Vector2(0.01, 0.074),
+        new THREE.Vector2(0.0035, 0.062), new THREE.Vector2(0.0035, 0.004), new THREE.Vector2(0, 0.004),
+      ];
+      addGlass(new THREE.LatheGeometry(profile, 64));
+      liquidWall = wallFrom([[0, 0.010], [0.030, 0.026]]);
+      liquidRadius = 0.016;
+      liquidBaseY = 0.074;
+      liquidMaxH = 0.034;
+      mouthY = 0.146;
+      flameY = 0.15;
+      precipRadius = 0.01;
+      ringRadius = 0.05;
+    } else if (kind === 'volumetric') {
+      group.add(contactShadow(0.06, 0.5));
+      const profile = [
+        new THREE.Vector2(0, 0.004), new THREE.Vector2(0.03, 0.004), new THREE.Vector2(0.042, 0.012),
+        new THREE.Vector2(0.05, 0.032), new THREE.Vector2(0.05, 0.048), new THREE.Vector2(0.044, 0.068),
+        new THREE.Vector2(0.03, 0.085), new THREE.Vector2(0.016, 0.098), new THREE.Vector2(0.012, 0.11),
+        new THREE.Vector2(0.012, 0.188), new THREE.Vector2(0.0145, 0.193), new THREE.Vector2(0.0125, 0.196),
+        new THREE.Vector2(0.0095, 0.193), new THREE.Vector2(0.0095, 0.11), new THREE.Vector2(0.013, 0.098),
+        new THREE.Vector2(0.027, 0.085), new THREE.Vector2(0.041, 0.068), new THREE.Vector2(0.047, 0.048),
+        new THREE.Vector2(0.047, 0.034), new THREE.Vector2(0.04, 0.014), new THREE.Vector2(0.028, 0.008),
+        new THREE.Vector2(0, 0.008),
+      ];
+      addGlass(new THREE.LatheGeometry(profile, 72));
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.0124, 0.0009, 6, 24), glassMat);
+      band.rotation.x = Math.PI / 2;
+      band.position.y = 0.15;
+      band.renderOrder = 3;
+      group.add(band);
+      liquidWall = wallFrom([[0, 0.034], [0.018, 0.0455], [0.038, 0.0460], [0.058, 0.040], [0.075, 0.026], [0.088, 0.013], [0.098, 0.0092]]);
+      liquidRadius = 0.03;
+      liquidBaseY = 0.01;
+      liquidMaxH = 0.088;
+      mouthY = 0.196;
+      flameY = 0.21;
+      precipRadius = 0.022;
+      ringRadius = 0.058;
+    } else if (kind === 'gasjar') {
+      group.add(contactShadow(0.065, 0.5));
+      const profile = [
+        new THREE.Vector2(0, 0.004), new THREE.Vector2(0.044, 0.004), new THREE.Vector2(0.05, 0.012),
+        new THREE.Vector2(0.05, 0.15), new THREE.Vector2(0.048, 0.152), new THREE.Vector2(0.055, 0.158),
+        new THREE.Vector2(0.052, 0.162), new THREE.Vector2(0.045, 0.156), new THREE.Vector2(0.047, 0.15),
+        new THREE.Vector2(0.047, 0.012), new THREE.Vector2(0.041, 0.008), new THREE.Vector2(0, 0.008),
+      ];
+      addGlass(new THREE.LatheGeometry(profile, 72));
+      liquidWall = wallFrom([[0, 0.046], [0.138, 0.046]]);
+      liquidRadius = 0.045;
+      liquidBaseY = 0.008;
+      liquidMaxH = 0.138;
+      mouthY = 0.16;
+      flameY = 0.175;
       precipRadius = 0.04;
+      ringRadius = 0.06;
     } else {
       // Round flask: spherical body with a short neck.
       group.add(contactShadow(0.08, 0.5));
-      const sphere = addGlass(new THREE.SphereGeometry(0.058, 36, 26), 0.062);
+      const sphere = addGlass(new THREE.SphereGeometry(0.058, 64, 44), 0.062);
       sphere.castShadow = true;
       addGlass(new THREE.CylinderGeometry(0.018, 0.018, 0.06, 24, 1, true), 0.14);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.003, 8, 32), glassMat);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.003, 10, 32), glassMat);
       rim.rotation.x = Math.PI / 2;
       rim.position.y = 0.17;
       rim.renderOrder = 3;
       group.add(rim);
       liquidKind = 'round';
+      liquidWall = (y: number) => {
+        const wy = 0.0085 + y - 0.062;
+        const dy = Math.max(-0.0535, Math.min(0.0535, wy));
+        return Math.sqrt(Math.max(0.000001, 0.0535 * 0.0535 - dy * dy));
+      };
       liquidRadius = 0.05;
       liquidBaseY = 0.0085;
-      liquidMaxH = 0.107;
+      liquidMaxH = 0.1;
       mouthY = 0.17;
       flameY = 0.19;
-      precipRadius = 0.045;
+      precipRadius = 0.043;
+      ringRadius = 0.066;
     }
 
-    if (liquidKind === 'round') {
-      liquidMesh = new THREE.Mesh(buildRoundLiquidGeometry(1), liquidMat);
-      liquidMesh.renderOrder = 1;
-      liquidMesh.raycast = () => {};
-      group.add(liquidMesh);
-    } else {
-      const geo = new THREE.CylinderGeometry(liquidRadius, liquidRadius, liquidMaxH, 28);
-      geo.translate(0, liquidMaxH / 2, 0);
-      liquidMesh = new THREE.Mesh(geo, liquidMat);
-      liquidMesh.position.y = liquidBaseY;
-      liquidMesh.renderOrder = 1;
-      liquidMesh.raycast = () => {};
-      group.add(liquidMesh);
-    }
+    liquidMesh = new THREE.Mesh(buildWallLiquidGeometry(liquidWall ?? (() => liquidRadius), 0), liquidMat);
+    liquidMesh.position.y = liquidBaseY;
+    liquidMesh.renderOrder = 1;
+    liquidMesh.raycast = () => {};
+    liquidMesh.rotation.y = Math.PI;
+    group.add(liquidMesh);
   }
 
   // Precipitate layer at the bottom of the vessel.
@@ -503,6 +802,7 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
   flameGroup.visible = false;
   const flameOuterMat = new THREE.MeshBasicMaterial({
     color: 0xff6a00,
+    map: flameGradientTexture(),
     transparent: true,
     opacity: 0.92,
     depthWrite: false,
@@ -511,6 +811,7 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
   });
   const flameInnerMat = new THREE.MeshBasicMaterial({
     color: 0xffe08a,
+    map: flameGradientTexture(),
     transparent: true,
     opacity: 0.95,
     blending: THREE.AdditiveBlending,
@@ -518,13 +819,58 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
     side: THREE.DoubleSide,
     toneMapped: false,
   });
-  const flameOuter = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.13, 16, 1, true), flameOuterMat);
-  flameOuter.position.y = 0.065;
+  const flameCoreMat = new THREE.MeshBasicMaterial({
+    color: 0xfff3d6,
+    map: flameGradientTexture(),
+    transparent: true,
+    opacity: 0.95,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+  const flameGlowMat = new THREE.SpriteMaterial({
+    map: flameGlowTexture(),
+    color: 0xffa040,
+    transparent: true,
+    opacity: 0.35,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  // Teardrop flame: a soft outer body, a bright inner tongue and a white-hot core.
+  const outerProfile = [
+    new THREE.Vector2(0.0005, 0),
+    new THREE.Vector2(0.013, 0.012),
+    new THREE.Vector2(0.026, 0.038),
+    new THREE.Vector2(0.031, 0.065),
+    new THREE.Vector2(0.027, 0.09),
+    new THREE.Vector2(0.017, 0.112),
+    new THREE.Vector2(0.006, 0.126),
+    new THREE.Vector2(0.0004, 0.132),
+  ];
+  const flameOuter = new THREE.Mesh(new THREE.LatheGeometry(outerProfile, 20), flameOuterMat);
   flameOuter.raycast = () => {};
-  const flameInner = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.08, 12, 1, true), flameInnerMat);
-  flameInner.position.y = 0.04;
+  const innerProfile = [
+    new THREE.Vector2(0.0004, 0),
+    new THREE.Vector2(0.007, 0.008),
+    new THREE.Vector2(0.014, 0.026),
+    new THREE.Vector2(0.015, 0.045),
+    new THREE.Vector2(0.011, 0.064),
+    new THREE.Vector2(0.004, 0.076),
+    new THREE.Vector2(0.0003, 0.08),
+  ];
+  const flameInner = new THREE.Mesh(new THREE.LatheGeometry(innerProfile, 16), flameInnerMat);
+  flameInner.position.y = 0.006;
   flameInner.raycast = () => {};
-  flameGroup.add(flameOuter, flameInner);
+  const flameCore = new THREE.Mesh(new THREE.ConeGeometry(0.0085, 0.045, 12, 1, true), flameCoreMat);
+  flameCore.position.y = 0.028;
+  flameCore.raycast = () => {};
+  const flameGlow = new THREE.Sprite(flameGlowMat);
+  flameGlow.position.y = 0.055;
+  flameGlow.scale.set(0.16, 0.17, 1);
+  flameGlow.raycast = () => {};
+  flameGroup.add(flameOuter, flameInner, flameCore, flameGlow);
   group.add(flameGroup);
 
   // Smoke.
@@ -558,24 +904,8 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
   smoke.raycast = () => {};
   group.add(smoke);
 
-  // Selection ring.
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.9,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  });
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(tpl.footprint * 0.95, tpl.footprint * 1.12, 44),
-    ringMat
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.003;
-  ring.renderOrder = 20;
-  ring.visible = false;
-  ring.raycast = () => {};
+  // Soft selection ring sized to the vessel base.
+  const { ring, ringMat } = createSelectionRing(ringRadius);
   group.add(ring);
 
   return {
@@ -587,6 +917,7 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
     liquidBaseY,
     liquidMaxH,
     liquidRadius,
+    liquidWall,
     mouthY,
     flameY,
     flameScale,
@@ -600,6 +931,9 @@ export function createVesselVisual(kind: VesselKind): VesselVisual {
     flameGroup,
     flameOuterMat,
     flameInnerMat,
+    flameCoreMat,
+    flameGlowMat,
+    flameWobble: [flameOuter, flameInner, flameCore],
     smoke,
     smokeMat,
     smokeSeeds,
@@ -872,20 +1206,7 @@ export function createChemicalBottle(def: ChemicalDef, capacity: number): Bottle
     footprint = 0.065;
   }
 
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.9,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  });
-  const ring = new THREE.Mesh(new THREE.RingGeometry(footprint * 0.95, footprint * 1.12, 40), ringMat);
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.003;
-  ring.renderOrder = 20;
-  ring.visible = false;
-  ring.raycast = () => {};
+  const { ring, ringMat } = createSelectionRing(footprint * 0.78);
   group.add(ring);
 
   return {
@@ -1042,15 +1363,16 @@ export function createBunsenBurner(): BurnerVisual {
   flameGroup.position.y = barrelTopY;
   const flameOuterMat = new THREE.MeshBasicMaterial({
     color: 0x2f8fff,
+    map: flameGradientTexture(),
     transparent: true,
     opacity: 0.5,
-    blending: THREE.AdditiveBlending,
     depthWrite: false,
     toneMapped: false,
     side: THREE.DoubleSide,
   });
   const flameInnerMat = new THREE.MeshBasicMaterial({
     color: 0xbfe9ff,
+    map: flameGradientTexture(),
     transparent: true,
     opacity: 0.9,
     blending: THREE.AdditiveBlending,
@@ -1058,35 +1380,94 @@ export function createBunsenBurner(): BurnerVisual {
     toneMapped: false,
     side: THREE.DoubleSide,
   });
-  const outer = new THREE.Mesh(new THREE.ConeGeometry(0.0115, 0.052, 20, 1, true), flameOuterMat);
-  outer.position.y = 0.026;
-  outer.raycast = () => {};
-  const inner = new THREE.Mesh(new THREE.ConeGeometry(0.0055, 0.028, 16, 1, true), flameInnerMat);
-  inner.position.y = 0.014;
-  inner.raycast = () => {};
-  const flameLight = new THREE.PointLight(0x5aa9ff, 0, 0.7, 2);
-  flameLight.position.set(0, 0.03, 0);
-  flameGroup.add(outer, inner, flameLight);
-  flameGroup.visible = false;
-  group.add(flameGroup);
-
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
+  const flameMantleMat = new THREE.MeshBasicMaterial({
+    color: 0xff9a3c,
+    map: flameGradientTexture(),
     transparent: true,
-    opacity: 0.9,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
     depthWrite: false,
+    toneMapped: false,
     side: THREE.DoubleSide,
+  });
+  const flameGlowMat = new THREE.SpriteMaterial({
+    map: flameGlowTexture(),
+    color: 0x5aa9ff,
+    transparent: true,
+    opacity: 0.35,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
     toneMapped: false,
   });
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.060, 0.072, 48), ringMat);
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.003;
-  ring.renderOrder = 20;
-  ring.visible = false;
-  ring.raycast = () => {};
+  // Detailed Bunsen flame: blue outer cone, bright inner cone, an orange luminous
+  // mantle for a low air-starved flame, and a soft glow.
+  const outerProfile = [
+    new THREE.Vector2(0.0003, 0),
+    new THREE.Vector2(0.005, 0.004),
+    new THREE.Vector2(0.0095, 0.014),
+    new THREE.Vector2(0.0118, 0.026),
+    new THREE.Vector2(0.0105, 0.04),
+    new THREE.Vector2(0.007, 0.051),
+    new THREE.Vector2(0.003, 0.059),
+    new THREE.Vector2(0.0003, 0.062),
+  ];
+  const outer = new THREE.Mesh(new THREE.LatheGeometry(outerProfile, 24), flameOuterMat);
+  outer.raycast = () => {};
+  const mantleProfile = [
+    new THREE.Vector2(0.0003, 0),
+    new THREE.Vector2(0.0055, 0.004),
+    new THREE.Vector2(0.0102, 0.014),
+    new THREE.Vector2(0.0128, 0.026),
+    new THREE.Vector2(0.0114, 0.039),
+    new THREE.Vector2(0.0076, 0.05),
+    new THREE.Vector2(0.0032, 0.057),
+    new THREE.Vector2(0.0003, 0.059),
+  ];
+  const mantle = new THREE.Mesh(new THREE.LatheGeometry(mantleProfile, 24), flameMantleMat);
+  mantle.raycast = () => {};
+  const innerProfile = [
+    new THREE.Vector2(0.0003, 0),
+    new THREE.Vector2(0.003, 0.003),
+    new THREE.Vector2(0.0055, 0.011),
+    new THREE.Vector2(0.0048, 0.019),
+    new THREE.Vector2(0.0024, 0.026),
+    new THREE.Vector2(0.0003, 0.028),
+  ];
+  const inner = new THREE.Mesh(new THREE.LatheGeometry(innerProfile, 16), flameInnerMat);
+  inner.raycast = () => {};
+  const flameGlow = new THREE.Sprite(flameGlowMat);
+  flameGlow.position.y = 0.02;
+  flameGlow.scale.set(0.085, 0.075, 1);
+  flameGlow.raycast = () => {};
+  flameGroup.add(outer, mantle, inner, flameGlow);
+  flameGroup.visible = false;
+  group.add(flameGroup);
+  // Keep the flame light outside the hidden flame group. Its light count must not
+  // change at ignition, or Three.js recompiles every material shader (long freeze).
+  const flameLight = new THREE.PointLight(0x5aa9ff, 0, 0.7, 2);
+  flameLight.position.set(0, barrelTopY, 0);
+  group.add(flameLight);
+
+  const { ring, ringMat } = createSelectionRing(0.066);
   group.add(ring);
 
-  return { group, flameGroup, flameOuterMat, flameInnerMat, flameLight, knob, collar, ring, ringMat, footprint: 0.062, topY, barrelTopY };
+  return {
+    group,
+    flameGroup,
+    flameOuterMat,
+    flameInnerMat,
+    flameMantleMat,
+    flameGlowMat,
+    flameWobble: [outer, mantle, inner],
+    flameLight,
+    knob,
+    collar,
+    ring,
+    ringMat,
+    footprint: 0.062,
+    topY,
+    barrelTopY,
+  };
 }
 
 /* ─────────────────────────── GAS LIGHTER ─────────────────────────── */
@@ -1143,6 +1524,7 @@ export function createLighter(): LighterVisual {
   flameGroup.rotation.z = Math.PI / 2;
   const flameOuterMat = new THREE.MeshBasicMaterial({
     color: 0xffb347,
+    map: flameGradientTexture(),
     transparent: true,
     opacity: 0.85,
     blending: THREE.AdditiveBlending,
@@ -1152,6 +1534,7 @@ export function createLighter(): LighterVisual {
   });
   const flameInnerMat = new THREE.MeshBasicMaterial({
     color: 0xbfe9ff,
+    map: flameGradientTexture(),
     transparent: true,
     opacity: 0.9,
     blending: THREE.AdditiveBlending,
@@ -1169,20 +1552,8 @@ export function createLighter(): LighterVisual {
   flameGroup.visible = false;
   group.add(flameGroup);
 
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.9,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  });
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.066, 0.078, 44), ringMat);
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.003;
-  ring.renderOrder = 20;
-  ring.visible = false;
-  ring.raycast = () => {};
+  const { ring, ringMat } = createSelectionRing(0.07);
+  ring.scale.set(1.5, 0.55, 1);
   group.add(ring);
 
   return {
@@ -1203,20 +1574,8 @@ export function createDigitalBalance(): BalanceVisual {
   const group = new THREE.Group();
   const { canvas, texture } = populateDigitalBalance(group);
 
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.9,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  });
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.166, 0.182, 64), ringMat);
-  ring.rotation.x = -Math.PI / 2;
+  const { ring, ringMat } = createSelectionRing(0.175);
   ring.position.y = 0.004;
-  ring.renderOrder = 20;
-  ring.visible = false;
-  ring.raycast = () => {};
   group.add(ring);
 
   return { group, canvas, texture, ring, ringMat, footprint: 0.15 };

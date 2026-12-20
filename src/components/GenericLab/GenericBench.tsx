@@ -649,28 +649,6 @@ const GenericBench: React.FC<GenericBenchProps> = ({
         </div>
       )}
 
-      {/* ── High-Fidelity Fluid Dynamics & Pouring Physics Simulation ── */}
-      <div
-        style={
-          waterAlkalinityStageOffsetY
-            ? {
-                position: 'absolute',
-                inset: 0,
-                pointerEvents: 'none',
-                zIndex: 25,
-                transform: `translateY(${waterAlkalinityStageOffsetY}px)`,
-              }
-            : { display: 'contents' }
-        }
-      >
-        <FluidDynamicsLayer
-          config={config}
-          state={state}
-          solutionColor={solutionColor}
-          benchScale={benchScale}
-        />
-      </div>
-
       {/* ── Active Reaction Observation Banner (Positioned in top-left empty space) ── */}
       {config.steps[state.currentStepIndex]?.id === 'observe' && (
         <div
@@ -1989,6 +1967,13 @@ const GenericBench: React.FC<GenericBenchProps> = ({
 
       {/* Placed apparatus - Glassware, Beakers & Flasks in FRONT with high visual priority */}
       {Object.entries(state.placedApparatus).map(([apparatusId, zoneId]) => {
+        if (
+          config.id === 'mixture-compound-iron-sulphur' &&
+          apparatusId !== 'boiling-tube' &&
+          state.activeAnimation?.sourceApparatusId === apparatusId
+        ) {
+          return null;
+        }
         const apparatusConfig = config.apparatus.find(a => a.id === apparatusId);
         const zone = config.dropZones.find(z => z.id === zoneId);
         if (!apparatusConfig || !zone) return null;

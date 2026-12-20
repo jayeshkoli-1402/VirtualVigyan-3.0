@@ -81,14 +81,6 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
       initialProps: { width: 120, height: 140, label: 'Horseshoe Magnet' },
     },
     {
-      id: 'lab-bar-magnet',
-      component: 'HorseshoeMagnet',
-      label: 'Horseshoe Magnet',
-      icon: '🧲',
-      prePlaced: true,
-      initialProps: { width: 120, height: 140, label: 'Horseshoe Magnet' },
-    },
-    {
       id: 'cs2-test-tube',
       component: 'TestTube',
       label: 'Test Tube (Solvent Test)',
@@ -215,7 +207,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'watch-glass-mouth',
       label: 'Onto Watch Glass',
-      accepts: ['iron-bottle', 'sulphur-bottle', 'bar-magnet', 'lab-bar-magnet', 'spatula'],
+      accepts: ['iron-bottle', 'sulphur-bottle', 'bar-magnet', 'spatula'],
       position: { x: 28, y: 58.0 },
       size: { width: 26, height: 24 },
       rejectMessage: 'Add reagents or test with magnet on the watch glass.',
@@ -287,7 +279,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'mortar-mouth',
       label: 'Into Mortar',
-      accepts: ['boiling-tube', 'pestle', 'bar-magnet', 'lab-bar-magnet', 'spatula', 'magnifying-glass'],
+      accepts: ['boiling-tube', 'pestle', 'bar-magnet', 'spatula', 'magnifying-glass'],
       position: { x: 90, y: 66 },
       size: { width: 18, height: 18 },
       rejectMessage: 'Transfer FeS solid, grind with pestle, test with magnet, or scoop sample from mortar.',
@@ -865,6 +857,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'settle',
         durationMs: 500,
         animatingFlag: 'isAddingIron',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'hasIron', value: true },
@@ -892,6 +885,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'settle',
         durationMs: 500,
         animatingFlag: 'isAddingSulphur',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'hasSulphur', value: true },
@@ -927,9 +921,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'The magnet is already holding the separated iron filings in the laboratory. Click "↩ Release Iron" to return them.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 3000,
         animatingFlag: 'isSeparatingMagnet',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'magnetSeparationComplete', value: true },
@@ -941,47 +936,6 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Sulphur (Yellow Powder remains)' },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: true },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Magnet with Attracted Fe Filings' },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: true },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Magnet with Attracted Fe Filings' },
-      ],
-      completesAction: 'tested-magnet-mixture',
-    },
-    {
-      id: 'test-magnet-mix-lab-fallback',
-      trigger: { type: 'drop', source: 'lab-bar-magnet', target: 'watch-glass-mouth' },
-      conditions: [
-        { type: 'flag', key: 'hasIron', equals: true },
-        { type: 'flag', key: 'hasSulphur', equals: true },
-        { type: 'flag', key: 'mixtureReady', equals: true },
-      ],
-      blockMessage: 'Prepare the physical mixture of Iron and Sulphur first before testing with the magnet.',
-      guard: {
-        condition: {
-          type: 'or',
-          conditions: [
-            { type: 'flag', key: 'magnetSeparationComplete', equals: true },
-            { type: 'flag', key: 'mixtureRestored', equals: true },
-          ],
-        },
-        message: 'The magnet is already holding the separated iron filings in the laboratory. Click "↩ Release Iron" to return them.',
-      },
-      animation: {
-        type: 'settle',
-        durationMs: 3000,
-        animatingFlag: 'isSeparatingMagnet',
-      },
-      effects: [
-        { type: 'setFlag', key: 'magnetSeparationComplete', value: true },
-        { type: 'setFlag', key: 'magnetTestedMix', value: true },
-        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'powderType', value: 'sulphur' },
-        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'hasPowder', value: true },
-        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'powderLevel', value: 0.40 },
-        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'hasIronSeparated', value: true },
-        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Sulphur (Yellow Powder remains)' },
-        { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: true },
-        { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Magnet with Attracted Fe Filings' },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: true },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Magnet with Attracted Fe Filings' },
       ],
       completesAction: 'tested-magnet-mixture',
     },
@@ -997,9 +951,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'Iron filings have already been returned to the watch glass.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 1200,
         animatingFlag: 'isReleasingIron',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'mixtureRestored', value: true },
@@ -1015,8 +970,6 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Fe + S Mixture (11.00 g Restored)' },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: false },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Horseshoe Magnet' },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: false },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Horseshoe Magnet' },
       ],
       completesAction: 'released-iron-mixture',
     },
@@ -1027,9 +980,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'not', condition: { type: 'flag', key: 'mixtureRestored', equals: true } },
       ],
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 1200,
         animatingFlag: 'isReleasingIron',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'mixtureRestored', value: true },
@@ -1045,8 +999,6 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Fe + S Mixture (11.00 g Restored)' },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: false },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Horseshoe Magnet' },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: false },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Horseshoe Magnet' },
       ],
       completesAction: 'released-iron-mixture',
     },
@@ -1085,9 +1037,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'A sample of the Fe + S mixture has already been scooped. Transfer it into the test tube.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 500,
         animatingFlag: 'isScoopingSample',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'spatulaHasSample', value: true },
@@ -1112,6 +1065,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'settle',
         durationMs: 600,
         animatingFlag: 'isTransferringSample',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'cs2SamplePrepared', value: true },
@@ -1141,6 +1095,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'pour',
         durationMs: 800,
         animatingFlag: 'isAddingCS2Reagent',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'cs2Added', value: true },
@@ -1194,9 +1149,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'The test tube has already been thoroughly shaken.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 2000,
         animatingFlag: 'isShakingCS2Tube',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'cs2Shaken', value: true },
@@ -1219,9 +1175,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'The mixture has already settled.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 1500,
         animatingFlag: 'isSettlingCS2Tube',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'cs2Settled', value: true },
@@ -1253,9 +1210,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'Part B (Fe + S mixture) is already on the spatula. Transfer it into the boiling tube.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 500,
         animatingFlag: 'isScoopingPartB',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'spatulaHasPartB', value: true },
@@ -1277,6 +1235,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'settle',
         durationMs: 600,
         animatingFlag: 'isTransferringPartB',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'partBPrepared', value: true },
@@ -1287,6 +1246,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'powderType', value: 'mixture' },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'Boiling Tube (with Part B: Fe + S)' },
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'powderType', value: null },
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Watch Glass (Empty)' },
         { type: 'setApparatusProp', apparatusId: 'digital-balance', prop: 'reading', value: 0.00 },
         { type: 'setApparatusProp', apparatusId: 'digital-balance', prop: 'massGrams', value: 0.00 },
@@ -1308,6 +1268,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'settle',
         durationMs: 700,
         animatingFlag: 'isTransferringPartB',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'partBPrepared', value: true },
@@ -1315,6 +1276,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'powderType', value: 'mixture' },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'Boiling Tube (with Part B: Fe + S)' },
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'powderType', value: null },
         { type: 'setApparatusProp', apparatusId: 'watch-glass', prop: 'label', value: 'Watch Glass (Empty)' },
         { type: 'setApparatusProp', apparatusId: 'digital-balance', prop: 'reading', value: 0.00 },
         { type: 'setApparatusProp', apparatusId: 'digital-balance', prop: 'massGrams', value: 0.00 },
@@ -1336,6 +1298,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'heat',
         durationMs: 800,
         animatingFlag: 'isStartingHeat',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'heatingStarted', value: true },
@@ -1356,9 +1319,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'The exothermic reaction is already glowing red-hot.',
       },
       animation: {
-        type: 'settle',
+        type: 'heat',
         durationMs: 1500,
         animatingFlag: 'isExothermicGlowing',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'reactionGlowing', value: true },
@@ -1377,9 +1341,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'Iron(II) Sulfide (FeS) has already formed.',
       },
       animation: {
-        type: 'settle',
+        type: 'heat',
         durationMs: 1200,
         animatingFlag: 'isFormingFeS',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSFormed', value: true },
@@ -1420,9 +1385,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'The FeS compound has already cooled completely.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 1200,
         animatingFlag: 'isCoolingFeS',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSCooled', value: true },
@@ -1487,6 +1453,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'settle',
         durationMs: 800,
         animatingFlag: 'isTransferringFeSToMortar',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSInMortar', value: true },
@@ -1494,6 +1461,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'hasSolid', value: true },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'Mortar (with Black FeS Solid)' },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'powderType', value: null },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'Hard Glass Boiling Tube (Empty)' },
       ],
       completesAction: 'transferred-fes-to-mortar',
@@ -1514,9 +1482,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'FeS solid has already been transferred to the mortar.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 800,
         animatingFlag: 'isTransferringFeSToMortar',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSInMortar', value: true },
@@ -1524,6 +1493,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'hasSolid', value: true },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'Mortar (with Black FeS Solid)' },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'powderType', value: null },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'Hard Glass Boiling Tube (Empty)' },
       ],
       completesAction: 'transferred-fes-to-mortar',
@@ -1531,28 +1501,22 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'crush-fes-pestle-act',
       trigger: { type: 'drop', source: 'pestle', target: 'mortar-mouth' },
-      conditions: [
-        {
-          type: 'or',
-          conditions: [
-            { type: 'flag', key: 'feSInMortar', equals: true },
-            { type: 'flag', key: 'feSCooled', equals: true },
-          ],
-        },
-      ],
+      conditions: [{ type: 'flag', key: 'feSInMortar', equals: true }],
       blockMessage: 'Transfer the black FeS solid into the mortar first before crushing.',
       guard: {
         condition: { type: 'flag', key: 'feSPowderReady', equals: true },
         message: 'The FeS solid has already been finely ground into powder.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 1800,
         animatingFlag: 'isCrushingFeS',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSPowderReady', value: true },
         { type: 'setFlag', key: 'feSInMortar', value: false },
+        { type: 'setFlag', key: 'feSTransferredToMortar', value: false },
         { type: 'setFlag', key: 'cs2Settled', value: false },
         { type: 'setFlag', key: 'cs2Corked', value: false },
         { type: 'setFlag', key: 'cs2Shaken', value: false },
@@ -1563,6 +1527,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'powderType', value: 'fes' },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'Mortar (FeS Fine Black Powder)' },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'powderType', value: null },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'Hard Glass Boiling Tube (Empty)' },
         { type: 'setApparatusProp', apparatusId: 'pestle', prop: 'label', value: 'Pestle' },
       ],
@@ -1571,28 +1536,22 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
     {
       id: 'crush-fes-btn-act',
       trigger: { type: 'click', elementId: 'crush-fes-btn' },
-      conditions: [
-        {
-          type: 'or',
-          conditions: [
-            { type: 'flag', key: 'feSInMortar', equals: true },
-            { type: 'flag', key: 'feSCooled', equals: true },
-          ],
-        },
-      ],
+      conditions: [{ type: 'flag', key: 'feSInMortar', equals: true }],
       blockMessage: 'Transfer the black FeS solid into the mortar first before crushing.',
       guard: {
         condition: { type: 'flag', key: 'feSPowderReady', equals: true },
         message: 'The FeS solid has already been finely ground into powder.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 1800,
         animatingFlag: 'isCrushingFeS',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSPowderReady', value: true },
         { type: 'setFlag', key: 'feSInMortar', value: false },
+        { type: 'setFlag', key: 'feSTransferredToMortar', value: false },
         { type: 'setFlag', key: 'cs2Settled', value: false },
         { type: 'setFlag', key: 'cs2Corked', value: false },
         { type: 'setFlag', key: 'cs2Shaken', value: false },
@@ -1603,6 +1562,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'powderType', value: 'fes' },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'Mortar (FeS Fine Black Powder)' },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'hasPowder', value: false },
+        { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'powderType', value: null },
         { type: 'setApparatusProp', apparatusId: 'boiling-tube', prop: 'label', value: 'Hard Glass Boiling Tube (Empty)' },
         { type: 'setApparatusProp', apparatusId: 'pestle', prop: 'label', value: 'Pestle' },
       ],
@@ -1648,9 +1608,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
       trigger: { type: 'drop', source: 'magnifying-glass', target: 'mortar-mouth' },
       conditions: [{ type: 'flag', key: 'feSPowderReady', equals: true }],
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 1000,
         animatingFlag: 'isInspectingFeS',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSObserved', value: true },
@@ -1691,50 +1652,16 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'The magnetism test on FeS powder has already been performed.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 1500,
         animatingFlag: 'isTestingFeSMagnet',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSMagnetTested', value: true },
         { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'FeS: Non-Magnetic! No attraction to magnet.' },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: false },
         { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'label', value: 'Horseshoe Magnet (FeS is Non-Magnetic)' },
-        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasCork', value: false },
-        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'isCorked', value: false },
-        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasPowder', value: false },
-        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasSediment', value: false },
-        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'isShaken', value: false },
-        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'liquidLevel', value: 0 },
-        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'liquidColor', value: 'transparent' },
-        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'powderType', value: 'fes' },
-        { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'label', value: 'Clean Test Tube (Ready for FeS Sample)' },
-      ],
-      completesAction: 'tested-fes-magnet',
-    },
-    {
-      id: 'test-fes-lab-magnet-fallback',
-      trigger: { type: 'drop', source: 'lab-bar-magnet', target: 'mortar-mouth' },
-      conditions: [
-        { type: 'flag', key: 'feSPowderReady', equals: true },
-        { type: 'flag', key: 'feSObserved', equals: true },
-      ],
-      blockMessage: 'Grind FeS into fine powder and observe its appearance first.',
-      guard: {
-        condition: { type: 'flag', key: 'feSMagnetTested', equals: true },
-        message: 'The magnetism test on FeS powder has already been performed.',
-      },
-      animation: {
-        type: 'settle',
-        durationMs: 1500,
-        animatingFlag: 'isTestingFeSMagnet',
-      },
-      effects: [
-        { type: 'setFlag', key: 'feSMagnetTested', value: true },
-        { type: 'setApparatusProp', apparatusId: 'mortar', prop: 'label', value: 'FeS: Non-Magnetic! No attraction to magnet.' },
-        { type: 'setApparatusProp', apparatusId: 'bar-magnet', prop: 'hasAttractedIron', value: false },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'hasAttractedIron', value: false },
-        { type: 'setApparatusProp', apparatusId: 'lab-bar-magnet', prop: 'label', value: 'Horseshoe Magnet (FeS is Non-Magnetic)' },
         { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasCork', value: false },
         { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'isCorked', value: false },
         { type: 'setApparatusProp', apparatusId: 'cs2-test-tube', prop: 'hasPowder', value: false },
@@ -1783,9 +1710,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'A sample of FeS powder is already scooped. Transfer it into the test tube.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 500,
         animatingFlag: 'isScoopingFeSSample',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'spatulaHasFeSSample', value: true },
@@ -1807,6 +1735,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'settle',
         durationMs: 600,
         animatingFlag: 'isTransferringFeSSample',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSCS2SamplePrepared', value: true },
@@ -1846,6 +1775,7 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         type: 'pour',
         durationMs: 800,
         animatingFlag: 'isAddingCS2ToFeS',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSCS2Added', value: true },
@@ -1884,9 +1814,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'The test tube has already been thoroughly shaken.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 2000,
         animatingFlag: 'isShakingCS2Tube',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSCS2Shaken', value: true },
@@ -1906,9 +1837,10 @@ export const mixtureCompoundIronSulphur: ExperimentConfig = {
         message: 'The FeS in CS₂ has already settled.',
       },
       animation: {
-        type: 'settle',
+        type: 'mix',
         durationMs: 1500,
         animatingFlag: 'isSettlingCS2Tube',
+        effectsAfterAnimation: true,
       },
       effects: [
         { type: 'setFlag', key: 'feSCS2Settled', value: true },

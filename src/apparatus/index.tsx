@@ -4324,7 +4324,7 @@ const ReagentBottle: React.FC<ApparatusProps> = ({
       )}
 
       {/* Stopper / Cap (removed when unstoppered/pouring) */}
-      {!id?.startsWith('pouring-') ? (
+      {!id?.startsWith('pouring-') && !id?.startsWith('solid-pour-') ? (
         solidVariant ? (
           <g id="bottle-stopper">
             <rect x="12" y="13" width="26" height="8" rx="2.5" fill="#334155" stroke="#1e293b" strokeWidth="1" />
@@ -6338,167 +6338,9 @@ const WatchGlass: React.FC<ApparatusProps> = ({
         fill="rgba(241, 245, 249, 0.15)"
       />
 
-      {/* ── Active Reagent Deposit Animation (Tilted Reagent Container + Granular Cascade) ── */}
+      {/* Initial accumulating mound deposit inside bowl for iron (poured by FluidDynamicsLayer) */}
       {isDispensing && (
         <g id={`wg-dispensing-${id || 'def'}`}>
-          {/* Tilted Glass Reagent Jar hovering above watch glass mouth */}
-          <g id="tilted-reagent-jar" transform="translate(56, 3) rotate(-130)">
-            {/* Jar Glass Body */}
-            <rect
-              x="-8.5"
-              y="6"
-              width="17"
-              height="20"
-              rx="3"
-              fill="rgba(241, 245, 249, 0.3)"
-              stroke="#64748b"
-              strokeWidth="0.9"
-            />
-            {/* Neck & Mouth Lip */}
-            <path
-              d="M -4 0 L -4 6 L 4 6 L 4 0"
-              fill="rgba(241, 245, 249, 0.3)"
-              stroke="#64748b"
-              strokeWidth="0.9"
-            />
-            <ellipse
-              cx="0"
-              cy="0"
-              rx="4.5"
-              ry="1.4"
-              fill="rgba(224, 242, 254, 0.45)"
-              stroke="#475569"
-              strokeWidth="0.8"
-            />
-
-            {/* Reagent powder inside jar tilted toward mouth */}
-            <path
-              d="M -7 18 Q 0 14 7 8 L 7 24 L -7 24 Z"
-              fill={isAddingIron ? '#334155' : '#facc15'}
-            />
-            {isAddingIron ? (
-              <>
-                <circle cx="2" cy="14" r="0.8" fill="#94a3b8" />
-                <circle cx="-2" cy="20" r="0.9" fill="#1e293b" />
-                <circle cx="4" cy="18" r="0.7" fill="#cbd5e1" />
-              </>
-            ) : (
-              <>
-                <circle cx="2" cy="14" r="0.8" fill="#fef08a" />
-                <circle cx="-2" cy="20" r="0.9" fill="#ca8a04" />
-                <circle cx="4" cy="18" r="0.7" fill="#fef9c3" />
-              </>
-            )}
-
-            {/* Upright horizontal label plaque on jar */}
-            <g transform="translate(0, 16) rotate(130)">
-              <rect
-                x="-8.5"
-                y="-4.5"
-                width="17"
-                height="9"
-                rx="1.5"
-                fill="#ffffff"
-                stroke="#94a3b8"
-                strokeWidth="0.6"
-              />
-              <text
-                x="0"
-                y="1.8"
-                textAnchor="middle"
-                fontSize="3.6"
-                fontWeight="700"
-                fill={isAddingIron ? '#0f172a' : '#854d0e'}
-                fontFamily="var(--font-sans, system-ui, sans-serif)"
-              >
-                {isAddingIron ? 'Fe (7g)' : 'S (4g)'}
-              </text>
-            </g>
-
-            {/* Specular highlight streak on glass */}
-            <line
-              x1="-6.5"
-              y1="8"
-              x2="-6.5"
-              y2="23"
-              stroke="rgba(255, 255, 255, 0.7)"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Granular cascade pouring from container mouth into dish bowl */}
-          {isAddingIron && (
-            <g id="falling-iron-cascade">
-              <circle cx="56" cy="4" r="1.3" fill="#1e293b">
-                <animate attributeName="cy" values="3;20" dur="0.32s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="56;49" dur="0.32s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.32s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="57" cy="5" r="1.1" fill="#475569">
-                <animate attributeName="cy" values="4;22" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="57;51" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="55" cy="4" r="1.4" fill="#334155">
-                <animate attributeName="cy" values="3;21" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="55;47" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="56.5" cy="5" r="1.0" fill="#94a3b8">
-                <animate attributeName="cy" values="4;23" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="56.5;53" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="55.5" cy="4.5" r="1.2" fill="#1e293b">
-                <animate attributeName="cy" values="4;20" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="55.5;48" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="57.5" cy="5" r="0.9" fill="#cbd5e1">
-                <animate attributeName="cy" values="5;21" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="57.5;52" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-              </circle>
-            </g>
-          )}
-
-          {isAddingSulphur && (
-            <g id="falling-sulphur-cascade">
-              <circle cx="56" cy="4" r="1.3" fill="#facc15">
-                <animate attributeName="cy" values="3;18" dur="0.32s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="56;49" dur="0.32s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.32s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="57" cy="5" r="1.1" fill="#eab308">
-                <animate attributeName="cy" values="4;20" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="57;51" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="55" cy="4" r="1.4" fill="#fef08a">
-                <animate attributeName="cy" values="3;19" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="55;47" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="56.5" cy="5" r="1.0" fill="#ca8a04">
-                <animate attributeName="cy" values="4;21" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="56.5;53" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="55.5" cy="4.5" r="1.2" fill="#facc15">
-                <animate attributeName="cy" values="4;19" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="55.5;48" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="57.5" cy="5" r="0.9" fill="#fef9c3">
-                <animate attributeName="cy" values="5;20" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="57.5;52" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-              </circle>
-            </g>
-          )}
-
-          {/* Initial accumulating mound deposit inside bowl for iron */}
           {isAddingIron && !showPowder && (
             <g id="initial-accumulating-deposit">
               <path

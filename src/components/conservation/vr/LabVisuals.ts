@@ -267,7 +267,7 @@ function drawTiles(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   }
 }
 
-function tileMaterial(repX: number, repY: number): THREE.MeshPhysicalMaterial {
+export function tileMaterial(repX: number, repY: number): THREE.MeshPhysicalMaterial {
   const map = canvasTexture(512, 512, drawTiles);
   map.wrapS = THREE.RepeatWrapping;
   map.wrapT = THREE.RepeatWrapping;
@@ -289,7 +289,7 @@ function tileMaterial(repX: number, repY: number): THREE.MeshPhysicalMaterial {
   });
 }
 
-function skyTexture(): THREE.CanvasTexture {
+export function skyTexture(): THREE.CanvasTexture {
   return canvasTexture(512, 512, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#5fa3ea');
@@ -348,7 +348,7 @@ function skyTexture(): THREE.CanvasTexture {
   });
 }
 
-function clockFaceTexture(): THREE.CanvasTexture {
+export function clockFaceTexture(): THREE.CanvasTexture {
   return canvasTexture(256, 256, (ctx, w) => {
     const cx = w / 2;
     ctx.fillStyle = '#f6f1e6';
@@ -397,7 +397,7 @@ function clockFaceTexture(): THREE.CanvasTexture {
   });
 }
 
-function firstAidTexture(): THREE.CanvasTexture {
+export function firstAidTexture(): THREE.CanvasTexture {
   return canvasTexture(256, 300, (ctx, w, h) => {
     ctx.fillStyle = '#f7f5ef';
     ctx.fillRect(0, 0, w, h);
@@ -417,7 +417,7 @@ function firstAidTexture(): THREE.CanvasTexture {
   });
 }
 
-function exitSignTexture(): THREE.CanvasTexture {
+export function exitSignTexture(): THREE.CanvasTexture {
   return canvasTexture(512, 160, (ctx, w, h) => {
     ctx.fillStyle = '#0f7a43';
     ctx.fillRect(0, 0, w, h);
@@ -484,7 +484,7 @@ export function glassMaterial(options?: {
   });
 }
 
-function addMesh(
+export function addMesh(
   parent: THREE.Object3D,
   geo: THREE.BufferGeometry,
   mat: THREE.Material,
@@ -851,7 +851,7 @@ function rasterizeSvg(svgText: string, width: number): Promise<RasterizedSvg | n
   });
 }
 
-function addPoster(
+export function addPoster(
   scene: THREE.Object3D,
   cfg: { file: string; width: number; height: number; position: [number, number, number]; rotY?: number }
 ): Promise<void> {

@@ -185,7 +185,7 @@ function Badge({ color, children }: { color: string; children: ReactNode }) {
   );
 }
 
-function PourGauge({ target }: { target: SandboxPourTarget }) {
+function PourGauge({ target, leftOffset = 324 }: { target: SandboxPourTarget; leftOffset?: number }) {
   const capacity = target.capacityMl;
   const volume = Math.max(0, Math.min(target.volumeMl, capacity));
   const frac = capacity > 0 ? volume / capacity : 0;
@@ -199,7 +199,7 @@ function PourGauge({ target }: { target: SandboxPourTarget }) {
     <div
       style={{
         position: 'absolute',
-        left: 324,
+        left: leftOffset,
         bottom: 58,
         width: 214,
         background: 'rgba(15, 23, 42, 0.88)',
@@ -263,8 +263,10 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<SandboxScene3D | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-  const dragModeRef = useRef<'none' | 'carry' | 'look'>('none');
+  const dragModeRef = useRef<'none' | 'carry' | 'look' | 'draw'>('none');
   const dragStartRef = useRef({ x: 0, y: 0, moved: false });
+  const lastBoardUVRef = useRef<{ u: number; v: number } | null>(null);
+  const boardBrushRef = useRef({ color: '#111827', size: 6 });
   const rightPourRef = useRef(false);
   const spacePourRef = useRef(false);
   const lastPointerRef = useRef({ x: 0, y: 0 });
@@ -276,9 +278,21 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'apparatus' | 'chemicals'>('apparatus');
   const [category, setCategory] = useState<ChemicalCategory | 'All'>('All');
+  const [showApparatusBar, setShowApparatusBar] = useState(true);
+  const [showRightPanel, setShowRightPanel] = useState(true);
+  const [boardBarOpen, setBoardBarOpen] = useState(false);
+  const [boardColor, setBoardColor] = useState('#111827');
+  const [boardEraser, setBoardEraser] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [flash, setFlash] = useState(0);
   const [zoomPct, setZoomPct] = useState(100);
+
+  useEffect(() => {
+    boardBrushRef.current = {
+      color: boardEraser ? '#fafbfc' : boardColor,
+      size: boardEraser ? 32 : 6,
+    };
+  }, [boardColor, boardEraser]);
 
   const showToast = useCallback((text: string) => {
     setToast({ text, kind: 'message', id: Date.now() });
@@ -402,10 +416,24 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         dragModeRef.current = 'carry';
         dragStartRef.current = { x: e.clientX, y: e.clientY, moved: false };
         canvas.style.cursor = 'grabbing';
+      } else if (scene3D.pickLightSwitch(ndcRef.current)) {
+        scene3D.toggleLights();
+        dragModeRef.current = 'none';
+        return;
       } else {
-        dragModeRef.current = 'look';
-        canvas.style.cursor = 'move';
-        lastPointerRef.current = { x: e.clientX, y: e.clientY };
+        const wbUV = scene3D.pickWhiteboardUV(ndcRef.current);
+        if (wbUV) {
+          dragModeRef.current = 'draw';
+          lastBoardUVRef.current = wbUV;
+          const brush = boardBrushRef.current;
+          scene3D.drawWhiteboardSegment(wbUV.u, wbUV.v, wbUV.u, wbUV.v, brush.color, brush.size);
+          setBoardBarOpen(true);
+          canvas.style.cursor = 'crosshair';
+        } else {
+          dragModeRef.current = 'look';
+          canvas.style.cursor = 'move';
+          lastPointerRef.current = { x: e.clientX, y: e.clientY };
+        }
       }
       try {
         canvas.setPointerCapture(e.pointerId);
@@ -426,6 +454,17 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           rightPourRef.current = true;
           scene3D.tiltHeld(true);
         }
+      } else if (dragModeRef.current === 'draw') {
+        updateNdc(e.clientX, e.clientY);
+        const wbUV = scene3D.pickWhiteboardUV(ndcRef.current);
+        if (wbUV) {
+          const prev = lastBoardUVRef.current ?? wbUV;
+          const brush = boardBrushRef.current;
+          scene3D.drawWhiteboardSegment(prev.u, prev.v, wbUV.u, wbUV.v, brush.color, brush.size);
+          lastBoardUVRef.current = wbUV;
+        } else {
+          lastBoardUVRef.current = null;
+        }
       } else if (dragModeRef.current === 'look') {
         const dx = e.clientX - lastPointerRef.current.x;
         const dy = e.clientY - lastPointerRef.current.y;
@@ -437,7 +476,15 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         lastHoverCheck = now;
         updateNdc(e.clientX, e.clientY);
         const hit = scene3D.pick(ndcRef.current);
-        canvas.style.cursor = hit ? 'grab' : 'default';
+        if (hit) {
+          canvas.style.cursor = 'grab';
+        } else if (scene3D.pickLightSwitch(ndcRef.current)) {
+          canvas.style.cursor = 'pointer';
+        } else if (scene3D.pickWhiteboardUV(ndcRef.current)) {
+          canvas.style.cursor = 'crosshair';
+        } else {
+          canvas.style.cursor = 'default';
+        }
       }
     };
 
@@ -447,6 +494,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         rightPourRef.current = false;
         scene3D.dropHeld(!dragStartRef.current.moved);
       }
+      lastBoardUVRef.current = null;
       dragModeRef.current = 'none';
       canvas.style.cursor = 'default';
     };
@@ -478,8 +526,33 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
       }
     };
 
+    const pressedKeys = new Set<string>();
+
+    const onBlur = () => {
+      pressedKeys.clear();
+      spacePourRef.current = false;
+      if (!rightPourRef.current) scene3D.tiltHeld(false);
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
+      const targetTag = (e.target as HTMLElement | null)?.tagName;
+      if (targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT') return;
+
+      if (
+        e.code === 'KeyW' ||
+        e.code === 'KeyA' ||
+        e.code === 'KeyS' ||
+        e.code === 'KeyD' ||
+        e.code === 'ArrowUp' ||
+        e.code === 'ArrowDown' ||
+        e.code === 'ArrowLeft' ||
+        e.code === 'ArrowRight' ||
+        e.code === 'ShiftLeft' ||
+        e.code === 'ShiftRight'
+      ) {
+        if (e.code.startsWith('Arrow')) e.preventDefault();
+        pressedKeys.add(e.code);
+      } else if (e.code === 'Space') {
         e.preventDefault();
         if (!spacePourRef.current) {
           spacePourRef.current = true;
@@ -501,6 +574,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
+      pressedKeys.delete(e.code);
       if (e.code === 'Space') {
         spacePourRef.current = false;
         if (!rightPourRef.current) scene3D.tiltHeld(false);
@@ -523,6 +597,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
     canvas.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
     window.addEventListener('resize', onResize);
 
     const clock = new THREE.Clock();
@@ -530,6 +605,16 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
       if (!running) return;
       raf = requestAnimationFrame(animate);
       const dt = clock.getDelta();
+      const fwd =
+        (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp') ? 1 : 0) -
+        (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown') ? 1 : 0);
+      const rgt =
+        (pressedKeys.has('KeyD') || pressedKeys.has('ArrowRight') ? 1 : 0) -
+        (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft') ? 1 : 0);
+      const sprint = pressedKeys.has('ShiftLeft') || pressedKeys.has('ShiftRight');
+      if (fwd !== 0 || rgt !== 0) {
+        scene3D.movePlayer(fwd, rgt, dt, sprint);
+      }
       scene3D.update(dt);
       renderer.render(scene3D.scene, scene3D.camera);
     };
@@ -546,6 +631,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         canvas.removeEventListener('wheel', onWheel);
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', onBlur);
         window.removeEventListener('resize', onResize);
         scene3D.dispose();
         renderer.dispose();
@@ -614,6 +700,14 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
     const scene3D = sceneRef.current;
     if (scene3D && scene3D.zoomBy(1 / 1.18)) setZoomPct(Math.round(scene3D.getZoom() * 100));
   };
+  const openWhiteboardFocus = () => {
+    sceneRef.current?.focusWhiteboard();
+    setZoomPct(100);
+    setBoardBarOpen(true);
+  };
+  const clearWhiteboard = () => {
+    sceneRef.current?.clearWhiteboard();
+  };
 
   return (
     <div
@@ -667,7 +761,31 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>VirtualVigyan Lab · Realistic apparatus · Mix anything</div>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <button
+            onClick={() => setShowApparatusBar((prev) => !prev)}
+            style={{
+              ...topBtn,
+              background: showApparatusBar ? 'rgba(14,165,233,0.22)' : 'rgba(15,23,42,0.88)',
+              border: `1px solid ${showApparatusBar ? 'rgba(56,189,248,0.55)' : 'rgba(255,255,255,0.2)'}`,
+              color: '#e0f2fe',
+            }}
+            title="Show or hide the apparatus & chemicals bar"
+          >
+            {showApparatusBar ? '🧪 Hide Apparatus' : '🧪 Show Apparatus'}
+          </button>
+          <button
+            onClick={openWhiteboardFocus}
+            style={{
+              ...topBtn,
+              background: boardBarOpen ? 'rgba(16,185,129,0.22)' : 'rgba(15,23,42,0.85)',
+              border: `1px solid ${boardBarOpen ? 'rgba(52,211,153,0.55)' : 'rgba(255,255,255,0.16)'}`,
+              color: '#e2e8f0',
+            }}
+            title="Focus and write on the lab whiteboard (works with mouse or touch)"
+          >
+            ✏️ Whiteboard
+          </button>
           <div
             style={{
               display: 'flex',
@@ -704,19 +822,20 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         </div>
       </div>
 
-      {/* Left panel */}
-      <div
-        style={{
-          ...panelStyle,
-          left: 12,
-          top: 68,
-          bottom: 12,
-          width: 300,
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-      >
+      {/* Left panel (toggleable via one button) */}
+      {showApparatusBar && (
+        <div
+          style={{
+            ...panelStyle,
+            left: 12,
+            top: 68,
+            bottom: 12,
+            width: 300,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+          }}
+        >
         <div style={{ display: 'flex', padding: 8, gap: 6, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
           <button onClick={() => setTab('apparatus')} style={{ ...tabBtn, ...(tab === 'apparatus' ? tabActive : {}) }}>
             Apparatus
@@ -809,8 +928,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             </div>
             <div style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
-                Click to add a reagent bottle or jar to the bench. Hold it, press E to open the cap, then hold
-                right-click or Space over a vessel to pour.
+                All chemicals are arranged on the side Reagent Tables—walk over with WASD to pick them up, or click a
+                chemical below to bring it to your bench.
               </div>
               {filteredChemicals.map((c) => {
                 const on = onBench.has(c.id);
@@ -841,7 +960,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                       </span>
                     </span>
                     <span style={{ fontSize: '0.62rem', fontWeight: 800, color: on ? '#7dd3fc' : '#38bdf8' }}>
-                      {on ? 'On bench' : '+ Add'}
+                      {on ? 'Bring' : '+ Add'}
                     </span>
                   </button>
                 );
@@ -850,8 +969,10 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           </div>
         )}
       </div>
+      )}
 
-      {/* Right panel */}
+      {/* Right panel (toggleable via eye button) */}
+      {showRightPanel ? (
       <div
         style={{
           ...panelStyle,
@@ -864,6 +985,30 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           overflow: 'hidden',
         }}
       >
+        <button
+          onClick={() => setShowRightPanel(false)}
+          title="Hide manual & inspector"
+          aria-label="Hide manual & inspector"
+          style={{
+            position: 'absolute',
+            top: 10,
+            right: 10,
+            width: 28,
+            height: 28,
+            borderRadius: 8,
+            border: '1px solid rgba(255,255,255,0.14)',
+            background: 'rgba(255,255,255,0.06)',
+            color: '#cbd5e1',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '0.88rem',
+            cursor: 'pointer',
+            zIndex: 4,
+          }}
+        >
+          👁️
+        </button>
         <div style={{ overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {selectedVessel ? (
             <>
@@ -1196,9 +1341,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 How to use the sandbox
               </div>
               <div style={{ fontSize: '0.74rem', color: '#cbd5e1', lineHeight: 1.55 }}>
-                <b style={{ color: '#e0f2fe' }}>1.</b> Add apparatus and chemicals from the left panel.
+                <b style={{ color: '#e0f2fe' }}>1.</b> Walk around the laboratory with <b style={{ color: '#e0f2fe' }}>WASD</b>{' '}
+                (or Arrow keys; hold <b style={{ color: '#e0f2fe' }}>Shift</b> to move faster) and drag empty space to look.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>2.</b> Drag any item to move it. The glowing ring shows where it will land.
+                <b style={{ color: '#e0f2fe' }}>2.</b> Pick up chemicals from the side Reagent Tables (or add from the left
+                panel) and carry them while walking to any experiment table.
                 <br />
                 <b style={{ color: '#e0f2fe' }}>3.</b> Hold a bottle, press <b style={{ color: '#e0f2fe' }}>E</b> to open the cap.
                 <br />
@@ -1208,12 +1355,13 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 <b style={{ color: '#e0f2fe' }}>5.</b> Select the burner, switch the gas{' '}
                 <b style={{ color: '#e0f2fe' }}>ON</b>, then hold the lighter over it and hold right-click or Space to light it.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>6.</b> Drag a vessel onto the tripod to heat it. Slide the flame control to change
-                the heat.
+                <b style={{ color: '#e0f2fe' }}>6.</b> Drag a vessel onto the tripod to heat it, or onto the balance pan to weigh it.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>7.</b> Drag a vessel or bottle onto the balance pan to weigh it.
+                <b style={{ color: '#e0f2fe' }}>7.</b> Click the <b style={{ color: '#e0f2fe' }}>LIGHTS</b> switch on the
+                physical switchboard (right corner of the Main Desk) to turn lab lights ON/OFF.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>8.</b> Drag empty bench to look around. Use the wheel to zoom.
+                <b style={{ color: '#e0f2fe' }}>8.</b> Use the mouse wheel to zoom, and press <b style={{ color: '#e0f2fe' }}>R</b>{' '}
+                to reset your view.
               </div>
             </>
           )}
@@ -1269,9 +1417,133 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           )}
         </div>
       </div>
+      ) : (
+        <button
+          onClick={() => setShowRightPanel(true)}
+          title="Show manual & inspector"
+          aria-label="Show manual & inspector"
+          style={{
+            position: 'absolute',
+            top: 68,
+            right: 12,
+            height: 36,
+            padding: '0 12px',
+            borderRadius: 12,
+            border: '1px solid rgba(56,189,248,0.45)',
+            background: 'rgba(15, 23, 42, 0.9)',
+            color: '#e0f2fe',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: '0.78rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+            zIndex: 25,
+          }}
+        >
+          <span>👁️</span>
+          <span>Show Manual</span>
+        </button>
+      )}
 
       {/* Pour gauge */}
-      {snapshot?.pourTarget && <PourGauge target={snapshot.pourTarget} />}
+      {snapshot?.pourTarget && <PourGauge target={snapshot.pourTarget} leftOffset={showApparatusBar ? 324 : 16} />}
+
+      {/* Whiteboard Marker Toolbar (appears when touching/drawing on whiteboard or clicking Whiteboard) */}
+      {boardBarOpen && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 54,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            background: 'rgba(15, 23, 42, 0.94)',
+            border: '1px solid rgba(56, 189, 248, 0.45)',
+            borderRadius: 14,
+            padding: '7px 12px',
+            zIndex: 35,
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.45)',
+          }}
+        >
+          <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#7dd3fc', marginRight: 2 }}>
+            ✏️ Whiteboard:
+          </span>
+          {[
+            { label: 'Black', hex: '#111827' },
+            { label: 'Blue', hex: '#1d4ed8' },
+            { label: 'Red', hex: '#dc2626' },
+            { label: 'Green', hex: '#15803d' },
+          ].map((m) => {
+            const active = !boardEraser && boardColor === m.hex;
+            return (
+              <button
+                key={m.hex}
+                onClick={() => {
+                  setBoardEraser(false);
+                  setBoardColor(m.hex);
+                }}
+                title={`${m.label} marker`}
+                style={{
+                  width: 22,
+                  height: 22,
+                  borderRadius: '50%',
+                  background: m.hex,
+                  border: active ? '2.5px solid #38bdf8' : '2px solid rgba(255,255,255,0.45)',
+                  cursor: 'pointer',
+                  boxShadow: active ? '0 0 0 2px rgba(56,189,248,0.35)' : 'none',
+                }}
+              />
+            );
+          })}
+          <button
+            onClick={() => setBoardEraser((prev) => !prev)}
+            style={{
+              ...topBtn,
+              height: 26,
+              padding: '0 9px',
+              fontSize: '0.66rem',
+              background: boardEraser ? 'rgba(56,189,248,0.25)' : 'rgba(255,255,255,0.06)',
+              border: `1px solid ${boardEraser ? 'rgba(56,189,248,0.6)' : 'rgba(255,255,255,0.14)'}`,
+            }}
+          >
+            🧽 Eraser
+          </button>
+          <button
+            onClick={clearWhiteboard}
+            style={{
+              ...topBtn,
+              height: 26,
+              padding: '0 9px',
+              fontSize: '0.66rem',
+              color: '#fca5a5',
+              border: '1px solid rgba(248,113,113,0.4)',
+            }}
+          >
+            Clear
+          </button>
+          <button
+            onClick={() => {
+              setBoardBarOpen(false);
+              resetView();
+            }}
+            style={{
+              ...topBtn,
+              height: 26,
+              padding: '0 9px',
+              fontSize: '0.66rem',
+              color: '#cbd5e1',
+            }}
+          >
+            Done
+          </button>
+        </div>
+      )}
 
       {/* Bottom hint */}
       <div
@@ -1292,7 +1564,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           backdropFilter: 'blur(8px)',
         }}
       >
-        Drag items to move · Ring shows where it lands · E opens bottle cap · Hold right-click or Space to pour or light · Drag bench to look · Wheel to zoom
+        WASD / Arrows to walk · Touch/drag Whiteboard to write · Click LIGHTS on the desk switchboard · Drag items to move · E cap · Space/Right-click pour
       </div>
 
       {/* Toast */}

@@ -75,6 +75,9 @@ export const CHEMICALS: ChemicalDef[] = [
   { id: 'cu_no3', name: 'Copper(II) Nitrate', formula: 'Cu(NO₃)₂', state: 'liquid', color: '#1e90ff', density: 1.10, category: 'Salt', hidden: true },
   { id: 'fescn', name: 'Iron(III) Thiocyanate', formula: 'Fe(SCN)₃', state: 'liquid', color: '#8b0000', density: 1.05, category: 'Salt', hidden: true },
   { id: 'mgso4', name: 'Magnesium Sulphate', formula: 'MgSO₄', state: 'liquid', color: '#eaf4f8', density: 1.10, category: 'Salt', hidden: true },
+  { id: 'cucl2', name: 'Copper(II) Chloride', formula: 'CuCl₂', state: 'liquid', color: '#2aa198', density: 1.10, category: 'Salt', hidden: true },
+  { id: 'feno3', name: 'Iron(III) Nitrate', formula: 'Fe(NO₃)₃', state: 'liquid', color: '#c98a2e', density: 1.10, category: 'Salt', hidden: true },
+  { id: 'iodine_sol', name: 'Aqueous Iodine', formula: 'I₂(aq)', state: 'liquid', color: '#8b4513', density: 1.05, category: 'Oxidizer', hidden: true },
   { id: 'aq', name: 'Aqueous Solution', formula: '(aq)', state: 'liquid', color: '#d4e9f5', density: 1.0, category: 'Salt', hidden: true },
   { id: 'starch_iodine', name: 'Starch–Iodine Complex', formula: 'I₂·starch', state: 'liquid', color: '#1a1a5e', density: 1.0, category: 'Indicator', hidden: true },
 
@@ -878,6 +881,12 @@ const RULES: ReactionRule[] = [
     products: [{ id: 'starch_iodine', coeff: 0.2 }],
     effects: { message: 'Iodine turns starch solution blue-black.' },
   },
+  {
+    id: 'iodine_sol-starch',
+    reactants: [{ id: 'iodine_sol', coeff: 0.5, min: 0.3 }, { id: 'starch', coeff: 0.5, min: 0.4 }],
+    products: [{ id: 'starch_iodine', coeff: 0.5 }],
+    effects: { message: 'Aqueous iodine reacts with starch to form a deep blue-black complex!' },
+  },
 
   // ── Gas evolution ─────────────────────────────────────────────────
   {
@@ -1018,6 +1027,691 @@ const RULES: ReactionRule[] = [
     effects: {
       gas: { id: 'O2', label: 'O₂', color: '#e8f4ff', duration: 6 },
       message: 'Potassium permanganate decomposes on strong heating: 2KMnO₄ → K₂MnO₄ + MnO₂ + O₂↑.',
+    },
+  },
+
+  // ── Additional Violent & Element-Element Combinations ─────────────
+  {
+    id: 'na-hcl',
+    reactants: [{ id: 'na', coeff: 1, min: 0.4 }, { id: 'hcl', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    maxExtent: 100,
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
+      heat: 110,
+      flame: 'explosion',
+      flameDuration: 1.4,
+      smoke: 0.9,
+      message: 'Sodium reacts explosively with HCl: 2Na + 2HCl → 2NaCl + H₂↑!',
+      intensity: 1.25,
+    },
+  },
+  {
+    id: 'na-h2so4',
+    reactants: [{ id: 'na', coeff: 1, min: 0.4 }, { id: 'h2so4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    maxExtent: 100,
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
+      heat: 120,
+      flame: 'explosion',
+      flameDuration: 1.4,
+      smoke: 0.9,
+      message: 'Sodium reacts explosively with sulphuric acid: 2Na + H₂SO₄ → Na₂SO₄ + H₂↑!',
+      intensity: 1.3,
+    },
+  },
+  {
+    id: 'na-hno3',
+    reactants: [{ id: 'na', coeff: 1, min: 0.4 }, { id: 'hno3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    maxExtent: 100,
+    effects: {
+      gas: { id: 'NO2', label: 'NO₂', color: '#b5651d', duration: 7 },
+      heat: 115,
+      flame: 'explosion',
+      flameDuration: 1.4,
+      smoke: 0.9,
+      message: 'Sodium reacts violently with nitric acid, releasing brown NO₂ fumes and fire!',
+      intensity: 1.25,
+    },
+  },
+  {
+    id: 'na-ethanol',
+    reactants: [{ id: 'na', coeff: 1, min: 0.4 }, { id: 'ethanol', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 7 },
+      heat: 22,
+      message: 'Sodium fizzes steadily in ethanol: 2Na + 2C₂H₅OH → 2C₂H₅ONa + H₂↑.',
+    },
+  },
+  {
+    id: 'na-i2',
+    reactants: [{ id: 'na', coeff: 2, min: 0.4 }, { id: 'i2', coeff: 1, min: 0.3 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    maxExtent: 2,
+    effects: {
+      flame: 'fire',
+      flameDuration: 2.5,
+      heat: 75,
+      smoke: 0.65,
+      precipitate: { color: '#f5f5f5', label: 'NaI' },
+      message: 'Sodium and iodine combine vigorously: 2Na + I₂ → 2NaI (white sodium iodide salt).',
+    },
+  },
+  {
+    id: 'al-i2-water',
+    reactants: [{ id: 'al', coeff: 2, min: 0.4 }, { id: 'i2', coeff: 3, min: 0.3 }, { id: 'water', coeff: 0.2, min: 0.2 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    maxExtent: 2,
+    effects: {
+      flame: 'fire',
+      flameDuration: 3.5,
+      heat: 95,
+      smoke: 0.85,
+      gas: { id: 'I2', label: 'I₂ vapour', color: '#9c27b0', duration: 7 },
+      message: 'Water catalyses Aluminium + Iodine: 2Al + 3I₂ → 2AlI₃! Purple iodine vapour and flames erupt!',
+    },
+  },
+  {
+    id: 'al-i2-heat',
+    reactants: [{ id: 'al', coeff: 2, min: 0.4 }, { id: 'i2', coeff: 3, min: 0.3 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    minTemp: 65,
+    maxExtent: 2,
+    effects: {
+      flame: 'fire',
+      flameDuration: 3.5,
+      heat: 95,
+      smoke: 0.85,
+      gas: { id: 'I2', label: 'I₂ vapour', color: '#9c27b0', duration: 7 },
+      message: 'Aluminium and iodine react exothermically on warming: 2Al + 3I₂ → 2AlI₃ with purple I₂ vapour!',
+    },
+  },
+  {
+    id: 'zn-i2-water',
+    reactants: [{ id: 'zn', coeff: 1, min: 0.4 }, { id: 'i2', coeff: 1, min: 0.3 }, { id: 'water', coeff: 0.2, min: 0.2 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    effects: {
+      heat: 45,
+      smoke: 0.55,
+      gas: { id: 'I2', label: 'I₂ vapour', color: '#9c27b0', duration: 6 },
+      precipitate: { color: '#f3f4f6', label: 'ZnI₂' },
+      message: 'Zinc combines with iodine: Zn + I₂ → ZnI₂, releasing purple iodine vapour and heat.',
+    },
+  },
+  {
+    id: 'mg-i2-heat',
+    reactants: [{ id: 'mg', coeff: 1, min: 0.4 }, { id: 'i2', coeff: 1, min: 0.3 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    minTemp: 75,
+    effects: {
+      flame: 'white',
+      flameDuration: 2.2,
+      heat: 85,
+      smoke: 0.65,
+      gas: { id: 'I2', label: 'I₂ vapour', color: '#9c27b0', duration: 6 },
+      message: 'Magnesium combines with iodine on heating: Mg + I₂ → MgI₂ with a bright flash!',
+    },
+  },
+  {
+    id: 'fe-i2-heat',
+    reactants: [{ id: 'fe', coeff: 1, min: 0.4 }, { id: 'i2', coeff: 1, min: 0.3 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    minTemp: 90,
+    effects: {
+      heat: 30,
+      smoke: 0.45,
+      precipitate: { color: '#5c4033', label: 'FeI₂' },
+      message: 'Iron filings combine with iodine on heating: Fe + I₂ → FeI₂.',
+    },
+  },
+  {
+    id: 'cu-i2-heat',
+    reactants: [{ id: 'cu', coeff: 2, min: 0.4 }, { id: 'i2', coeff: 1, min: 0.3 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    minTemp: 90,
+    effects: {
+      heat: 20,
+      precipitate: { color: '#d6d3c9', label: 'CuI' },
+      message: 'Copper combines with iodine on heating: 2Cu + I₂ → 2CuI.',
+    },
+  },
+  {
+    id: 'mg-fe2o3-thermite',
+    reactants: [{ id: 'fe2o3', coeff: 1, min: 0.4 }, { id: 'mg', coeff: 3, min: 0.4 }],
+    minTemp: 120,
+    maxExtent: 2,
+    cooldown: 2,
+    effects: {
+      flame: 'white',
+      flameDuration: 2.6,
+      heat: 220,
+      smoke: 0.85,
+      color: '#3a2a1a',
+      message: 'Magnesium reduces iron(III) oxide: 3Mg + Fe₂O₃ → 3MgO + 2Fe with brilliant white sparks!',
+    },
+  },
+
+  // ── Additional Neutralisations & Carbonate Reactions ──────────────
+  {
+    id: 'hno3-koh',
+    reactants: [{ id: 'hno3', coeff: 1, min: 0.5 }, { id: 'koh', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 2 }],
+    effects: { heat: 15, message: 'Neutralisation: HNO₃ + KOH → KNO₃ + H₂O. The mixture warms up.' },
+  },
+  {
+    id: 'h2so4-caoh2',
+    reactants: [{ id: 'h2so4', coeff: 1, min: 0.5 }, { id: 'caoh2', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 2 }],
+    effects: {
+      heat: 16,
+      precipitate: { color: '#f5f5f5', label: 'CaSO₄' },
+      message: 'Neutralisation & white precipitate: H₂SO₄ + Ca(OH)₂ → CaSO₄↓ + 2H₂O.',
+    },
+  },
+  {
+    id: 'hno3-caoh2',
+    reactants: [{ id: 'hno3', coeff: 2, min: 0.5 }, { id: 'caoh2', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 3 }],
+    effects: { heat: 15, message: 'Neutralisation: 2HNO₃ + Ca(OH)₂ → Ca(NO₃)₂ + 2H₂O.' },
+  },
+  {
+    id: 'h2so4-nahco3',
+    reactants: [{ id: 'h2so4', coeff: 1, min: 0.5 }, { id: 'nahco3', coeff: 2, min: 0.5 }],
+    products: [{ id: 'water', coeff: 2 }, { id: 'aq', coeff: 1 }],
+    effects: {
+      gas: { id: 'CO2', label: 'CO₂', color: '#f0f4f8', duration: 6 },
+      heat: 6,
+      message: 'Effervescence: 2NaHCO₃ + H₂SO₄ → Na₂SO₄ + 2H₂O + 2CO₂↑.',
+    },
+  },
+  {
+    id: 'hno3-na2co3',
+    reactants: [{ id: 'hno3', coeff: 2, min: 0.5 }, { id: 'na2co3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 1 }, { id: 'aq', coeff: 2 }],
+    effects: {
+      gas: { id: 'CO2', label: 'CO₂', color: '#f0f4f8', duration: 6 },
+      heat: 6,
+      message: 'Effervescence: Na₂CO₃ + 2HNO₃ → 2NaNO₃ + H₂O + CO₂↑.',
+    },
+  },
+  {
+    id: 'hno3-nahco3',
+    reactants: [{ id: 'hno3', coeff: 1, min: 0.5 }, { id: 'nahco3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 1 }, { id: 'aq', coeff: 1 }],
+    effects: {
+      gas: { id: 'CO2', label: 'CO₂', color: '#f0f4f8', duration: 6 },
+      heat: 5,
+      message: 'Effervescence: NaHCO₃ + HNO₃ → NaNO₃ + H₂O + CO₂↑.',
+    },
+  },
+  {
+    id: 'h2so4-caco3',
+    reactants: [{ id: 'h2so4', coeff: 1, min: 0.5 }, { id: 'caco3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'water', coeff: 1 }],
+    effects: {
+      gas: { id: 'CO2', label: 'CO₂', color: '#f0f4f8', duration: 6 },
+      precipitate: { color: '#f5f5f5', label: 'CaSO₄' },
+      heat: 6,
+      message: 'Marble reacts with H₂SO₄: CaCO₃ + H₂SO₄ → CaSO₄↓ + H₂O + CO₂↑.',
+    },
+  },
+  {
+    id: 'caoh2-co2-milkiness',
+    reactants: [{ id: 'caoh2', coeff: 1, min: 0.5 }],
+    requiresGas: 'CO2',
+    products: [{ id: 'water', coeff: 1 }],
+    effects: {
+      clearGas: true,
+      precipitate: { color: '#f8fafc', label: 'CaCO₃' },
+      message: 'Lime water turns milky! Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O.',
+    },
+  },
+  {
+    id: 'caoh2-na2co3',
+    reactants: [{ id: 'caoh2', coeff: 1, min: 0.5 }, { id: 'na2co3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'naoh', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#f8fafc', label: 'CaCO₃' },
+      message: 'Milky white CaCO₃ precipitate forms: Ca(OH)₂ + Na₂CO₃ → CaCO₃↓ + 2NaOH.',
+    },
+  },
+
+  // ── Additional Metals + Acids / Alkalis / Hot Water ───────────────
+  {
+    id: 'hcl-al',
+    reactants: [{ id: 'al', coeff: 2, min: 0.4 }, { id: 'hcl', coeff: 6, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 4 }],
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
+      heat: 35,
+      message: 'Aluminium dissolves vigorously in HCl: 2Al + 6HCl → 2AlCl₃ + 3H₂↑.',
+    },
+  },
+  {
+    id: 'h2so4-al',
+    reactants: [{ id: 'al', coeff: 2, min: 0.4 }, { id: 'h2so4', coeff: 3, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
+      heat: 30,
+      message: 'Aluminium reacts with sulphuric acid: 2Al + 3H₂SO₄ → Al₂(SO₄)₃ + 3H₂↑.',
+    },
+  },
+  {
+    id: 'al-naoh',
+    reactants: [{ id: 'al', coeff: 2, min: 0.4 }, { id: 'naoh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
+      heat: 25,
+      message: 'Amphoteric aluminium reacts with NaOH: 2Al + 2NaOH + 2H₂O → 2NaAlO₂ + 3H₂↑.',
+    },
+  },
+  {
+    id: 'al-koh',
+    reactants: [{ id: 'al', coeff: 2, min: 0.4 }, { id: 'koh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
+      heat: 25,
+      message: 'Amphoteric aluminium reacts with KOH: 2Al + 2KOH + 2H₂O → 2KAlO₂ + 3H₂↑.',
+    },
+  },
+  {
+    id: 'zn-naoh',
+    reactants: [{ id: 'zn', coeff: 1, min: 0.4 }, { id: 'naoh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 7 },
+      heat: 14,
+      message: 'Amphoteric zinc reacts with hot NaOH: Zn + 2NaOH → Na₂ZnO₂ + H₂↑.',
+    },
+  },
+  {
+    id: 'hno3-mg',
+    reactants: [{ id: 'mg', coeff: 1, min: 0.4 }, { id: 'hno3', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 8 },
+      heat: 28,
+      message: 'Magnesium reacts with dilute nitric acid: Mg + 2HNO₃ → Mg(NO₃)₂ + H₂↑.',
+    },
+  },
+  {
+    id: 'hno3-zn',
+    reactants: [{ id: 'zn', coeff: 3, min: 0.4 }, { id: 'hno3', coeff: 8, min: 0.5 }],
+    products: [{ id: 'water', coeff: 4 }, { id: 'aq', coeff: 3 }],
+    effects: {
+      gas: { id: 'NO2', label: 'NO₂', color: '#b5651d', duration: 7 },
+      heat: 20,
+      message: 'Zinc reacts with nitric acid, evolving reddish-brown NO₂ fumes!',
+    },
+  },
+  {
+    id: 'hno3-fe',
+    reactants: [{ id: 'fe', coeff: 1, min: 0.4 }, { id: 'hno3', coeff: 4, min: 0.5 }],
+    products: [{ id: 'feno3', coeff: 1 }, { id: 'water', coeff: 2 }],
+    effects: {
+      gas: { id: 'NO2', label: 'NO₂', color: '#b5651d', duration: 7 },
+      heat: 20,
+      message: 'Iron reacts with nitric acid to form amber-brown Fe(NO₃)₃ and NO₂↑ gas.',
+    },
+  },
+  {
+    id: 'mg-hot-water',
+    reactants: [{ id: 'mg', coeff: 1, min: 0.4 }, { id: 'water', coeff: 2, min: 1 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    minTemp: 70,
+    effects: {
+      gas: { id: 'H2', label: 'H₂', color: '#e8f4ff', duration: 7 },
+      precipitate: { color: '#f5f5f5', label: 'Mg(OH)₂' },
+      message: 'Magnesium reacts with hot water: Mg + 2H₂O → Mg(OH)₂↓ + H₂↑.',
+    },
+  },
+
+  // ── Additional Displacements ──────────────────────────────────────
+  {
+    id: 'al-cuso4',
+    reactants: [{ id: 'al', coeff: 2, min: 0.4 }, { id: 'cuso4', coeff: 3, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#b87333', label: 'Copper metal' },
+      heat: 12,
+      message: 'Aluminium displaces copper: 2Al + 3CuSO₄ → Al₂(SO₄)₃ + 3Cu↓.',
+    },
+  },
+  {
+    id: 'mg-agno3',
+    reactants: [{ id: 'mg', coeff: 1, min: 0.4 }, { id: 'agno3', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#d1d5db', label: 'Silver metal' },
+      heat: 12,
+      message: 'Magnesium displaces silver: Mg + 2AgNO₃ → Mg(NO₃)₂ + 2Ag↓.',
+    },
+  },
+  {
+    id: 'zn-agno3',
+    reactants: [{ id: 'zn', coeff: 1, min: 0.4 }, { id: 'agno3', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#d1d5db', label: 'Silver metal' },
+      heat: 8,
+      message: 'Zinc displaces silver: Zn + 2AgNO₃ → Zn(NO₃)₂ + 2Ag↓.',
+    },
+  },
+  {
+    id: 'al-agno3',
+    reactants: [{ id: 'al', coeff: 1, min: 0.4 }, { id: 'agno3', coeff: 3, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#d1d5db', label: 'Silver metal' },
+      heat: 10,
+      message: 'Aluminium displaces silver: Al + 3AgNO₃ → Al(NO₃)₃ + 3Ag↓.',
+    },
+  },
+  {
+    id: 'zn-pbno3',
+    reactants: [{ id: 'zn', coeff: 1, min: 0.4 }, { id: 'pbno3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    effects: {
+      precipitate: { color: '#6b7280', label: 'Lead tree (Pb)' },
+      heat: 6,
+      message: 'Zinc displaces lead: Zn + Pb(NO₃)₂ → Zn(NO₃)₂ + Pb↓ (metallic lead crystals form!).',
+    },
+  },
+  {
+    id: 'mg-pbno3',
+    reactants: [{ id: 'mg', coeff: 1, min: 0.4 }, { id: 'pbno3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    effects: {
+      precipitate: { color: '#6b7280', label: 'Lead metal (Pb)' },
+      heat: 10,
+      message: 'Magnesium displaces lead: Mg + Pb(NO₃)₂ → Mg(NO₃)₂ + Pb↓.',
+    },
+  },
+  {
+    id: 'fe-pbno3',
+    reactants: [{ id: 'fe', coeff: 1, min: 0.4 }, { id: 'pbno3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 1 }],
+    effects: {
+      precipitate: { color: '#6b7280', label: 'Lead metal (Pb)' },
+      heat: 5,
+      message: 'Iron displaces lead: Fe + Pb(NO₃)₂ → Fe(NO₃)₂ + Pb↓.',
+    },
+  },
+  {
+    id: 'mg-znso4',
+    reactants: [{ id: 'mg', coeff: 1, min: 0.4 }, { id: 'znso4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'mgso4', coeff: 1 }],
+    effects: {
+      precipitate: { color: '#9ca3af', label: 'Zinc metal' },
+      heat: 8,
+      message: 'Magnesium displaces zinc: Mg + ZnSO₄ → MgSO₄ + Zn↓.',
+    },
+  },
+  {
+    id: 'zn-feso4',
+    reactants: [{ id: 'zn', coeff: 1, min: 0.4 }, { id: 'feso4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'znso4', coeff: 1 }],
+    effects: {
+      precipitate: { color: '#4b5563', label: 'Iron metal' },
+      heat: 6,
+      message: 'Zinc displaces iron: Zn + FeSO₄ → ZnSO₄ + Fe↓. The pale green colour fades.',
+    },
+  },
+  {
+    id: 'mg-feso4',
+    reactants: [{ id: 'mg', coeff: 1, min: 0.4 }, { id: 'feso4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'mgso4', coeff: 1 }],
+    effects: {
+      precipitate: { color: '#4b5563', label: 'Iron metal' },
+      heat: 10,
+      message: 'Magnesium displaces iron: Mg + FeSO₄ → MgSO₄ + Fe↓.',
+    },
+  },
+  {
+    id: 'cu-fecl3',
+    reactants: [{ id: 'cu', coeff: 1, min: 0.4 }, { id: 'fecl3', coeff: 2, min: 0.5 }],
+    products: [{ id: 'fecl2', coeff: 2 }, { id: 'cucl2', coeff: 1 }],
+    effects: {
+      heat: 8,
+      message: 'Copper etching reaction: Cu + 2FeCl₃ → CuCl₂ + 2FeCl₂. The amber solution turns green-teal.',
+    },
+  },
+
+  // ── Additional Precipitations & Redox / Dissolution ───────────────
+  {
+    id: 'bacl2-h2so4',
+    reactants: [{ id: 'bacl2', coeff: 1, min: 0.5 }, { id: 'h2so4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'hcl', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'BaSO₄' },
+      message: 'White precipitate of BaSO₄ forms: BaCl₂ + H₂SO₄ → BaSO₄↓ + 2HCl.',
+    },
+  },
+  {
+    id: 'bacl2-znso4',
+    reactants: [{ id: 'bacl2', coeff: 1, min: 0.5 }, { id: 'znso4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'BaSO₄' },
+      message: 'White precipitate of BaSO₄ forms: BaCl₂ + ZnSO₄ → BaSO₄↓ + ZnCl₂.',
+    },
+  },
+  {
+    id: 'bacl2-feso4',
+    reactants: [{ id: 'bacl2', coeff: 1, min: 0.5 }, { id: 'feso4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'fecl2', coeff: 1 }, { id: 'aq', coeff: 1 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'BaSO₄' },
+      message: 'White precipitate of BaSO₄ forms: BaCl₂ + FeSO₄ → BaSO₄↓ + FeCl₂.',
+    },
+  },
+  {
+    id: 'pbno3-na2so4',
+    reactants: [{ id: 'pbno3', coeff: 1, min: 0.5 }, { id: 'na2so4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'PbSO₄' },
+      message: 'White precipitate of PbSO₄ forms: Pb(NO₃)₂ + Na₂SO₄ → PbSO₄↓ + 2NaNO₃.',
+    },
+  },
+  {
+    id: 'pbno3-h2so4',
+    reactants: [{ id: 'pbno3', coeff: 1, min: 0.5 }, { id: 'h2so4', coeff: 1, min: 0.5 }],
+    products: [{ id: 'hno3', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'PbSO₄' },
+      message: 'White precipitate of PbSO₄ forms: Pb(NO₃)₂ + H₂SO₄ → PbSO₄↓ + 2HNO₃.',
+    },
+  },
+  {
+    id: 'pbno3-hcl',
+    reactants: [{ id: 'pbno3', coeff: 1, min: 0.5 }, { id: 'hcl', coeff: 2, min: 0.5 }],
+    products: [{ id: 'hno3', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'PbCl₂' },
+      message: 'White precipitate of PbCl₂ forms: Pb(NO₃)₂ + 2HCl → PbCl₂↓ + 2HNO₃.',
+    },
+  },
+  {
+    id: 'pbno3-naoh',
+    reactants: [{ id: 'pbno3', coeff: 1, min: 0.5 }, { id: 'naoh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'Pb(OH)₂' },
+      message: 'White precipitate of Pb(OH)₂ forms: Pb(NO₃)₂ + 2NaOH → Pb(OH)₂↓ + 2NaNO₃.',
+    },
+  },
+  {
+    id: 'znso4-naoh',
+    reactants: [{ id: 'znso4', coeff: 1, min: 0.5 }, { id: 'naoh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#f1f5f9', label: 'Zn(OH)₂' },
+      message: 'White gelatinous precipitate of Zn(OH)₂ forms: ZnSO₄ + 2NaOH → Zn(OH)₂↓ + Na₂SO₄.',
+    },
+  },
+  {
+    id: 'znso4-koh',
+    reactants: [{ id: 'znso4', coeff: 1, min: 0.5 }, { id: 'koh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#f1f5f9', label: 'Zn(OH)₂' },
+      message: 'White gelatinous precipitate of Zn(OH)₂ forms: ZnSO₄ + 2KOH → Zn(OH)₂↓ + K₂SO₄.',
+    },
+  },
+  {
+    id: 'cuso4-koh',
+    reactants: [{ id: 'cuso4', coeff: 1, min: 0.5 }, { id: 'koh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#2196f3', label: 'Cu(OH)₂' },
+      message: 'Blue precipitate of Cu(OH)₂ forms: CuSO₄ + 2KOH → Cu(OH)₂↓ + K₂SO₄.',
+    },
+  },
+  {
+    id: 'cuso4-ki',
+    reactants: [{ id: 'cuso4', coeff: 2, min: 0.5 }, { id: 'ki', coeff: 4, min: 0.5 }],
+    products: [{ id: 'iodine_sol', coeff: 2 }, { id: 'aq', coeff: 4 }],
+    effects: {
+      precipitate: { color: '#e7e5e4', label: 'CuI' },
+      message: 'Redox precipitation: 2CuSO₄ + 4KI → 2CuI↓ + I₂ + 2K₂SO₄. Brown iodine and white CuI form!',
+    },
+  },
+  {
+    id: 'fecl3-koh',
+    reactants: [{ id: 'fecl3', coeff: 1, min: 0.5 }, { id: 'koh', coeff: 3, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 4 }],
+    effects: {
+      precipitate: { color: '#8b4513', label: 'Fe(OH)₃' },
+      message: 'Rust-brown precipitate of Fe(OH)₃ forms: FeCl₃ + 3KOH → Fe(OH)₃↓ + 3KCl.',
+    },
+  },
+  {
+    id: 'fecl3-ki',
+    reactants: [{ id: 'fecl3', coeff: 2, min: 0.5 }, { id: 'ki', coeff: 2, min: 0.5 }],
+    products: [{ id: 'fecl2', coeff: 2 }, { id: 'iodine_sol', coeff: 1 }],
+    effects: {
+      message: 'Redox reaction: 2FeCl₃ + 2KI → 2FeCl₂ + 2KCl + I₂. Dark brown iodine forms in solution.',
+    },
+  },
+  {
+    id: 'fecl3-agno3',
+    reactants: [{ id: 'fecl3', coeff: 1, min: 0.5 }, { id: 'agno3', coeff: 3, min: 0.5 }],
+    products: [{ id: 'feno3', coeff: 1 }, { id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#f5f5f5', label: 'AgCl' },
+      message: 'White precipitate of AgCl forms: FeCl₃ + 3AgNO₃ → 3AgCl↓ + Fe(NO₃)₃.',
+    },
+  },
+  {
+    id: 'feso4-naoh',
+    reactants: [{ id: 'feso4', coeff: 1, min: 0.5 }, { id: 'naoh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#7cb342', label: 'Fe(OH)₂' },
+      message: 'Dirty green precipitate of Fe(OH)₂ forms: FeSO₄ + 2NaOH → Fe(OH)₂↓ + Na₂SO₄.',
+    },
+  },
+  {
+    id: 'feso4-koh',
+    reactants: [{ id: 'feso4', coeff: 1, min: 0.5 }, { id: 'koh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#7cb342', label: 'Fe(OH)₂' },
+      message: 'Dirty green precipitate of Fe(OH)₂ forms: FeSO₄ + 2KOH → Fe(OH)₂↓ + K₂SO₄.',
+    },
+  },
+  {
+    id: 'agno3-naoh',
+    reactants: [{ id: 'agno3', coeff: 2, min: 0.5 }, { id: 'naoh', coeff: 2, min: 0.5 }],
+    products: [{ id: 'water', coeff: 1 }, { id: 'aq', coeff: 2 }],
+    effects: {
+      precipitate: { color: '#6d4c41', label: 'Ag₂O' },
+      message: 'Brown precipitate of silver(I) oxide forms: 2AgNO₃ + 2NaOH → Ag₂O↓ + 2NaNO₃ + H₂O.',
+    },
+  },
+  {
+    id: 'agno3-na2co3',
+    reactants: [{ id: 'agno3', coeff: 2, min: 0.5 }, { id: 'na2co3', coeff: 1, min: 0.5 }],
+    products: [{ id: 'aq', coeff: 3 }],
+    effects: {
+      precipitate: { color: '#f0e68c', label: 'Ag₂CO₃' },
+      message: 'Pale yellow precipitate of Ag₂CO₃ forms: 2AgNO₃ + Na₂CO₃ → Ag₂CO₃↓ + 2NaNO₃.',
+    },
+  },
+  {
+    id: 'bleach-ki',
+    reactants: [{ id: 'bleach', coeff: 1, min: 0.5 }, { id: 'ki', coeff: 2, min: 0.5 }],
+    products: [{ id: 'iodine_sol', coeff: 1 }, { id: 'aq', coeff: 2 }],
+    effects: {
+      message: 'Bleach oxidises iodide to brown iodine: NaOCl + 2KI + H₂O → I₂ + NaCl + 2KOH.',
+    },
+  },
+  {
+    id: 'h2o2-fecl3',
+    reactants: [{ id: 'h2o2', coeff: 1, min: 0.5 }, { id: 'fecl3', coeff: 0.2, min: 0.2 }],
+    products: [{ id: 'water', coeff: 1 }, { id: 'fecl3', coeff: 0.2 }],
+    maxExtent: 15,
+    effects: {
+      gas: { id: 'O2', label: 'O₂', color: '#e8f4ff', duration: 6 },
+      heat: 10,
+      message: 'FeCl₃ catalyses hydrogen peroxide breakdown: 2H₂O₂ → 2H₂O + O₂↑.',
+    },
+  },
+  {
+    id: 'kmno4-feso4',
+    reactants: [{ id: 'kmno4', coeff: 1, min: 0.4 }, { id: 'feso4', coeff: 5, min: 0.5 }],
+    products: [{ id: 'feno3', coeff: 2 }, { id: 'aq', coeff: 4 }],
+    effects: {
+      heat: 8,
+      message: 'Redox titration: Purple KMnO₄ oxidises Fe²⁺ to yellow-brown Fe³⁺ and decolourises.',
+    },
+  },
+  {
+    id: 'i2-ethanol',
+    reactants: [{ id: 'i2', coeff: 1, min: 0.3 }, { id: 'ethanol', coeff: 2, min: 1 }],
+    products: [{ id: 'iodine_sol', coeff: 2 }],
+    effects: {
+      message: 'Iodine crystals dissolve in ethanol, forming dark amber tincture of iodine.',
+    },
+  },
+  {
+    id: 'i2-water',
+    reactants: [{ id: 'i2', coeff: 1, min: 0.3 }, { id: 'water', coeff: 2, min: 1 }],
+    products: [{ id: 'iodine_sol', coeff: 2 }],
+    effects: {
+      message: 'Iodine dissolves slightly in water to give a pale brown iodine solution.',
+    },
+  },
+  {
+    id: 'nh4cl-sublimate',
+    reactants: [{ id: 'nh4cl', coeff: 1, min: 0.5 }],
+    minTemp: 140,
+    maxExtent: 1,
+    cooldown: 2,
+    effects: {
+      smoke: 0.8,
+      gas: { id: 'NH3', label: 'NH₃ + HCl', color: '#f8fafc', duration: 6 },
+      message: 'Ammonium chloride sublimes on heating: NH₄Cl ⇌ NH₃↑ + HCl↑ (dense white fumes!).',
+    },
+  },
+  {
+    id: 'pbno3-decompose',
+    reactants: [{ id: 'pbno3', coeff: 2, min: 0.5 }],
+    minTemp: 160,
+    maxExtent: 1,
+    cooldown: 2,
+    effects: {
+      gas: { id: 'NO2', label: 'NO₂', color: '#b5651d', duration: 6 },
+      precipitate: { color: '#eab308', label: 'PbO' },
+      smoke: 0.5,
+      message: 'Lead(II) nitrate decomposes on heating: 2Pb(NO₃)₂ → 2PbO↓ (yellow) + 4NO₂↑ (brown) + O₂↑.',
     },
   },
 ];

@@ -195,12 +195,7 @@ const AppContent: React.FC = () => {
       setActiveTab('experiments');
       sessionStorage.setItem('vv_activeExperiment', 'select');
     }
-    if (activeExperiment === 'sandbox-vr' && user?.role !== 'admin' && !isDevSandbox) {
-      setActiveExperiment('select');
-      setActiveTab('experiments');
-      sessionStorage.setItem('vv_activeExperiment', 'select');
-    }
-  }, [activeExperiment, user?.role, isDevVR, isDevSandbox]);
+  }, [activeExperiment, user?.role, isDevVR]);
 
   // Automatically open pre-lab Safety Briefing when entering an experiment
   useEffect(() => {
@@ -1031,8 +1026,8 @@ const AppContent: React.FC = () => {
           />
         )}
 
-        {/* 3D Chemistry Sandbox - STRICTLY ADMIN-ONLY (or dev with ?sandbox=1) */}
-        {activeExperiment === 'sandbox-vr' && (user?.role === 'admin' || isDevSandbox) && (
+        {/* 3D Chemistry Sandbox */}
+        {activeExperiment === 'sandbox-vr' && (
           <SandboxVRLab
             key={`sandbox-vr-${labResetNonce}`}
             onBack={handleBackToSelector}

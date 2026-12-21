@@ -902,7 +902,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ onLaunchExperiment, onViewAsStu
                       padding: '2px 8px',
                     }}
                   >
-                    🧪 Open 3D Lab (Admin)
+                    🧪 Open 3D Lab
                   </span>
                 </div>
                 <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>

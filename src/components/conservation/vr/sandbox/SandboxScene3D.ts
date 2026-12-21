@@ -12,7 +12,19 @@
 
 import * as THREE from 'three';
 import { labAudio } from '../LabAudio';
-import { buildLabEnvironmentMap, buildLabRoom, setupLabLighting } from '../LabVisuals';
+import { buildLabEnvironmentMap } from '../LabVisuals';
+import {
+  SANDBOX_BENCHES,
+  SANDBOX_ROOM,
+  buildFullSandboxRoom,
+  clampPlayerPosition,
+  findBenchForDrop,
+  findNearestBenchToPoint,
+  setupSandboxLighting,
+  type LabBenchDef,
+  type SandboxLightingRig,
+  type SandboxRoomHandles,
+} from './SandboxLabRoom';
 import { createPouringStream, drawBalanceDisplay, populateTestTubeRack, rebuildFlaskLiquid } from '../ApparatusFactory';
 import {
   buildRoundLiquidGeometry,
@@ -29,6 +41,7 @@ import {
 } from './SandboxApparatus';
 import {
   CHEMICAL_MAP,
+  PALETTE_CHEMICALS,
   VESSEL_TEMPLATES,
   addChemical,
   clearVessel,
@@ -51,12 +64,8 @@ import {
 
 const BENCH_TOP_Y = 0.89;
 const CARRY_Y = 1.12;
-const BENCH_MIN_X = -0.95;
-const BENCH_MAX_X = 0.95;
-const BENCH_MIN_Z = -0.62;
-const BENCH_MAX_Z = 0.14;
-const RACK_X = -0.58;
-const RACK_Z = -0.46;
+const RACK_X = -0.78;
+const RACK_Z = -0.58;
 const RACK_SLOTS = [-0.065, 0, 0.065];
 const BALANCE_PAN_LIFT = 0.067;
 const MARKER_AMBER = 0xfbbf24;
@@ -66,8 +75,8 @@ const MARKER_RED = 0xef4444;
 const BASE_FOV = 60;
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
-const CAM_START = new THREE.Vector3(0, 1.34, 1.02);
-const CAM_LOOK = new THREE.Vector3(0.02, 1.26, -0.30);
+const CAM_START = new THREE.Vector3(0, 1.40, 1.24);
+const CAM_LOOK = new THREE.Vector3(0.0, 1.26, -0.35);
 
 function damp(current: number, target: number, lambda: number, dt: number): number {
   return current + (target - current) * (1 - Math.exp(-lambda * dt));
@@ -177,6 +186,7 @@ export interface SandboxSnapshot {
   selected: SandboxSelection | null;
   holding: SandboxSelection | null;
   pourTarget: SandboxPourTarget | null;
+  lightsOn: boolean;
   log: SandboxLogEntry[];
 }
 
@@ -261,6 +271,8 @@ export class SandboxScene3D {
   private readonly staticGroup = new THREE.Group();
   private readonly dynamicGroup = new THREE.Group();
   private readonly posterGroup = new THREE.Group();
+  private readonly lightingRig: SandboxLightingRig;
+  private roomHandles: SandboxRoomHandles | null = null;
 
   private renderer: THREE.WebGLRenderer | null = null;
   private staticCubeTarget: THREE.WebGLCubeRenderTarget | null = null;
@@ -328,11 +340,11 @@ export class SandboxScene3D {
 
     this.scene.add(this.staticGroup, this.dynamicGroup, this.posterGroup);
 
-    setupLabLighting(this.scene);
-    void buildLabRoom(this.staticGroup, this.posterGroup, 'sandbox')
+    this.lightingRig = setupSandboxLighting(this.scene);
+    this.roomHandles = buildFullSandboxRoom(this.staticGroup, this.posterGroup, this.lightingRig);
+    void this.roomHandles.postersReady
       .then(() => {
         if (this.disposed) return;
-        this.bakeStaticBackground();
         this.onReady?.();
       })
       .catch((err) => {
@@ -356,11 +368,8 @@ export class SandboxScene3D {
 
     this.createLandingMarker();
 
-    // Starting bench: conical flask, beaker, Bunsen burner and gas lighter.
-    this.addApparatus('flask', { x: -0.22, z: -0.32, silent: true, select: false });
-    this.addApparatus('beaker', { x: 0.06, z: -0.32, silent: true, select: false });
-    this.addBurner({ x: 0.42, z: -0.38, silent: true, select: false });
-    this.addLighter({ x: 0.66, z: -0.28, silent: true, select: false });
+    // Populate the main bench, side student workstations, and both reagent tables.
+    this.populateInitialLab();
     this.refreshSnapshot(true);
     if (import.meta.env.DEV) {
       (window as unknown as { __sandboxScene?: SandboxScene3D }).__sandboxScene = this;
@@ -400,56 +409,16 @@ export class SandboxScene3D {
     } catch (err) {
       console.warn('Could not initialize laboratory environment map:', err);
     }
-    if (!this.staticCubeTarget) {
-      const coarse =
-        typeof window !== 'undefined' &&
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(pointer: coarse)').matches;
-      const size = coarse ? 512 : 1024;
-      const target = new THREE.WebGLCubeRenderTarget(size, {
-        type: THREE.HalfFloatType,
-        generateMipmaps: false,
-        minFilter: THREE.LinearFilter,
-        magFilter: THREE.LinearFilter,
-      });
-      target.texture.colorSpace = THREE.LinearSRGBColorSpace;
-      this.staticCubeTarget = target;
-      this.cubeCamera = new THREE.CubeCamera(0.05, 30, target);
-    }
-    this.bakeStaticBackground();
+    // Keep the real 3D static lab room visible so WASD movement has true parallax.
+    this.staticGroup.visible = true;
   }
 
   public bakeStaticBackground(): void {
-    const renderer = this.renderer;
-    const target = this.staticCubeTarget;
-    const cubeCamera = this.cubeCamera;
-    if (!renderer || !target || !cubeCamera) return;
-
-    const cam = this.camera;
-    cam.updateMatrixWorld(true);
-    cubeCamera.position.copy(cam.position);
-
-    const prevBackground = this.scene.background;
-    const dynamicVisible = this.dynamicGroup.visible;
-    const posterVisible = this.posterGroup.visible;
-    this.dynamicGroup.visible = false;
-    this.posterGroup.visible = false;
+    // Kept as a no-op because the walkable room renders live static geometry.
     this.staticGroup.visible = true;
-    this.scene.background = null;
-
-    let ok = false;
-    try {
-      cubeCamera.update(renderer, this.scene);
-      ok = true;
-    } catch (err) {
-      console.warn('Could not bake laboratory background:', err);
-    }
-
-    this.dynamicGroup.visible = dynamicVisible;
-    this.posterGroup.visible = posterVisible;
-    this.staticGroup.visible = !ok;
-    this.scene.background = ok ? target.texture : prevBackground;
-    cam.updateProjectionMatrix();
+    this.dynamicGroup.visible = true;
+    this.posterGroup.visible = true;
+    this.camera.updateProjectionMatrix();
   }
 
   /** Pulsing ring on the bench (drop spot) and a second ring on the pour or ignition target. */
@@ -576,13 +545,29 @@ export class SandboxScene3D {
     return false;
   }
 
-  private findFreeSpot(radius: number, self: SandboxSelection): { x: number; z: number } | null {
+  private getActiveBench(): LabBenchDef {
+    const forward = new THREE.Vector3();
+    this.camera.getWorldDirection(forward);
+    forward.y = 0;
+    if (forward.lengthSq() < 1e-6) forward.set(0, 0, -1);
+    forward.normalize();
+    const tx = this.camera.position.x + forward.x * 1.15;
+    const tz = this.camera.position.z + forward.z * 1.15;
+    return findNearestBenchToPoint(tx, tz);
+  }
+
+  private findFreeSpotOnBench(bench: LabBenchDef, radius: number, self: SandboxSelection): { x: number; z: number } | null {
     let best: { x: number; z: number } | null = null;
     let bestDist = Infinity;
-    for (const z of [-0.5, -0.32, -0.14]) {
-      for (let x = -0.84; x <= 0.841; x += 0.14) {
+    const pad = Math.max(radius + 0.02, 0.08);
+    const minX = bench.usableMinX + pad;
+    const maxX = bench.usableMaxX - pad;
+    const minZ = bench.usableMinZ + pad;
+    const maxZ = bench.usableMaxZ - pad;
+    for (let z = minZ; z <= maxZ + 0.001; z += 0.16) {
+      for (let x = minX; x <= maxX + 0.001; x += 0.16) {
         if (this.isOccupied(x, z, radius, self)) continue;
-        const d = Math.hypot(x, z + 0.16) + (this.isHiddenFromFront(x, z) ? 0.6 : 0);
+        const d = Math.hypot(x - bench.cx, z - bench.cz) + (bench.id === 'main' && this.isHiddenFromFront(x, z) ? 0.5 : 0);
         if (d < bestDist) {
           bestDist = d;
           best = { x, z };
@@ -592,11 +577,34 @@ export class SandboxScene3D {
     return best;
   }
 
-  private findNearestFreeSpot(x: number, z: number, radius: number, self: SandboxSelection): { x: number; z: number } | null {
+  private findFreeSpot(radius: number, self: SandboxSelection): { x: number; z: number } | null {
+    const active = this.getActiveBench();
+    const spot = this.findFreeSpotOnBench(active, radius, self);
+    if (spot) return spot;
+    for (const b of SANDBOX_BENCHES) {
+      if (b.id === active.id) continue;
+      const alt = this.findFreeSpotOnBench(b, radius, self);
+      if (alt) return alt;
+    }
+    return null;
+  }
+
+  private findNearestFreeSpotOnBench(
+    bench: LabBenchDef,
+    x: number,
+    z: number,
+    radius: number,
+    self: SandboxSelection
+  ): { x: number; z: number } | null {
     let best: { x: number; z: number } | null = null;
     let bestDist = Infinity;
-    for (const gz of [-0.5, -0.32, -0.14]) {
-      for (let gx = -0.84; gx <= 0.841; gx += 0.14) {
+    const pad = Math.max(radius + 0.015, 0.07);
+    const minX = bench.usableMinX + pad;
+    const maxX = bench.usableMaxX - pad;
+    const minZ = bench.usableMinZ + pad;
+    const maxZ = bench.usableMaxZ - pad;
+    for (let gz = minZ; gz <= maxZ + 0.001; gz += 0.15) {
+      for (let gx = minX; gx <= maxX + 0.001; gx += 0.15) {
         if (this.isOccupied(gx, gz, radius, self)) continue;
         const d = Math.hypot(gx - x, gz - z);
         if (d < bestDist) {
@@ -630,6 +638,60 @@ export class SandboxScene3D {
   //  PUBLIC ACTIONS: ADD / REMOVE
   // ═══════════════════════════════════════════════════════════════════
 
+  private populateInitialLab(): void {
+    // 1. Front-center Main Experiment Desk
+    this.addApparatus('flask', { x: -0.26, z: -0.35, silent: true, select: false });
+    this.addApparatus('beaker', { x: 0.04, z: -0.35, silent: true, select: false });
+    this.addBurner({ x: 0.44, z: -0.4, silent: true, select: false });
+    this.addLighter({ x: 0.72, z: -0.3, silent: true, select: false });
+
+    // 2. Extra glassware on the Rear Station & Partitioned Student Bays
+    this.addApparatus('beaker', { x: -0.25, z: -2.62, silent: true, select: false });
+    this.addApparatus('flask', { x: 0.25, z: -2.62, silent: true, select: false });
+    this.addApparatus('beaker', { x: -2.6, z: 3.45, silent: true, select: false });
+    this.addApparatus('dish', { x: -2.0, z: 3.45, silent: true, select: false });
+    this.addApparatus('flask', { x: 2.0, z: 3.45, silent: true, select: false });
+    this.addApparatus('cylinder', { x: 2.6, z: 3.45, silent: true, select: false });
+
+    // 3. Arrange chemicals neatly on the 6 separated, partitioned tables
+    const arrangeOnSideTable = (
+      ids: string[],
+      centerZ: number,
+      frontX: number,
+      backX: number,
+      rotY: number
+    ) => {
+      const frontCount = Math.ceil(ids.length / 2);
+      const backCount = ids.length - frontCount;
+      ids.forEach((id, idx) => {
+        const inFront = idx < frontCount;
+        const rowIdx = inFront ? idx : idx - frontCount;
+        const rowTotal = inFront ? frontCount : backCount;
+        const span = Math.min(0.92, Math.max(0, (rowTotal - 1) * 0.25));
+        const t = rowTotal > 1 ? rowIdx / (rowTotal - 1) - 0.5 : 0;
+        const x = inFront ? frontX : backX;
+        const z = centerZ + t * span;
+        this.addChemical(id, { x, z, rotY, silent: true, select: false });
+      });
+    };
+
+    // Left 3 tables (facing +X toward center aisle)
+    arrangeOnSideTable(
+      ['water', 'ethanol', 'glycerol', 'phenolphthalein', 'litmus', 'methylorange', 'universal', 'starch'],
+      -1.65,
+      -3.08,
+      -3.56,
+      Math.PI / 2
+    );
+    arrangeOnSideTable(['hcl', 'h2so4', 'hno3', 'naoh', 'koh', 'caoh2'], -0.05, -3.08, -3.56, Math.PI / 2);
+    arrangeOnSideTable(['kmno4', 'h2o2', 'bleach', 'nh4cl', 'nahco3', 'na2co3'], 1.55, -3.08, -3.56, Math.PI / 2);
+
+    // Right 3 tables (facing -X toward center aisle)
+    arrangeOnSideTable(['cuso4', 'feso4', 'fecl2', 'fecl3', 'znso4'], -1.65, 3.08, 3.56, -Math.PI / 2);
+    arrangeOnSideTable(['agno3', 'bacl2', 'pbno3', 'nacl', 'na2so4', 'ki', 'kscn'], -0.05, 3.08, 3.56, -Math.PI / 2);
+    arrangeOnSideTable(['mg', 'al', 'zn', 'fe', 'cu', 'na', 'caco3', 'fe2o3', 'i2'], 1.55, 3.08, 3.56, -Math.PI / 2);
+  }
+
   public addApparatus(
     kind: VesselKind,
     opts?: { x?: number; z?: number; silent?: boolean; select?: boolean }
@@ -649,8 +711,9 @@ export class SandboxScene3D {
     let x = opts?.x;
     let z = opts?.z;
     let y = BENCH_TOP_Y;
+    const activeBench = this.getActiveBench();
     if (x === undefined || z === undefined) {
-      if (kind === 'tube') {
+      if (kind === 'tube' && activeBench.id === 'main') {
         const slot = this.findFreeRackSlot(null);
         if (slot !== null) {
           x = RACK_X + RACK_SLOTS[slot];
@@ -660,8 +723,8 @@ export class SandboxScene3D {
       }
       if (x === undefined || z === undefined) {
         const spot = this.findFreeSpot(tpl.footprint, { type: 'vessel', id });
-        x = spot?.x ?? 0;
-        z = spot?.z ?? -0.2;
+        x = spot?.x ?? activeBench.cx;
+        z = spot?.z ?? activeBench.cz;
       }
     }
     group.position.set(x, y, z);
@@ -683,7 +746,7 @@ export class SandboxScene3D {
     if (opts?.select !== false) this.selected = { type: 'vessel', id };
     this.updateRings();
     if (!opts?.silent) {
-      this.pushLog('', `Added ${name} to the bench.`, 'message');
+      this.pushLog('', `Added ${name} to ${activeBench.label}.`, 'message');
       labAudio.playGlassClink();
     }
     this.snapshotDirty = true;
@@ -691,14 +754,43 @@ export class SandboxScene3D {
     return id;
   }
 
-  public addChemical(chemicalId: string, opts?: { silent?: boolean; select?: boolean }): string | null {
+  public addChemical(
+    chemicalId: string,
+    opts?: { x?: number; z?: number; rotY?: number; silent?: boolean; select?: boolean }
+  ): string | null {
     const def = CHEMICAL_MAP[chemicalId];
     if (!def) return null;
+    const activeBench = this.getActiveBench();
     for (const b of this.bottles.values()) {
       if (b.def.id === chemicalId) {
+        const distFromBench = Math.hypot(
+          b.group.position.x - THREE.MathUtils.clamp(b.group.position.x, activeBench.usableMinX, activeBench.usableMaxX),
+          b.group.position.z - THREE.MathUtils.clamp(b.group.position.z, activeBench.usableMinZ, activeBench.usableMaxZ)
+        );
+        const isHeld = this.holding?.type === 'bottle' && this.holding.id === b.id;
+        const isOnBalance = this.balanceObject?.type === 'bottle' && this.balanceObject.id === b.id;
+        if (opts?.x === undefined && opts?.z === undefined && distFromBench > 0.35 && !isHeld && !isOnBalance) {
+          const spot = this.findFreeSpotOnBench(activeBench, b.visual.footprint, { type: 'bottle', id: b.id });
+          if (spot) {
+            b.group.position.set(spot.x, BENCH_TOP_Y, spot.z);
+            b.group.userData.home.set(spot.x, BENCH_TOP_Y, spot.z);
+            const faceCamY = Math.atan2(this.camera.position.x - spot.x, this.camera.position.z - spot.z);
+            b.group.rotation.set(0, faceCamY, 0);
+            b.group.userData.restRotY = faceCamY;
+            if (opts?.select !== false) this.selected = { type: 'bottle', id: b.id };
+            this.updateRings();
+            if (!opts?.silent) {
+              this.pushLog('', `Brought ${def.name} (${def.formula}) to ${activeBench.label}.`, 'message');
+              labAudio.playGlassClink();
+            }
+            this.snapshotDirty = true;
+            this.refreshSnapshot(true);
+            return b.id;
+          }
+        }
         if (opts?.select !== false) this.selected = { type: 'bottle', id: b.id };
         this.updateRings();
-        if (!opts?.silent) this.pushLog('', `${def.name} is already on the bench.`, 'message');
+        if (!opts?.silent) this.pushLog('', `${def.name} is ready on the bench.`, 'message');
         this.snapshotDirty = true;
         this.refreshSnapshot(true);
         return b.id;
@@ -713,10 +805,17 @@ export class SandboxScene3D {
     group.userData.home = new THREE.Vector3();
     group.userData.mouthY = visual.mouthY;
 
-    const spot = this.findFreeSpot(visual.footprint, { type: 'bottle', id });
-    const x = spot?.x ?? 0.2;
-    const z = spot?.z ?? -0.14;
+    let x = opts?.x;
+    let z = opts?.z;
+    if (x === undefined || z === undefined) {
+      const spot = this.findFreeSpot(visual.footprint, { type: 'bottle', id });
+      x = spot?.x ?? activeBench.cx;
+      z = spot?.z ?? activeBench.cz;
+    }
+    const rotY = opts?.rotY ?? 0;
     group.position.set(x, BENCH_TOP_Y, z);
+    group.rotation.y = rotY;
+    group.userData.restRotY = rotY;
     group.userData.home.set(x, BENCH_TOP_Y, z);
 
     const obj: BottleObj = {
@@ -736,7 +835,7 @@ export class SandboxScene3D {
     if (opts?.select !== false) this.selected = { type: 'bottle', id };
     this.updateRings();
     if (!opts?.silent) {
-      this.pushLog('', `Added ${def.name} (${def.formula}) bottle to the bench.`, 'message');
+      this.pushLog('', `Added ${def.name} (${def.formula}) bottle to ${activeBench.label}.`, 'message');
       labAudio.playGlassClink();
     }
     this.snapshotDirty = true;
@@ -1069,11 +1168,8 @@ export class SandboxScene3D {
     this.pourStream.visible = false;
     this.resetView();
 
-    this.addApparatus('flask', { x: -0.22, z: -0.32, silent: true, select: false });
-    this.addApparatus('beaker', { x: 0.06, z: -0.32, silent: true, select: false });
-    this.addBurner({ x: 0.42, z: -0.38, silent: true, select: false });
-    this.addLighter({ x: 0.66, z: -0.28, silent: true, select: false });
-    this.pushLog('', 'Sandbox reset. Flask, beaker, Bunsen burner and gas lighter are on the bench.', 'clear');
+    this.populateInitialLab();
+    this.pushLog('', 'Sandbox reset. Walk with WASD to explore all benches and reagent tables.', 'clear');
     this.snapshotDirty = true;
     this.refreshSnapshot(true);
   }
@@ -1112,11 +1208,18 @@ export class SandboxScene3D {
 
   public moveHeldTo(pos: THREE.Vector3): void {
     if (this.holding) this.clearBalanceForMove(this.holding);
-    this.heldTargetPos.set(
-      THREE.MathUtils.clamp(pos.x, BENCH_MIN_X, BENCH_MAX_X),
-      CARRY_Y,
-      THREE.MathUtils.clamp(pos.z, BENCH_MIN_Z, BENCH_MAX_Z)
-    );
+    let tx = THREE.MathUtils.clamp(pos.x, -SANDBOX_ROOM.halfW + 0.2, SANDBOX_ROOM.halfW - 0.2);
+    let tz = THREE.MathUtils.clamp(pos.z, SANDBOX_ROOM.backZ + 0.2, SANDBOX_ROOM.frontZ - 0.2);
+    const dx = tx - this.camera.position.x;
+    const dz = tz - this.camera.position.z;
+    const maxReach = 2.8;
+    const dist = Math.hypot(dx, dz);
+    if (dist > maxReach) {
+      const s = maxReach / dist;
+      tx = THREE.MathUtils.clamp(this.camera.position.x + dx * s, -SANDBOX_ROOM.halfW + 0.2, SANDBOX_ROOM.halfW - 0.2);
+      tz = THREE.MathUtils.clamp(this.camera.position.z + dz * s, SANDBOX_ROOM.backZ + 0.2, SANDBOX_ROOM.frontZ - 0.2);
+    }
+    this.heldTargetPos.set(tx, CARRY_Y, tz);
   }
 
   public tiltHeld(active: boolean): void {
@@ -1199,7 +1302,8 @@ export class SandboxScene3D {
       return;
     }
     if (keepPosition) {
-      obj.rotation.set(0, 0, 0);
+      const restRotY = sel.type === 'bottle' ? (obj.userData.restRotY as number | undefined) ?? 0 : 0;
+      obj.rotation.set(0, restRotY, 0);
       this.snapshotDirty = true;
       this.refreshSnapshot(true);
       return;
@@ -1207,7 +1311,12 @@ export class SandboxScene3D {
     this.clearBalanceForMove(sel);
     const plan = this.computeDropPlan(sel, this.heldTargetPos.x, this.heldTargetPos.z);
     obj.position.set(plan.x, plan.y, plan.z);
-    obj.rotation.set(0, 0, 0);
+    const dropRotY =
+      sel.type === 'bottle'
+        ? Math.atan2(this.camera.position.x - plan.x, this.camera.position.z - plan.z)
+        : 0;
+    obj.rotation.set(0, dropRotY, 0);
+    if (sel.type === 'bottle') obj.userData.restRotY = dropRotY;
     obj.userData.home.set(plan.x, plan.y, plan.z);
     if (plan.snap === 'balance') {
       this.balanceObject = { type: sel.type, id: sel.id };
@@ -1265,18 +1374,20 @@ export class SandboxScene3D {
     return best;
   }
 
-  /** Works out where a held item lands, including rack, tripod and balance snaps. */
+  /** Works out where a held item lands across any lab table, including rack, tripod and balance snaps. */
   private computeDropPlan(sel: SandboxSelection, rawX: number, rawZ: number): DropPlan {
     const radius = this.footprintOf(sel);
-    const x = THREE.MathUtils.clamp(rawX, BENCH_MIN_X, BENCH_MAX_X);
-    const z = THREE.MathUtils.clamp(rawZ, BENCH_MIN_Z, BENCH_MAX_Z);
+    const bench = findBenchForDrop(rawX, rawZ);
+    const margin = Math.min(radius * 0.4, 0.05);
+    const x = THREE.MathUtils.clamp(rawX, bench.usableMinX + margin, bench.usableMaxX - margin);
+    const z = THREE.MathUtils.clamp(rawZ, bench.usableMinZ + margin, bench.usableMaxZ - margin);
     const plan: DropPlan = {
       x,
-      y: BENCH_TOP_Y,
+      y: bench.topY,
       z,
       snap: null,
       markerX: x,
-      markerY: BENCH_TOP_Y + 0.008,
+      markerY: bench.topY + 0.008,
       markerZ: z,
       markerRadius: radius + 0.008,
       markerColor: MARKER_AMBER,
@@ -1354,15 +1465,15 @@ export class SandboxScene3D {
     }
 
     if (this.isOccupied(x, z, radius, sel)) {
-      const spot = this.findNearestFreeSpot(x, z, radius, sel);
+      const spot = this.findNearestFreeSpotOnBench(bench, x, z, radius, sel);
       if (spot) {
         plan.x = spot.x;
         plan.z = spot.z;
       } else {
         const obj = this.getObject(sel);
         const home = obj?.userData.home as THREE.Vector3 | undefined;
-        plan.x = home ? home.x : 0;
-        plan.z = home ? home.z : -0.2;
+        plan.x = home ? home.x : bench.cx;
+        plan.z = home ? home.z : bench.cz;
         plan.y = home ? Math.max(BENCH_TOP_Y, home.y) : BENCH_TOP_Y;
         plan.returnHome = true;
         plan.markerColor = MARKER_RED;
@@ -1616,6 +1727,118 @@ export class SandboxScene3D {
     this.resetZoom();
   }
 
+  /** Moves the player through the laboratory room using WASD / Arrow keys while carrying any held item. */
+  public movePlayer(forwardInput: number, rightInput: number, delta: number, sprint = false): void {
+    if (forwardInput === 0 && rightInput === 0) return;
+    const dt = Math.min(Math.max(delta, 0.001), 0.05);
+    const forward = new THREE.Vector3();
+    this.camera.getWorldDirection(forward);
+    forward.y = 0;
+    if (forward.lengthSq() < 1e-6) forward.set(0, 0, -1);
+    forward.normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+    const move = new THREE.Vector3()
+      .addScaledVector(forward, forwardInput)
+      .addScaledVector(right, rightInput);
+    if (move.lengthSq() < 1e-6) return;
+    move.normalize();
+
+    const speed = sprint ? 3.2 : 1.9;
+    const prevX = this.camera.position.x;
+    const prevZ = this.camera.position.z;
+    const clamped = clampPlayerPosition(prevX + move.x * speed * dt, prevZ + move.z * speed * dt, 0.34);
+    const dx = clamped.x - prevX;
+    const dz = clamped.z - prevZ;
+    if (Math.abs(dx) < 1e-6 && Math.abs(dz) < 1e-6) return;
+
+    this.camera.position.x += dx;
+    this.camera.position.z += dz;
+    this.cameraLookAt.x += dx;
+    this.cameraLookAt.z += dz;
+    if (this.shakeActive) {
+      this.shakeBasePos.x += dx;
+      this.shakeBasePos.z += dz;
+    } else {
+      this.camera.lookAt(this.cameraLookAt);
+    }
+
+    if (this.holding) {
+      this.heldTargetPos.x = THREE.MathUtils.clamp(
+        this.heldTargetPos.x + dx,
+        -SANDBOX_ROOM.halfW + 0.2,
+        SANDBOX_ROOM.halfW - 0.2
+      );
+      this.heldTargetPos.z = THREE.MathUtils.clamp(
+        this.heldTargetPos.z + dz,
+        SANDBOX_ROOM.backZ + 0.2,
+        SANDBOX_ROOM.frontZ - 0.2
+      );
+    }
+  }
+
+  public focusWhiteboard(): void {
+    this.camera.position.set(0, 1.82, -1.48);
+    this.cameraLookAt.set(0, 1.96, SANDBOX_ROOM.backZ + 0.03);
+    this.camera.lookAt(this.cameraLookAt);
+    this.resetZoom();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  LIGHTS & INTERACTIVE WHITEBOARD
+  // ═══════════════════════════════════════════════════════════════════
+
+  public isLightsEnabled(): boolean {
+    return this.lightingRig.isLightsEnabled();
+  }
+
+  public setLightsEnabled(on: boolean): void {
+    this.lightingRig.setLightsEnabled(on);
+    if (this.renderer) {
+      this.renderer.toneMappingExposure = on ? 0.96 : 0.84;
+    }
+    labAudio.playClick();
+    this.pushLog('', `Lab lights turned ${on ? 'ON' : 'OFF (practical dim mode)'}.`, 'message');
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
+  public toggleLights(): boolean {
+    const next = !this.lightingRig.isLightsEnabled();
+    this.setLightsEnabled(next);
+    return next;
+  }
+
+  public pickLightSwitch(ndc: THREE.Vector2): boolean {
+    const sw = this.roomHandles?.lightSwitchMesh;
+    if (!sw) return false;
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const hits = this.raycaster.intersectObject(sw.parent ?? sw, true);
+    return hits.length > 0 && Boolean(hits[0].object.userData.sandboxLightSwitch);
+  }
+
+  public pickWhiteboardUV(ndc: THREE.Vector2): { u: number; v: number } | null {
+    const wb = this.roomHandles?.whiteboard;
+    if (!wb) return null;
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const hits = this.raycaster.intersectObject(wb.mesh, false);
+    const hit = hits[0];
+    if (!hit || !hit.uv) return null;
+    return { u: hit.uv.x, v: hit.uv.y };
+  }
+
+  public drawWhiteboardSegment(u0: number, v0: number, u1: number, v1: number, color: string, size: number): void {
+    this.roomHandles?.whiteboard.drawSegment(u0, v0, u1, v1, color, size);
+  }
+
+  public clearWhiteboard(): void {
+    this.roomHandles?.whiteboard.clear();
+    labAudio.playClick();
+    this.pushLog('', 'Cleared the practical whiteboard.', 'message');
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+  }
+
   // ═══════════════════════════════════════════════════════════════════
   //  EVENTS, LOG, SNAPSHOT
   // ═══════════════════════════════════════════════════════════════════
@@ -1795,6 +2018,7 @@ export class SandboxScene3D {
       selected: this.selected ? { ...this.selected } : null,
       holding: this.holding ? { ...this.holding } : null,
       pourTarget,
+      lightsOn: this.lightingRig.isLightsEnabled(),
       log: this.log.slice(-8),
     };
   }
@@ -2109,7 +2333,8 @@ export class SandboxScene3D {
       vis.flameGroup.scale.set(width, height, width);
       vis.flameOuterMat.opacity = (0.38 + power * 0.2) * burner.flameT;
       vis.flameInnerMat.opacity = 0.85 * burner.flameT;
-      vis.flameLight.intensity = (0.35 + power * 0.55) * burner.flameT;
+      const dimBoost = this.lightingRig.isLightsEnabled() ? 1 : 2.3;
+      vis.flameLight.intensity = (0.35 + power * 0.55) * burner.flameT * dimBoost;
       vis.flameLight.position.y = 0.03 * height;
     } else {
       vis.flameLight.intensity = 0;

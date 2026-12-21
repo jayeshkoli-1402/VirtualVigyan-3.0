@@ -344,6 +344,62 @@ const topics: Topic[] = [
       { q: 'If calcium carbonate reacts with HCl in an open beaker, the scale reading decreases. Does this violate conservation of mass?', a: 'No. Carbon dioxide (CO₂) gas escapes into the atmosphere from the open beaker. When enclosed in a sealed flask, the total mass stays completely unchanged.' },
     ],
   },
+
+  // ─── 12. Mixture & Compound (Iron and Sulphur) (Class 9) ───
+  {
+    id: 'mixture-compound-iron-sulphur',
+    title: 'Mixture and Compound (Iron and Sulphur)',
+    classLevel: 'CBSE Class 9 • Is Matter Around Us Pure?',
+    expId: 'mixture-compound-iron-sulphur',
+    formulaTex: '\\text{Fe}(s) + \\text{S}(s) \\xrightarrow{\\Delta} \\text{FeS}(s) \\quad (7\\text{ g Fe} : 4\\text{ g S})',
+    secondaryFormulas: [
+      { label: 'Stoichiometric Combining Ratio', tex: '\\frac{m_{\\text{Fe}}}{m_{\\text{S}}} = \\frac{56}{32} = \\frac{7}{4} = 1.75' },
+    ],
+    theory:
+      'Mixing 7.0 g iron filings and 4.0 g yellow sulphur powder at room temperature produces a heterogeneous physical mixture (Part A) in which individual grey Fe and yellow S particles remain visible, iron clings to a magnet, and sulphur dissolves in carbon disulphide (CS₂) to form a yellow solution. Heating the mixture strongly in a hard glass boiling tube initiates an exothermic reaction (glow spreads throughout the mass) to yield a homogeneous black compound, iron(II) sulphide (FeS), whose particles are neither attracted by a magnet nor soluble in CS₂.',
+    reactions: [
+      'Physical Mixing (Part A, cold): Fe(s) + S(s) → Heterogeneous mixture (no chemical reaction)',
+      'Chemical Synthesis (Part B, heat): Fe(s) + S(s) —Δ→ FeS(s) [Iron(II) sulphide, black solid]',
+    ],
+    keyConcepts: [
+      'Physical mixtures retain the individual physical properties of their components (Fe magnetism, S solubility in CS₂)',
+      'Chemical compounds have completely new properties distinct from their constituent elements (FeS is non-magnetic and CS₂-insoluble)',
+      'Elements in FeS combine in a fixed mass ratio (Fe : S = 56 : 32 = 7 : 4 = 1.75) with release of heat and glow',
+      'Mixture components can be separated mechanically or by selective solvents, whereas FeS requires chemical methods',
+    ],
+    viva: [
+      { q: 'Why does carbon disulphide (CS₂) turn yellow with the mixture (Fe + S) but remain colourless with heated FeS?', a: 'Free sulphur in the mixture dissolves in CS₂ forming a yellow solution while Fe settles. In FeS, sulphur is chemically bonded with iron so no free sulphur remains to dissolve.' },
+      { q: 'Why is the mass ratio 7 g Iron to 4 g Sulphur used to prepare FeS?', a: 'Atomic masses are Fe = 56 u and S = 32 u; their 1 : 1 molar ratio equals 56 : 32 = 7 : 4 by mass.' },
+      { q: 'What indicates that a chemical reaction has taken place during heating of Part B?', a: 'The mixture glows red-hot spontaneously (exothermic heat), emits slight heat after removing the burner, and leaves a uniform black mass of FeS that is non-magnetic.' },
+    ],
+  },
+
+  // ─── 13. True Solution, Suspension and Colloid (Class 9) ───
+  {
+    id: 'true-solution-colloid-suspension',
+    title: 'True Solution, Suspension and Colloid',
+    classLevel: 'CBSE Class 9 • Is Matter Around Us Pure?',
+    expId: 'true-solution-colloid-suspension',
+    formulaTex: '\\text{True Solution } (<1\\text{ nm}) \\quad|\\quad \\text{Colloid } (1\\text{–}1000\\text{ nm}) \\quad|\\quad \\text{Suspension } (>1000\\text{ nm})',
+    secondaryFormulas: [],
+    theory:
+      'Aqueous mixtures are classified by dispersed particle size into True Solutions (<1 nm, homogeneous, transparent, stable, no filter-paper residue, no Tyndall scattering — e.g. NaCl in water), Colloids (1–1000 nm, heterogeneous at microscopic scale yet macroscopically uniform translucent sol, stable, passes through filter paper without residue, and scatters a beam of light via the Tyndall effect — e.g. starch paste in water), and Suspensions (>1000 nm, heterogeneous opaque mixture whose coarse soil/chalk particles settle on standing, leave mud residue on filter paper, and block/extinguish an incident laser beam).',
+    reactions: [
+      'Physical Dissolution (Beaker A): NaCl(s) + H₂O(l) → Na⁺(aq) + Cl⁻(aq) [Transparent true solution, < 1 nm]',
+      'Coarse Suspension (Beaker B): Soil(s) + H₂O(l) → Heterogeneous suspension (particles > 1000 nm settle under gravity)',
+      'Colloidal Sol (Beaker C): Starch paste + H₂O(l) → Colloidal dispersion (1–1000 nm; exhibits Tyndall light scattering)',
+    ],
+    keyConcepts: [
+      'Transparency: True solution is clear transparent; Colloid is translucent/milky; Suspension is cloudy/opaque',
+      'Stability & Filtration: True solution and Colloid stay stable and pass through ordinary filter paper; Suspension settles on standing and leaves solid residue',
+      'Tyndall Effect: Colloids scatter a 650 nm beam brightly; True solutions show an invisible path; opaque Suspensions block/extinguish the beam',
+    ],
+    viva: [
+      { q: 'Which mixture clearly exhibits the Tyndall effect?', a: 'Colloidal starch dispersion (1–1000 nm), whose particles are large enough to scatter visible light along the beam cone.' },
+      { q: 'Why does a starch colloid pass through filter paper without leaving residue?', a: 'Colloidal particles (1–1000 nm) are smaller than the pores of ordinary laboratory filter paper, unlike coarse suspension particles (>1000 nm).' },
+      { q: 'What happens to a soil-in-water suspension when left undisturbed for 5 minutes?', a: 'Being unstable and coarse (>1000 nm), soil particles settle to the bottom under gravity as mud sediment.' },
+    ],
+  },
 ];
 
 /* ── Component ── */

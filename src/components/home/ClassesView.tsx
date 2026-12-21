@@ -57,6 +57,8 @@ export const ClassesView: React.FC<ClassesViewProps> = ({
       tag: 'Secondary',
       experiments: [
         { id: 'conservation-of-mass', title: 'Law of Conservation of Mass (Double Displacement)', time: '30 mins', diff: 'Medium' },
+        { id: 'true-solution-colloid-suspension', title: 'True Solution, Suspension and Colloid', time: '25 mins', diff: 'Easy' },
+        { id: 'mixture-compound-iron-sulphur', title: 'Mixture and Compound (Iron and Sulphur)', time: '35 mins', diff: 'Medium' },
       ],
     },
   ];

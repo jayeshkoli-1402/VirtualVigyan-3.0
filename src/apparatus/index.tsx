@@ -76,6 +76,7 @@ const ConicalFlask: React.FC<ApparatusProps> = ({
 }) => {
   const rawMaxScaleMl = (rest as Record<string, unknown>).maxScaleMl ?? extraProps?.maxScaleMl;
   const maxScaleMl = typeof rawMaxScaleMl === 'number' && rawMaxScaleMl > 0 ? rawMaxScaleMl : undefined;
+  const show25MlMark = Boolean(flags?.show25MlMark || extraProps?.show25MlMark);
   const isSwirling = Boolean(flags?.swirling || extraProps?.swirling || flags?.shaking || extraProps?.shaking);
   const effRate = typeof effervescenceRate === 'number'
     ? effervescenceRate
@@ -271,10 +272,10 @@ const ConicalFlask: React.FC<ApparatusProps> = ({
 
       {/* Volume Graduations etched on glass */}
       {(maxScaleMl
-        ? [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0].map((lvl) => {
+        ? [...(show25MlMark ? [0.1] : []), 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0].map((lvl) => {
             const y = 121 - 65 * lvl;
             const x = 46 - ((y - 48) / 73) * 29;
-            const major = Math.abs(Math.round(lvl * 10) % 2) === 0;
+            const major = lvl === 0.1 || Math.abs(Math.round(lvl * 10) % 2) === 0;
             const volLabel = major ? `${Math.round(lvl * maxScaleMl)}mL` : '';
             return { level: lvl, label: volLabel, y, x, len: major ? 10 : 5, major };
           })
@@ -401,6 +402,7 @@ const Beaker: React.FC<ApparatusProps> = ({
   // Step-aware settling: only in post-stability steps ('test-tyndall', 'calculation', 'results') or when flags.stabilityObserved is true
   const currentStep = extraProps?.currentStepId as string | undefined;
   const isPostStabilityStep =
+    currentStep === 'test-filtration' ||
     currentStep === 'test-tyndall' ||
     currentStep === 'calculation' ||
     currentStep === 'results';
@@ -1350,7 +1352,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         height={height}
         viewBox="0 0 200 320"
         fill="none"
-        style={{ overflow: 'visible' }}
+        style={{ overflow: 'visible', pointerEvents: 'none' }}
       >
         <defs>
           <linearGradient id="clampRodMetal" x1="0" y1="0" x2="1" y2="0">
@@ -1624,7 +1626,7 @@ const TestTube: React.FC<ApparatusProps> = ({
 
         {/* ── Interactive Action Pills for Heating & FeS Synthesis ── */}
         {flags?.partBPrepared && !flags?.heatingStarted && (
-          <foreignObject x="35" y="140" width="130" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="35" y="140" width="130" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-start-heating"
@@ -1655,7 +1657,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {flags?.heatingStarted && !flags?.reactionGlowing && (
-          <foreignObject x="30" y="140" width="140" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="30" y="140" width="140" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-observe-glow"
@@ -1686,7 +1688,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {flags?.reactionGlowing && !flags?.feSFormed && (
-          <foreignObject x="30" y="140" width="140" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="30" y="140" width="140" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-form-fes"
@@ -1717,7 +1719,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {flags?.feSFormed && !flags?.removedFromHeat && (
-          <foreignObject x="25" y="140" width="150" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="25" y="140" width="150" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-remove-heat"
@@ -1748,7 +1750,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {flags?.removedFromHeat && !flags?.feSCooled && (
-          <foreignObject x="25" y="140" width="150" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="25" y="140" width="150" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-complete-cooling"
@@ -1778,9 +1780,40 @@ const TestTube: React.FC<ApparatusProps> = ({
           </foreignObject>
         )}
 
+        {flags?.feSCooled && flags?.mortarPlaced && !flags?.feSInMortar && !flags?.feSPowderReady && (
+          <foreignObject x="15" y="140" width="170" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
+            <button
+              type="button"
+              id="btn-transfer-fes-mortar"
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch?.({ type: 'CLICK_ELEMENT', payload: { elementId: 'transfer-fes-to-mortar-btn' } });
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#334155',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '4px 9px',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(51, 65, 85, 0.45)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🥣</span>
+              <span>Transfer FeS to Mortar</span>
+            </button>
+          </foreignObject>
+        )}
+
         {/* ── Interactive Action Pills for FeSO4 Thermal Decomposition (types-of-reactions) ── */}
         {isFeSO4Tube && !flags?.burnerLit && !flags?.feso4Decomposed && (
-          <foreignObject x="28" y="146" width="150" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="28" y="146" width="150" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-feso4-ignite"
@@ -1812,7 +1845,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {isFeSO4Tube && flags?.burnerLit && !flags?.feso4Dehydrated && !flags?.isDehydratingFeSO4 && (
-          <foreignObject x="16" y="146" width="175" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="16" y="146" width="175" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-feso4-dehydrate"
@@ -1843,7 +1876,7 @@ const TestTube: React.FC<ApparatusProps> = ({
         )}
 
         {isFeSO4Tube && flags?.burnerLit && flags?.feso4Dehydrated && !flags?.feso4Decomposed && !flags?.isDecomposingFeSO4 && (
-          <foreignObject x="14" y="146" width="180" height="36" style={{ overflow: 'visible' }}>
+          <foreignObject x="14" y="146" width="180" height="36" style={{ overflow: 'visible', pointerEvents: 'auto' }}>
             <button
               type="button"
               id="btn-feso4-decompose"
@@ -2964,8 +2997,13 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
     extraProps?.isFilled !== false
   );
 
+  const instantLevel = Boolean(extraProps?.instantLevel || flags?.instantLevel);
+  const fillProgress =
+    typeof extraProps?.fillProgress === 'number'
+      ? Math.max(0, Math.min(1, extraProps.fillProgress))
+      : 1;
   const effectiveLevel = isBuretteFilled
-    ? Math.max(0, Math.min(1, (maxVolume - currentVolume) / maxVolume))
+    ? Math.max(0, Math.min(1, ((maxVolume - currentVolume) / maxVolume) * fillProgress))
     : 0;
 
   const [localOpen, setLocalOpen] = React.useState(0);
@@ -3230,7 +3268,7 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
             width={buretteWidth - 1.6}
             height={buretteBottom - liquidTop}
             fill={`url(#buretteLiquidGrad-${id || 'def'})`}
-            style={{ transition: 'y 0.15s linear, height 0.15s linear' }}
+            style={instantLevel ? undefined : { transition: 'y 0.15s linear, height 0.15s linear' }}
           />
 
           {/* Liquid filling Lower Tapered Neck & Stopcock & Tip */}
@@ -3250,13 +3288,38 @@ const BuretteSVG: React.FC<ApparatusProps> = ({
             fill={liquidColor}
           />
 
+          {/* Trapped air bubble in burette tip when air bubble removal step is pending */}
+          {Boolean(flags?.airBubble || extraProps?.airBubble) && (
+            <g
+              style={{ cursor: 'pointer', pointerEvents: 'all' }}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (typeof extraProps?.onClearAirBubble === 'function') {
+                  (extraProps.onClearAirBubble as () => void)();
+                }
+              }}
+            >
+              <ellipse
+                cx={buretteX}
+                cy={buretteBottom + 27}
+                rx={1.5}
+                ry={3.2}
+                fill="rgba(255, 255, 255, 0.92)"
+                stroke="#0284c7"
+                strokeWidth={0.6}
+              >
+                <animate attributeName="ry" values="2.8;3.6;2.8" dur="1.1s" repeatCount="indefinite" />
+              </ellipse>
+            </g>
+          )}
+
           {/* Fluid Dynamics: Realistic Concave Liquid Meniscus Curve */}
           <path
             d={`M ${buretteX - buretteWidth / 2 + 0.8} ${liquidTop} Q ${buretteX} ${liquidTop + 2.5} ${buretteX + buretteWidth / 2 - 0.8} ${liquidTop}`}
             fill="none"
             stroke="rgba(29, 78, 216, 0.7)"
             strokeWidth={1}
-            style={{ transition: 'd 0.15s linear' }}
+            style={instantLevel ? undefined : { transition: 'd 0.15s linear' }}
           />
         </g>
       )}
@@ -3584,52 +3647,132 @@ const PipetteSVG: React.FC<ApparatusProps> = ({
   liquidColor = 'rgba(224, 242, 254, 0.5)',
   label,
   highlighted = false,
-  width = 40,
-  height = 160,
+  width = 48,
+  height = 175,
+  flags = {},
 }) => {
-  const effectiveLevel = Math.min(1, Math.max(0, liquidLevel));
-  const fillH = effectiveLevel * 105;
-  const fillY = 145 - fillH;
+  const effectiveLevel = Math.min(1.16, Math.max(0, liquidLevel));
+  // 25 mL volumetric calibration mark sits at y=48 (level=1.0); values >1.0 rise above mark
+  const fillH = effectiveLevel * 104;
+  const fillY = 152 - fillH;
   const gradId = `pipetteLiquid-${id || 'def'}`;
+  const glassGradId = `pipetteGlass-${id || 'def'}`;
+  const bulbGradId = `pipetteFillerBulb-${id || 'def'}`;
+  const clipId = `pipetteInnerClip-${id || 'def'}`;
+  const fillerAttached = flags?.fillerAttached === true;
+  const thumbAdjust = flags?.thumbAdjust === true;
+  const residualTrace = flags?.residualTrace === true;
+  const instantProgress = flags?.instantProgress === true;
+
+  // Volumetric pipette contour: upper neck (x=21.5..26.5, y=34..66), center bulb (y=66..106, widening to x=15.5..32.5), lower delivery stem (x=21.5..26.5, y=106..152)
+  const pipettePath =
+    'M 21.5 34 L 21.5 65 C 21.5 70 15.5 74 15.5 86 C 15.5 98 21.5 102 21.5 107 L 21.5 152 L 23.2 163 L 24.8 163 L 26.5 152 L 26.5 107 C 26.5 102 32.5 98 32.5 86 C 32.5 74 26.5 70 26.5 65 L 26.5 34 Z';
 
   return (
-    <svg width={width} height={height} viewBox="0 0 40 160" fill="none" style={{ overflow: 'visible' }}>
+    <svg width={width} height={height} viewBox="0 0 48 175" fill="none" style={{ overflow: 'visible' }}>
       <defs>
+        <clipPath id={clipId}>
+          <path d={pipettePath} />
+        </clipPath>
+        <linearGradient id={glassGradId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="rgba(148, 163, 184, 0.34)" />
+          <stop offset="28%" stopColor="rgba(255, 255, 255, 0.58)" />
+          <stop offset="68%" stopColor="rgba(226, 232, 240, 0.16)" />
+          <stop offset="100%" stopColor="rgba(100, 116, 139, 0.32)" />
+        </linearGradient>
+        <radialGradient id={bulbGradId} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#f87171" />
+          <stop offset="55%" stopColor="#dc2626" />
+          <stop offset="100%" stopColor="#7f1d1d" />
+        </radialGradient>
         <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.8" />
-          <stop offset="100%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="1" />
+          <stop offset="0%" stopColor={liquidColor} stopOpacity="0.78" />
+          <stop offset="42%" stopColor="rgba(255,255,255,0.72)" stopOpacity="0.52" />
+          <stop offset="100%" stopColor={liquidColor} stopOpacity="0.96" />
         </linearGradient>
       </defs>
 
-      {/* Bulb - realistic rubber bulb look */}
-      <path d="M 12 35 C 8 35 5 25 5 15 C 5 5 12 0 20 0 C 28 0 35 5 35 15 C 35 25 32 35 28 35"
-        fill="#ef4444" stroke="#dc2626" strokeWidth="1" />
-      <path d="M 15 8 C 12 10 10 15 10 20" stroke="#ffffff" strokeWidth="1" opacity="0.4" fill="none" />
+      {/* Pipette Filler Bulb (3D shaded 3-valve suction filler when attached, open glass rim when detached) */}
+      {fillerAttached ? (
+        <g id={`pipette-filler-${id || 'def'}`}>
+          <path
+            d="M 18 33 C 11.5 31 9.5 23 9.5 15 C 9.5 5.8 15.8 1 24 1 C 32.2 1 38.5 5.8 38.5 15 C 38.5 23 36.5 31 30 33 Z"
+            fill={`url(#${bulbGradId})`}
+            stroke="#7f1d1d"
+            strokeWidth="1.15"
+          />
+          {/* Top exhaust & suction valve stems */}
+          <rect x="21.5" y="-2.5" width="5" height="4" rx="1.2" fill="#b91c1c" stroke="#7f1d1d" strokeWidth="0.7" />
+          <rect x="19.5" y="30.5" width="9" height="6.5" rx="1.8" fill="#1e293b" stroke="#0f172a" strokeWidth="0.9" />
+          <line x1="20.5" y1="33.5" x2="27.5" y2="33.5" stroke="#475569" strokeWidth="0.8" />
+          <circle cx="24" cy="23.5" r="3.4" fill="#ef4444" stroke="#fecaca" strokeWidth="0.7" />
+          <circle cx="24" cy="23.5" r="1.2" fill="#7f1d1d" />
+          <path d="M 15.5 8.5 C 12.8 12 12 17.5 13.2 22.5" stroke="rgba(255,255,255,0.52)" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+        </g>
+      ) : thumbAdjust ? (
+        <g id={`pipette-thumb-${id || 'def'}`}>
+          <ellipse cx="24" cy="34" rx="4.2" ry="1.3" fill="rgba(241,245,249,0.6)" stroke="#64748b" strokeWidth="1.15" />
+          <path d="M 19.5 31 C 19.5 27.5 28.5 27.5 28.5 31 L 28.5 34 L 19.5 34 Z" fill="#93c5fd" stroke="#2563eb" strokeWidth="0.9" />
+        </g>
+      ) : (
+        <ellipse cx="24" cy="34" rx="4.2" ry="1.3" fill="rgba(241,245,249,0.6)" stroke="#64748b" strokeWidth="1.15" />
+      )}
 
-      {/* Shaft */}
-      <rect x="18" y="35" width="4" height="110"
-        stroke={highlighted ? '#3b82f6' : '#94a3b8'} strokeWidth="1.2" fill="rgba(255,255,255,0.15)" />
+      {/* Volumetric Pipette 3D Glass Shell */}
+      <path
+        d={pipettePath}
+        fill={`url(#${glassGradId})`}
+        stroke={highlighted ? '#2563eb' : '#475569'}
+        strokeWidth={highlighted ? 1.9 : 1.3}
+      />
 
-      {/* Liquid in shaft with meniscus */}
+      {/* Clipped Liquid Column inside bulb + stems (plus concave meniscus at fillY) */}
       {effectiveLevel > 0 && (
-        <g>
-          <rect x="18.5" y={fillY} width="3" height={fillH}
-            fill={`url(#${gradId})`} style={{ transition: 'height 2.0s cubic-bezier(0.25, 1, 0.5, 1), y 2.0s cubic-bezier(0.25, 1, 0.5, 1)' }} />
-          <ellipse cx="20" cy={fillY} rx="1.5" ry="0.6" fill="rgba(255,255,255,0.5)" style={{ transition: 'all 2.0s cubic-bezier(0.25, 1, 0.5, 1)' }} />
+        <g clipPath={`url(#${clipId})`}>
+          <rect
+            x="14"
+            y={fillY}
+            width="20"
+            height={fillH + 14}
+            fill={`url(#${gradId})`}
+            style={instantProgress ? undefined : { transition: 'height 0.45s cubic-bezier(0.25, 1, 0.5, 1), y 0.45s cubic-bezier(0.25, 1, 0.5, 1)' }}
+          />
+          <path
+            d={`M 15 ${fillY - 1.4} Q 24 ${fillY + 1.5} 33 ${fillY - 1.4}`}
+            stroke="#0284c7"
+            strokeWidth="1.05"
+            fill="none"
+          />
         </g>
       )}
 
-      {/* Graduation mark */}
-      <line x1="22" y1="70" x2="26" y2="70" stroke="#ef4444" strokeWidth="1" />
+      {/* Realistic residual trace left in tapered tip after natural delivery (never blown out) */}
+      {residualTrace && (
+        <g clipPath={`url(#${clipId})`}>
+          <path d="M 22.3 155 L 25.7 155 L 24.7 162.5 L 23.3 162.5 Z" fill={liquidColor} opacity="0.88" />
+        </g>
+      )}
 
-      {/* Tip */}
-      <path d="M 18 145 L 20 155 L 22 145" stroke="#94a3b8" strokeWidth="1.2" fill="#cbd5e1" />
+      {/* Glass specular highlights along neck, volumetric bulb, and delivery stem */}
+      <path d="M 22.6 38 L 22.6 63" stroke="rgba(255,255,255,0.85)" strokeWidth="1" strokeLinecap="round" />
+      <path d="M 17.6 76 C 16.2 82 16.2 90 17.6 96" stroke="rgba(255,255,255,0.85)" strokeWidth="1.35" strokeLinecap="round" fill="none" />
+      <path d="M 22.6 109 L 22.6 150" stroke="rgba(255,255,255,0.75)" strokeWidth="0.9" strokeLinecap="round" />
+      <path d="M 30.2 78 C 31.4 83 31.4 89 30.2 94" stroke="rgba(148,163,184,0.45)" strokeWidth="0.9" strokeLinecap="round" fill="none" />
+
+      {/* 25 mL Calibration Ring Mark & Etched Label */}
+      <line x1="20.2" y1="48" x2="27.8" y2="48" stroke="#dc2626" strokeWidth="1.3" />
+      <text x="31" y="50" fontSize="6" fontWeight="800" fill="#dc2626" fontFamily="var(--font-mono)">25 mL</text>
+      <text x="24" y="88" textAnchor="middle" fontSize="5.8" fontWeight="800" fill="#334155" fontFamily="var(--font-sans)">
+        25 mL
+      </text>
 
       {label && (
-        <text x="20" y="158" textAnchor="middle" fontSize="8" fontWeight="700" fill="#64748b"
-          fontFamily="var(--font-sans)">
-          {label}
-        </text>
+        <g transform="translate(24, 171)">
+          <rect x="-46" y="-8" width="92" height="14" rx="4" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1" strokeWidth="0.8" />
+          <text x="0" y="1.5" textAnchor="middle" fontSize="7" fontWeight="700" fill="#1e293b" fontFamily="var(--font-sans)">
+            {label}
+          </text>
+        </g>
       )}
     </svg>
   );
@@ -3920,51 +4063,156 @@ const BunsenBurner: React.FC<ApparatusProps> = ({
 
 const DropperBottle: React.FC<ApparatusProps> = ({
   id = 'dropper',
+  liquidLevel = 0.68,
   liquidColor = 'rgba(224, 242, 254, 0.5)',
   label,
   highlighted = false,
   width = 40,
   height = 80,
+  flags = {},
 }) => {
   const gradId = `dropperLiquid-${id || 'def'}`;
+  const glassGradId = `dropperGlass-${id || 'def'}`;
+  const capGradId = `dropperCap-${id || 'def'}`;
+  const effectiveLevel = Math.min(1, Math.max(0, liquidLevel));
+
+  if (flags?.standaloneDropper) {
+    // Liquid rises cleanly inside barrel from tip (y=77) up to y=33 according to liquidLevel
+    const colH = 42 * Math.max(0.18, effectiveLevel);
+    const colY = 77 - colH;
+    const clipId = `standaloneDropperClip-${id || 'def'}`;
+    const barrelPath = 'M 15.6 28 L 15.6 62 L 18.8 78.5 L 21.2 78.5 L 24.4 62 L 24.4 28 Z';
+    return (
+      <svg width={width} height={height} viewBox="0 0 40 90" fill="none" style={{ overflow: 'visible' }}>
+        <defs>
+          <clipPath id={clipId}>
+            <path d={barrelPath} />
+          </clipPath>
+          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={liquidColor} stopOpacity="0.78" />
+            <stop offset="45%" stopColor="rgba(255,255,255,0.65)" stopOpacity="0.55" />
+            <stop offset="100%" stopColor={liquidColor} stopOpacity="0.98" />
+          </linearGradient>
+          <linearGradient id={glassGradId} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="rgba(148, 163, 184, 0.34)" />
+            <stop offset="30%" stopColor="rgba(255, 255, 255, 0.6)" />
+            <stop offset="72%" stopColor="rgba(226, 232, 240, 0.18)" />
+            <stop offset="100%" stopColor="rgba(100, 116, 139, 0.34)" />
+          </linearGradient>
+          <radialGradient id={capGradId} cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#64748b" />
+            <stop offset="55%" stopColor="#334155" />
+            <stop offset="100%" stopColor="#0f172a" />
+          </radialGradient>
+        </defs>
+        {/* 3D Rubber teat bulb */}
+        <path
+          d="M 13.5 25 L 14.5 11 C 14.5 4.5 25.5 4.5 25.5 11 L 26.5 25 Z"
+          fill={`url(#${capGradId})`}
+          stroke="#0f172a"
+          strokeWidth="1.05"
+        />
+        <path d="M 16.5 10 C 16 14 16 19 16.4 22.5" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+        <rect x="13" y="23.5" width="14" height="4.8" rx="1.6" fill="#1e293b" stroke="#0f172a" strokeWidth="0.8" />
+        {/* 3D Glass dropper barrel */}
+        <path
+          d={barrelPath}
+          fill={`url(#${glassGradId})`}
+          stroke={highlighted ? '#2563eb' : '#475569'}
+          strokeWidth="1.25"
+        />
+        {/* Dynamic indicator liquid inside dropper barrel */}
+        <g clipPath={`url(#${clipId})`}>
+          <rect x="15" y={colY} width="10" height={colH + 4} fill={`url(#${gradId})`} />
+          <ellipse cx="20" cy={colY} rx="4" ry="1" fill="rgba(255,255,255,0.72)" />
+        </g>
+        <line x1="17.2" y1="31" x2="17.2" y2="60" stroke="rgba(255,255,255,0.85)" strokeWidth="1.15" strokeLinecap="round" />
+        {label && (
+          <text x="20" y="88" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#475569" fontFamily="var(--font-sans)">
+            {label}
+          </text>
+        )}
+      </svg>
+    );
+  }
+
+  const bottleClipId = `dropperBottleBody-${id || 'def'}`;
+  const bottlePath = 'M 14.5 23 L 14.5 27.5 C 14.5 29.5 7 31 7 36 L 7 63 C 7 66.5 9.5 68 12 68 L 28 68 C 30.5 68 33 66.5 33 63 L 33 36 C 33 31 25.5 29.5 25.5 27.5 L 25.5 23 Z';
+  const fillH = Math.round(28 * effectiveLevel);
+  const fillY = 66 - fillH;
 
   return (
     <svg width={width} height={height} viewBox="0 0 40 80" fill="none" style={{ overflow: 'visible' }}>
       <defs>
+        <clipPath id={bottleClipId}>
+          <path d={bottlePath} />
+        </clipPath>
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.8" />
+          <stop offset="0%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.82" />
           <stop offset="100%" stopColor={liquidColor} style={{ stopColor: liquidColor, transition: 'stop-color 2.2s cubic-bezier(0.4, 0, 0.2, 1)' }} stopOpacity="0.98" />
+        </linearGradient>
+        <linearGradient id={glassGradId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="rgba(148, 163, 184, 0.28)" />
+          <stop offset="25%" stopColor="rgba(255, 255, 255, 0.56)" />
+          <stop offset="72%" stopColor="rgba(226, 232, 240, 0.14)" />
+          <stop offset="100%" stopColor="rgba(100, 116, 139, 0.3)" />
+        </linearGradient>
+        <linearGradient id={capGradId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#1e293b" />
+          <stop offset="35%" stopColor="#475569" />
+          <stop offset="100%" stopColor="#0f172a" />
         </linearGradient>
       </defs>
 
-      {/* Bottle body */}
-      <rect x="8" y="30" width="24" height="35" rx="4"
-        stroke={highlighted ? '#2563eb' : '#94a3b8'} strokeWidth="1.5"
-        fill="rgba(241,245,249,0.2)" />
+      {/* Contact base shadow */}
+      <ellipse cx="20" cy="68.5" rx="13.5" ry="2.4" fill="rgba(15, 23, 42, 0.22)" />
 
-      {/* Liquid with meniscus */}
-      <g>
-        <rect x="9.5" y="40" width="21" height="23" rx="3" fill={`url(#${gradId})`} style={{ transition: 'fill 2.2s ease' }} />
-        <ellipse cx="20" cy="40" rx="10.5" ry="2" fill="rgba(255,255,255,0.3)" stroke={liquidColor} strokeWidth="0.5" style={{ transition: 'all 2.0s ease' }} />
-      </g>
+      {/* 3D Glass Bottle Silhouette */}
+      <path
+        d={bottlePath}
+        fill={`url(#${glassGradId})`}
+        stroke={highlighted ? '#2563eb' : '#64748b'}
+        strokeWidth={highlighted ? 1.75 : 1.25}
+      />
 
-      {/* Glass highlights */}
-      <line x1="11" y1="34" x2="11" y2="60" stroke="rgba(255,255,255,0.4)" strokeWidth="1" strokeLinecap="round" />
+      {/* Clipped Liquid & Concave Meniscus inside bottle */}
+      {effectiveLevel > 0 && (
+        <g clipPath={`url(#${bottleClipId})`}>
+          <rect x="6.5" y={fillY} width="27" height={fillH + 4} fill={`url(#${gradId})`} style={{ transition: 'fill 2.2s ease' }} />
+          <ellipse cx="20" cy={fillY} rx="12.2" ry="2.2" fill="rgba(255,255,255,0.45)" stroke={liquidColor} strokeWidth="0.6" />
+          <ellipse cx="20" cy="65.5" rx="11.5" ry="2" fill="rgba(15, 23, 42, 0.12)" />
+        </g>
+      )}
 
-      {/* Neck */}
-      <rect x="15" y="22" width="10" height="10" rx="1"
-        stroke="#94a3b8" strokeWidth="1" fill="none" />
-      {/* Dropper cap */}
-      <path d="M 16 22 L 18 12 Q 20 8 22 12 L 24 22"
-        fill="#475569" stroke="#334155" strokeWidth="1" />
-      {/* Tip */}
-      <path d="M 19 65 L 20 72 L 21 65" stroke="#94a3b8" strokeWidth="1" fill="none" />
+      {/* Internal glass dropper pipette stem dipping into solution */}
+      <path d="M 18.8 29 L 18.8 54 L 19.6 60 L 20.4 60 L 21.2 54 L 21.2 29" fill="rgba(255,255,255,0.28)" stroke="rgba(100,116,139,0.55)" strokeWidth="0.7" />
 
+      {/* Dual 3D Glass Reflections */}
+      <path d="M 9.8 35 L 9.8 62.5" stroke="rgba(255,255,255,0.72)" strokeWidth="1.35" strokeLinecap="round" />
+      <path d="M 30.2 37 L 30.2 60" stroke="rgba(255,255,255,0.32)" strokeWidth="0.8" strokeLinecap="round" />
+      <path d="M 10 33.5 C 11.5 31.2 13.5 30 15 29" stroke="rgba(255,255,255,0.7)" strokeWidth="1" strokeLinecap="round" fill="none" />
+
+      {/* Bottle Collar & Ribbed Dropper Screw Cap + Teat Bulb */}
+      <rect x="13.5" y="21" width="13" height="4.5" rx="1.2" fill={`url(#${capGradId})`} stroke="#0f172a" strokeWidth="0.8" />
+      <line x1="16" y1="21.5" x2="16" y2="25" stroke="rgba(255,255,255,0.25)" strokeWidth="0.6" />
+      <line x1="20" y1="21.5" x2="20" y2="25" stroke="rgba(255,255,255,0.25)" strokeWidth="0.6" />
+      <line x1="24" y1="21.5" x2="24" y2="25" stroke="rgba(255,255,255,0.25)" strokeWidth="0.6" />
+      <path
+        d="M 16.5 21 L 17.5 11.5 C 17.8 7 22.2 7 22.5 11.5 L 23.5 21 Z"
+        fill="#334155"
+        stroke="#0f172a"
+        strokeWidth="0.95"
+      />
+      <path d="M 18.4 11.5 L 18 19" stroke="rgba(255,255,255,0.4)" strokeWidth="0.9" strokeLinecap="round" />
+
+      {/* Framed Chemical Label Plaque on Bottle Front */}
       {label && (
-        <text x="20" y="78" textAnchor="middle" fontSize="7" fontWeight="600" fill="#64748b"
-          fontFamily="var(--font-sans)">
-          {label}
-        </text>
+        <g transform="translate(20, 77)">
+          <rect x="-24" y="-6.5" width="48" height="12" rx="3.5" fill="rgba(255,255,255,0.95)" stroke="#cbd5e1" strokeWidth="0.75" />
+          <text x="0" y="1.5" textAnchor="middle" fontSize="6" fontWeight="800" fill="#0f172a" fontFamily="var(--font-sans)">
+            {label}
+          </text>
+        </g>
       )}
     </svg>
   );
@@ -4076,7 +4324,7 @@ const ReagentBottle: React.FC<ApparatusProps> = ({
       )}
 
       {/* Stopper / Cap (removed when unstoppered/pouring) */}
-      {!id?.startsWith('pouring-') ? (
+      {!id?.startsWith('pouring-') && !id?.startsWith('solid-pour-') ? (
         solidVariant ? (
           <g id="bottle-stopper">
             <rect x="12" y="13" width="26" height="8" rx="2.5" fill="#334155" stroke="#1e293b" strokeWidth="1" />
@@ -4223,8 +4471,12 @@ const BuretteStand: React.FC<ApparatusProps> = ({
     extraProps?.isFilled !== false
   );
 
+  const fillProgress =
+    typeof extraProps?.fillProgress === 'number'
+      ? Math.max(0, Math.min(1, extraProps.fillProgress))
+      : 1;
   const effectiveLevel = isBuretteFilled
-    ? Math.max(0, Math.min(1, (maxVolume - currentVolume) / maxVolume))
+    ? Math.max(0, Math.min(1, ((maxVolume - currentVolume) / maxVolume) * fillProgress))
     : 0;
 
   const [localOpen, setLocalOpen] = React.useState(0);
@@ -6086,167 +6338,9 @@ const WatchGlass: React.FC<ApparatusProps> = ({
         fill="rgba(241, 245, 249, 0.15)"
       />
 
-      {/* ── Active Reagent Deposit Animation (Tilted Reagent Container + Granular Cascade) ── */}
+      {/* Initial accumulating mound deposit inside bowl for iron (poured by FluidDynamicsLayer) */}
       {isDispensing && (
         <g id={`wg-dispensing-${id || 'def'}`}>
-          {/* Tilted Glass Reagent Jar hovering above watch glass mouth */}
-          <g id="tilted-reagent-jar" transform="translate(56, 3) rotate(-130)">
-            {/* Jar Glass Body */}
-            <rect
-              x="-8.5"
-              y="6"
-              width="17"
-              height="20"
-              rx="3"
-              fill="rgba(241, 245, 249, 0.3)"
-              stroke="#64748b"
-              strokeWidth="0.9"
-            />
-            {/* Neck & Mouth Lip */}
-            <path
-              d="M -4 0 L -4 6 L 4 6 L 4 0"
-              fill="rgba(241, 245, 249, 0.3)"
-              stroke="#64748b"
-              strokeWidth="0.9"
-            />
-            <ellipse
-              cx="0"
-              cy="0"
-              rx="4.5"
-              ry="1.4"
-              fill="rgba(224, 242, 254, 0.45)"
-              stroke="#475569"
-              strokeWidth="0.8"
-            />
-
-            {/* Reagent powder inside jar tilted toward mouth */}
-            <path
-              d="M -7 18 Q 0 14 7 8 L 7 24 L -7 24 Z"
-              fill={isAddingIron ? '#334155' : '#facc15'}
-            />
-            {isAddingIron ? (
-              <>
-                <circle cx="2" cy="14" r="0.8" fill="#94a3b8" />
-                <circle cx="-2" cy="20" r="0.9" fill="#1e293b" />
-                <circle cx="4" cy="18" r="0.7" fill="#cbd5e1" />
-              </>
-            ) : (
-              <>
-                <circle cx="2" cy="14" r="0.8" fill="#fef08a" />
-                <circle cx="-2" cy="20" r="0.9" fill="#ca8a04" />
-                <circle cx="4" cy="18" r="0.7" fill="#fef9c3" />
-              </>
-            )}
-
-            {/* Upright horizontal label plaque on jar */}
-            <g transform="translate(0, 16) rotate(130)">
-              <rect
-                x="-8.5"
-                y="-4.5"
-                width="17"
-                height="9"
-                rx="1.5"
-                fill="#ffffff"
-                stroke="#94a3b8"
-                strokeWidth="0.6"
-              />
-              <text
-                x="0"
-                y="1.8"
-                textAnchor="middle"
-                fontSize="3.6"
-                fontWeight="700"
-                fill={isAddingIron ? '#0f172a' : '#854d0e'}
-                fontFamily="var(--font-sans, system-ui, sans-serif)"
-              >
-                {isAddingIron ? 'Fe (7g)' : 'S (4g)'}
-              </text>
-            </g>
-
-            {/* Specular highlight streak on glass */}
-            <line
-              x1="-6.5"
-              y1="8"
-              x2="-6.5"
-              y2="23"
-              stroke="rgba(255, 255, 255, 0.7)"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Granular cascade pouring from container mouth into dish bowl */}
-          {isAddingIron && (
-            <g id="falling-iron-cascade">
-              <circle cx="56" cy="4" r="1.3" fill="#1e293b">
-                <animate attributeName="cy" values="3;20" dur="0.32s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="56;49" dur="0.32s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.32s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="57" cy="5" r="1.1" fill="#475569">
-                <animate attributeName="cy" values="4;22" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="57;51" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="55" cy="4" r="1.4" fill="#334155">
-                <animate attributeName="cy" values="3;21" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="55;47" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="56.5" cy="5" r="1.0" fill="#94a3b8">
-                <animate attributeName="cy" values="4;23" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="56.5;53" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="55.5" cy="4.5" r="1.2" fill="#1e293b">
-                <animate attributeName="cy" values="4;20" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="55.5;48" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="57.5" cy="5" r="0.9" fill="#cbd5e1">
-                <animate attributeName="cy" values="5;21" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="57.5;52" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-              </circle>
-            </g>
-          )}
-
-          {isAddingSulphur && (
-            <g id="falling-sulphur-cascade">
-              <circle cx="56" cy="4" r="1.3" fill="#facc15">
-                <animate attributeName="cy" values="3;18" dur="0.32s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="56;49" dur="0.32s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.32s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="57" cy="5" r="1.1" fill="#eab308">
-                <animate attributeName="cy" values="4;20" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="57;51" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.28s" begin="0.06s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="55" cy="4" r="1.4" fill="#fef08a">
-                <animate attributeName="cy" values="3;19" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="55;47" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.35s" begin="0.12s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="56.5" cy="5" r="1.0" fill="#ca8a04">
-                <animate attributeName="cy" values="4;21" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="56.5;53" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.3s" begin="0.18s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="55.5" cy="4.5" r="1.2" fill="#facc15">
-                <animate attributeName="cy" values="4;19" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="55.5;48" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.34s" begin="0.22s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="57.5" cy="5" r="0.9" fill="#fef9c3">
-                <animate attributeName="cy" values="5;20" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-                <animate attributeName="cx" values="57.5;52" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.2;1;1;0" keyTimes="0;0.1;0.85;1" dur="0.27s" begin="0.1s" repeatCount="indefinite" />
-              </circle>
-            </g>
-          )}
-
-          {/* Initial accumulating mound deposit inside bowl for iron */}
           {isAddingIron && !showPowder && (
             <g id="initial-accumulating-deposit">
               <path
@@ -10687,21 +10781,30 @@ const WhiteTile: React.FC<ApparatusProps> = ({
       />
 
       {/* Title / Tile Badge */}
-      <rect x="80" y="18" width="140" height="13" rx="3" fill="#f1f5f9" stroke="#e2e8f0" strokeWidth="0.8" />
-      <text
-        x="150"
-        y="27"
-        textAnchor="middle"
-        fontSize="7"
-        fontWeight="700"
-        fill="#475569"
-        letterSpacing="0.4"
-      >
-        WHITE GLAZED PORCELAIN TILE
-      </text>
+      {flags?.titrationTile ? (
+        <g>
+          <ellipse cx="150" cy="70" rx="68" ry="34" fill="none" stroke="rgba(148, 163, 184, 0.3)" strokeWidth="1" strokeDasharray="3 3" />
+          <text x="150" y="114" textAnchor="middle" fontSize="7" fontWeight="700" fill="#64748b" letterSpacing="0.5">
+            WHITE PORCELAIN TILE
+          </text>
+        </g>
+      ) : (
+        <>
+          <rect x="80" y="18" width="140" height="13" rx="3" fill="#f1f5f9" stroke="#e2e8f0" strokeWidth="0.8" />
+          <text
+            x="150"
+            y="27"
+            textAnchor="middle"
+            fontSize="7"
+            fontWeight="700"
+            fill="#475569"
+            letterSpacing="0.4"
+          >
+            WHITE GLAZED PORCELAIN TILE
+          </text>
 
-      {/* 6 pH Paper Strips */}
-      {strips.map((s, index) => {
+          {/* 6 pH Paper Strips */}
+          {strips.map((s, index) => {
         const stripX = 22 + index * 44;
         const stripY = 36;
         const stripW = 34;
@@ -10815,7 +10918,9 @@ const WhiteTile: React.FC<ApparatusProps> = ({
             </text>
           </g>
         );
-      })}
+          })}
+        </>
+      )}
 
       {label && (
         <text

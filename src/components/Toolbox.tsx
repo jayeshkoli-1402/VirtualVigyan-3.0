@@ -23,10 +23,18 @@ const TOOLS: ToolItem[] = [
   {
     id: DRAG_ITEMS.RETORT_STAND,
     labelKey: 'apparatus.retortStand',
-    defaultLabel: 'Retort Stand',
+    defaultLabel: 'Retort Stand & Clamp',
     icon: '🏗️',
     activeInSteps: [Step.SETUP_STAND],
     placedKey: 'standPlaced',
+  },
+  {
+    id: DRAG_ITEMS.WHITE_TILE,
+    labelKey: 'apparatus.whiteTile',
+    defaultLabel: 'White Porcelain Tile',
+    icon: '⬜',
+    activeInSteps: [Step.SETUP_STAND],
+    placedKey: 'tilePlaced',
   },
   {
     id: DRAG_ITEMS.FLASK,
@@ -39,18 +47,34 @@ const TOOLS: ToolItem[] = [
   {
     id: DRAG_ITEMS.BURETTE,
     labelKey: 'apparatus.burette',
-    defaultLabel: '50 mL Burette',
+    defaultLabel: '50 mL Calibrated Burette',
     icon: '🧪',
     activeInSteps: [Step.SETUP_STAND],
     placedKey: 'buretteMounted',
   },
   {
+    id: DRAG_ITEMS.WASH_BOTTLE,
+    labelKey: 'apparatus.washBottle',
+    defaultLabel: 'Wash Bottle (Distilled H₂O)',
+    icon: '💦',
+    activeInSteps: [Step.MEASURE_ACID],
+    placedKey: 'flaskRinsed',
+  },
+  {
+    id: DRAG_ITEMS.BEAKER,
+    labelKey: 'apparatus.smallBeaker',
+    defaultLabel: 'Small Beaker (HCl Sample)',
+    icon: '🥛',
+    activeInSteps: [Step.MEASURE_ACID],
+    placedKey: 'beakerPlaced',
+  },
+  {
     id: DRAG_ITEMS.HCL_BOTTLE,
-    labelKey: 'apparatus.hclBottle',
-    defaultLabel: 'HCl Stock (0.1 M)',
+    labelKey: 'apparatus.unknownHclBottle',
+    defaultLabel: 'Unknown HCl Solution',
     icon: '🧴',
-    activeInSteps: [Step.SETUP_STAND, Step.MEASURE_ACID],
-    placedKey: 'hclPlaced',
+    activeInSteps: [Step.MEASURE_ACID],
+    placedKey: 'beakerHasHcl',
   },
   {
     id: DRAG_ITEMS.PIPETTE,
@@ -62,14 +86,14 @@ const TOOLS: ToolItem[] = [
   {
     id: DRAG_ITEMS.NAOH_BOTTLE,
     labelKey: 'apparatus.naohBottle',
-    defaultLabel: '0.100 M NaOH Reagent',
+    defaultLabel: '0.100 M NaOH (Standard)',
     icon: '🫧',
     activeInSteps: [Step.FILL_BURETTE],
   },
   {
     id: DRAG_ITEMS.INDICATOR,
     labelKey: 'apparatus.indicator',
-    defaultLabel: 'Phenolphthalein Indicator',
+    defaultLabel: 'Phenolphthalein Dropper',
     icon: '💧',
     activeInSteps: [Step.ADD_INDICATOR],
   },
@@ -147,17 +171,31 @@ const Toolbox: React.FC<ToolboxProps> = ({ state, isCollapsed = false, onToggleC
           const isPlaced = tool.placedKey ? (state[tool.placedKey] as boolean) : false;
           let isActive = !isAnimating && tool.activeInSteps.includes(state.step) && !isPlaced;
 
-          // Burette can be mounted once stand is placed
-          if (tool.id === DRAG_ITEMS.BURETTE && state.step === Step.SETUP_STAND) {
-            isActive = !isAnimating && state.standPlaced && !state.buretteMounted;
+          // SETUP_STAND sub-order: Stand -> White Tile -> Flask -> Burette
+          if (state.step === Step.SETUP_STAND) {
+            if (tool.id === DRAG_ITEMS.WHITE_TILE) {
+              isActive = !isAnimating && state.standPlaced && !state.tilePlaced;
+            } else if (tool.id === DRAG_ITEMS.FLASK) {
+              isActive = !isAnimating && state.standPlaced && state.tilePlaced && !state.flaskPlaced;
+            } else if (tool.id === DRAG_ITEMS.BURETTE) {
+              isActive = !isAnimating && state.standPlaced && state.flaskPlaced && !state.buretteMounted;
+            }
           }
 
-          // Pipette only active once HCl bottle is placed on the bench
-          if (tool.id === DRAG_ITEMS.PIPETTE && state.step === Step.MEASURE_ACID) {
-            isActive = !isAnimating && state.hclPlaced && !state.acidMeasured;
+          // MEASURE_ACID sub-order: Wash Bottle (flask) -> Beaker -> Unknown HCl -> Pipette (measure 25 mL from beaker) -> Pipette (transfer 25 mL to flask)
+          if (state.step === Step.MEASURE_ACID) {
+            if (tool.id === DRAG_ITEMS.WASH_BOTTLE) {
+              isActive = !isAnimating && !state.flaskRinsed;
+            } else if (tool.id === DRAG_ITEMS.BEAKER) {
+              isActive = !isAnimating && state.flaskRinsed && !state.beakerPlaced;
+            } else if (tool.id === DRAG_ITEMS.HCL_BOTTLE) {
+              isActive = !isAnimating && state.beakerPlaced && !state.beakerHasHcl;
+            } else if (tool.id === DRAG_ITEMS.PIPETTE) {
+              isActive = !isAnimating && state.beakerHasHcl && !state.acidMeasured;
+            }
           }
 
-          // NaOH bottle active in FILL_BURETTE until burette is filled
+          // FILL_BURETTE: Drag 0.100 M NaOH directly onto burette top opening
           if (tool.id === DRAG_ITEMS.NAOH_BOTTLE && state.step === Step.FILL_BURETTE) {
             isActive = !isAnimating && !state.buretteFilled;
           }
@@ -168,10 +206,15 @@ const Toolbox: React.FC<ToolboxProps> = ({ state, isCollapsed = false, onToggleC
           }
 
           const isPipetteUsed = tool.id === DRAG_ITEMS.PIPETTE && state.acidMeasured;
-          const isHclUsed = tool.id === DRAG_ITEMS.HCL_BOTTLE && state.acidMeasured;
+          const isHclUsed = tool.id === DRAG_ITEMS.HCL_BOTTLE && state.beakerHasHcl;
           const isNaohUsed = tool.id === DRAG_ITEMS.NAOH_BOTTLE && state.buretteFilled;
           const isIndicatorUsed = tool.id === DRAG_ITEMS.INDICATOR && state.hasIndicator;
-          const isUsed = isPlaced || isPipetteUsed || isHclUsed || isNaohUsed || isIndicatorUsed;
+          const isUsed =
+            isPlaced ||
+            isPipetteUsed ||
+            isHclUsed ||
+            isNaohUsed ||
+            isIndicatorUsed;
 
           return (
             <DraggableToolCard

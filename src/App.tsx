@@ -1,13 +1,15 @@
-import React, { useReducer, useState, useCallback, useEffect } from 'react';
+import React, { useReducer, useState, useCallback, useEffect, useRef } from 'react';
 import {
   DndContext,
   DragOverlay,
   PointerSensor,
   TouchSensor,
+  pointerWithin,
+  rectIntersection,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import type { DragStartEvent, DragEndEvent, DragOverEvent } from '@dnd-kit/core';
+import type { CollisionDetection, DragStartEvent, DragEndEvent, DragOverEvent } from '@dnd-kit/core';
 import {
   titrationReducer,
   initialState,
@@ -19,6 +21,7 @@ import {
   isTitrationAnimating,
 } from './engine/titrationState';
 import { canMarkEndpoint, canDropOnZone, canDispensePipette } from './engine/validation';
+import { getEquivalenceVolumeMl } from './engine/chemistryRules';
 import Toolbox from './components/Toolbox';
 import LabBench from './components/LabBench';
 import InstructionsPanel from './components/InstructionsPanel';
@@ -56,37 +59,31 @@ import ExperimentSafetyModal from './components/common/ExperimentSafetyModal';
 import ExitConfirmationModal from './components/common/ExitConfirmationModal';
 import ResetConfirmationModal from './components/common/ResetConfirmationModal';
 import { ChatbotEmbed } from './components/common/ChatbotEmbed';
+import { parseAppRoute, buildPathForRoute } from './utils/appRoute';
 
 type ActiveExperiment = 'select' | 'auth' | 'admin' | 'teacher' | 'titration' | 'conservation' | 'conservation-vr' | string;
 
 const AppContent: React.FC = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { t, language } = useLanguage();
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<'login' | 'register'>('login');
   const [authRole, setAuthRole] = useState<'student' | 'teacher'>('student');
   const isDevVR = typeof window !== 'undefined' && import.meta.env.DEV && new URLSearchParams(window.location.search).has('vr');
-  const isDevSandbox = typeof window !== 'undefined' && import.meta.env.DEV && new URLSearchParams(window.location.search).has('sandbox');
-  const [showLanding, setShowLanding] = useState(() => (isDevVR || isDevSandbox ? false : true));
-
-  const [activeExperiment, setActiveExperiment] = useState<ActiveExperiment>(() => {
-    if (isDevSandbox) return 'sandbox-vr';
-    if (isDevVR) return 'conservation-vr';
-    const stored = sessionStorage.getItem('vv_activeExperiment');
-    if (stored) return stored as ActiveExperiment;
-    const cachedUser = localStorage.getItem('vv_active_user');
-    if (cachedUser) {
-      try {
-        const parsed = JSON.parse(cachedUser);
-        if (parsed.role === 'teacher') return 'teacher';
-        if (parsed.role === 'admin') return 'admin';
-      } catch {}
-    }
-    return 'select';
+  const [initialRoute] = useState(() =>
+    typeof window !== 'undefined'
+      ? parseAppRoute(window.location.pathname, window.location.search, import.meta.env.DEV)
+      : { showLanding: true, activeExperiment: 'select', activeTab: 'experiments' as NavItem, isValid: true },
+  );
+  const [showLanding, setShowLanding] = useState<boolean>(initialRoute.showLanding);
+  const [activeExperiment, setActiveExperiment] = useState<ActiveExperiment>(initialRoute.activeExperiment);
+  const [activeTab, setActiveTab] = useState<NavItem>(initialRoute.activeTab);
+  const prevRouteStateRef = useRef({
+    showLanding: initialRoute.showLanding,
+    activeExperiment: initialRoute.activeExperiment,
+    activeTab: initialRoute.activeTab,
   });
-  const [activeTab, setActiveTab] = useState<NavItem>(() => {
-    return (sessionStorage.getItem('vv_activeTab') as NavItem) || 'experiments';
-  });
+  const shouldReplaceUrlRef = useRef(false);
   const [headerSafetyModalOpen, setHeaderSafetyModalOpen] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
@@ -96,7 +93,6 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     if (user && activeExperiment === 'auth') {
       setShowLanding(false);
-      sessionStorage.setItem('vv_showLanding', 'false');
       if (user.role === 'admin') {
         setActiveExperiment('admin');
       } else if (user.role === 'teacher') {
@@ -149,18 +145,65 @@ const AppContent: React.FC = () => {
     setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  // Persist navigation state to sessionStorage for refresh resilience
+  // Synchronize URL pathname when user navigates in-app, keeping initial/refreshed query, hash & invalid fallback URLs intact
   useEffect(() => {
-    sessionStorage.setItem('vv_showLanding', String(showLanding));
-  }, [showLanding]);
+    const prev = prevRouteStateRef.current;
+    const stateChanged =
+      prev.showLanding !== showLanding ||
+      prev.activeExperiment !== activeExperiment ||
+      prev.activeTab !== activeTab;
 
-  useEffect(() => {
-    sessionStorage.setItem('vv_activeExperiment', activeExperiment);
-  }, [activeExperiment]);
+    prevRouteStateRef.current = { showLanding, activeExperiment, activeTab };
 
+    if (!stateChanged) {
+      shouldReplaceUrlRef.current = false;
+      return;
+    }
+
+    const useReplace = shouldReplaceUrlRef.current;
+    shouldReplaceUrlRef.current = false;
+
+    const currentParsed = parseAppRoute(window.location.pathname, window.location.search, import.meta.env.DEV);
+    const matchesCurrentUrl =
+      currentParsed.isValid &&
+      currentParsed.showLanding === showLanding &&
+      currentParsed.activeExperiment === activeExperiment &&
+      currentParsed.activeTab === activeTab;
+    if (matchesCurrentUrl) return;
+
+    const targetPath = buildPathForRoute(showLanding, activeExperiment, activeTab);
+    if (window.location.pathname !== targetPath) {
+      if (useReplace) {
+        window.history.replaceState(null, '', targetPath);
+      } else {
+        window.history.pushState(null, '', targetPath);
+      }
+    }
+  }, [showLanding, activeExperiment, activeTab]);
+
+  // Restore route state when navigating via browser Back / Forward buttons
   useEffect(() => {
-    sessionStorage.setItem('vv_activeTab', activeTab);
-  }, [activeTab]);
+    const handlePopState = () => {
+      const nextRoute = parseAppRoute(window.location.pathname, window.location.search, import.meta.env.DEV);
+      prevRouteStateRef.current = {
+        showLanding: nextRoute.showLanding,
+        activeExperiment: nextRoute.activeExperiment,
+        activeTab: nextRoute.activeTab,
+      };
+      setExitModalOpen(false);
+      setResetModalOpen(false);
+      setShowLanding(nextRoute.showLanding);
+      setActiveExperiment((prev) => {
+        if (prev === 'titration' && nextRoute.activeExperiment !== 'titration') {
+          dispatch({ type: 'RESET' });
+        }
+        return nextRoute.activeExperiment;
+      });
+      setActiveTab(nextRoute.activeTab);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     if (activePrivateLabContext) {
@@ -178,24 +221,25 @@ const AppContent: React.FC = () => {
     }
   }, [user?.role, activeTab]);
 
-  // SECURITY: Ensure unauthorized users cannot navigate to admin or teacher command centers
+  // SECURITY: Wait for auth initialization before redirecting unauthorized role routes on reload
   useEffect(() => {
+    if (authLoading) return;
     if (activeExperiment === 'admin' && user?.role !== 'admin') {
+      shouldReplaceUrlRef.current = true;
       setActiveExperiment('select');
       setActiveTab('experiments');
-      sessionStorage.setItem('vv_activeExperiment', 'select');
     }
     if (activeExperiment === 'teacher' && user?.role !== 'teacher' && user?.role !== 'admin') {
+      shouldReplaceUrlRef.current = true;
       setActiveExperiment('select');
       setActiveTab('experiments');
-      sessionStorage.setItem('vv_activeExperiment', 'select');
     }
     if (activeExperiment === 'conservation-vr' && user?.role !== 'admin' && !isDevVR) {
+      shouldReplaceUrlRef.current = true;
       setActiveExperiment('select');
       setActiveTab('experiments');
-      sessionStorage.setItem('vv_activeExperiment', 'select');
     }
-  }, [activeExperiment, user?.role, isDevVR]);
+  }, [activeExperiment, user?.role, authLoading, isDevVR]);
 
   // Automatically open pre-lab Safety Briefing when entering an experiment
   useEffect(() => {
@@ -208,6 +252,8 @@ const AppContent: React.FC = () => {
 
     if (isActualExperiment) {
       setHeaderSafetyModalOpen(true);
+    } else {
+      setHeaderSafetyModalOpen(false);
     }
   }, [activeExperiment, showLanding]);
 
@@ -240,6 +286,15 @@ const AppContent: React.FC = () => {
     activationConstraint: { delay: 100, tolerance: 5 },
   });
   const sensors = useSensors(pointerSensor, touchSensor);
+
+  // Prefer exact cursor pointer hit-testing over dropzones, falling back to rect intersection
+  const titrationCollisionDetection: CollisionDetection = useCallback((args) => {
+    const pointerCollisions = pointerWithin(args);
+    if (pointerCollisions.length > 0) {
+      return pointerCollisions;
+    }
+    return rectIntersection(args);
+  }, []);
 
   // Responsive
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
@@ -294,62 +349,169 @@ const AppContent: React.FC = () => {
 
       // Retort Stand → bench
       if (zoneId === DROP_ZONES.STAND && itemId === DRAG_ITEMS.RETORT_STAND) {
+        if (state.standPlaced) {
+          setMistakeMessage('The retort stand is already placed on the bench.');
+          return;
+        }
         dispatch({ type: 'PLACE_STAND' });
+        return;
+      }
+
+      // White Tile → stand base
+      if (zoneId === DROP_ZONES.BASE && itemId === DRAG_ITEMS.WHITE_TILE) {
+        if (state.tilePlaced) {
+          setMistakeMessage('The white porcelain tile is already placed on the stand base.');
+          return;
+        }
+        dispatch({ type: 'PLACE_TILE' });
+        return;
+      }
+
+      // Flask → base (after white tile)
+      if (zoneId === DROP_ZONES.BASE && itemId === DRAG_ITEMS.FLASK) {
+        if (!state.tilePlaced) {
+          setMistakeMessage('Place the White Porcelain Tile on the stand base first for clear faint-pink endpoint contrast.');
+          return;
+        }
+        if (state.flaskPlaced) {
+          setMistakeMessage('The 250 mL conical flask is already placed below the burette.');
+          return;
+        }
+        dispatch({ type: 'PLACE_FLASK' });
         return;
       }
 
       // Burette → clamp
       if (zoneId === DROP_ZONES.CLAMP && itemId === DRAG_ITEMS.BURETTE) {
+        if (state.buretteMounted) {
+          setMistakeMessage('The 50 mL burette is already clamped vertically on the retort stand.');
+          return;
+        }
         dispatch({ type: 'MOUNT_BURETTE' });
         return;
       }
 
-      // Flask → base
-      if (zoneId === DROP_ZONES.BASE && itemId === DRAG_ITEMS.FLASK) {
-        dispatch({ type: 'PLACE_FLASK' });
+      // Wash Bottle → Flask (distilled water rinse)
+      if (zoneId === DROP_ZONES.FLASK_ZONE && itemId === DRAG_ITEMS.WASH_BOTTLE) {
+        if (state.flaskRinsed) {
+          setMistakeMessage('The conical flask has already been rinsed with distilled water.');
+          return;
+        }
+        dispatch({ type: 'RINSE_FLASK_START' });
+        setTimeout(() => dispatch({ type: 'RINSE_FLASK_END' }), 1200);
         return;
       }
 
-      // HCl Stock bottle → Bench
+      // Small Beaker → Bench
+      if (zoneId === DROP_ZONES.BEAKER_BENCH_ZONE && itemId === DRAG_ITEMS.BEAKER) {
+        if (!state.flaskRinsed) {
+          setMistakeMessage('Rinse the conical flask with the Distilled Water Wash Bottle first.');
+          return;
+        }
+        if (state.beakerPlaced) {
+          setMistakeMessage('The small beaker is already placed on the bench.');
+          return;
+        }
+        dispatch({ type: 'PLACE_BEAKER' });
+        return;
+      }
+
+      // Unknown HCl bottle → Small Beaker mouth
+      if (zoneId === DROP_ZONES.BEAKER_MOUTH_ZONE && itemId === DRAG_ITEMS.HCL_BOTTLE) {
+        if (!state.beakerPlaced) {
+          setMistakeMessage('Place the Small Beaker on the bench first before pouring the HCl sample.');
+          return;
+        }
+        if (state.beakerHasHcl) {
+          setMistakeMessage('The small beaker already contains the unknown HCl sample.');
+          return;
+        }
+        dispatch({ type: 'POUR_HCL_BEAKER_START' });
+        setTimeout(() => dispatch({ type: 'POUR_HCL_BEAKER_END' }), 1300);
+        return;
+      }
+
+      // Legacy HCl Stock bottle → Bench (compatibility)
       if (zoneId === DROP_ZONES.HCL_BENCH_ZONE && itemId === DRAG_ITEMS.HCL_BOTTLE) {
         dispatch({ type: 'PLACE_HCL' });
         return;
       }
 
-      // Pipette → HCl bottle (draw acid)
-      if (zoneId === DROP_ZONES.HCL_BOTTLE_ZONE && itemId === DRAG_ITEMS.PIPETTE) {
-        if (state.pipetteFilled) {
-          setMistakeMessage('Pipette is already filled with 25 mL acid.');
+      // Volumetric Pipette → HCl Sample Beaker (Step 1: measure 25.0 mL HCl to calibration mark)
+      if (zoneId === DROP_ZONES.BEAKER_MOUTH_ZONE && itemId === DRAG_ITEMS.PIPETTE) {
+        if (!state.beakerHasHcl) {
+          setMistakeMessage('Pour the unknown HCl sample into the small beaker first.');
           return;
         }
-        // Animate fill
+        if (state.pipetteFilled) {
+          setMistakeMessage('25.0 mL HCl is already measured! Now drag the 25 mL Volumetric Pipette onto the Conical Flask.');
+          return;
+        }
+        if (state.acidMeasured) {
+          setMistakeMessage('25.0 mL HCl has already been measured and transferred into the conical flask.');
+          return;
+        }
         dispatch({ type: 'FILL_PIPETTE_START' });
-        setTimeout(() => dispatch({ type: 'FILL_PIPETTE_END' }), 1200);
+        setTimeout(() => dispatch({ type: 'FILL_PIPETTE_END' }), 1500);
         return;
       }
 
-      // Pipette → Flask (dispense acid)
+      // Pipette → HCl bottle (compatibility)
+      if (zoneId === DROP_ZONES.HCL_BOTTLE_ZONE && itemId === DRAG_ITEMS.PIPETTE) {
+        if (state.pipetteFilled) {
+          setMistakeMessage('Pipette is already filled with 25.0 mL HCl.');
+          return;
+        }
+        dispatch({ type: 'FILL_PIPETTE_START' });
+        setTimeout(() => dispatch({ type: 'FILL_PIPETTE_END' }), 1500);
+        return;
+      }
+
+      // Volumetric Pipette → Conical Flask (Step 2: transfer measured 25.0 mL HCl)
       if (zoneId === DROP_ZONES.FLASK_ZONE && itemId === DRAG_ITEMS.PIPETTE) {
+        if (state.acidMeasured) {
+          setMistakeMessage('25.0 mL HCl has already been transferred into the conical flask.');
+          return;
+        }
         const check = canDispensePipette(state.pipetteFilled);
         if (!check.allowed) {
           setMistakeMessage(check.message);
           return;
         }
-        // Animate dispense
         dispatch({ type: 'DISPENSE_PIPETTE_START' });
-        setTimeout(() => dispatch({ type: 'DISPENSE_PIPETTE_END' }), 1500);
+        setTimeout(() => dispatch({ type: 'DISPENSE_PIPETTE_END' }), 1650);
         return;
       }
 
-      // NaOH bottle → burette top
+      // NaOH bottle → burette top opening (direct fill to 0.00 mL initial reading)
       if (zoneId === DROP_ZONES.BURETTE_TOP && itemId === DRAG_ITEMS.NAOH_BOTTLE) {
+        if (!state.buretteMounted) {
+          setMistakeMessage('Mount the 50 mL burette onto the retort stand clamp first.');
+          return;
+        }
+        if (state.buretteFilled) {
+          setMistakeMessage('The burette is already filled with 0.100 M NaOH to 0.00 mL.');
+          return;
+        }
         dispatch({ type: 'FILL_BURETTE_START' });
         setTimeout(() => dispatch({ type: 'FILL_BURETTE_END' }), 1500);
         return;
       }
 
-      // Indicator → flask (Animate exactly 2 drops into flask)
+      // Indicator → flask (Animate 2–3 drops into flask; remains colourless)
       if (zoneId === DROP_ZONES.FLASK_ZONE && itemId === DRAG_ITEMS.INDICATOR) {
+        if (!state.acidMeasured) {
+          setMistakeMessage('Transfer 25.0 mL HCl into the conical flask before adding phenolphthalein indicator.');
+          return;
+        }
+        if (!state.buretteFilled || !state.bubbleRemoved) {
+          setMistakeMessage('Finish filling the burette and removing air bubbles from the tip before adding indicator.');
+          return;
+        }
+        if (state.hasIndicator) {
+          setMistakeMessage('2–3 drops of phenolphthalein indicator have already been added.');
+          return;
+        }
         dispatch({ type: 'ADD_INDICATOR_START' });
         setTimeout(() => dispatch({ type: 'ADD_INDICATOR_END' }), 2000);
         return;
@@ -360,7 +522,8 @@ const AppContent: React.FC = () => {
 
   // ── Mark Endpoint validation ──
   const handleMarkEndpoint = useCallback(() => {
-    const result = canMarkEndpoint(state.volumeAdded);
+    const eqMl = getEquivalenceVolumeMl(state.unknownHclMolarity, state.naohMolarity);
+    const result = canMarkEndpoint(state.volumeAdded, eqMl, state.pinkPersisted30s);
     if (!result.allowed) {
       setMistakeMessage(result.message);
       return;
@@ -369,7 +532,7 @@ const AppContent: React.FC = () => {
       setMistakeMessage(result.message);
     }
     dispatch({ type: 'MARK_ENDPOINT' });
-  }, [state.volumeAdded, dispatch]);
+  }, [state.volumeAdded, state.unknownHclMolarity, state.naohMolarity, state.pinkPersisted30s, dispatch]);
 
   const handleLaunchPrivateExperiment = (experimentId: string, lab: PrivateLab, attemptNumber: number) => {
     if (lab.isLocked && user?.role !== 'teacher' && user?.role !== 'admin') {
@@ -441,13 +604,18 @@ const AppContent: React.FC = () => {
   // Drag overlay label
   const getDragLabel = (id: string) => {
     const labels: Record<string, { icon: string; label: string }> = {
-      [DRAG_ITEMS.RETORT_STAND]: { icon: '🏗️', label: t('apparatus.retortStand', 'Retort Stand') },
-      [DRAG_ITEMS.BURETTE]: { icon: '🧪', label: t('apparatus.burette', 'Burette') },
-      [DRAG_ITEMS.FLASK]: { icon: '⚗️', label: t('apparatus.flask', 'Conical Flask') },
-      [DRAG_ITEMS.PIPETTE]: { icon: '💉', label: t('apparatus.pipette', 'Pipette') },
-      [DRAG_ITEMS.HCL_BOTTLE]: { icon: '🧴', label: t('apparatus.hclBottle', 'HCl Stock') },
-      [DRAG_ITEMS.NAOH_BOTTLE]: { icon: '🫧', label: t('apparatus.naohBottle', 'NaOH Reagent') },
-      [DRAG_ITEMS.INDICATOR]: { icon: '💧', label: t('apparatus.indicator', 'Phenolphthalein') },
+      [DRAG_ITEMS.RETORT_STAND]: { icon: '🏗️', label: t('apparatus.retortStand', 'Retort Stand & Clamp') },
+      [DRAG_ITEMS.WHITE_TILE]: { icon: '⬜', label: t('apparatus.whiteTile', 'White Porcelain Tile') },
+      [DRAG_ITEMS.BURETTE]: { icon: '🧪', label: t('apparatus.burette', '50 mL Calibrated Burette') },
+      [DRAG_ITEMS.FLASK]: { icon: '⚗️', label: t('apparatus.flask', '250 mL Conical Flask') },
+      [DRAG_ITEMS.WASH_BOTTLE]: { icon: '💦', label: t('apparatus.washBottle', 'Wash Bottle (Distilled H₂O)') },
+      [DRAG_ITEMS.BEAKER]: { icon: '🥛', label: t('apparatus.smallBeaker', 'Small Beaker (HCl Sample)') },
+      [DRAG_ITEMS.PIPETTE]: { icon: '💉', label: t('apparatus.pipette', '25 mL Volumetric Pipette') },
+      [DRAG_ITEMS.PIPETTE_FILLER]: { icon: '🔴', label: t('apparatus.pipetteFiller', 'Pipette Filler Bulb') },
+      [DRAG_ITEMS.FUNNEL]: { icon: '🔻', label: t('apparatus.funnel', 'Burette Filling Funnel') },
+      [DRAG_ITEMS.HCL_BOTTLE]: { icon: '🧴', label: t('apparatus.unknownHclBottle', 'Unknown HCl Solution') },
+      [DRAG_ITEMS.NAOH_BOTTLE]: { icon: '🫧', label: t('apparatus.naohBottle', '0.100 M NaOH (Standard)') },
+      [DRAG_ITEMS.INDICATOR]: { icon: '💧', label: t('apparatus.indicator', 'Phenolphthalein Dropper') },
     };
     return labels[id] || { icon: '📦', label: id };
   };
@@ -499,7 +667,6 @@ const AppContent: React.FC = () => {
         <LandingPage
           onEnterApp={() => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             setActiveTab('experiments');
             setActiveExperiment('select');
           }}
@@ -509,13 +676,11 @@ const AppContent: React.FC = () => {
           }}
           onOpenTeacherPortal={() => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             setActiveTab('teacher');
             setActiveExperiment('teacher');
           }}
           onStartExperiment={(expId?: string) => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             if (expId) {
               if (expId === 'titration') handleSelectExperiment('titration');
               else if (expId === 'conservation') handleSelectExperiment('conservation');
@@ -534,14 +699,12 @@ const AppContent: React.FC = () => {
           initialTab={authModalTab}
           onOpenProfileSetup={() => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             setActiveExperiment('select');
             setActiveTab('experiments');
             setProfileSetupOpen(true);
           }}
           onRoleRedirect={(role) => {
             setShowLanding(false);
-            sessionStorage.setItem('vv_showLanding', 'false');
             if (role === 'admin') {
               setActiveExperiment('admin');
             } else if (role === 'teacher') {
@@ -603,7 +766,6 @@ const AppContent: React.FC = () => {
           onSelectTab={(tab) => {
             if (tab === 'home') {
               setShowLanding(true);
-              sessionStorage.setItem('vv_showLanding', 'true');
               setActiveExperiment('select');
             } else if (tab === 'settings') {
               setSettingsModalOpen(true);
@@ -626,7 +788,6 @@ const AppContent: React.FC = () => {
           }}
           onReturnToLanding={() => {
             setShowLanding(true);
-            sessionStorage.setItem('vv_showLanding', 'true');
             setActiveExperiment('select');
           }}
           onNavigateToAuth={handleNavigateToAuth}
@@ -969,6 +1130,17 @@ const AppContent: React.FC = () => {
           overflowX: 'hidden',
         }}
       >
+        {/* Loading indicator while auth session restores on protected routes */}
+        {authLoading && (
+          activeExperiment === 'admin' ||
+          activeExperiment === 'teacher' ||
+          (activeExperiment === 'conservation-vr' && !isDevVR)
+        ) && (
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            Restoring session...
+          </div>
+        )}
+
         {/* Admin Command Center (SECURITY: Guarded by user.role === 'admin') */}
         {activeExperiment === 'admin' && user?.role === 'admin' && (
           <AdminPanel
@@ -1038,15 +1210,29 @@ const AppContent: React.FC = () => {
         {activeExperiment === 'titration' && (
           <DndContext
             sensors={sensors}
+            collisionDetection={titrationCollisionDetection}
             onDragStart={handleDragStart}
             onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}
           >
             {/* CALCULATION screen */}
             {state.step === Step.CALCULATION && (
-              <div style={{ flex: 1, height: '100%', minHeight: 0, overflowY: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-                <div style={{ maxWidth: 500, width: '100%' }}>
-                  <CalculationForm markedVolume={state.endpointMarkedAt ?? 0} dispatch={dispatch} />
+              <div style={{ flex: 1, height: '100%', minHeight: 0, overflowY: 'auto', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 20 }}>
+                <div style={{ maxWidth: 620, width: '100%', paddingBottom: 40 }}>
+                  <CalculationForm
+                    markedVolume={state.titreVolume ?? state.endpointMarkedAt ?? 0}
+                    initialReading={state.initialBuretteReading}
+                    finalReading={state.finalBuretteReading ?? (state.initialBuretteReading + (state.endpointMarkedAt ?? 0))}
+                    naohMolarity={state.naohMolarity}
+                    unknownHclMolarity={state.unknownHclMolarity}
+                    pinkPersisted30s={state.pinkPersisted30s}
+                    hasIndicator={state.hasIndicator}
+                    endpointMarked={state.endpointMarkedAt !== null}
+                    unswirledMistakeCount={state.mistakes.filter((m) => m.toLowerCase().includes('swirl')).length}
+                    savedCalculationSteps={state.calculationSteps}
+                    savedVivaSummary={state.vivaSummary}
+                    dispatch={dispatch}
+                  />
                 </div>
               </div>
             )}

@@ -321,6 +321,107 @@ export const EXPERIMENT_TRANSLATIONS: Record<string, Record<Language, Experiment
     },
   },
 
+  // ── Mixture & Compound (Iron and Sulphur) ──
+  'mixture-compound-iron-sulphur': {
+    en: {
+      title: 'Mixture and Compound (Iron and Sulphur)',
+      description: 'Compare a physical mixture (Fe + S) with its chemically synthesized compound Iron(II) Sulphide (FeS) via magnetism and CS₂ tests.',
+      steps: {
+        'setup-apparatus': { title: 'Setup Laboratory Equipment', instruction: 'Place Digital Balance, Watch Glass, Bunsen Burner, and Hard Glass Boiling Tube onto the bench.' },
+        'weigh-mix': { title: 'Prepare Physical Mixture (Fe + S)', instruction: 'Weigh 7.00 g Iron Filings and 4.00 g Sulphur Powder on the Watch Glass.' },
+        'test-magnet-mix': { title: 'Magnetism Test (Mixture)', instruction: 'Pass a Horseshoe Magnet over the mixture, observe iron separation, then return the iron filings.' },
+        'test-cs2-mix': { title: 'CS₂ Solubility Test (Mixture)', instruction: 'Scoop mixture into the Test Tube, add CS₂, stopper, shake, and allow to settle.' },
+        'synthesize-compound': { title: 'Synthesize Compound FeS', instruction: 'Transfer Part B mixture into the Hard Glass Boiling Tube, heat strongly until glowing FeS forms, and let cool.' },
+        'crush-fes': { title: 'Crush FeS Solid', instruction: 'Place Mortar, transfer solid FeS from the Boiling Tube, and crush it into black powder using the Pestle.' },
+        'observe-fes': { title: 'Observe FeS Powder', instruction: 'Inspect the crushed black FeS powder with the Magnifying Glass to confirm homogeneity.' },
+        'test-fes-magnet': { title: 'FeS Magnetism Test', instruction: 'Test the FeS powder with the Horseshoe Magnet and verify that no iron particles are attracted.' },
+        'test-fes-cs2': { title: 'FeS CS₂ Solubility Test', instruction: 'Transfer crushed FeS powder to a clean test tube, add CS₂, stopper, shake, and allow to settle.' },
+        'calculation': { title: 'Comparative Analysis', instruction: 'Enter experimental weights, mass ratio, and comparative MCQs to verify mixture vs compound properties.' },
+        'results': { title: 'Evaluation & Score', instruction: 'Review your observation and calculation score, chemical takeaways, and lab report.' },
+      },
+    },
+    hi: {
+      title: 'मिश्रण एवं यौगिक (लोहा और गंधक)',
+      description: 'चुंबकीय पृथक्करण और CS₂ घुलनशीलता परीक्षण द्वारा भौतिक मिश्रण (Fe + S) तथा यौगिक आयरन सल्फ़ाइड (FeS) की तुलना करें।',
+      steps: {
+        'setup-apparatus': { title: 'उपकरण सेटअप करें', instruction: 'डिजिटल तुला, वॉच ग्लास, बन्सन बर्नर और कठोर कांच की क्वथन नली कार्य-बेंच पर रखें।' },
+        'weigh-mix': { title: 'भौतिक मिश्रण (Fe + S) तैयार करें', instruction: 'वॉच ग्लास पर 7.00 g लोहे का बुरादा और 4.00 g गंधक चूर्ण तौलें।' },
+        'test-magnet-mix': { title: 'मिश्रण का चुंबकीय परीक्षण', instruction: 'मिश्रण पर नाल-चुंबक घुमाएं, लौह कणों का आकर्षण देखें और फिर वापस लौटाएं।' },
+        'test-cs2-mix': { title: 'मिश्रण का CS₂ विलेयता परीक्षण', instruction: 'स्पैचुला से मिश्रण परखनली में डालें, CS₂ मिलाएं, कॉर्क लगाकर हिलाएं और स्थिर होने दें।' },
+        'synthesize-compound': { title: 'यौगिक FeS का संश्लेषण', instruction: 'भाग B मिश्रण को क्वथन नली में डालें, दमकने तक तेज गर्म करें, FeS बनने दें और ठंडा होने दें।' },
+        'crush-fes': { title: 'FeS ठोस को पीसना', instruction: 'खरल (Mortar) रखें, क्वथन नली से FeS डालें और मूसल (Pestle) से पीसकर काला चूर्ण बनाएं।' },
+        'observe-fes': { title: 'FeS चूर्ण का अवलोकन', instruction: 'समांगता जांचने के लिए आवर्धक लेंस से काले FeS चूर्ण का निरीक्षण करें।' },
+        'test-fes-magnet': { title: 'FeS चुंबकीय परीक्षण', instruction: 'FeS चूर्ण के पास चुंबक ले जाएं और सत्यापित करें कि कोई आकर्षण नहीं होता।' },
+        'test-fes-cs2': { title: 'FeS का CS₂ विलेयता परीक्षण', instruction: 'साफ परखनली में FeS चूर्ण डालें, CS₂ मिलाएं, कॉर्क लगाएं, हिलाएं और स्थिर होने दें।' },
+        'calculation': { title: 'तुलनात्मक विश्लेषण', instruction: 'द्रव्यमान, अनुपात और तुलनात्मक बहुविकल्पीय प्रश्न हल करके सबमिट करें।' },
+        'results': { title: 'मूल्यांकन एवं स्कोर', instruction: 'अपना स्कोर, रासायनिक निष्कर्ष और प्रयोग रिपोर्ट देखें।' },
+      },
+    },
+    mr: {
+      title: 'मिश्रण आणि संयुग (लोह आणि गंधक)',
+      description: 'चुंबकीय पृथक्करण व CS₂ द्राव्यता चाचणीद्वारे भौतिक मिश्रण (Fe + S) आणि आयर्न(II) सल्फाईड संयुग (FeS) यांची तुलना करा.',
+      steps: {
+        'setup-apparatus': { title: 'उपकरणे मांडणी करा', instruction: 'डिजिटल तराजू, वॉच ग्लास, बन्सन बर्नर आणि कठीण काचेची उकळती नळी बेंचवर ठेवा.' },
+        'weigh-mix': { title: 'भौतिक मिश्रण (Fe + S) तयार करा', instruction: 'वॉच ग्लासवर 7.00 g लोखंडाचा कीस आणि 4.00 g गंधक भुकटी मोजून घ्या.' },
+        'test-magnet-mix': { title: 'मिश्रणाची चुंबकीय चाचणी', instruction: 'मिश्रणावर नाल-चुंबक फिरवा, लोखंड वेगळे होताना पहा आणि नंतर कीस परत ठेवा.' },
+        'test-cs2-mix': { title: 'मिश्रणाची CS₂ द्राव्यता चाचणी', instruction: 'स्पॅचुलाने मिश्रण परीक्षानळीत घ्या, CS₂ घाला, बूच लावा, हलवा आणि स्थिर होऊ द्या.' },
+        'synthesize-compound': { title: 'संयुग FeS तयार करणे', instruction: 'भाग B मिश्रण उकळत्या नळीत टाका, लाल चमकेपर्यंत तीव्र गरम करा, FeS बनवून थंड होऊ द्या.' },
+        'crush-fes': { title: 'FeS घन पदार्थाची भुकटी करा', instruction: 'खलबत्ता ठेवा, नळीतून FeS खलबत्त्यात टाका आणि बत्त्याने बारीक काळी भुकटी करा.' },
+        'observe-fes': { title: 'FeS भुकटीचे निरीक्षण', instruction: 'एकसंधपणा तपासण्यासाठी भिंगाने काळ्या FeS भुकटीचे निरीक्षण करा.' },
+        'test-fes-magnet': { title: 'FeS चुंबकीय चाचणी', instruction: 'FeS भुकटीवर नाल-चुंबक धरून कोणतेही चुंबकीय आकर्षण होत नसल्याची खात्री करा.' },
+        'test-fes-cs2': { title: 'FeS ची CS₂ द्राव्यता चाचणी', instruction: 'स्वच्छ परीक्षानळीत FeS भुकटी घ्या, CS₂ घाला, बूच लावा, हलवा आणि खाली बसू द्या.' },
+        'calculation': { title: 'तुलनात्मक विश्लेषण', instruction: 'वस्तुमान, गुणोत्तर आणि तुलनात्मक बहुपर्यायी प्रश्नांची उत्तरे नोंदवा.' },
+        'results': { title: 'मूल्यमापन आणि गुण', instruction: 'तुमचे गुण, वैज्ञानिक निष्कर्ष आणि प्रयोग अहवाल पहा.' },
+      },
+    },
+  },
+
+  // ── True Solution, Suspension and Colloid ──
+  'true-solution-colloid-suspension': {
+    en: {
+      title: 'True Solution, Suspension and Colloid',
+      description: 'Prepare mixtures of salt, soil, and starch in water. Classify them by transparency, stability, filtration residue, and Tyndall effect.',
+      steps: {
+        'setup-beakers': { title: 'Place Beakers', instruction: 'Place Beakers A, B, and C on the bench.' },
+        'add-water': { title: 'Add Distilled Water', instruction: 'Pour 50 mL distilled water into Beakers A, B, and C.' },
+        'add-solutes': { title: 'Add Solutes & Stir', instruction: 'Add Salt (A), Soil (B), and Starch (C), then stir each with the glass rod.' },
+        'observe-stability': { title: 'Observe Stability & Settling', instruction: 'Allow mixtures to stand undisturbed to test gravitational settling.' },
+        'test-filtration': { title: 'Filtration Test', instruction: 'Pass Beakers A, B, and C through filter paper to inspect residue vs filtrate.' },
+        'test-tyndall': { title: 'Tyndall Effect Test', instruction: 'Aim the 650 nm laser beam at Beakers A, B, and C to observe light scattering.' },
+        'calculation': { title: 'Classification & Analysis', instruction: 'Classify Beakers A, B, and C and answer Viva questions.' },
+        'results': { title: 'Results & Marks', instruction: 'Review your laboratory score, observations, and report.' },
+      },
+    },
+    hi: {
+      title: 'वास्तविक विलयन, निलंबन एवं कोलॉइड',
+      description: 'नमक, मिट्टी और स्टार्च के जलीय मिश्रण तैयार करें तथा पारदर्शिता, स्थिरता, निस्पंदन और टिंडल प्रभाव द्वारा उनका वर्गीकरण करें।',
+      steps: {
+        'setup-beakers': { title: 'बीकर रखें', instruction: 'कार्य-बेंच पर बीकर A, B और C निर्धारित स्थानों पर रखें।' },
+        'add-water': { title: 'आसुत जल डालें', instruction: 'बीकर A, B और C में 50 mL आसुत जल डालें।' },
+        'add-solutes': { title: 'विलेय डालें एवं घोलें', instruction: 'बीकर A में नमक, B में मिट्टी और C में स्टार्च डालकर कांच की छड़ से हिलाएं।' },
+        'observe-stability': { title: 'स्थिरता एवं अवसादन जांचें', instruction: 'मिश्रणों को शांत रखकर अवसादन का अवलोकन करें।' },
+        'test-filtration': { title: 'निस्पंदन (फ़िल्ट्रेशन) परीक्षण', instruction: 'अवशेष व निस्यंद जांचने के लिए तीनों मिश्रणों को फ़िल्टर पेपर से छानें।' },
+        'test-tyndall': { title: 'टिंडल प्रभाव परीक्षण', instruction: 'प्रकाश प्रकीर्णन देखने के लिए बीकर A, B और C पर 650 nm लेज़र डालें।' },
+        'calculation': { title: 'वर्गीकरण एवं विश्लेषण', instruction: 'अवलोकन के आधार पर बीकर A, B, C का वर्गीकरण व मौखिक प्रश्न हल करें।' },
+        'results': { title: 'परिणाम एवं अंक', instruction: 'अपना स्कोर, अवलोकन सारणी और प्रयोग रिपोर्ट देखें।' },
+      },
+    },
+    mr: {
+      title: 'खरे द्रावण, निलंबन आणि कलिल',
+      description: 'मीठ, माती आणि स्टार्च यांचे पाण्यातील मिश्रण तयार करा आणि पारदर्शकता, स्थिरता, गाळण व टिंडल परिणामाद्वारे वर्गीकरण करा.',
+      steps: {
+        'setup-beakers': { title: 'बीकर ठेवा', instruction: 'प्रयोग बेंचवर बीकर A, B आणि C योग्य जागी ठेवा.' },
+        'add-water': { title: 'डिस्टिल्ड पाणी घाला', instruction: 'तिन्ही बीकर A, B आणि C मध्ये 50 mL डिस्टिल्ड पाणी ओता.' },
+        'add-solutes': { title: 'पदार्थ टाका व ढवळा', instruction: 'बीकर A मध्ये मीठ, B मध्ये माती आणि C मध्ये स्टार्च टाकून काचेच्या कांडीने ढवळा.' },
+        'observe-stability': { title: 'स्थिरता व तळाशी बसणे पहा', instruction: 'मिश्रणे न हलवता स्थिर ठेवून कण खाली बसतात का ते पहा.' },
+        'test-filtration': { title: 'गाळण (Filtration) चाचणी', instruction: 'अवशेष तपासण्यासाठी तिन्ही मिश्रणे गाळण कागदातून गाळा.' },
+        'test-tyndall': { title: 'टिंडल परिणाम चाचणी', instruction: 'प्रकाश प्रकीर्णन पाहण्यासाठी बीकर A, B, C वर 650 nm लेझर किरण सोडा.' },
+        'calculation': { title: 'वर्गीकरण व विश्लेषण', instruction: 'निरीक्षणावरून बीकर A, B, C चे वर्गीकरण आणि तोंडी प्रश्नांची उत्तरे द्या.' },
+        'results': { title: 'निकाल व गुण', instruction: 'तुमचे गुण, निरीक्षणे आणि प्रयोग अहवाल पहा.' },
+      },
+    },
+  },
+
   // ── Zinc Acid Reaction ──
   'zinc-acid-reaction': {
     en: {

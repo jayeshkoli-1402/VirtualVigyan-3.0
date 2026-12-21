@@ -25,14 +25,16 @@ import {
   type SandboxLightingRig,
   type SandboxRoomHandles,
 } from './SandboxLabRoom';
-import { createPouringStream, drawBalanceDisplay, populateTestTubeRack, rebuildFlaskLiquid } from '../ApparatusFactory';
+import { drawBalanceDisplay, populateTestTubeRack, rebuildFlaskLiquid } from '../ApparatusFactory';
 import {
-  buildRoundLiquidGeometry,
+  buildWallLiquidGeometry,
   createBunsenBurner,
   createChemicalBottle,
   createDigitalBalance,
   createLighter,
   createVesselVisual,
+  flameGlowTexture,
+  wobbleFlame,
   type BalanceVisual,
   type BottleVisual,
   type BurnerVisual,
@@ -72,6 +74,21 @@ const MARKER_AMBER = 0xfbbf24;
 const MARKER_GREEN = 0x34d399;
 const MARKER_CYAN = 0x38bdf8;
 const MARKER_RED = 0xef4444;
+const LIQUID_TINT_TMP = new THREE.Color();
+const HSL_TMP = { h: 0, s: 0, l: 0 };
+const BURNER_ORANGE = new THREE.Color(0xff8a2e);
+const BURNER_BLUE = new THREE.Color(0x2f8fff);
+const BURNER_INNER_WARM = new THREE.Color(0xffe2a8);
+const BURNER_INNER_BLUE = new THREE.Color(0xbfe9ff);
+const BURNER_LIGHT_ORANGE = new THREE.Color(0xff9a3c);
+const BURNER_LIGHT_BLUE = new THREE.Color(0x5aa9ff);
+const FLAME_COLOR_TMP = new THREE.Color();
+const FLAME_INNER_TMP = new THREE.Color();
+const FLAME_CORE_TMP = new THREE.Color();
+const FLAME_WHITE = new THREE.Color(0xffffff);
+const FLAME_PALE_BLUE = new THREE.Color(0xbfe8ff);
+const EXPLOSION_WHITE = new THREE.Color(0xfff6dc);
+const EXPLOSION_DEEP = new THREE.Color(0xff5a1f);
 const BASE_FOV = 60;
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
@@ -112,6 +129,8 @@ export interface SandboxVesselInfo {
   solidsG: number;
   massG: number;
   temperature: number;
+  /** Flame control power while the vessel is heated (0 when not heated). */
+  heatPower: number;
   pH: number;
   color: string;
   contents: SandboxContentInfo[];
@@ -119,8 +138,11 @@ export interface SandboxVesselInfo {
   precipitateColor: string | null;
   gas: string | null;
   flame: string;
+  flameColor: string | null;
   heatOn: boolean;
   onBurner: boolean;
+  boiling: boolean;
+  boilingLiquid: string | null;
   empty: boolean;
   footprint: number;
 }
@@ -138,6 +160,11 @@ export interface SandboxBottleInfo {
   capOpen: boolean;
   hazard: string | null;
   category: string;
+  appearance: string;
+  density: number;
+  meltingPoint: number | null;
+  boilingPoint: number | null;
+  volatility: number | null;
 }
 
 export interface SandboxPourTarget {
@@ -250,10 +277,26 @@ interface DropPlan {
 
 interface ExplosionFx {
   group: THREE.Group;
-  sphere: THREE.Mesh;
-  sphereMat: THREE.MeshBasicMaterial;
+  core: THREE.Sprite;
+  coreMat: THREE.SpriteMaterial;
+  fireball: THREE.Sprite;
+  fireballMat: THREE.SpriteMaterial;
+  outerBall: THREE.Sprite;
+  outerBallMat: THREE.SpriteMaterial;
   ring: THREE.Mesh;
   ringMat: THREE.MeshBasicMaterial;
+  sparks: THREE.Points;
+  sparkMat: THREE.PointsMaterial;
+  sparkGeo: THREE.BufferGeometry;
+  sparkPos: Float32Array;
+  sparkVel: Float32Array;
+  sparkCount: number;
+  smoke: THREE.Points;
+  smokeMat: THREE.PointsMaterial;
+  smokeGeo: THREE.BufferGeometry;
+  smokePos: Float32Array;
+  smokeVel: Float32Array;
+  smokeCount: number;
   t: number;
   duration: number;
   intensity: number;
@@ -278,6 +321,7 @@ export class SandboxScene3D {
   private staticCubeTarget: THREE.WebGLCubeRenderTarget | null = null;
   private cubeCamera: THREE.CubeCamera | null = null;
   private readonly tmpColor = new THREE.Color();
+  private explosionRingGeo: THREE.RingGeometry | null = null;
 
   private readonly vessels = new Map<string, VesselObj>();
   private readonly bottles = new Map<string, BottleObj>();
@@ -302,6 +346,19 @@ export class SandboxScene3D {
   private readonly counters: Partial<Record<VesselKind, number>> = {};
 
   private pourStream!: THREE.Mesh;
+  private pourStreamMat!: THREE.MeshPhysicalMaterial;
+  private pourDrops!: THREE.Points;
+  private pourDropMat!: THREE.PointsMaterial;
+  private pourDropGeo!: THREE.BufferGeometry;
+  private pourDropPos!: Float32Array;
+  private pourDropSeeds: Array<{ t: number; speed: number; ox: number; oz: number }> = [];
+  private pourRipple!: THREE.Mesh;
+  private pourRippleMat!: THREE.MeshBasicMaterial;
+  private readonly pourStart = new THREE.Vector3();
+  private readonly pourEnd = new THREE.Vector3();
+  private pourActive = false;
+  private pourDropSpawn = false;
+  private pourLiquid = true;
   private rack!: THREE.Group;
   private landingMarker!: THREE.Group;
   private landingMaterial!: THREE.MeshBasicMaterial;
@@ -361,44 +418,14 @@ export class SandboxScene3D {
     });
     this.dynamicGroup.add(this.rack);
 
-    // Pouring stream.
-    this.pourStream = createPouringStream();
-    this.pourStream.visible = false;
-    this.dynamicGroup.add(this.pourStream);
+    // Pouring stream: a curved liquid tube, falling droplets or grains, and a surface ripple.
+    this.createPourFx();
 
     this.createLandingMarker();
 
     // Populate the main bench, side student workstations, and both reagent tables.
     this.populateInitialLab();
     this.refreshSnapshot(true);
-    if (import.meta.env.DEV) {
-      (window as unknown as { __sandboxScene?: SandboxScene3D }).__sandboxScene = this;
-    }
-  }
-
-  public getDebugObjects(): Array<{ type: SandboxObjectType; id: string; name: string; x: number; y: number; z: number; px: number; py: number; pz: number }> {
-    const out: Array<{ type: SandboxObjectType; id: string; name: string; x: number; y: number; z: number; px: number; py: number; pz: number }> = [];
-    for (const v of this.vessels.values()) {
-      const p = v.group.position;
-      out.push({ type: 'vessel', id: v.id, name: v.state.name, x: p.x, y: p.y, z: p.z, px: p.x, py: p.y + v.visual.mouthY * 0.45, pz: p.z });
-    }
-    for (const b of this.bottles.values()) {
-      const p = b.group.position;
-      out.push({ type: 'bottle', id: b.id, name: b.def.name, x: p.x, y: p.y, z: p.z, px: p.x, py: p.y + b.visual.mouthY * 0.45, pz: p.z });
-    }
-    if (this.burner) {
-      const p = this.burner.group.position;
-      out.push({ type: 'burner', id: this.burner.id, name: 'Bunsen Burner', x: p.x, y: p.y, z: p.z, px: p.x, py: p.y + 0.03, pz: p.z + 0.015 });
-    }
-    if (this.lighter) {
-      const p = this.lighter.group.position;
-      out.push({ type: 'lighter', id: this.lighter.id, name: 'Gas Lighter', x: p.x, y: p.y, z: p.z, px: p.x + 0.05, py: p.y + 0.012, pz: p.z });
-    }
-    if (this.balance) {
-      const p = this.balance.group.position;
-      out.push({ type: 'balance', id: this.balance.id, name: 'Digital Balance', x: p.x, y: p.y, z: p.z, px: p.x, py: p.y + 0.08, pz: p.z });
-    }
-    return out;
   }
 
   public initEnvironment(renderer: THREE.WebGLRenderer): void {
@@ -1165,7 +1192,11 @@ export class SandboxScene3D {
     this.shakeActive = false;
     this.pourTargetId = null;
     this.pouringNow = false;
+    this.pourActive = false;
+    this.pourDropSpawn = false;
     this.pourStream.visible = false;
+    this.pourDrops.visible = false;
+    this.pourRipple.visible = false;
     this.resetView();
 
     this.populateInitialLab();
@@ -1571,14 +1602,132 @@ export class SandboxScene3D {
     this.targetMaterial.opacity = 0.85 + Math.sin(this.elapsed * 5.5 + 0.4) * 0.12;
   }
 
+  private createPourFx(): void {
+    this.pourStreamMat = new THREE.MeshPhysicalMaterial({
+      color: 0xaad7e6,
+      roughness: 0.05,
+      metalness: 0,
+      transmission: 0.82,
+      thickness: 0.008,
+      ior: 1.333,
+      transparent: true,
+      opacity: 0.95,
+      attenuationColor: new THREE.Color(0x63b0c5),
+      attenuationDistance: 0.08,
+      depthWrite: false,
+      envMapIntensity: 1.1,
+      side: THREE.DoubleSide,
+    });
+    this.pourStream = new THREE.Mesh(new THREE.BufferGeometry(), this.pourStreamMat);
+    this.pourStream.visible = false;
+    this.pourStream.renderOrder = 4;
+    this.pourStream.raycast = () => {};
+    this.dynamicGroup.add(this.pourStream);
+
+    const dropCount = 54;
+    this.pourDropPos = new Float32Array(dropCount * 3);
+    for (let i = 0; i < dropCount; i++) {
+      this.pourDropPos[i * 3 + 1] = -10;
+      this.pourDropSeeds.push({ t: Math.random() * 1.2, speed: 2.4 + Math.random() * 2.2, ox: Math.random() * 2 - 1, oz: Math.random() * 2 - 1 });
+    }
+    this.pourDropGeo = new THREE.BufferGeometry();
+    this.pourDropGeo.setAttribute('position', new THREE.BufferAttribute(this.pourDropPos, 3));
+    this.pourDropMat = new THREE.PointsMaterial({
+      color: 0xaad7e6,
+      map: flameGlowTexture(),
+      size: 0.0065,
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+      sizeAttenuation: true,
+      toneMapped: false,
+    });
+    this.pourDrops = new THREE.Points(this.pourDropGeo, this.pourDropMat);
+    this.pourDrops.frustumCulled = false;
+    this.pourDrops.visible = false;
+    this.pourDrops.raycast = () => {};
+    this.dynamicGroup.add(this.pourDrops);
+
+    this.pourRippleMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    this.pourRipple = new THREE.Mesh(new THREE.RingGeometry(0.75, 1, 32), this.pourRippleMat);
+    this.pourRipple.rotation.x = -Math.PI / 2;
+    this.pourRipple.visible = false;
+    this.pourRipple.raycast = () => {};
+    this.dynamicGroup.add(this.pourRipple);
+  }
+
   private updatePouring(dt: number): void {
     const prevTarget = this.pourTargetId;
     const prevPouring = this.pouringNow;
-    this.pourStream.visible = false;
     this.pourTargetId = null;
     this.pouringNow = false;
+    this.pourDropSpawn = false;
+    this.pourStream.visible = false;
+    this.pourActive = false;
     this.pourStep(dt);
+    if (!this.pourActive) this.pourRipple.visible = false;
+    this.updatePourDrops(dt);
     if (prevTarget !== this.pourTargetId || prevPouring !== this.pouringNow) this.snapshotDirty = true;
+  }
+
+  private updatePourDrops(dt: number): void {
+    if (!this.pourDrops.visible && !this.pourDropSpawn) return;
+    const start = this.pourStart;
+    const end = this.pourEnd;
+    if (this.pourDropSpawn) this.pourDrops.visible = true;
+    let anyInFlight = false;
+    for (let i = 0; i < this.pourDropSeeds.length; i++) {
+      const seed = this.pourDropSeeds[i];
+      const n = i * 3;
+      if (seed.t >= 1) {
+        if (!this.pourDropSpawn) {
+          this.pourDropPos[n + 1] = -10;
+          continue;
+        }
+        seed.t = 0;
+        seed.ox = Math.random() * 2 - 1;
+        seed.oz = Math.random() * 2 - 1;
+        seed.speed = (this.pourLiquid ? 2.6 : 2.0) + Math.random() * 2.0;
+      }
+      seed.t = Math.min(1.05, seed.t + seed.speed * dt);
+      const s = Math.min(1, seed.t);
+      let x: number;
+      let y: number;
+      let z: number;
+      if (this.pourLiquid) {
+        // Droplets leave the spout, curve over, then fall into the vessel.
+        const arc = Math.pow(s, 1.45);
+        const back = Math.pow(1 - s, 2.2);
+        x = end.x + (start.x - end.x) * back + seed.ox * 0.006 * (1 - s);
+        z = end.z + (start.z - end.z) * back + seed.oz * 0.006 * (1 - s);
+        y = start.y + (end.y - start.y) * arc;
+      } else {
+        // Solid grains drop under gravity and scatter into a small heap.
+        const tx = end.x + seed.ox * 0.018;
+        const tz = end.z + seed.oz * 0.018;
+        x = start.x + (tx - start.x) * s;
+        z = start.z + (tz - start.z) * s;
+        y = start.y + (end.y - start.y) * (0.35 * s + 0.65 * s * s);
+      }
+      this.pourDropPos[n] = x;
+      this.pourDropPos[n + 1] = y;
+      this.pourDropPos[n + 2] = z;
+      if (seed.t < 1) anyInFlight = true;
+    }
+    (this.pourDropGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+    if (!this.pourDropSpawn && !anyInFlight) this.pourDrops.visible = false;
+    if (this.pourRipple.visible) {
+      const phase = (this.elapsed * 4.2) % 1;
+      this.pourRipple.scale.setScalar(0.014 + phase * 0.024);
+      this.pourRippleMat.opacity = (1 - phase) * 0.6;
+    }
   }
 
   private pourStep(dt: number): void {
@@ -1632,7 +1781,16 @@ export class SandboxScene3D {
       const events = transferContents(src.state, target.state, 8 * dt, { silent: true });
       if (events.length > 0) this.applyEvents(target.id, events);
       this.pouringNow = true;
-      this.showStream(heldObj, target, src.state.color, true);
+      const hasLiquid = totalLiquid(src.state) > 0.01;
+      let solidColor: string | null = null;
+      for (const [id, amt] of Object.entries(src.state.contents)) {
+        const def = CHEMICAL_MAP[id];
+        if (def?.state === 'solid' && amt > 0.05) {
+          solidColor = def.color;
+          break;
+        }
+      }
+      this.showStream(heldObj, target, hasLiquid ? src.state.color : solidColor ?? src.state.color, hasLiquid);
       if (isEmpty(src.state)) {
         this.pushLog('', `The ${src.state.name} is empty.`, 'message');
         this.tilting = false;
@@ -1646,21 +1804,44 @@ export class SandboxScene3D {
     const mouthY = (heldObj.userData.mouthY as number | undefined) ?? 0.15;
     const start = new THREE.Vector3(0, mouthY, 0);
     heldObj.localToWorld(start);
-    const liquidTop =
+    const surfaceY =
       target.group.position.y +
       target.visual.liquidBaseY +
-      Math.max(0.008, target.displayFill * target.visual.liquidMaxH);
-    const end = new THREE.Vector3(target.group.position.x, liquidTop, target.group.position.z);
-    const dir = end.clone().sub(start);
-    const len = Math.max(0.02, dir.length());
-    this.pourStream.position.copy(start).addScaledVector(dir, 0.5);
-    this.pourStream.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-    const thin = isLiquid ? 1 : 0.55;
-    this.pourStream.scale.set(thin, len / 0.14, thin);
-    const mat = this.pourStream.material as THREE.MeshPhysicalMaterial;
+      Math.max(0.006, target.displayFill * target.visual.liquidMaxH);
+    const floorY = target.group.position.y + target.visual.liquidBaseY + 0.008;
+    const end = new THREE.Vector3(target.group.position.x, isLiquid ? surfaceY : floorY, target.group.position.z);
+    this.pourStart.copy(start);
+    this.pourEnd.copy(end);
+    this.pourActive = true;
+    this.pourDropSpawn = true;
+    this.pourLiquid = isLiquid;
+
+    const mat = this.pourStreamMat;
     mat.color.set(color);
-    mat.opacity = 0.9;
-    this.pourStream.visible = true;
+    mat.attenuationColor.set(color);
+    this.pourDropMat.color.set(color);
+    this.pourDropMat.size = isLiquid ? 0.006 : 0.008;
+
+    if (isLiquid) {
+      // Smooth curved liquid stream: leaves the spout, arcs over and drops straight into the vessel.
+      const dx = end.x - start.x;
+      const dz = end.z - start.z;
+      const p1 = new THREE.Vector3(start.x + dx * 0.05, start.y - 0.02, start.z + dz * 0.05);
+      const p2 = new THREE.Vector3(start.x + dx * 0.45, start.y + (end.y - start.y) * 0.35, start.z + dz * 0.45);
+      const p3 = new THREE.Vector3(end.x, end.y + 0.012, end.z);
+      const curve = new THREE.CatmullRomCurve3([start, p1, p2, p3], false, 'catmullrom', 0.35);
+      this.pourStream.geometry.dispose();
+      const len = Math.max(0.02, start.distanceTo(end));
+      const radius = THREE.MathUtils.clamp(0.0024 + 0.0007 * len, 0.0024, 0.0044);
+      this.pourStream.geometry = new THREE.TubeGeometry(curve, 18, radius, 8, false);
+      this.pourStream.visible = true;
+    } else {
+      this.pourStream.visible = false;
+    }
+
+    this.pourRipple.visible = isLiquid;
+    this.pourRipple.position.set(end.x, end.y + 0.0015, end.z);
+    this.pourRippleMat.color.set(color);
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -1876,7 +2057,7 @@ export class SandboxScene3D {
       if (event.text && !dup) this.pushLog(vesselId, event.text, event.kind);
       if (event.kind === 'explosion') {
         const v = this.vessels.get(vesselId);
-        if (v) this.spawnExplosion(v, event.intensity ?? 1);
+        if (v) this.spawnExplosion(v, event.intensity ?? 1, event.color);
         labAudio.playExplosion();
       } else if (dup) {
         // Skip repeated sounds while a slow pour keeps triggering the same reaction.
@@ -1890,20 +2071,25 @@ export class SandboxScene3D {
   }
 
   private updateRings(): void {
+    const held = this.holding;
+    const isHeld = (type: SandboxObjectType, id: string) => held?.type === type && held.id === id;
     for (const v of this.vessels.values()) {
-      v.visual.ring.visible = this.selected?.type === 'vessel' && this.selected.id === v.id;
+      v.visual.ring.visible = this.selected?.type === 'vessel' && this.selected.id === v.id && !isHeld('vessel', v.id);
     }
     for (const b of this.bottles.values()) {
-      b.visual.ring.visible = this.selected?.type === 'bottle' && this.selected.id === b.id;
+      b.visual.ring.visible = this.selected?.type === 'bottle' && this.selected.id === b.id && !isHeld('bottle', b.id);
     }
     if (this.burner) {
-      this.burner.visual.ring.visible = this.selected?.type === 'burner' && this.selected.id === this.burner.id;
+      this.burner.visual.ring.visible =
+        this.selected?.type === 'burner' && this.selected.id === this.burner.id && !isHeld('burner', this.burner.id);
     }
     if (this.lighter) {
-      this.lighter.visual.ring.visible = this.selected?.type === 'lighter' && this.selected.id === this.lighter.id;
+      this.lighter.visual.ring.visible =
+        this.selected?.type === 'lighter' && this.selected.id === this.lighter.id && !isHeld('lighter', this.lighter.id);
     }
     if (this.balance) {
-      this.balance.visual.ring.visible = this.selected?.type === 'balance' && this.selected.id === this.balance.id;
+      this.balance.visual.ring.visible =
+        this.selected?.type === 'balance' && this.selected.id === this.balance.id && !isHeld('balance', this.balance.id);
     }
   }
 
@@ -1919,6 +2105,7 @@ export class SandboxScene3D {
         solidsG: round1(totalSolids(s)),
         massG: round1(totalMass(s)),
         temperature: Math.round(s.temperature),
+        heatPower: s.heatOn ? s.heatPower : 0,
         pH: s.pH,
         color: s.color,
         contents: describeContents(s),
@@ -1926,8 +2113,12 @@ export class SandboxScene3D {
         precipitateColor: s.precipitate?.color ?? null,
         gas: s.gas?.label ?? null,
         flame: s.flame,
+        flameColor: s.flameColor,
         heatOn: s.heatOn,
+        boiling: s.boiling,
+        boilingLiquid: s.boilingLiquid ? CHEMICAL_MAP[s.boilingLiquid]?.name ?? s.boilingLiquid : null,
         onBurner:
+          !(this.holding?.type === 'vessel' && this.holding.id === v.id) &&
           !!this.burner &&
           this.burner.group.position.y <= BENCH_TOP_Y + 0.05 &&
           v.group.position.y > BENCH_TOP_Y + 0.05 &&
@@ -1953,6 +2144,11 @@ export class SandboxScene3D {
       capOpen: b.capOpen,
       hazard: b.def.hazard ?? null,
       category: b.def.category,
+      appearance: b.def.appearance ?? (b.def.state === 'liquid' ? 'clear, colourless solution' : 'solid reagent'),
+      density: b.def.density,
+      meltingPoint: b.def.meltingPoint ?? null,
+      boilingPoint: b.def.boilingPoint ?? null,
+      volatility: b.def.volatility ?? null,
     }));
 
     let pourTarget: SandboxPourTarget | null = null;
@@ -2043,7 +2239,8 @@ export class SandboxScene3D {
   //  EFFECTS
   // ═══════════════════════════════════════════════════════════════════
 
-  private spawnExplosion(v: VesselObj, intensity: number): void {
+  private spawnExplosion(v: VesselObj, intensity: number, color?: string): void {
+    const s = Math.max(0.6, Math.min(1.4, intensity));
     const pos = new THREE.Vector3(
       v.group.position.x,
       v.group.position.y + v.visual.mouthY + 0.04,
@@ -2052,20 +2249,51 @@ export class SandboxScene3D {
     const group = new THREE.Group();
     group.position.copy(pos);
 
-    const sphereMat = new THREE.MeshBasicMaterial({
-      color: 0xffd27a,
+    if (!this.explosionRingGeo) this.explosionRingGeo = new THREE.RingGeometry(0.72, 1, 48);
+    const ringGeo = this.explosionRingGeo;
+    const base = new THREE.Color(color ?? '#ffb347');
+    const glowMap = flameGlowTexture();
+
+    // Soft billboard fireball layers: white-hot core, burning gas in the reaction
+    // colour and a darker cooling shell of hot gas.
+    const coreMat = new THREE.SpriteMaterial({
+      map: glowMap,
+      color: 0xfff8e6,
+      transparent: true,
+      opacity: 1,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const core = new THREE.Sprite(coreMat);
+    core.scale.set(0.06 * s, 0.06 * s, 1);
+
+    const fireballMat = new THREE.SpriteMaterial({
+      map: glowMap,
+      color: base.clone().lerp(EXPLOSION_WHITE, 0.35),
       transparent: true,
       opacity: 0.95,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       toneMapped: false,
     });
-    const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 14), sphereMat);
-    sphere.raycast = () => {};
-    group.add(sphere);
+    const fireball = new THREE.Sprite(fireballMat);
+    fireball.scale.set(0.1 * s, 0.1 * s, 1);
+
+    const outerBallMat = new THREE.SpriteMaterial({
+      map: glowMap,
+      color: base.clone().lerp(EXPLOSION_DEEP, 0.45),
+      transparent: true,
+      opacity: 0.6,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const outerBall = new THREE.Sprite(outerBallMat);
+    outerBall.scale.set(0.14 * s, 0.14 * s, 1);
 
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xffb347,
+      color: base.clone().lerp(EXPLOSION_WHITE, 0.4),
       transparent: true,
       opacity: 0.9,
       blending: THREE.AdditiveBlending,
@@ -2073,27 +2301,120 @@ export class SandboxScene3D {
       side: THREE.DoubleSide,
       toneMapped: false,
     });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.08, 36), ringMat);
+    const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.01;
+    ring.scale.setScalar(0.06);
     ring.raycast = () => {};
-    group.add(ring);
+    group.add(outerBall, fireball, core, ring);
+
+    // Sparks fly out in all directions.
+    const sparkCount = Math.round(30 + 14 * s);
+    const sparkPos = new Float32Array(sparkCount * 3);
+    const sparkVel = new Float32Array(sparkCount * 3);
+    for (let i = 0; i < sparkCount; i++) {
+      const n = i * 3;
+      const theta = Math.random() * Math.PI * 2;
+      const up = Math.random() * 0.9 + 0.1;
+      const flat = Math.sqrt(Math.max(0, 1 - up * up));
+      const speed = (0.45 + Math.random() * 0.95) * s;
+      sparkVel[n] = Math.cos(theta) * flat * speed;
+      sparkVel[n + 1] = up * speed + 0.15;
+      sparkVel[n + 2] = Math.sin(theta) * flat * speed;
+    }
+    const sparkGeo = new THREE.BufferGeometry();
+    sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      color: base.clone().lerp(EXPLOSION_WHITE, 0.55),
+      map: flameGlowTexture(),
+      size: 0.018 + 0.008 * s,
+      transparent: true,
+      opacity: 1,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+      toneMapped: false,
+    });
+    const sparks = new THREE.Points(sparkGeo, sparkMat);
+    sparks.frustumCulled = false;
+    sparks.raycast = () => {};
+    group.add(sparks);
+
+    // Dark smoke rises and spreads after the flash.
+    const smokeCount = Math.round(10 + 8 * s);
+    const smokePos = new Float32Array(smokeCount * 3);
+    const smokeVel = new Float32Array(smokeCount * 3);
+    for (let i = 0; i < smokeCount; i++) {
+      const n = i * 3;
+      const theta = Math.random() * Math.PI * 2;
+      const rad = Math.random() * 0.03 * s;
+      smokePos[n] = Math.cos(theta) * rad;
+      smokePos[n + 1] = Math.random() * 0.02;
+      smokePos[n + 2] = Math.sin(theta) * rad;
+      smokeVel[n] = (Math.random() - 0.5) * 0.16 * s;
+      smokeVel[n + 1] = 0.16 + Math.random() * 0.22;
+      smokeVel[n + 2] = (Math.random() - 0.5) * 0.16 * s;
+    }
+    const smokeGeo = new THREE.BufferGeometry();
+    smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePos, 3));
+    const smokeMat = new THREE.PointsMaterial({
+      color: 0x59606a,
+      map: flameGlowTexture(),
+      size: 0.075 + 0.02 * s,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+    const smoke = new THREE.Points(smokeGeo, smokeMat);
+    smoke.frustumCulled = false;
+    smoke.raycast = () => {};
+    group.add(smoke);
 
     this.dynamicGroup.add(group);
-    this.explosions.push({ group, sphere, sphereMat, ring, ringMat, t: 0, duration: 0.75, intensity });
+    this.explosions.push({
+      group,
+      core,
+      coreMat,
+      fireball,
+      fireballMat,
+      outerBall,
+      outerBallMat,
+      ring,
+      ringMat,
+      sparks,
+      sparkMat,
+      sparkGeo,
+      sparkPos,
+      sparkVel,
+      sparkCount,
+      smoke,
+      smokeMat,
+      smokeGeo,
+      smokePos,
+      smokeVel,
+      smokeCount,
+      t: 0,
+      duration: 0.95 + 0.25 * s,
+      intensity: s,
+    });
     this.shakeBasePos.copy(this.camera.position);
     this.shakeTime = 0.55;
-    this.shakeAmp = 0.016 * intensity;
+    this.shakeAmp = 0.016 * s;
     v.state.smoke = Math.max(v.state.smoke, 0.9);
-    this.onExplosion?.(intensity);
+    this.onExplosion?.(s);
   }
 
   private removeExplosion(fx: ExplosionFx): void {
     this.dynamicGroup.remove(fx.group);
-    fx.sphere.geometry.dispose();
-    fx.sphereMat.dispose();
-    fx.ring.geometry.dispose();
+    fx.coreMat.dispose();
+    fx.fireballMat.dispose();
+    fx.outerBallMat.dispose();
     fx.ringMat.dispose();
+    fx.sparkMat.dispose();
+    fx.sparkGeo.dispose();
+    fx.smokeMat.dispose();
+    fx.smokeGeo.dispose();
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -2173,11 +2494,12 @@ export class SandboxScene3D {
   private rebuildLiquid(vis: VesselVisual, fill: number): void {
     if (vis.liquidKind === 'flask' && vis.meniscus) {
       rebuildFlaskLiquid(vis.liquidMesh, vis.meniscus, fill);
-    } else if (vis.liquidKind === 'round') {
+    } else if (vis.liquidWall) {
+      const h = Math.max(0.0004, Math.min(1, fill) * vis.liquidMaxH);
       vis.liquidMesh.geometry.dispose();
-      vis.liquidMesh.geometry = buildRoundLiquidGeometry(fill);
+      vis.liquidMesh.geometry = buildWallLiquidGeometry(vis.liquidWall, h);
     } else {
-      vis.liquidMesh.scale.y = Math.max(0.002, fill);
+      vis.liquidMesh.scale.y = Math.max(0.001, fill);
     }
   }
 
@@ -2188,26 +2510,53 @@ export class SandboxScene3D {
     const fill = fillFraction(s);
 
     v.displayFill = damp(v.displayFill, fill, 9, dt);
-    if (Math.abs(v.displayFill - vis.builtFill) > 0.015) {
+    if (Math.abs(v.displayFill - vis.builtFill) * vis.liquidMaxH > 0.00015) {
       vis.builtFill = v.displayFill;
-      this.rebuildLiquid(vis, Math.max(0.02, v.displayFill));
+      this.rebuildLiquid(vis, v.displayFill);
     }
     vis.liquidMesh.visible = liquidVol > 0.01;
     this.tmpColor.set(s.color);
     v.displayColor.lerp(this.tmpColor, 1 - Math.exp(-7 * dt));
-    vis.liquidMat.color.copy(v.displayColor);
+    // A transparent liquid that blends directly over the scene. It reads clearly through the glass
+    // and never turns grey, because it does not fight the glass refraction pass.
+    v.displayColor.getHSL(HSL_TMP);
+    const quiet = HSL_TMP.l > 0.82 && HSL_TMP.s < 0.45;
+    const tintH = HSL_TMP.s < 0.15 ? 0.55 : HSL_TMP.h;
+    const tintS = quiet ? Math.min(HSL_TMP.s, 0.5) : Math.min(1, Math.max(HSL_TMP.s, 0.72));
+    const tintL = quiet ? 0.72 : Math.max(0.32, Math.min(HSL_TMP.l, 0.5));
+    LIQUID_TINT_TMP.setHSL(tintH, tintS, tintL);
+    const liquidTint = LIQUID_TINT_TMP;
+    const lm = vis.liquidMat;
+    lm.color.copy(liquidTint);
+    lm.transmission = 0;
+    lm.transparent = true;
+    lm.depthWrite = false;
+    lm.ior = 1.333;
+    lm.clearcoat = 1;
+    lm.clearcoatRoughness = 0.04;
+    lm.envMapIntensity = quiet ? 1.1 : 1.35;
+    lm.specularIntensity = 1;
+    if (s.precipitate) {
+      lm.color.set(s.precipitate.color);
+      lm.roughness = 0.65;
+      lm.opacity = 0.97;
+    } else {
+      lm.roughness = 0.05;
+      lm.opacity = quiet ? 0.5 : 0.88;
+    }
     if (vis.meniscus) {
       const mm = vis.meniscus.material as THREE.MeshPhysicalMaterial;
-      mm.color.copy(v.displayColor);
-    }
-    if (s.precipitate) {
-      vis.liquidMat.transmission = 0.3;
-      vis.liquidMat.roughness = 0.55;
-      vis.liquidMat.opacity = 0.96;
-    } else {
-      vis.liquidMat.transmission = 0.9;
-      vis.liquidMat.roughness = 0.03;
-      vis.liquidMat.opacity = 1;
+      mm.color.copy(liquidTint).lerp(FLAME_WHITE, quiet ? 0.18 : 0.08);
+      mm.transmission = 0;
+      mm.transparent = true;
+      mm.roughness = 0.02;
+      mm.clearcoat = 1;
+      mm.clearcoatRoughness = 0.03;
+      mm.envMapIntensity = 1.5;
+      mm.specularIntensity = 1;
+      mm.depthWrite = false;
+      mm.opacity = s.precipitate ? 0.9 : quiet ? 0.16 : 0.2;
+      if (s.precipitate) mm.color.set(s.precipitate.color);
     }
 
     if (s.precipitate) {
@@ -2255,13 +2604,36 @@ export class SandboxScene3D {
     vis.flameGroup.visible = burning;
     if (burning) {
       const white = s.flame === 'white';
-      vis.flameOuterMat.color.set(white ? 0xffffff : 0xff7a00);
-      vis.flameInnerMat.color.set(white ? 0xbfe8ff : 0xffe08a);
-      const flick = 1 + Math.sin(this.elapsed * 19 + v.group.position.x * 13) * 0.14;
-      const sway = 1 + Math.sin(this.elapsed * 13 + v.group.position.z * 9) * 0.07;
+      if (white) {
+        vis.flameOuterMat.color.copy(FLAME_WHITE);
+        vis.flameInnerMat.color.copy(FLAME_PALE_BLUE);
+        vis.flameCoreMat.color.copy(FLAME_WHITE);
+        vis.flameGlowMat.color.copy(FLAME_PALE_BLUE);
+      } else {
+        FLAME_COLOR_TMP.set(s.flameColor ?? '#ff8a00');
+        vis.flameOuterMat.color.copy(FLAME_COLOR_TMP);
+        FLAME_INNER_TMP.copy(FLAME_COLOR_TMP).lerp(FLAME_WHITE, 0.55);
+        vis.flameInnerMat.color.copy(FLAME_INNER_TMP);
+        FLAME_CORE_TMP.copy(FLAME_COLOR_TMP).lerp(FLAME_WHITE, 0.85);
+        vis.flameCoreMat.color.copy(FLAME_CORE_TMP);
+        vis.flameGlowMat.color.copy(FLAME_INNER_TMP);
+      }
+      const t = this.elapsed;
+      const seed = v.group.position.x * 13 + v.group.position.z * 9;
+      const flick =
+        1 + Math.sin(t * 12.7 + seed) * 0.07 + Math.sin(t * 21.3 + seed * 1.7) * 0.04 + Math.sin(t * 34.1 + seed) * 0.018;
+      const sway = 1 + Math.sin(t * 9.1 + seed * 0.6) * 0.05;
       const fs = vis.flameScale;
       vis.flameGroup.scale.set(sway * fs, flick * fs, sway * fs);
-      vis.flameGroup.rotation.y += dt * 2.4;
+      vis.flameGroup.rotation.y += dt * 1.8;
+      vis.flameGroup.rotation.z = Math.sin(t * 7.3 + seed) * 0.05 + Math.sin(t * 15.7 + seed) * 0.02;
+      for (let i = 0; i < vis.flameWobble.length; i++) {
+        wobbleFlame(vis.flameWobble[i], t, seed + i * 1.3, 0.2);
+      }
+      vis.flameOuterMat.opacity = (white ? 0.92 : 0.86) + Math.sin(t * 17.3 + seed) * 0.04;
+      vis.flameInnerMat.opacity = 0.55 + Math.sin(t * 24.1 + seed) * 0.06;
+      vis.flameCoreMat.opacity = 0.65 + Math.sin(t * 29.7 + seed) * 0.07;
+      vis.flameGlowMat.opacity = (0.15 + Math.sin(t * 18.9 + seed) * 0.045) * (white ? 1 : 0.85);
     }
 
     const smokeActive = s.smoke > 0.04 || burning || s.boiling;
@@ -2280,11 +2652,12 @@ export class SandboxScene3D {
     }
 
     const selected = this.selected?.type === 'vessel' && this.selected.id === v.id;
-    vis.ring.visible = selected;
-    if (selected) {
+    const held = this.holding?.type === 'vessel' && this.holding.id === v.id;
+    vis.ring.visible = selected && !held;
+    if (selected && !held) {
       const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
       vis.ring.scale.setScalar(pulse);
-      vis.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+      vis.ringMat.opacity = 0.5 + Math.sin(this.elapsed * 4.5) * 0.14;
     }
 
     if (v.swirl > 0) {
@@ -2312,11 +2685,12 @@ export class SandboxScene3D {
     vis.capGroup.rotation.z = vis.capClosedRot + (vis.capOpenRot - vis.capClosedRot) * b.capT;
 
     const selected = this.selected?.type === 'bottle' && this.selected.id === b.id;
-    vis.ring.visible = selected;
-    if (selected) {
+    const held = this.holding?.type === 'bottle' && this.holding.id === b.id;
+    vis.ring.visible = selected && !held;
+    if (selected && !held) {
       const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
       vis.ring.scale.setScalar(pulse);
-      vis.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+      vis.ringMat.opacity = 0.5 + Math.sin(this.elapsed * 4.5) * 0.14;
     }
   }
 
@@ -2327,27 +2701,44 @@ export class SandboxScene3D {
     vis.flameGroup.visible = burner.flameT > 0.02;
     if (vis.flameGroup.visible) {
       const power = burner.power;
-      const flick = 1 + Math.sin(this.elapsed * 23) * 0.06 + Math.sin(this.elapsed * 37) * 0.03;
-      const height = (0.45 + power * 0.75) * burner.flameT * flick;
-      const width = (0.8 + power * 0.3) * (0.9 + burner.flameT * 0.1);
+      const airBlue = THREE.MathUtils.smoothstep(power, 0.3, 0.8);
+      const t = this.elapsed;
+      const flick =
+        1 + Math.sin(t * 10.9 + 0.5) * 0.045 + Math.sin(t * 18.7 + 2.0) * 0.022 + Math.sin(t * 31.3 + 4.1) * 0.012;
+      const height = (0.55 + power * 0.75) * burner.flameT * flick;
+      const width = (0.78 + power * 0.32) * (0.9 + burner.flameT * 0.1) * (1 + Math.sin(t * 16.1) * 0.02);
       vis.flameGroup.scale.set(width, height, width);
-      vis.flameOuterMat.opacity = (0.38 + power * 0.2) * burner.flameT;
-      vis.flameInnerMat.opacity = 0.85 * burner.flameT;
+      vis.flameGroup.rotation.y += dt * 1.4;
+      vis.flameGroup.rotation.z = Math.sin(t * 6.3) * 0.028 + Math.sin(t * 13.9) * 0.012;
+      for (let i = 0; i < vis.flameWobble.length; i++) {
+        wobbleFlame(vis.flameWobble[i], t, i * 1.7 + 0.3, 0.17 + power * 0.14);
+      }
+      // A low air-starved flame burns orange. A hot roaring flame is blue with a pale inner cone.
+      vis.flameOuterMat.color.copy(FLAME_COLOR_TMP.copy(BURNER_ORANGE).lerp(BURNER_BLUE, airBlue));
+      vis.flameOuterMat.opacity = (0.52 + power * 0.22) * burner.flameT;
+      vis.flameMantleMat.opacity = (1 - airBlue) * 0.55 * burner.flameT;
+      vis.flameInnerMat.color.copy(FLAME_COLOR_TMP.copy(BURNER_INNER_WARM).lerp(BURNER_INNER_BLUE, airBlue));
+      vis.flameInnerMat.opacity = 0.6 * burner.flameT;
+      vis.flameGlowMat.color.copy(FLAME_COLOR_TMP.copy(BURNER_LIGHT_ORANGE).lerp(BURNER_LIGHT_BLUE, airBlue));
+      vis.flameGlowMat.opacity = (0.16 + power * 0.14) * burner.flameT;
+      vis.flameLight.color.copy(vis.flameGlowMat.color);
       const dimBoost = this.lightingRig.isLightsEnabled() ? 1 : 2.3;
-      vis.flameLight.intensity = (0.35 + power * 0.55) * burner.flameT * dimBoost;
-      vis.flameLight.position.y = 0.03 * height;
+      vis.flameLight.intensity = (0.3 + power * 0.45) * burner.flameT * dimBoost;
+      vis.flameLight.position.y = vis.barrelTopY + 0.03 * height;
     } else {
       vis.flameLight.intensity = 0;
+      vis.flameLight.position.y = vis.barrelTopY;
     }
     // The air collar turns with the flame control, the valve wheel turns with the gas.
     vis.collar.rotation.y = damp(vis.collar.rotation.y, burner.power * 2.4, 8, dt);
     vis.knob.rotation.x = damp(vis.knob.rotation.x, burner.gasOn ? 0.85 : 0, 12, dt);
     const selected = this.selected?.type === 'burner' && this.selected.id === burner.id;
-    vis.ring.visible = selected;
-    if (selected) {
+    const held = this.holding?.type === 'burner' && this.holding.id === burner.id;
+    vis.ring.visible = selected && !held;
+    if (selected && !held) {
       const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
       vis.ring.scale.setScalar(pulse);
-      vis.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+      vis.ringMat.opacity = 0.5 + Math.sin(this.elapsed * 4.5) * 0.14;
     }
   }
 
@@ -2361,11 +2752,12 @@ export class SandboxScene3D {
       vis.flameOuterMat.opacity = 0.8 + Math.sin(this.elapsed * 27) * 0.15;
     }
     const selected = this.selected?.type === 'lighter' && this.selected.id === lighter.id;
-    vis.ring.visible = selected;
-    if (selected) {
+    const held = this.holding?.type === 'lighter' && this.holding.id === lighter.id;
+    vis.ring.visible = selected && !held;
+    if (selected && !held) {
       const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
-      vis.ring.scale.setScalar(pulse);
-      vis.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+      vis.ring.scale.set(1.5 * pulse, 0.55 * pulse, 1);
+      vis.ringMat.opacity = 0.5 + Math.sin(this.elapsed * 4.5) * 0.14;
     }
   }
 
@@ -2441,11 +2833,12 @@ export class SandboxScene3D {
       this.snapshotDirty = true;
     }
     const selected = this.selected?.type === 'balance' && this.selected.id === bal.id;
-    bal.visual.ring.visible = selected;
-    if (selected) {
+    const held = this.holding?.type === 'balance' && this.holding.id === bal.id;
+    bal.visual.ring.visible = selected && !held;
+    if (selected && !held) {
       const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
       bal.visual.ring.scale.setScalar(pulse);
-      bal.visual.ringMat.opacity = 0.75 + Math.sin(this.elapsed * 4.5) * 0.2;
+      bal.visual.ringMat.opacity = 0.5 + Math.sin(this.elapsed * 4.5) * 0.14;
     }
   }
 
@@ -2454,10 +2847,39 @@ export class SandboxScene3D {
       const fx = this.explosions[i];
       fx.t += dt;
       const k = Math.min(1, fx.t / fx.duration);
-      fx.sphere.scale.setScalar(1 + k * 5 * fx.intensity);
-      fx.sphereMat.opacity = (1 - k) * 0.9;
-      fx.ring.scale.setScalar(1 + k * 9 * fx.intensity);
-      fx.ringMat.opacity = (1 - k) * 0.85;
+      const ease = 1 - Math.pow(1 - k, 2.2);
+      const fade = 1 - k;
+      // Fireball flashes at once, then expands and cools.
+      const coreSize = (0.06 + ease * 0.14) * fx.intensity;
+      fx.core.scale.set(coreSize, coreSize, 1);
+      fx.coreMat.opacity = Math.pow(fade, 2.2);
+      const ballSize = (0.1 + ease * 0.28) * fx.intensity;
+      fx.fireball.scale.set(ballSize, ballSize, 1);
+      fx.fireballMat.opacity = Math.pow(fade, 1.05) * 0.95;
+      const outerSize = (0.14 + ease * 0.42) * fx.intensity;
+      fx.outerBall.scale.set(outerSize, outerSize, 1);
+      fx.outerBallMat.opacity = Math.pow(fade, 1.4) * 0.6;
+      fx.ring.scale.setScalar(0.06 + ease * 0.24 * fx.intensity);
+      fx.ringMat.opacity = Math.pow(fade, 1.4) * 0.45;
+      // Sparks fly out and fall under gravity.
+      const drag = 1 - Math.min(1, fx.t * 0.8) * 0.55;
+      for (let j = 0; j < fx.sparkCount; j++) {
+        const n = j * 3;
+        fx.sparkPos[n] = fx.sparkVel[n] * fx.t * drag;
+        fx.sparkPos[n + 1] = fx.sparkVel[n + 1] * fx.t * drag - 1.6 * fx.t * fx.t;
+        fx.sparkPos[n + 2] = fx.sparkVel[n + 2] * fx.t * drag;
+      }
+      (fx.sparkGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+      fx.sparkMat.opacity = Math.pow(fade, 0.7);
+      // Smoke puffs rise slowly.
+      for (let j = 0; j < fx.smokeCount; j++) {
+        const n = j * 3;
+        fx.smokePos[n] += fx.smokeVel[n] * dt;
+        fx.smokePos[n + 1] += fx.smokeVel[n + 1] * dt;
+        fx.smokePos[n + 2] += fx.smokeVel[n + 2] * dt;
+      }
+      (fx.smokeGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+      fx.smokeMat.opacity = Math.sin(Math.min(1, k * 1.15) * Math.PI) * 0.5;
       if (k >= 1) {
         this.removeExplosion(fx);
         this.explosions.splice(i, 1);
@@ -2498,10 +2920,6 @@ export class SandboxScene3D {
 
   public dispose(): void {
     this.disposed = true;
-    if (import.meta.env.DEV) {
-      const w = window as unknown as { __sandboxScene?: SandboxScene3D };
-      if (w.__sandboxScene === this) delete w.__sandboxScene;
-    }
     for (const fx of this.explosions) this.removeExplosion(fx);
     this.explosions.length = 0;
     for (const v of this.vessels.values()) this.disposeObject(v.group);
@@ -2516,8 +2934,12 @@ export class SandboxScene3D {
     this.balance = null;
     this.balanceObject = null;
     this.disposeObject(this.pourStream);
+    this.disposeObject(this.pourDrops);
+    this.disposeObject(this.pourRipple);
     this.disposeObject(this.landingMarker);
     this.disposeObject(this.targetMarker);
     this.staticCubeTarget?.dispose();
+    this.explosionRingGeo?.dispose();
+    this.explosionRingGeo = null;
   }
 }

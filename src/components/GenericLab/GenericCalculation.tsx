@@ -729,7 +729,7 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
                     {field.options.map((opt, optIdx) => {
                       const optVal = (optIdx + 1).toString();
                       const isSelected = answers[field.id] === optVal;
-                      const isLeftAlignedOptions = config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals';
+                      const isLeftAlignedOptions = config.id === 'properties-acids-bases' || config.id === 'properties-acetic-acid' || config.id === 'soap-cleaning-action' || config.id === 'types-of-reactions' || config.id === 'reactivity-of-metals' || config.id === 'mixture-compound-iron-sulphur' || config.id === 'true-solution-colloid-suspension';
                       return (
                         <button
                           key={optIdx}
@@ -964,7 +964,10 @@ const GenericCalculation: React.FC<GenericCalculationProps> = ({
               padding: '3px 8px',
               borderRadius: 6,
             }}>
-              {config.viva.questions.length} Questions ({config.scoring.find(c => c.evaluator.type === 'vivaQuiz')?.maxPoints ?? 25} Marks)
+              {config.viva.questions.length} Questions ({(() => {
+                const vivaRubric = config.scoring.find(c => c.evaluator.type === 'vivaQuiz');
+                return vivaRubric ? `${vivaRubric.maxPoints} Marks` : 'Conceptual Practice';
+              })()})
             </span>
           </div>
           <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: 16 }}>

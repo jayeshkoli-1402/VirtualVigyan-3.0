@@ -539,6 +539,32 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
     prevWinklerMistakesLenRef.current = state.mistakes.length;
   }, [config.id, state.flags, state.mistakes, state.currentStepIndex, state.finished, state.completedActions.length]);
 
+  // Surface guard/safety alerts for mixture-compound-iron-sulphur and true-solution-colloid-suspension
+  const prevMixCompoundMistakesLenRef = useRef<number>(0);
+  useEffect(() => {
+    if (config.id !== 'mixture-compound-iron-sulphur' && config.id !== 'true-solution-colloid-suspension') return;
+    if (
+      state.currentStepIndex === 0 &&
+      !state.finished &&
+      state.completedActions.length === 0 &&
+      state.mistakes.length === 0
+    ) {
+      prevMixCompoundMistakesLenRef.current = 0;
+      return;
+    }
+    if (state.mistakes.length > prevMixCompoundMistakesLenRef.current) {
+      const latest = state.mistakes[state.mistakes.length - 1];
+      if (latest) {
+        if (latest.startsWith('✓')) {
+          setStatusMessage(latest);
+        } else {
+          setMistakeMessage(latest);
+        }
+      }
+    }
+    prevMixCompoundMistakesLenRef.current = state.mistakes.length;
+  }, [config.id, state.mistakes, state.currentStepIndex, state.finished, state.completedActions.length]);
+
   // Animation timers: when an animation starts, schedule completion for all active flags
   useEffect(() => {
     const activeAnims = Object.entries(state.animations).filter(([, v]) => v);
@@ -985,7 +1011,9 @@ const GenericLab: React.FC<GenericLabProps> = ({ config, onBackToSelector, priva
                 config.id === 'water-acidity' ||
                 config.id === 'water-alkalinity' ||
                 config.id === 'acid-value-oil' ||
-                config.id === 'dissolved-oxygen-winkler'
+                config.id === 'dissolved-oxygen-winkler' ||
+                config.id === 'mixture-compound-iron-sulphur' ||
+                config.id === 'true-solution-colloid-suspension'
                   ? () => dispatch({ type: 'RETURN_TO_LAB' })
                   : undefined
               }

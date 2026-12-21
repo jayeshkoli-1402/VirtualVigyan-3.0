@@ -10,7 +10,9 @@ import {
   CHEMICAL_CATEGORIES,
   PALETTE_CHEMICALS,
   VESSEL_TEMPLATES,
+  maxHeatTemp,
   type ChemicalCategory,
+  type ChemicalDef,
   type VesselKind,
 } from './sandboxChemistry';
 
@@ -34,6 +36,10 @@ const APPARATUS_ICON: Record<VesselKind, string> = {
   dish: '🥣',
   watch: '🔍',
   round: '⚗️',
+  funnel: '▽',
+  volumetric: '⚗️',
+  crucible: '🔥',
+  gasjar: '🫙',
 };
 
 const KIND_ICON: Record<string, string> = {
@@ -283,6 +289,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
   const [boardBarOpen, setBoardBarOpen] = useState(false);
   const [boardColor, setBoardColor] = useState('#111827');
   const [boardEraser, setBoardEraser] = useState(false);
+  const [query, setQuery] = useState('');
   const [toast, setToast] = useState<ToastState | null>(null);
   const [flash, setFlash] = useState(0);
   const [zoomPct, setZoomPct] = useState(100);
@@ -319,10 +326,31 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
     for (const v of snapshot?.vessels ?? []) counts[v.kind] = (counts[v.kind] ?? 0) + 1;
     return counts;
   }, [snapshot?.vessels]);
-  const filteredChemicals = useMemo(
-    () => (category === 'All' ? PALETTE_CHEMICALS : PALETTE_CHEMICALS.filter((c) => c.category === category)),
-    [category]
+  const searchTerm = query.trim().toLowerCase();
+  const matchesSearch = useCallback(
+    (...fields: string[]) => fields.some((f) => f.toLowerCase().includes(searchTerm)),
+    [searchTerm]
   );
+  const filteredChemicals = useMemo(
+    () =>
+      PALETTE_CHEMICALS.filter((c) => {
+        if (searchTerm) return matchesSearch(c.name, c.formula, c.id, c.category);
+        return category === 'All' || c.category === category;
+      }),
+    [category, searchTerm, matchesSearch]
+  );
+  const matchingApparatusKinds = useMemo(
+    () =>
+      APPARATUS_ORDER.filter((k) => {
+        if (!searchTerm) return true;
+        const tpl = VESSEL_TEMPLATES[k];
+        return matchesSearch(tpl.name, tpl.description, k);
+      }),
+    [searchTerm, matchesSearch]
+  );
+  const showBurnerResult = !searchTerm || matchesSearch('bunsen burner', 'tripod', 'gas', 'flame');
+  const showLighterResult = !searchTerm || matchesSearch('gas lighter', 'ignite', 'flame');
+  const showBalanceResult = !searchTerm || matchesSearch('digital balance', 'weigh', 'mass');
 
   // ── Scene lifecycle (deferred 1 frame so loading screen paints immediately) ──
   useEffect(() => {
@@ -709,6 +737,41 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
     sceneRef.current?.clearWhiteboard();
   };
 
+  const chemicalRow = (c: ChemicalDef, on: boolean) => (
+    <button
+      key={c.id}
+      onClick={() => addChemical(c.id)}
+      style={{
+        ...itemBtn,
+        border: `1px solid ${on ? 'rgba(56,189,248,0.55)' : 'rgba(255,255,255,0.08)'}`,
+        background: on ? 'rgba(14,165,233,0.12)' : 'rgba(255,255,255,0.03)',
+      }}
+    >
+      <span
+        style={{
+          width: 18,
+          height: 18,
+          borderRadius: '50%',
+          background: c.color,
+          border: '1px solid rgba(255,255,255,0.35)',
+          flexShrink: 0,
+        }}
+      />
+      <span style={{ flex: 1, textAlign: 'left' }}>
+        <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700 }}>{c.name}</span>
+        <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
+          {c.formula} · {c.appearance ?? (c.state === 'liquid' ? 'solution' : 'solid')}
+        </span>
+      </span>
+      <span style={{ fontSize: '0.62rem', fontWeight: 800, color: on ? '#7dd3fc' : '#38bdf8' }}>
+        {on ? 'Bring' : '+ Add'}
+      </span>
+    </button>
+  );
+  const apparatusResultCount =
+    matchingApparatusKinds.length + (showBurnerResult ? 1 : 0) + (showLighterResult ? 1 : 0) + (showBalanceResult ? 1 : 0);
+  const totalResultCount = apparatusResultCount + filteredChemicals.length;
+
   return (
     <div
       style={{
@@ -836,6 +899,26 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             overflow: 'hidden',
           }}
         >
+          <div style={{ padding: '8px 8px 0' }}>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search chemicals or apparatus…"
+              aria-label="Search chemicals or apparatus"
+              style={{
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '8px 10px',
+                borderRadius: 9,
+                border: '1px solid rgba(255,255,255,0.14)',
+                background: 'rgba(2,6,23,0.6)',
+                color: '#f1f5f9',
+                fontSize: '0.74rem',
+                outline: 'none',
+              }}
+            />
+          </div>
         <div style={{ display: 'flex', padding: 8, gap: 6, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
           <button onClick={() => setTab('apparatus')} style={{ ...tabBtn, ...(tab === 'apparatus' ? tabActive : {}) }}>
             Apparatus
@@ -845,17 +928,69 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           </button>
         </div>
 
-        {tab === 'apparatus' ? (
-          <div style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
-              Click to add apparatus to the bench. Drag it to move. The ring shows where it will land. Switch the burner gas
-              ON, then light it with the lighter.
+        {searchTerm ? (
+          <div style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>
+              {totalResultCount} result{totalResultCount === 1 ? '' : 's'} for “{query.trim()}”
             </div>
-            {APPARATUS_ORDER.map((kind) => {
+            {apparatusResultCount > 0 && (
+              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                Apparatus
+              </div>
+            )}
+            {showBurnerResult && (
+              <button onClick={addBurner} style={itemBtn}>
+                <span style={{ fontSize: '1.25rem', width: 30, textAlign: 'center' }}>🔥</span>
+                <span style={{ flex: 1, textAlign: 'left' }}>
+                  <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
+                    Bunsen Burner{snapshot?.hasBurner ? ' · 1' : ''}
+                  </span>
+                  <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
+                    Tripod burner · gas switch · flame control
+                  </span>
+                </span>
+                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                  {snapshot?.hasBurner ? 'Select' : '+ Add'}
+                </span>
+              </button>
+            )}
+            {showLighterResult && (
+              <button onClick={addLighter} style={itemBtn}>
+                <span style={{ fontSize: '1.25rem', width: 30, textAlign: 'center' }}>🪔</span>
+                <span style={{ flex: 1, textAlign: 'left' }}>
+                  <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
+                    Gas Lighter{snapshot?.lighter ? ' · 1' : ''}
+                  </span>
+                  <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
+                    Lights the burner and warms samples
+                  </span>
+                </span>
+                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                  {snapshot?.lighter ? 'Select' : '+ Add'}
+                </span>
+              </button>
+            )}
+            {showBalanceResult && (
+              <button onClick={addBalance} style={itemBtn}>
+                <span style={{ fontSize: '1.25rem', width: 30, textAlign: 'center' }}>⚖️</span>
+                <span style={{ flex: 1, textAlign: 'left' }}>
+                  <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
+                    Digital Balance{snapshot?.balance ? ' · 1' : ''}
+                  </span>
+                  <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
+                    Weighs vessels and bottles (±0.01 g)
+                  </span>
+                </span>
+                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                  {snapshot?.balance ? 'Select' : '+ Add'}
+                </span>
+              </button>
+            )}
+            {matchingApparatusKinds.map((kind) => {
               const tpl = VESSEL_TEMPLATES[kind];
               const count = apparatusCounts[kind] ?? 0;
               return (
-                <button key={kind} onClick={() => addApparatus(kind)} style={itemBtn}>
+                <button key={`search-${kind}`} onClick={() => addApparatus(kind)} style={itemBtn}>
                   <span style={{ fontSize: '1.25rem', width: 30, textAlign: 'center' }}>{APPARATUS_ICON[kind]}</span>
                   <span style={{ flex: 1, textAlign: 'left' }}>
                     <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
@@ -868,6 +1003,24 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 </button>
               );
             })}
+            {filteredChemicals.length > 0 && (
+              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 4 }}>
+                Chemicals
+              </div>
+            )}
+            {filteredChemicals.map((c) => chemicalRow(c, onBench.has(c.id)))}
+            {totalResultCount === 0 && (
+              <div style={{ fontSize: '0.7rem', color: '#94a3b8', lineHeight: 1.45 }}>
+                No chemical or apparatus matches “{query.trim()}”. Try another name or formula.
+              </div>
+            )}
+          </div>
+        ) : tab === 'apparatus' ? (
+          <div style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
+              Click to add apparatus to the bench. Drag it to move. The ring shows where it will land. Switch the burner gas
+              ON, then light it with the lighter.
+            </div>
             <button onClick={addBurner} style={itemBtn}>
               <span style={{ fontSize: '1.25rem', width: 30, textAlign: 'center' }}>🔥</span>
               <span style={{ flex: 1, textAlign: 'left' }}>
@@ -904,6 +1057,23 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 {snapshot?.balance ? 'Select' : '+ Add'}
               </span>
             </button>
+            {APPARATUS_ORDER.map((kind) => {
+              const tpl = VESSEL_TEMPLATES[kind];
+              const count = apparatusCounts[kind] ?? 0;
+              return (
+                <button key={kind} onClick={() => addApparatus(kind)} style={itemBtn}>
+                  <span style={{ fontSize: '1.25rem', width: 30, textAlign: 'center' }}>{APPARATUS_ICON[kind]}</span>
+                  <span style={{ flex: 1, textAlign: 'left' }}>
+                    <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
+                      {tpl.name}
+                      {count > 0 ? ` · ${count}` : ''}
+                    </span>
+                    <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>{tpl.description}</span>
+                  </span>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>+ Add</span>
+                </button>
+              );
+            })}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
@@ -956,7 +1126,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                     <span style={{ flex: 1, textAlign: 'left' }}>
                       <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700 }}>{c.name}</span>
                       <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
-                        {c.formula} · {c.state === 'liquid' ? 'solution' : 'solid'}
+                        {c.formula} · {c.appearance ?? (c.state === 'liquid' ? 'solution' : 'solid')}
                       </span>
                     </span>
                     <span style={{ fontSize: '0.62rem', fontWeight: 800, color: on ? '#7dd3fc' : '#38bdf8' }}>
@@ -1030,8 +1200,10 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 <Stat
                   label="State"
                   value={
-                    selectedVessel.heatOn
-                      ? 'Heating'
+                    selectedVessel.boiling
+                      ? `Boiling · ${Math.round(selectedVessel.heatPower * 100)}%`
+                      : selectedVessel.heatOn
+                      ? `Heating · ${Math.round(selectedVessel.heatPower * 100)}%`
                       : selectedVessel.onBurner
                         ? 'On tripod'
                         : selectedVessel.empty
@@ -1073,16 +1245,21 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                   ))}
                 </div>
               )}
-              {(selectedVessel.precipitate || selectedVessel.gas || selectedVessel.flame !== 'none') && (
+              {(selectedVessel.precipitate || selectedVessel.gas || selectedVessel.flame !== 'none' || selectedVessel.boiling) && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                   {selectedVessel.precipitate && <Badge color="#eab308">Precipitate: {selectedVessel.precipitate}</Badge>}
                   {selectedVessel.gas && <Badge color="#a3e635">Gas: {selectedVessel.gas}</Badge>}
-                  {selectedVessel.flame !== 'none' && <Badge color="#f97316">Flame: {selectedVessel.flame}</Badge>}
+                  {selectedVessel.boiling && (
+                    <Badge color="#38bdf8">Boiling: {selectedVessel.boilingLiquid ?? 'liquid'}</Badge>
+                  )}
+                  {selectedVessel.flame !== 'none' && (
+                    <Badge color={selectedVessel.flameColor ?? '#f97316'}>Flame: {selectedVessel.flame}</Badge>
+                  )}
                 </div>
               )}
               <div style={{ fontSize: '0.68rem', color: selectedVessel.heatOn ? '#fbbf24' : '#94a3b8', lineHeight: 1.45 }}>
                 {selectedVessel.heatOn
-                  ? 'Heating on the Bunsen burner.'
+                  ? `Heating on the Bunsen burner at ${Math.round(selectedVessel.heatPower * 100)}% flame (up to about ${Math.round(maxHeatTemp(selectedVessel.heatPower))} °C).`
                   : selectedVessel.onBurner
                     ? 'On the tripod. Switch the burner gas ON and light it with the gas lighter.'
                     : 'Drag this vessel onto the burner tripod to heat it. Drag it over another vessel and hold right-click or Space to pour.'}
@@ -1110,7 +1287,19 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 </div>
                 <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>{selectedBottle.name}</div>
                 <div style={{ fontSize: '0.72rem', color: '#bae6fd' }}>
-                  {selectedBottle.formula} · {selectedBottle.state === 'liquid' ? 'aqueous solution' : 'solid reagent'}
+                  {selectedBottle.formula} · {selectedBottle.appearance}
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
+                  <Badge color="#94a3b8">Density {selectedBottle.density.toFixed(2)} g/cm³</Badge>
+                  {selectedBottle.boilingPoint !== null && (
+                    <Badge color="#38bdf8">Boils at {selectedBottle.boilingPoint} °C</Badge>
+                  )}
+                  {selectedBottle.meltingPoint !== null && (
+                    <Badge color="#38bdf8">Melts at {selectedBottle.meltingPoint} °C</Badge>
+                  )}
+                  {selectedBottle.volatility !== null && selectedBottle.state === 'liquid' && (
+                    <Badge color="#a78bfa">Evaporation ×{selectedBottle.volatility}</Badge>
+                  )}
                 </div>
               </div>
               <div>
@@ -1256,6 +1445,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.58rem', color: '#64748b' }}>
                   <span>Low</span>
                   <span>High</span>
+                </div>
+                <div style={{ fontSize: '0.6rem', color: '#94a3b8', marginTop: 4 }}>
+                  Max temperature at this setting: about {Math.round(maxHeatTemp(selectedBurner.power))} °C
                 </div>
               </div>
               <div style={{ fontSize: '0.68rem', color: selectedBurner.lit ? '#fbbf24' : '#94a3b8', lineHeight: 1.45 }}>

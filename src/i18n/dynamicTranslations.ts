@@ -505,9 +505,9 @@ const DYNAMIC_MESSAGES: Record<string, Record<Exclude<Language, 'en'>, string>> 
   'Beaker A (True Solution)': { hi: 'बीकर A (वास्तविक विलयन)', mr: 'बीकर A (खरे द्रावण)' },
   'Beaker B (Suspension)': { hi: 'बीकर B (निलंबन)', mr: 'बीकर B (निलंबन)' },
   'Beaker C (Colloid)': { hi: 'बीकर C (कोलॉइड)', mr: 'बीकर C (कलिल)' },
-  'Beaker A (True Solution Test)': { hi: 'बीकर A (वास्तविक विलयन चाचणी)', mr: 'बीकर A (खरे द्रावण चाचणी)' },
-  'Beaker B (Suspension Test)': { hi: 'बीकर B (निलंबन चाचणी)', mr: 'बीकर B (निलंबन चाचणी)' },
-  'Beaker C (Colloid Test)': { hi: 'बीकर C (कोलॉइड चाचणी)', mr: 'बीकर C (कलिल चाचणी)' },
+  'Beaker A (True Solution Test)': { hi: 'बीकर A (वास्तविक विलयन परीक्षण)', mr: 'बीकर A (खरे द्रावण चाचणी)' },
+  'Beaker B (Suspension Test)': { hi: 'बीकर B (निलंबन परीक्षण)', mr: 'बीकर B (निलंबन चाचणी)' },
+  'Beaker C (Colloid Test)': { hi: 'बीकर C (कोलॉइड परीक्षण)', mr: 'बीकर C (कलिल चाचणी)' },
   'Beaker A': { hi: 'बीकर A', mr: 'बीकर A' },
   'Beaker B': { hi: 'बीकर B', mr: 'बीकर B' },
   'Beaker C': { hi: 'बीकर C', mr: 'बीकर C' },
@@ -1237,6 +1237,594 @@ const DYNAMIC_MESSAGES: Record<string, Record<Exclude<Language, 'en'>, string>> 
   'Fe + CuSO₄ classified as Displacement': { hi: 'Fe + CuSO₄ विस्थापन के रूप में वर्गीकृत', mr: 'Fe + CuSO₄ विस्थापन म्हणून वर्गीकृत' },
   'Na₂SO₄ + BaCl₂ classified as Double Displacement': { hi: 'Na₂SO₄ + BaCl₂ द्वि-विस्थापन के रूप में वर्गीकृत', mr: 'Na₂SO₄ + BaCl₂ दुहेरी विस्थापन म्हणून वर्गीकृत' },
   'Viva Voce Examination': { hi: 'मौखिक परीक्षा (Viva Voce)', mr: 'तोंडी परीक्षा (Viva Voce)' },
+
+  // ── Mixture & Compound (Iron and Sulphur) ──
+  'Watch Glass': { hi: 'वॉच ग्लास', mr: 'वॉच ग्लास' },
+  'Iron Filings (7 g)': { hi: 'लोहे का बुरादा (7 g)', mr: 'लोखंडाचा कीस (7 g)' },
+  'Sulphur Powder (4 g)': { hi: 'गंधक चूर्ण (4 g)', mr: 'गंधक भुकटी (4 g)' },
+  'Horseshoe Magnet': { hi: 'नाल चुंबक', mr: 'नाल चुंबक' },
+  'Test Tube (Solvent Test)': { hi: 'परखनली (विलेयता परीक्षण)', mr: 'परीक्षानळी (द्राव्यता चाचणी)' },
+  'Lab Spatula': { hi: 'प्रयोगशाला स्पैचुला', mr: 'प्रयोगशाळा स्पॅचुला' },
+  'Carbon Disulphide (CS₂)': { hi: 'कार्बन डाइसल्फ़ाइड (CS₂)', mr: 'कार्बन डायसल्फाईड (CS₂)' },
+  'Rubber Stopper': { hi: 'रबर कॉर्क', mr: 'रबर बूच' },
+  'Mortar': { hi: 'खरल (Mortar)', mr: 'खलबत्ता (Mortar)' },
+  'Pestle': { hi: 'मूसल (Pestle)', mr: 'बत्ता (Pestle)' },
+  'Magnifying Glass': { hi: 'आवर्धक लेंस', mr: 'भिंग (Magnifying Glass)' },
+  'Step 1: Drag the Digital Balance from the toolbox onto the left side of the workbench.': {
+    hi: 'चरण 1: टूलबॉक्स से डिजिटल तुला को कार्य-बेंच के बाईं ओर रखें।',
+    mr: 'पायरी 1: टूलबॉक्समधून डिजिटल तराजू कार्य-बेंचच्या डाव्या बाजूला ठेवा.',
+  },
+  'Step 2: Place the Watch Glass directly onto the weighing platform of the Digital Balance.': {
+    hi: 'चरण 2: वॉच ग्लास को सीधे डिजिटल तुला के तौल प्लेटफॉर्म पर रखें।',
+    mr: 'पायरी 2: वॉच ग्लास थेट डिजिटल तराजूच्या प्लॅटफॉर्मवर ठेवा.',
+  },
+  'Step 3: Drag the Bunsen Burner from the toolbox onto the right side of the workbench.': {
+    hi: 'चरण 3: टूलबॉक्स से बन्सन बर्नर को कार्य-बेंच के दाईं ओर रखें।',
+    mr: 'पायरी 3: टूलबॉक्समधून बन्सन बर्नर कार्य-बेंचच्या उजव्या बाजूला ठेवा.',
+  },
+  'Step 4: Mount the Hard Glass Boiling Tube securely above the Bunsen Burner.': {
+    hi: 'चरण 4: बन्सन बर्नर के ऊपर कठोर कांच की क्वथन नली सुरक्षित रूप से लगाएं।',
+    mr: 'पायरी 4: बन्सन बर्नरच्या वर कठीण काचेची उकळती नळी सुरक्षितपणे बसवा.',
+  },
+  '✓ Laboratory apparatus successfully assembled! Setup is complete.': {
+    hi: '✓ प्रयोगशाला उपकरण सफलतापूर्वक व्यवस्थित हो गए! सेटअप पूर्ण है।',
+    mr: '✓ प्रयोगशाळा उपकरणे यशस्वीरित्या मांडली गेली! मांडणी पूर्ण झाली.',
+  },
+  'Step 1: Drag the Iron Filings (7 g) from the toolbox onto the Watch Glass on the digital balance.': {
+    hi: 'चरण 1: टूलबॉक्स से लोहे का बुरादा (7 g) तुला पर रखे वॉच ग्लास पर डालें।',
+    mr: 'पायरी 1: टूलबॉक्समधून लोखंडाचा कीस (7 g) तराजूवरील वॉच ग्लासवर घ्या.',
+  },
+  'Step 2: Iron filings added (Balance: 7.00 g). Now drag the Sulphur Powder (4 g) onto the same Watch Glass.': {
+    hi: 'चरण 2: लोहा जोड़ा गया (तुला: 7.00 g)। अब उसी वॉच ग्लास पर गंधक चूर्ण (4 g) डालें।',
+    mr: 'पायरी 2: लोखंडाचा कीस घातला (तराजू: 7.00 g). आता त्याच वॉच ग्लासवर गंधक भुकटी (4 g) घाला.',
+  },
+  '✓ Physical mixture prepared! (Balance: 11.00 g). Notice the intermixed grey iron and yellow sulphur grains.': {
+    hi: '✓ भौतिक मिश्रण तैयार है! (तुला: 11.00 g)। भूरे लोहे और पीले गंधक के कण अलग-अलग दिखाई देते हैं।',
+    mr: '✓ भौतिक मिश्रण तयार झाले! (तराजू: 11.00 g). राखाडी लोह आणि पिवळ्या गंधकाचे कण स्पष्ट वेगळे दिसतात.',
+  },
+  'Step 1: Drag the Horseshoe Magnet from the toolbox over the Watch Glass to test magnetic separation.': {
+    hi: 'चरण 1: चुंबकीय पृथक्करण जांचने के लिए वॉच ग्लास के ऊपर नाल चुंबक ले जाएं।',
+    mr: 'पायरी 1: चुंबकीय पृथक्करण तपासण्यासाठी वॉच ग्लासवर नाल चुंबक फिरवा.',
+  },
+  'Step 2: Iron filings separated on magnet poles! Click "↩ Release Iron" near the magnet to return the iron filings to the mixture.': {
+    hi: 'चरण 2: चुंबक के ध्रुवों पर लोहे के कण अलग हो गए! वापस मिश्रण में मिलाने के लिए "↩ Release Iron" दबाएं।',
+    mr: 'पायरी 2: चुंबकाच्या ध्रुवांवर लोखंडाचा कीस वेगळा झाला! तो परत मिश्रणात टाकण्यासाठी "↩ Release Iron" दाबा.',
+  },
+  '✓ Iron filings returned and physical mixture restored! (Balance: 11.00 g). Click "Proceed" to continue.': {
+    hi: '✓ लौह कण वापस मिलाए गए और मिश्रण बहाल हुआ (11.00 g)। आगे बढ़ने के लिए "Proceed" क्लिक करें।',
+    mr: '✓ लोखंडाचा कीस परत मिसळला आणि मिश्रण पूर्ववत झाले (11.00 g). पुढे जाण्यासाठी "Proceed" वर क्लिक करा.',
+  },
+  'Step 1: Drag the Test Tube from the toolbox onto the center of the workbench.': {
+    hi: 'चरण 1: टूलबॉक्स से परखनली को कार्य-बेंच के मध्य में रखें।',
+    mr: 'पायरी 1: टूलबॉक्समधून परीक्षानळी बेंचच्या मध्यभागी ठेवा.',
+  },
+  'Step 2: Drag the Lab Spatula to the Watch Glass to take a small pinch/sample of the restored Fe + S mixture.': {
+    hi: 'चरण 2: वॉच ग्लास से Fe + S मिश्रण का छोटा नमूना लेने के लिए स्पैचुला ले जाएं।',
+    mr: 'पायरी 2: वॉच ग्लासमधून Fe + S मिश्रणाचा नमुना घेण्यासाठी स्पॅचुला न्या.',
+  },
+  'Step 3: Drag the Spatula over the Test Tube to transfer the Fe + S sample into the tube.': {
+    hi: 'चरण 3: मिश्रण का नमूना डालने के लिए स्पैचुला को परखनली के ऊपर ले जाएं।',
+    mr: 'पायरी 3: Fe + S नमुना टाकण्यासाठी स्पॅचुला परीक्षानळीवर न्या.',
+  },
+  '⚠️ FIRE HAZARD: Click the Bunsen Burner on the right to extinguish the open flame before adding flammable Carbon Disulphide (CS₂)!': {
+    hi: '⚠️ अग्नि खतरा: ज्वलनशील कार्बन डाइसल्फ़ाइड (CS₂) डालने से पहले दाईं ओर बन्सन बर्नर की लौ बंद करें!',
+    mr: '⚠️ आगीचा धोका: ज्वालाग्राही कार्बन डायसल्फाईड (CS₂) घालण्यापूर्वी उजवीकडील बन्सन बर्नरची ज्योत बंद करा!',
+  },
+  '🔥 FIRE HAZARD: Turn off the Bunsen burner open flame first! Never dispense Carbon Disulphide (CS₂) near a lit flame.': {
+    hi: '🔥 अग्नि खतरा: पहले बन्सन बर्नर की लौ बंद करें! खुली लौ के पास कभी CS₂ न डालें।',
+    mr: '🔥 आगीचा धोका: आधी बन्सन बर्नरची ज्योत बंद करा! ज्योतीजवळ कधीही CS₂ ओतू नका.',
+  },
+  'Step 4: Drag the Carbon Disulphide (CS₂) bottle over the Test Tube to add 3 mL of solvent (keep Bunsen burner OFF — CS₂ is highly flammable!).': {
+    hi: 'चरण 4: 3 mL विलायक डालने के लिए CS₂ बोतल परखनली पर ले जाएं (बर्नर बंद रखें — CS₂ अत्यंत ज्वलनशील है!)।',
+    mr: 'पायरी 4: 3 mL द्रावक घालण्यासाठी CS₂ बाटली परीक्षानळीवर न्या (बर्नर बंद ठेवा — CS₂ अतिशय ज्वालाग्राही आहे!).',
+  },
+  'Step 5: Drag the Rubber Stopper over the Test Tube to cork it securely before shaking.': {
+    hi: 'चरण 5: हिलाने से पहले परखनली को सुरक्षित बंद करने के लिए रबर कॉर्क लगाएं।',
+    mr: 'पायरी 5: हलवण्यापूर्वी परीक्षानळी बंद करण्यासाठी रबर बूच लावा.',
+  },
+  'Step 6: Click "Shake Tube" to thoroughly agitate the corked mixture and dissolve soluble components.': {
+    hi: 'चरण 6: घुलनशील घटक घोलने के लिए "Shake Tube" पर क्लिक करें।',
+    mr: 'पायरी 6: विद्राव्य घटक विरघळण्यासाठी "Shake Tube" वर क्लिक करा.',
+  },
+  'Step 7: Click "Allow to Settle" to observe the separation of dissolved and insoluble components.': {
+    hi: 'चरण 7: अवलोकन के लिए "Allow to Settle" पर क्लिक करें।',
+    mr: 'पायरी 7: पृथक्करण पाहण्यासाठी "Allow to Settle" वर क्लिक करा.',
+  },
+  '✓ Observation Complete: Sulphur has dissolved into the CS₂ solvent forming a clear yellow solution, while insoluble dark Iron filings have settled to the bottom! Click "Proceed" to continue.': {
+    hi: '✓ अवलोकन पूर्ण: सल्फर CS₂ में घुलकर पीला विलयन बनाता है जबकि अघुलनशील लोहे के कण नीचे बैठ जाते हैं! आगे "Proceed" दबाएं।',
+    mr: '✓ निरीक्षण पूर्ण: गंधक CS₂ मध्ये विरघळून पिवळे द्रावण तयार करतो व अद्राव्य लोह तळाशी बसते! पुढे "Proceed" दाबा.',
+  },
+  'Step 1: Drag the Lab Spatula onto the Watch Glass to scoop Part B (remaining Fe + S mixture).': {
+    hi: 'चरण 1: भाग B (शेष Fe + S मिश्रण) निकालने के लिए स्पैचुला वॉच ग्लास पर ले जाएं।',
+    mr: 'पायरी 1: भाग B (उर्वरित Fe + S मिश्रण) घेण्यासाठी स्पॅचुला वॉच ग्लासवर न्या.',
+  },
+  'Step 1b: Drag the filled Lab Spatula over the Hard Glass Boiling Tube mouth to transfer Part B.': {
+    hi: 'चरण 1b: भाग B डालने के लिए स्पैचुला को कठोर कांच की क्वथन नली के मुंह पर ले जाएं।',
+    mr: 'पायरी 1b: भाग B टाकण्यासाठी भरलेला स्पॅचुला उकळत्या नळीच्या तोंडावर न्या.',
+  },
+  'Step 2: Part B is loaded in the boiling tube. Click "🔥 Start Heating" to ignite the Bunsen burner flame.': {
+    hi: 'चरण 2: क्वथन नली में भाग B तैयार है। बर्नर जलाने के लिए "🔥 Start Heating" क्लिक करें।',
+    mr: 'पायरी 2: भाग B उकळत्या नळीत भरला आहे. बर्नर पेटवण्यासाठी "🔥 Start Heating" क्लिक करा.',
+  },
+  'Step 3: Burner lit! Click "🔥 Heat Strongly" to heat strongly until an exothermic red-hot glow spreads through the mixture (Fe + S → FeS).': {
+    hi: 'चरण 3: बर्नर जल रहा है! लाल दमकने तक तेज गर्म करने के लिए "🔥 Heat Strongly" क्लिक करें (Fe + S → FeS)।',
+    mr: 'पायरी 3: बर्नर पेटला आहे! लाल चमक येईपर्यंत तीव्र गरम करण्यासाठी "🔥 Heat Strongly" क्लिक करा (Fe + S → FeS).',
+  },
+  'Step 4: Reaction glowing red-hot! Click "⚡ Form FeS" as the elements combine chemically into uniform black Iron(II) Sulfide.': {
+    hi: 'चरण 4: अभिक्रिया लाल दमक रही है! काला आयरन(II) सल्फ़ाइड बनने पर "⚡ Form FeS" क्लिक करें।',
+    mr: 'पायरी 4: अभिक्रिया लाल चमकत आहे! काळे आयर्न(II) सल्फाईड तयार होण्यासाठी "⚡ Form FeS" क्लिक करा.',
+  },
+  'Step 5: Black FeS solid formed! Click "❄️ Remove from Heat" to extinguish the Bunsen burner flame.': {
+    hi: 'चरण 5: काला FeS ठोस बन गया! बर्नर बंद करने के लिए "❄️ Remove from Heat" क्लिक करें।',
+    mr: 'पायरी 5: काळा FeS घन पदार्थ तयार झाला! बर्नर बंद करण्यासाठी "❄️ Remove from Heat" क्लिक करा.',
+  },
+  'Step 6: Burner turned off. Click "⏳ Allow to Cool" to let the FeS solid cool completely before proceeding.': {
+    hi: 'चरण 6: बर्नर बंद है। आगे बढ़ने से पहले FeS को पूरी तरह ठंडा करने के लिए "⏳ Allow to Cool" क्लिक करें।',
+    mr: 'पायरी 6: बर्नर बंद केला आहे. पुढे जाण्यापूर्वी FeS पूर्ण थंड होण्यासाठी "⏳ Allow to Cool" क्लिक करा.',
+  },
+  '✓ FeS synthesis and cooling complete! Notice the uniform black Iron(II) Sulfide solid inside the boiling tube. Click "Proceed" to grind the solid.': {
+    hi: '✓ FeS निर्माण व शीतलन पूर्ण! नली में समांग काला आयरन(II) सल्फ़ाइड बनता है। पीसने के लिए "Proceed" क्लिक करें।',
+    mr: '✓ FeS संश्लेषण आणि शीतलन पूर्ण! नळीत एकसंध काळे आयर्न(II) सल्फाईड तयार झाले आहे. वाटण्यासाठी "Proceed" क्लिक करा.',
+  },
+  'Step 1: Drag the Mortar from the toolbox onto the center of the workbench.': {
+    hi: 'चरण 1: टूलबॉक्स से खरल (Mortar) को कार्य-बेंच के मध्य में रखें।',
+    mr: 'पायरी 1: टूलबॉक्समधून खलबत्ता (Mortar) बेंचच्या मध्यभागी ठेवा.',
+  },
+  'Step 2: Click "Transfer FeS to Mortar" below the Boiling Tube (or drag the Pestle directly onto the Mortar) to move the cooled black FeS solid.': {
+    hi: 'चरण 2: ठंडा FeS डालने के लिए नली के नीचे "Transfer FeS to Mortar" क्लिक करें (या मूसल खरल पर लाएं)।',
+    mr: 'पायरी 2: थंड FeS खलबत्त्यात टाकण्यासाठी नळीखाली "Transfer FeS to Mortar" क्लिक करा (किंवा बत्ता खलबत्त्यावर न्या).',
+  },
+  'Step 3: Drag the Pestle over the Mortar (or click "Crush / Grind FeS") to grind the solid into a fine black powder.': {
+    hi: 'चरण 3: महीन काला चूर्ण बनाने के लिए मूसल को खरल पर लाएं (या "Crush / Grind FeS" क्लिक करें)।',
+    mr: 'पायरी 3: बारीक काळी भुकटी करण्यासाठी बत्ता खलबत्त्यावर न्या (किंवा "Crush / Grind FeS" क्लिक करा).',
+  },
+  '✓ FeS solid successfully ground into fine black powder! Click "Proceed" to record visual observations.': {
+    hi: '✓ FeS ठोस सफलतापूर्वक बारीक काले चूर्ण में पिस गया! अवलोकन के लिए "Proceed" क्लिक करें।',
+    mr: '✓ FeS घनाची बारीक काळी भुकटी झाली! निरीक्षणासाठी "Proceed" क्लिक करा.',
+  },
+  'Step 1: Inspect the FeS powder closely. Click "👁️ Record Visual Observation" to confirm its homogeneous black appearance.': {
+    hi: 'चरण 1: काले FeS चूर्ण की समांगता जांचें और "👁️ Record Visual Observation" क्लिक करें।',
+    mr: 'पायरी 1: FeS भुकटीचे निरीक्षण करा आणि "👁️ Record Visual Observation" क्लिक करा.',
+  },
+  '✓ Observation Recorded: FeS is a uniform, homogeneous black chemical compound (unlike the heterogeneous Fe + S mixture). Click "Proceed" for the magnet test.': {
+    hi: '✓ अवलोकन दर्ज: FeS एक समांग काला रासायनिक यौगिक है। चुंबकीय परीक्षण के लिए "Proceed" क्लिक करें।',
+    mr: '✓ निरीक्षण नोंदवले: FeS हे एकसंध काळे रासायनिक संयुग आहे. चुंबकीय चाचणीसाठी "Proceed" क्लिक करा.',
+  },
+  'Step 1: Drag the Horseshoe Magnet over the Mortar containing FeS powder to test magnetic attraction.': {
+    hi: 'चरण 1: चुंबकीय आकर्षण जांचने के लिए नाल चुंबक को FeS चूर्ण वाले खरल पर ले जाएं।',
+    mr: 'पायरी 1: चुंबकीय आकर्षण तपासण्यासाठी नाल चुंबक FeS भुकटी असलेल्या खलबत्त्यावर न्या.',
+  },
+  '✓ Observation Recorded: The black FeS powder is NOT attracted by the magnet! Iron has chemically bonded with sulphur and lost its magnetic property. Click "Proceed" for the CS₂ solubility test.': {
+    hi: '✓ अवलोकन दर्ज: काला FeS चूर्ण चुंबक से आकर्षित नहीं होता! CS₂ विलेयता परीक्षण के लिए "Proceed" क्लिक करें।',
+    mr: '✓ निरीक्षण नोंदवले: काळी FeS भुकटी चुंबकाकडे आकर्षित होत नाही! CS₂ चाचणीसाठी "Proceed" क्लिक करा.',
+  },
+  'Step 1: Drag the Lab Spatula over the Mortar to take a pinch of black FeS powder.': {
+    hi: 'चरण 1: खरल से काले FeS चूर्ण का थोड़ा नमूना लेने के लिए स्पैचुला ले जाएं।',
+    mr: 'पायरी 1: खलबत्त्यातून काळी FeS भुकटी घेण्यासाठी स्पॅचुला न्या.',
+  },
+  'Step 2: Drag the Spatula over the clean Test Tube to transfer the FeS sample.': {
+    hi: 'चरण 2: FeS नमूना डालने के लिए स्पैचुला को साफ परखनली के ऊपर ले जाएं।',
+    mr: 'पायरी 2: FeS नमुना टाकण्यासाठी स्पॅचुला स्वच्छ परीक्षानळीवर न्या.',
+  },
+  'Step 3: Drag the Carbon Disulphide (CS₂) bottle over the Test Tube to add 3 mL of solvent (keep Bunsen burner OFF — CS₂ is highly flammable!).': {
+    hi: 'चरण 3: 3 mL विलायक डालने के लिए CS₂ बोतल परखनली पर ले जाएं (बर्नर बंद रखें — CS₂ अत्यंत ज्वलनशील है!)।',
+    mr: 'पायरी 3: 3 mL द्रावक घालण्यासाठी CS₂ बाटली परीक्षानळीवर न्या (बर्नर बंद ठेवा — CS₂ अतिशय ज्वालाग्राही आहे!).',
+  },
+  'Step 4: Drag the Rubber Stopper over the Test Tube to cork it securely.': {
+    hi: 'चरण 4: परखनली बंद करने के लिए रबर कॉर्क लगाएं।',
+    mr: 'पायरी 4: परीक्षानळी घट्ट बंद करण्यासाठी रबर बूच लावा.',
+  },
+  'Step 5: Click "Shake Tube" to thoroughly agitate the corked FeS in CS₂ solvent.': {
+    hi: 'चरण 5: बंद नली को हिलाने के लिए "Shake Tube" क्लिक करें।',
+    mr: 'पायरी 5: बंद नळी हलवण्यासाठी "Shake Tube" वर क्लिक करा.',
+  },
+  'Step 6: Click "Allow to Settle" to observe solubility of FeS in CS₂.': {
+    hi: 'चरण 6: FeS की CS₂ में घुलनशीलता देखने के लिए "Allow to Settle" क्लिक करें।',
+    mr: 'पायरी 6: FeS ची CS₂ मधील द्राव्यता पाहण्यासाठी "Allow to Settle" क्लिक करा.',
+  },
+  '✓ Observation Recorded: FeS is completely INSOLUBLE in CS₂! The solvent remains clear and colorless (no yellow sulfur dissolves), and black FeS settles to the bottom unchanged. Click "Proceed" for the final comparative analysis.': {
+    hi: '✓ अवलोकन दर्ज: FeS, CS₂ में पूर्णतः अघुलनशील है! द्रव रंगहीन रहता है और काला FeS नीचे बैठ जाता है। तुलनात्मक विश्लेषण के लिए "Proceed" क्लिक करें।',
+    mr: '✓ निरीक्षण नोंदवले: FeS हे CS₂ मध्ये पूर्णपणे अद्राव्य आहे! द्रावक रंगहीन राहतो आणि काळा FeS तळाशी बसतो. विश्लेषणासाठी "Proceed" क्लिक करा.',
+  },
+  'Mixture vs Compound: Observation & Quantitative Assessment': {
+    hi: 'मिश्रण बनाम यौगिक: अवलोकन एवं मात्रात्मक मूल्यांकन',
+    mr: 'मिश्रण विरुद्ध संयुग: निरीक्षण आणि परिमाणात्मक मूल्यमापन',
+  },
+  'Mass of Iron Filings used (g)': { hi: 'प्रयुक्त लोहे के बुरादे का द्रव्यमान (g)', mr: 'वापरलेल्या लोखंडाच्या किसाचे वस्तुमान (g)' },
+  'Mass of Sulphur Powder used (g)': { hi: 'प्रयुक्त गंधक चूर्ण का द्रव्यमान (g)', mr: 'वापरलेल्या गंधक भुकटीचे वस्तुमान (g)' },
+  'Correct Ratio Setup: mass(Fe) / mass(S) quotient setup': { hi: 'सही अनुपात सूत्र: द्रव्यमान(Fe) / द्रव्यमान(S)', mr: 'योग्य गुणोत्तर मांडणी: वस्तुमान(Fe) / वस्तुमान(S)' },
+  'Observed Mass Ratio (Fe / S)': { hi: 'प्रेक्षित द्रव्यमान अनुपात (Fe / S)', mr: 'निरीक्षित वस्तुमान गुणोत्तर (Fe / S)' },
+  'MCQ 1 — What did you observe for the original iron + sulfur mixture?': {
+    hi: 'MCQ 1 — मूल लोहा + गंधक मिश्रण में आपने क्या देखा?',
+    mr: 'MCQ 1 — मूळ लोह + गंधक मिश्रणात तुम्ही काय निरीक्षण केले?',
+  },
+  'MCQ 2 — What happened when the bar magnet was moved over the original Fe + S mixture?': {
+    hi: 'MCQ 2 — मूल Fe + S मिश्रण पर चुंबक घुमाने पर क्या हुआ?',
+    mr: 'MCQ 2 — मूळ Fe + S मिश्रणावर चुंबक फिरवल्यावर काय झाले?',
+  },
+  'MCQ 3 — After adding CS₂ to the Fe + S mixture and allowing it to separate, what was observed?': {
+    hi: 'MCQ 3 — Fe + S मिश्रण में CS₂ डालकर स्थिर छोड़ने पर क्या देखा गया?',
+    mr: 'MCQ 3 — Fe + S मिश्रणात CS₂ घालून स्थिर ठेवल्यावर काय दिसले?',
+  },
+  'MCQ 4 — What was observed after strongly heating the Fe + S mixture?': {
+    hi: 'MCQ 4 — Fe + S मिश्रण को तेज गर्म करने के बाद क्या देखा गया?',
+    mr: 'MCQ 4 — Fe + S मिश्रण तीव्र गरम केल्यानंतर काय दिसले?',
+  },
+  'MCQ 5 — What did you observe when the bar magnet was applied to the FeS product?': {
+    hi: 'MCQ 5 — FeS उत्पाद पर चुंबक लगाने पर क्या देखा गया?',
+    mr: 'MCQ 5 — FeS संयुगावर चुंबक लावल्यावर तुम्ही काय पाहिले?',
+  },
+  'What is the black solid formed upon strongly heating iron filings with sulphur?': {
+    hi: 'लोहे के बुरादे को गंधक के साथ तेज गर्म करने पर कौन सा काला ठोस बनता है?',
+    mr: 'लोखंडाचा कीस गंधकासोबत तीव्र गरम केल्यावर कोणता काळा घन पदार्थ तयार होतो?',
+  },
+  'Which sample is attracted by a permanent magnet?': {
+    hi: 'कौन सा नमूना स्थायी चुंबक से आकर्षित होता है?',
+    mr: 'कोणता नमुना कायमस्वरूपी चुंबकाकडे आकर्षित होतो?',
+  },
+  'How does the chemical compound (FeS) behave in carbon disulphide (CS₂) solvent compared to elemental sulphur?': {
+    hi: 'रासायनिक यौगिक (FeS) मुक्त सल्फर की तुलना में CS₂ विलायक में कैसा व्यवहार करता है?',
+    mr: 'मूलद्रव्यी गंधकाच्या तुलनेत रासायनिक संयुग (FeS) CS₂ द्रावकात कसे वर्तन करते?',
+  },
+  'Why does the Fe + S mixture exhibit properties of both constituents whereas FeS does not?': {
+    hi: 'Fe + S मिश्रण अपने दोनों घटकों के गुण क्यों दर्शाता है जबकि FeS नहीं?',
+    mr: 'Fe + S मिश्रण दोन्ही घटकांचे गुणधर्म का दाखवते पण FeS का दाखवत नाही?',
+  },
+
+  // ── True Solution, Suspension & Colloid Dynamic UI & Assessment ──
+  'Distilled Water (Wash Bottle)': { hi: 'आसुत जल (वॉश बोतल)', mr: 'डिस्टिल्ड पाणी (वॉश बॉटल)' },
+  'Common Salt (NaCl, 1 g)': { hi: 'साधारण नमक (NaCl, 1 g)', mr: 'साधे मीठ (NaCl, 1 g)' },
+  'Garden Soil Powder (1 g)': { hi: 'बगीचे की मिट्टी (1 g)', mr: 'बागेतील माती (1 g)' },
+  'Starch Solution / Paste (1 g)': { hi: 'स्टार्च पेस्ट (1 g)', mr: 'स्टार्च पेस्ट (1 g)' },
+  'Glass Stirring Rod': { hi: 'कांच की विलोडन छड़', mr: 'काचेची ढवळण्याची कांडी' },
+  'Laser Pointer (650 nm Red Diode)': { hi: 'लेज़र पॉइंटर (650 nm लाल डायोड)', mr: 'लेझर पॉइंटर (650 nm लाल डायोड)' },
+  'Filter Funnel & Filter Paper': { hi: 'कीप एवं फ़िल्टर पेपर', mr: 'नरसाळे व गाळण कागद' },
+  'Step 1: Drag Beaker A (True Solution Test) onto the left bench zone.': {
+    hi: 'चरण 1: बीकर A (वास्तविक विलयन) को बाईं बेंच स्थिति पर रखें।',
+    mr: 'पायरी 1: बीकर A (खरे द्रावण) डाव्या बेंच जागेवर ठेवा.',
+  },
+  'Step 2: Drag Beaker B (Suspension Test) onto the center bench zone.': {
+    hi: 'चरण 2: बीकर B (निलंबन) को मध्य बेंच स्थिति पर रखें।',
+    mr: 'पायरी 2: बीकर B (निलंबन) मध्य बेंच जागेवर ठेवा.',
+  },
+  'Step 3: Drag Beaker C (Colloid Test) onto the right bench zone.': {
+    hi: 'चरण 3: बीकर C (कोलॉइड) को दाईं बेंच स्थिति पर रखें।',
+    mr: 'पायरी 3: बीकर C (कलिल) उजव्या बेंच जागेवर ठेवा.',
+  },
+  'Step 1: Drag the Distilled Water bottle over Beaker A to pour 50 mL water.': {
+    hi: 'चरण 1: 50 mL जल डालने के लिए आसुत जल बोतल बीकर A पर लाएं।',
+    mr: 'पायरी 1: 50 mL पाणी ओतण्यासाठी डिस्टिल्ड पाणी बाटली बीकर A वर न्या.',
+  },
+  'Step 2: Drag the Distilled Water bottle over Beaker B to pour 50 mL water.': {
+    hi: 'चरण 2: 50 mL जल डालने के लिए आसुत जल बोतल बीकर B पर लाएं।',
+    mr: 'पायरी 2: 50 mL पाणी ओतण्यासाठी डिस्टिल्ड पाणी बाटली बीकर B वर न्या.',
+  },
+  'Step 3: Drag the Distilled Water bottle over Beaker C to pour 50 mL water.': {
+    hi: 'चरण 3: 50 mL जल डालने के लिए आसुत जल बोतल बीकर C पर लाएं।',
+    mr: 'पायरी 3: 50 mL पाणी ओतण्यासाठी डिस्टिल्ड पाणी बाटली बीकर C वर न्या.',
+  },
+  'Step 1: Drag Common Salt (NaCl, 1 g) into Beaker A (left).': {
+    hi: 'चरण 1: साधारण नमक (NaCl, 1 g) को बीकर A में डालें।',
+    mr: 'पायरी 1: साधे मीठ (NaCl, 1 g) बीकर A मध्ये टाका.',
+  },
+  'Step 2: Drag Garden Soil Powder (1 g) into Beaker B (center).': {
+    hi: 'चरण 2: बगीचे की मिट्टी (1 g) को बीकर B में डालें।',
+    mr: 'पायरी 2: बागेतील माती (1 g) बीकर B मध्ये टाका.',
+  },
+  'Step 3: Drag Starch Solution / Paste (1 g) into Beaker C (right).': {
+    hi: 'चरण 3: स्टार्च पेस्ट (1 g) को बीकर C में डालें।',
+    mr: 'पायरी 3: स्टार्च पेस्ट (1 g) बीकर C मध्ये टाका.',
+  },
+  'Step 4: Drag the Glass Stirring Rod onto Beaker A to dissolve salt completely.': {
+    hi: 'चरण 4: नमक घोलने के लिए बीकर A पर कांच की छड़ घुमाएं।',
+    mr: 'पायरी 4: मीठ पूर्ण विरघळण्यासाठी बीकर A मध्ये काचेची कांडी फिरवा.',
+  },
+  'Step 5: Drag the Glass Stirring Rod onto Beaker B to disperse soil particles.': {
+    hi: 'चरण 5: मिट्टी मिलाने के लिए बीकर B पर कांच की छड़ घुमाएं।',
+    mr: 'पायरी 5: माती मिसळण्यासाठी बीकर B मध्ये काचेची कांडी फिरवा.',
+  },
+  'Step 6: Drag the Glass Stirring Rod onto Beaker C to form the milky starch colloid.': {
+    hi: 'चरण 6: कोलॉइड बनाने के लिए बीकर C पर कांच की छड़ घुमाएं।',
+    mr: 'पायरी 6: कलिल तयार करण्यासाठी बीकर C मध्ये काचेची कांडी फिरवा.',
+  },
+  'Step 1: Click "⏳ Wait 5 Mins (Let Settle)" on the bench (or in instructions) to test gravitational settling.': {
+    hi: 'चरण 1: अवसादन जांचने के लिए "⏳ Wait 5 Mins (Let Settle)" क्लिक करें।',
+    mr: 'पायरी 1: स्थिरता तपासण्यासाठी "⏳ Wait 5 Mins (Let Settle)" क्लिक करा.',
+  },
+  '✓ Settling Observed: Coarse soil in Beaker B settled to the bottom (Unstable). Beakers A & C stay uniform (Stable). Click "Filtration Test →" to continue.': {
+    hi: '✓ अवसादन पूर्ण: बीकर B की मिट्टी नीचे बैठ गई (अस्थिर); A और C स्थिर हैं। आगे "Filtration Test →" दबाएं।',
+    mr: '✓ निरीक्षण पूर्ण: बीकर B मधील माती तळाशी बसली (अस्थिर); A व C स्थिर आहेत. पुढे "Filtration Test →" दाबा.',
+  },
+  'Step 1: Drag the Filter Funnel & Paper onto Beaker A (or click Filter Beaker A) to test salt filtration.': {
+    hi: 'चरण 1: निस्पंदन परीक्षण के लिए कीप को बीकर A पर लाएं (या Beaker A बटन दबाएं)।',
+    mr: 'पायरी 1: गाळण चाचणीसाठी नरसाळे बीकर A वर न्या (किंवा Beaker A क्लिक करा).',
+  },
+  'Step 2: Drag the Filter Funnel & Paper onto Beaker B (or click Filter Beaker B) to check soil residue.': {
+    hi: 'चरण 2: मिट्टी अवशेष जांचने के लिए कीप को बीकर B पर लाएं (या Beaker B बटन दबाएं)।',
+    mr: 'पायरी 2: मातीचा अवशेष तपासण्यासाठी नरसाळे बीकर B वर न्या (किंवा Beaker B क्लिक करा).',
+  },
+  'Step 3: Drag the Filter Funnel & Paper onto Beaker C (or click Filter Beaker C) to check colloid filtration.': {
+    hi: 'चरण 3: कोलॉइड निस्यंद जांचने के लिए कीप को बीकर C पर लाएं (या Beaker C बटन दबाएं)।',
+    mr: 'पायरी 3: कलिल गाळण तपासण्यासाठी नरसाळे बीकर C वर न्या (किंवा Beaker C क्लिक करा).',
+  },
+  '✓ Filtration Complete: Soil (Beaker B) leaves mud residue on the filter paper; Salt (A) and Starch Colloid (C) pass completely through with no residue. Click "Proceed to Tyndall Test ➔"!': {
+    hi: '✓ निस्पंदन पूर्ण: मिट्टी (B) फ़िल्टर पेपर पर अवशेष छोड़ती है; नमक (A) और स्टार्च (C) बिना अवशेष पार निकल जाते हैं। आगे "Proceed to Tyndall Test ➔" दबाएं!',
+    mr: '✓ गाळण पूर्ण: माती (B) गाळण कागदावर अवशेष ठेवते; मीठ (A) व स्टार्च (C) अवशेष न ठेवता पार जातात. पुढे "Proceed to Tyndall Test ➔" दाबा!',
+  },
+  'Step 1: Drag the 650 nm Laser Pointer onto Beaker A (or click Beaker A button) to observe True Solution.': {
+    hi: 'चरण 1: वास्तविक विलयन देखने के लिए बीकर A पर 650 nm लेज़र डालें।',
+    mr: 'पायरी 1: खरे द्रावण पाहण्यासाठी बीकर A वर 650 nm लेझर टाका.',
+  },
+  'Step 2: Drag the 650 nm Laser Pointer onto Beaker B (or click Beaker B button) to observe Suspension.': {
+    hi: 'चरण 2: निलंबन देखने के लिए बीकर B पर 650 nm लेज़र डालें।',
+    mr: 'पायरी 2: निलंबन पाहण्यासाठी बीकर B वर 650 nm लेझर टाका.',
+  },
+  'Step 3: Drag the 650 nm Laser Pointer onto Beaker C (or click Beaker C button) to observe the Tyndall Effect.': {
+    hi: 'चरण 3: टिंडल प्रभाव देखने के लिए बीकर C पर 650 nm लेज़र डालें।',
+    mr: 'पायरी 3: टिंडल परिणाम पाहण्यासाठी बीकर C वर 650 nm लेझर टाका.',
+  },
+  '✓ Optical Test Complete: Only Colloid (Beaker C) shows a bright Tyndall beam cone; True Solution (A) lets light pass unseen, and Suspension (B) blocks the beam. Click "Proceed to Analysis ➔"!': {
+    hi: '✓ प्रकाशिकी परीक्षण पूर्ण: केवल कोलॉइड (C) टिंडल प्रकाश शंकु दिखाता है! विश्लेषण के लिए "Proceed to Analysis ➔" दबाएं।',
+    mr: '✓ प्रकाशिकी चाचणी पूर्ण: फक्त कलिल (C) टिंडल किरण शंकू दाखवतो! विश्लेषणासाठी "Proceed to Analysis ➔" दाबा.',
+  },
+  'Step 4: Leave Mixtures Undisturbed': { hi: 'चरण 4: मिश्रणों को शांत छोड़ दें', mr: 'पायरी 4: मिश्रणे स्थिर राहू द्या' },
+  'Allow mixtures to stand undisturbed for 5 minutes to test stability.': {
+    hi: 'स्थिरता जांचने के लिए मिश्रणों को 5 मिनट बिना हिलाए रखें।',
+    mr: 'स्थिरता तपासण्यासाठी मिश्रणे 5 मिनिटे न हलवता राहू द्या.',
+  },
+  'Wait 5 Mins (Let Settle)': { hi: '5 मिनट प्रतीक्षा करें (स्थिर होने दें)', mr: '5 मिनिटे प्रतीक्षा करा (तळाशी बसू द्या)' },
+  'Leave Undisturbed (Wait 5 Mins)': { hi: 'शांत रखें (5 मिनट प्रतीक्षा करें)', mr: 'स्थिर ठेवा (5 मिनिटे प्रतीक्षा करा)' },
+  'Settling Observed • Suspension is Unstable': {
+    hi: 'अवसादन देखा गया • निलंबन अस्थिर है',
+    mr: 'निरीक्षण नोंदवले • निलंबन अस्थिर आहे',
+  },
+  'Soil particles in Beaker B have settled into mud sediment. Beakers A & C remain uniform and stable.': {
+    hi: 'बीकर B के मिट्टी कण नीचे बैठ गए। बीकर A और C समान व स्थिर हैं।',
+    mr: 'बीकर B मधील माती तळाशी बसली. बीकर A आणि C एकसमान व स्थिर राहिली.',
+  },
+  'Filtration Test': { hi: 'निस्पंदन परीक्षण', mr: 'गाळण चाचणी' },
+  'Filtration Through Filter Paper (Pore Separation Test)': {
+    hi: 'फ़िल्टर पेपर द्वारा निस्पंदन (कण आकार पृथक्करण परीक्षण)',
+    mr: 'गाळण कागदाद्वारे गाळण (कण आकार वेगळे करण्याची चाचणी)',
+  },
+  'Proceed to Tyndall Test': { hi: 'टिंडल परीक्षण पर जाएं', mr: 'टिंडल चाचणीकडे जा' },
+  '650 nm Laser Scattering & Tyndall Effect': {
+    hi: '650 nm लेज़र प्रकीर्णन एवं टिंडल प्रभाव',
+    mr: '650 nm लेझर प्रकीर्णन व टिंडल परिणाम',
+  },
+  'Proceed to Analysis': { hi: 'विश्लेषण पर जाएं', mr: 'विश्लेषणाकडे जा' },
+  'Compare All 3 Filtrations': { hi: 'तीनों निस्पंदन की तुलना करें', mr: 'तिन्ही गाळण तुलना पहा' },
+  'Compare All 3 Side-by-Side': { hi: 'तीनों की एक साथ तुलना करें', mr: 'तिन्ही बाजू-बाजूला तुलना करा' },
+  'Beaker A (Salt)': { hi: 'बीकर A (नमक)', mr: 'बीकर A (मीठ)' },
+  'Beaker B (Soil)': { hi: 'बीकर B (मिट्टी)', mr: 'बीकर B (माती)' },
+  'Beaker C (Starch)': { hi: 'बीकर C (स्टार्च)', mr: 'बीकर C (स्टार्च)' },
+  'Mixture Classification & Observations': {
+    hi: 'मिश्रण वर्गीकरण एवं अवलोकन',
+    mr: 'मिश्रण वर्गीकरण व निरीक्षणे',
+  },
+  'Beaker A (Common Salt in Water): Classify the mixture type': {
+    hi: 'बीकर A (पानी में नमक): मिश्रण का प्रकार चुनें',
+    mr: 'बीकर A (पाण्यात मीठ): मिश्रणाचा प्रकार निवडा',
+  },
+  'Beaker B (Soil in Water): Classify the mixture type': {
+    hi: 'बीकर B (पानी में मिट्टी): मिश्रण का प्रकार चुनें',
+    mr: 'बीकर B (पाण्यात माती): मिश्रणाचा प्रकार निवडा',
+  },
+  'Beaker C (Starch in Water): Classify the mixture type': {
+    hi: 'बीकर C (पानी में स्टार्च): मिश्रण का प्रकार चुनें',
+    mr: 'बीकर C (पाण्यात स्टार्च): मिश्रणाचा प्रकार निवडा',
+  },
+  'Which mixture clearly exhibits the Tyndall effect?': {
+    hi: 'कौन सा मिश्रण स्पष्ट रूप से टिंडल प्रभाव दर्शाता है?',
+    mr: 'कोणते मिश्रण स्पष्टपणे टिंडल परिणाम दाखवते?',
+  },
+  'What happens when chalk powder or soil in water is left undisturbed for 5 minutes?': {
+    hi: 'पानी में खड़िया या मिट्टी को 5 मिनट शांत रखने पर क्या होता है?',
+    mr: 'पाण्यात खडूची भुकटी किंवा माती 5 मिनिटे स्थिर ठेवल्यास काय होते?',
+  },
+  'Which of these passes completely through filter paper but still scatters a beam of light?': {
+    hi: 'इनमें से कौन फ़िल्टर पेपर से पूरी तरह पार निकल जाता है पर प्रकाश की किरण को प्रकीर्णित करता है?',
+    mr: 'यांपैकी कोण गाळण कागदातून पूर्णपणे पार जाते परंतु प्रकाश किरणांचे प्रकीर्णन करते?',
+  },
+  'A true solution is characterized as:': {
+    hi: 'वास्तविक विलयन की विशेषता है:',
+    mr: 'खऱ्या द्रावणाचे वैशिष्ट्य म्हणजे:',
+  },
+  '1. True Solution (< 1 nm, Transparent, Stable, No Residue, No Tyndall)': {
+    hi: '1. वास्तविक विलयन (< 1 nm, पारदर्शी, स्थिर, कोई अवशेष नहीं, कोई टिंडल प्रभाव नहीं)',
+    mr: '1. खरे द्रावण (< 1 nm, पारदर्शक, स्थिर, अवशेष नाही, टिंडल परिणाम नाही)',
+  },
+  '2. Colloid (1–1000 nm, Translucent, Stable, No Residue, Tyndall Cone)': {
+    hi: '2. कोलॉइड (1–1000 nm, अर्धपारदर्शक, स्थिर, कोई अवशेष नहीं, टिंडल शंकु)',
+    mr: '2. कलिल (1–1000 nm, अर्धपारदर्शक, स्थिर, अवशेष नाही, टिंडल शंकू)',
+  },
+  '3. Suspension (> 1000 nm, Opaque, Settles, Leaves Residue, Blocks Beam)': {
+    hi: '3. निलंबन (> 1000 nm, अपारदर्शी, नीचे बैठता है, अवशेष छोड़ता है, किरण रोकता है)',
+    mr: '3. निलंबन (> 1000 nm, अपारदर्शक, खाली बसते, अवशेष ठेवते, किरण अडवते)',
+  },
+  'Salt in water': { hi: 'पानी में नमक', mr: 'पाण्यात मीठ' },
+  'Starch in water': { hi: 'पानी में स्टार्च', mr: 'पाण्यात स्टार्च' },
+  'Sugar in water': { hi: 'पानी में चीनी', mr: 'पाण्यात साखर' },
+  'Alum in water': { hi: 'पानी में फिटकरी', mr: 'पाण्यात तुरटी' },
+  'Stays uniformly dispersed': { hi: 'समान रूप से फैला रहता है', mr: 'समान रीतीने विखुरलेले राहते' },
+  'Forms a true solution': { hi: 'वास्तविक विलयन बनाता है', mr: 'खरे द्रावण तयार करते' },
+  'Particles settle at the bottom under gravity': {
+    hi: 'गुरुत्वाकर्षण से कण नीचे तली में बैठ जाते हैं',
+    mr: 'गुरुत्वाकर्षणामुळे कण तळाशी बसतात',
+  },
+  'Turns clear transparent': { hi: 'साफ़ पारदर्शी हो जाता है', mr: 'स्वच्छ पारदर्शक होते' },
+  'Suspension': { hi: 'निलंबन', mr: 'निलंबन' },
+  'Colloid': { hi: 'कोलॉइड', mr: 'कलिल' },
+  'True solution': { hi: 'वास्तविक विलयन', mr: 'खरे द्रावण' },
+  'Fine sand in water': { hi: 'पानी में महीन रेत', mr: 'पाण्यात बारीक वाळू' },
+  'Heterogeneous and opaque': { hi: 'विषमांगी एवं अपारदर्शी', mr: 'विषमांगी आणि अपारदर्शक' },
+  'Homogeneous and transparent': { hi: 'समांगी एवं पारदर्शी', mr: 'समांगी आणि पारदर्शक' },
+  'Heterogeneous and translucent': { hi: 'विषमांगी एवं अर्धपारदर्शक', mr: 'विषमांगी आणि अर्धपारदर्शक' },
+  'Unstable on standing': { hi: 'रखने पर अस्थिर', mr: 'स्थिर ठेवल्यास अस्थिर' },
+  // True Solution, Suspension and Colloid — banners, filtration, Tyndall, guards, report & rubric
+  'A: True Solution': { hi: 'A: वास्तविक विलयन', mr: 'A: खरे द्रावण' },
+  'B: Suspension': { hi: 'B: निलंबन', mr: 'B: निलंबन' },
+  'C: Colloid': { hi: 'C: कोलॉइड', mr: 'C: कलिल' },
+  'Mud Residue Left': { hi: 'मिट्टी का अवशेष शेष', mr: 'मातीचा अवशेष राहिला' },
+  'No Residue': { hi: 'कोई अवशेष नहीं', mr: 'अवशेष नाही' },
+  'Drag the Filter Funnel onto each beaker or select below to compare residue vs filtrate.': {
+    hi: 'प्रत्येक बीकर पर फ़िल्टर कीप खींचें या अवशेष व निस्यंद देखने के लिए नीचे बटन चुनें।',
+    mr: 'प्रत्येक बीकरवर गाळण नरसाळे ठेवा किंवा अवशेष व गाळलेले द्रव पाहण्यासाठी खालील बटणे निवडा.',
+  },
+  'Beaker A (Salt True Solution): Dissolved Na⁺ and Cl⁻ ions (<1 nm) pass straight through filter paper pores — clear filtrate, zero residue.': {
+    hi: 'बीकर A (नमक वास्तविक विलयन): घुले Na⁺ और Cl⁻ आयन (<1 nm) फ़िल्टर पेपर के छिद्रों से सीधे निकल जाते हैं — साफ़ निस्यंद, कोई अवशेष नहीं।',
+    mr: 'बीकर A (मीठ खरे द्रावण): विरघळलेले Na⁺ व Cl⁻ आयन (<1 nm) गाळण कागदातून थेट पार जातात — स्वच्छ गाळण, कोणताही अवशेष नाही.',
+  },
+  'Beaker B (Soil Suspension): Coarse soil particles (>1000 nm) cannot pass through filter paper pores — dark brown mud residue remains on paper while filtrate becomes clear.': {
+    hi: 'बीकर B (मिट्टी निलंबन): मोटे मिट्टी के कण (>1000 nm) फ़िल्टर पेपर से नहीं निकल सकते — कागज़ पर भूरा मिट्टी अवशेष बचता है और निस्यंद साफ़ होता है।',
+    mr: 'बीकर B (माती निलंबन): मातीचे मोठे कण (>1000 nm) गाळण कागदातून जाऊ शकत नाहीत — कागदावर तपकिरी गाळ साठतो आणि खाली स्वच्छ पाणी मिळते.',
+  },
+  'Beaker C (Starch Colloid): Colloidal particles (1–1000 nm) pass completely through ordinary filter paper pores — translucent milky filtrate, zero residue.': {
+    hi: 'बीकर C (स्टार्च कोलॉइड): कोलॉइडी कण (1–1000 nm) साधारण फ़िल्टर पेपर से पूरी तरह निकल जाते हैं — दूधिया निस्यंद, कोई अवशेष नहीं।',
+    mr: 'बीकर C (स्टार्च कलिल): कलिल कण (1–1000 nm) साध्या गाळण कागदातून पूर्णपणे पार जातात — दुधाळ गाळण, कोणताही अवशेष नाही.',
+  },
+  'Filtration Summary: Only Suspension (Beaker B) leaves solid mud residue on filter paper. Both True Solution (A) and Colloid (C) pass completely through without residue!': {
+    hi: 'निस्पंदन सारांश: केवल निलंबन (बीकर B) फ़िल्टर पेपर पर ठोस मिट्टी अवशेष छोड़ता है। वास्तविक विलयन (A) और कोलॉइड (C) बिना अवशेष निकल जाते हैं!',
+    mr: 'गाळण सारांश: फक्त निलंबन (बीकर B) गाळण कागदावर मातीचा अवशेष ठेवते. खरे द्रावण (A) व कलिल (C) दोन्ही अवशेष न ठेवता पार जातात!',
+  },
+  'Aim the ruby laser at each beaker to observe beam path visibility across different particle sizes.': {
+    hi: 'विभिन्न कण आकारों में प्रकाश पथ की दृश्यता देखने के लिए प्रत्येक बीकर पर 650 nm लाल लेज़र डालें।',
+    mr: 'वेगवेगळ्या कणांच्या आकारानुसार प्रकाश मार्ग पाहण्यासाठी प्रत्येक बीकरवर 650 nm लाल लेझर सोडा.',
+  },
+  'Beaker A (True Solution, <1 nm): Dissolved ions are smaller than light wavelength — the laser path through the liquid is completely invisible.': {
+    hi: 'बीकर A (वास्तविक विलयन, <1 nm): घुले आयन प्रकाश तरंगदैर्ध्य से छोटे हैं — द्रव के भीतर लेज़र पथ पूरी तरह अदृश्य रहता है।',
+    mr: 'बीकर A (खरे द्रावण, <1 nm): विरघळलेले आयन प्रकाशाच्या तरंगलांबीपेक्षा लहान आहेत — द्रावणातून लेझर मार्ग पूर्णपणे अदृश्य राहतो.',
+  },
+  'Beaker B (Suspension, >1000 nm): Coarse mud particles block and diffusely extinguish the laser beam — zero light emerges across the liquid.': {
+    hi: 'बीकर B (निलंबन, >1000 nm): मिट्टी के मोटे कण लेज़र किरण को रोककर बुझा देते हैं — आर-पार प्रकाश नहीं निकलता।',
+    mr: 'बीकर B (निलंबन, >1000 nm): मातीचे मोठे कण लेझर किरण अडवतात व विझवतात — पलीकडे प्रकाश जात नाही.',
+  },
+  'Beaker C (Colloid, 1–1000 nm): Intermediate starch particles scatter light in all directions (Tyndall Effect), producing a luminous red beam cone.': {
+    hi: 'बीकर C (कोलॉइड, 1–1000 nm): मध्यम स्टार्च कण प्रकाश को सभी दिशाओं में प्रकीर्णित करते हैं (टिंडल प्रभाव), जिससे चमकदार लाल प्रकाश शंकु दिखाई देता है।',
+    mr: 'बीकर C (कलिल, 1–1000 nm): मध्यम स्टार्च कण प्रकाशाचे सर्व दिशांनी प्रकीर्णन करतात (टिंडल परिणाम), ज्यामुळे चमकदार लाल किरण शंकू दिसतो.',
+  },
+  'Comparative Observation: Identical 650 nm laser light is invisible in True Solution (<1 nm), extinguished in Suspension (>1000 nm), and scattered as a glowing Tyndall cone in Colloid (1–1000 nm).': {
+    hi: 'तुलनात्मक अवलोकन: समान 650 nm लेज़र वास्तविक विलयन (<1 nm) में अदृश्य, निलंबन (>1000 nm) में अवरुद्ध, तथा कोलॉइड (1–1000 nm) में चमकदार टिंडल शंकु बनाता है।',
+    mr: 'तुलनात्मक निरीक्षण: समान 650 nm लेझर खऱ्या द्रावणात (<1 nm) अदृश्य, निलंबनात (>1000 nm) अवरोधित, तर कलिलात (1–1000 nm) चमकदार टिंडल शंकू तयार करतो.',
+  },
+  'Select any beaker above or drag the Laser Pointer from the tray onto a beaker to test.': {
+    hi: 'परीक्षण के लिए ऊपर कोई बीकर चुनें या ट्रे से लेज़र पॉइंटर किसी बीकर पर खींचें।',
+    mr: 'चाचणीसाठी वर कोणतेही बीकर निवडा किंवा ट्रेमधून लेझर पॉइंटर बीकरवर न्या.',
+  },
+  'Place Beaker A on the left position first.': {
+    hi: 'पहले बीकर A को बाईं स्थिति पर रखें।',
+    mr: 'प्रथम बीकर A डाव्या जागेवर ठेवा.',
+  },
+  'Place Beaker B on the center position first.': {
+    hi: 'पहले बीकर B को मध्य स्थिति पर रखें।',
+    mr: 'प्रथम बीकर B मध्यभागी ठेवा.',
+  },
+  'Place Beaker C on the right position first.': {
+    hi: 'पहले बीकर C को दाईं स्थिति पर रखें।',
+    mr: 'प्रथम बीकर C उजव्या जागेवर ठेवा.',
+  },
+  'Beaker A already has water.': { hi: 'बीकर A में पहले से ही पानी है।', mr: 'बीकर A मध्ये आधीपासूनच पाणी आहे.' },
+  'Beaker B already has water.': { hi: 'बीकर B में पहले से ही पानी है।', mr: 'बीकर B मध्ये आधीपासूनच पाणी आहे.' },
+  'Beaker C already has water.': { hi: 'बीकर C में पहले से ही पानी है।', mr: 'बीकर C मध्ये आधीपासूनच पाणी आहे.' },
+  'Add water to Beaker A first.': { hi: 'पहले बीकर A में आसुत जल डालें।', mr: 'प्रथम बीकर A मध्ये पाणी घाला.' },
+  'Add water to Beaker B first.': { hi: 'पहले बीकर B में आसुत जल डालें।', mr: 'प्रथम बीकर B मध्ये पाणी घाला.' },
+  'Add water to Beaker C first.': { hi: 'पहले बीकर C में आसुत जल डालें।', mr: 'प्रथम बीकर C मध्ये पाणी घाला.' },
+  'Common Salt (NaCl) has already been added to Beaker A.': {
+    hi: 'बीकर A में साधारण नमक (NaCl) पहले ही डाला जा चुका है।',
+    mr: 'बीकर A मध्ये साधे मीठ (NaCl) आधीच टाकले आहे.',
+  },
+  'Garden Soil Powder has already been added to Beaker B.': {
+    hi: 'बीकर B में बगीचे की मिट्टी पहले ही डाली जा चुकी है।',
+    mr: 'बीकर B मध्ये बागेतील माती आधीच टाकली आहे.',
+  },
+  'Starch Paste has already been added to Beaker C.': {
+    hi: 'बीकर C में स्टार्च पेस्ट पहले ही डाला जा चुका है।',
+    mr: 'बीकर C मध्ये स्टार्च पेस्ट आधीच टाकले आहे.',
+  },
+  'Add salt to Beaker A before stirring.': { hi: 'हिलाने से पहले बीकर A में नमक डालें।', mr: 'ढवळण्यापूर्वी बीकर A मध्ये मीठ टाका.' },
+  'Add soil to Beaker B before stirring.': { hi: 'हिलाने से पहले बीकर B में मिट्टी डालें।', mr: 'ढवळण्यापूर्वी बीकर B मध्ये माती टाका.' },
+  'Add starch to Beaker C before stirring.': { hi: 'हिलाने से पहले बीकर C में स्टार्च डालें।', mr: 'ढवळण्यापूर्वी बीकर C मध्ये स्टार्च टाका.' },
+  'Beaker A is already stirred into a clear homogeneous solution.': {
+    hi: 'बीकर A पहले ही समांगी स्पष्ट विलयन में घुल चुका है।',
+    mr: 'बीकर A आधीच एकसमान स्पष्ट द्रावणात ढवळले आहे.',
+  },
+  'Beaker B has already been stirred into a turbid suspension.': {
+    hi: 'बीकर B को पहले ही मटमैले निलंबन में मिलाया जा चुका है।',
+    mr: 'बीकर B आधीच गढूळ निलंबनात ढवळले आहे.',
+  },
+  'Beaker C has already been stirred into a uniform starch colloid.': {
+    hi: 'बीकर C को पहले ही समान स्टार्च कोलॉइड में मिलाया जा चुका है।',
+    mr: 'बीकर C आधीच एकसमान स्टार्च कलिलात ढवळले आहे.',
+  },
+  'Add solutes and stir Beakers A, B, and C first before testing stability on standing.': {
+    hi: 'स्थिरता जांचने से पहले बीकर A, B और C में विलेय डालकर हिलाएं।',
+    mr: 'स्थिरता तपासण्यापूर्वी बीकर A, B व C मध्ये पदार्थ टाकून ढवळा.',
+  },
+  'Click "Wait 5 Mins (Let Settle)" to observe mixture stability first.': {
+    hi: 'आगे बढ़ने से पहले "Wait 5 Mins (Let Settle)" दबाकर स्थिरता देखें।',
+    mr: 'पुढे जाण्यापूर्वी "Wait 5 Mins (Let Settle)" क्लिक करून स्थिरता पहा.',
+  },
+  'Observe stability and settling first before starting the filtration test.': {
+    hi: 'निस्पंदन परीक्षण शुरू करने से पहले स्थिरता और अवसादन देखें।',
+    mr: 'गाळण चाचणी सुरू करण्यापूर्वी स्थिरता व तळाशी बसणे पहा.',
+  },
+  'Observe stability and settling first before starting filtration.': {
+    hi: 'निस्पंदन शुरू करने से पहले स्थिरता और अवसादन देखें।',
+    mr: 'गाळण सुरू करण्यापूर्वी स्थिरता व तळाशी बसणे पहा.',
+  },
+  'Observe stability and settling first before comparing filtration results.': {
+    hi: 'निस्पंदन परिणामों की तुलना करने से पहले स्थिरता व अवसादन देखें।',
+    mr: 'गाळण निष्कर्षांची तुलना करण्यापूर्वी स्थिरता पहा.',
+  },
+  'Complete mixture preparation, settling, and filtration tests first before testing the Tyndall Effect.': {
+    hi: 'टिंडल प्रभाव जांचने से पहले मिश्रण तैयार करना, अवसादन और निस्पंदन पूरा करें।',
+    mr: 'टिंडल परिणाम तपासण्यापूर्वी मिश्रण तयार करणे, स्थिरता व गाळण पूर्ण करा.',
+  },
+  'Complete the filtration test first before observing the Tyndall Effect.': {
+    hi: 'टिंडल प्रभाव देखने से पहले निस्पंदन परीक्षण पूरा करें।',
+    mr: 'टिंडल परिणाम पाहण्यापूर्वी गाळण चाचणी पूर्ण करा.',
+  },
+  'Complete the filtration test first before comparing all three beams.': {
+    hi: 'तीनों किरणों की तुलना करने से पहले निस्पंदन परीक्षण पूरा करें।',
+    mr: 'तिन्ही किरणांची तुलना करण्यापूर्वी गाळण चाचणी पूर्ण करा.',
+  },
+  'Experimental Setup & Observed Mixture Properties': {
+    hi: 'प्रायोगिक व्यवस्था एवं अवलोकित मिश्रण गुणधर्म',
+    mr: 'प्रयोग रचना व निरीक्षण केलेले मिश्रण गुणधर्म',
+  },
+  'Distilled Water Volume per Beaker (A, B, C)': {
+    hi: 'प्रत्येक बीकर में आसुत जल आयतन (A, B, C)',
+    mr: 'प्रत्येक बीकरमधील डिस्टिल्ड पाण्याचे प्रमाण (A, B, C)',
+  },
+  'Solute Added per Beaker (Salt / Soil / Starch)': {
+    hi: 'प्रत्येक बीकर में मिलाया गया विलेय (नमक / मिट्टी / स्टार्च)',
+    mr: 'प्रत्येक बीकरमध्ये टाकलेला पदार्थ (मीठ / माती / स्टार्च)',
+  },
+  'Beaker A (Common Salt in Water)': { hi: 'बीकर A (पानी में साधारण नमक)', mr: 'बीकर A (पाण्यात साधे मीठ)' },
+  'Beaker B (Garden Soil in Water)': { hi: 'बीकर B (पानी में बगीचे की मिट्टी)', mr: 'बीकर B (पाण्यात बागेतील माती)' },
+  'Beaker C (Starch Paste in Water)': { hi: 'बीकर C (पानी में स्टार्च पेस्ट)', mr: 'बीकर C (पाण्यात स्टार्च पेस्ट)' },
+  'Clear, stable, no filter residue, invisible laser path': {
+    hi: 'स्वच्छ, स्थिर, कोई फ़िल्टर अवशेष नहीं, अदृश्य लेज़र पथ',
+    mr: 'स्वच्छ, स्थिर, गाळण अवशेष नाही, अदृश्य लेझर मार्ग',
+  },
+  'Turbid, settles on standing, mud residue on filter, blocks laser': {
+    hi: 'मटमैला, रखने पर नीचे बैठता है, फ़िल्टर पर मिट्टी अवशेष, लेज़र अवरुद्ध',
+    mr: 'गढूळ, ठेवल्यास तळाशी बसते, कागदावर माती अवशेष, लेझर अडवते',
+  },
+  'Translucent milky, stable, no filter residue, bright Tyndall cone': {
+    hi: 'पारभासी दूधिया, स्थिर, कोई फ़िल्टर अवशेष नहीं, चमकदार टिंडल शंकु',
+    mr: 'अर्धपारदर्शक दुधाळ, स्थिर, गाळण अवशेष नाही, चमकदार टिंडल शंकू',
+  },
+  'Common salt in water (< 1 nm) forms a homogeneous, transparent, stable true solution that leaves no residue on filter paper and does not show the Tyndall effect. Garden soil in water (> 1000 nm) forms a heterogeneous, unstable suspension whose particles settle under gravity and leave mud residue on filter paper. Starch in water (1–1000 nm) forms a stable colloid that passes through ordinary filter paper without residue while visibly scattering light (Tyndall effect).': {
+    hi: 'पानी में साधारण नमक (< 1 nm) एक समांगी, पारदर्शी व स्थिर वास्तविक विलयन बनाता है जो फ़िल्टर पेपर पर कोई अवशेष नहीं छोड़ता और टिंडल प्रभाव नहीं दिखाता। पानी में बगीचे की मिट्टी (> 1000 nm) एक विषमांगी, अस्थिर निलंबन बनाती है जिसके कण गुरुत्व से नीचे बैठते हैं और फ़िल्टर पेपर पर मिट्टी अवशेष छोड़ते हैं। पानी में स्टार्च (1–1000 nm) एक स्थिर कोलॉइड बनाता है जो साधारण फ़िल्टर पेपर से बिना अवशेष निकल जाता है परंतु प्रकाश का स्पष्ट प्रकीर्णन (टिंडल प्रभाव) दर्शाता है।',
+    mr: 'पाण्यात साधे मीठ (< 1 nm) एकसमान, पारदर्शक व स्थिर खरे द्रावण तयार करते, जे गाळण कागदावर अवशेष ठेवत नाही आणि टिंडल परिणाम दाखवत नाही. पाण्यात बागेतील माती (> 1000 nm) विषमांगी व अस्थिर निलंबन तयार करते, ज्याचे कण गुरुत्वाकर्षणाने तळाशी बसतात आणि गाळण कागदावर मातीचा अवशेष राहतो. पाण्यात स्टार्च (1–1000 nm) स्थिर कलिल तयार करते, जे साध्या गाळण कागदातून अवशेष न ठेवता पार जाते परंतु प्रकाशाचे स्पष्ट प्रकीर्णन (टिंडल परिणाम) दाखवते.',
+  },
+  'Glassware & Water Preparation': { hi: 'कांच के उपकरण एवं जल तैयारी', mr: 'काचेची साधने व पाणी तयारी' },
+  'Mixture Preparation & Proper Stirring Technique': { hi: 'मिश्रण तैयारी एवं उचित विलोडन तकनीक', mr: 'मिश्रण तयारी व योग्य ढवळण्याची पद्धत' },
+  'Filtration Test (Residue vs Filtrate Across All 3 Beakers)': { hi: 'निस्पंदन परीक्षण (तीनों बीकर में अवशेष बनाम निस्यंद)', mr: 'गाळण चाचणी (तिन्ही बीकरमधील अवशेष विरुद्ध गाळण)' },
+  'Tyndall Scattering Optical Examination (All 3 Beakers)': { hi: 'टिंडल प्रकीर्णन प्रकाशिकी परीक्षण (तीनों बीकर)', mr: 'टिंडल प्रकीर्णन प्रकाशिकी तपासणी (तिन्ही बीकर)' },
+  'Mixture Classification & Observation Table': { hi: 'मिश्रण वर्गीकरण एवं अवलोकन सारणी', mr: 'मिश्रण वर्गीकरण व निरीक्षण सारणी' },
+  'Viva Voce Conceptual Examination': { hi: 'मौखिक वैचारिक परीक्षा (Viva Voce)', mr: 'तोंडी संकल्पनात्मक परीक्षा (Viva Voce)' },
 };
 
 /**

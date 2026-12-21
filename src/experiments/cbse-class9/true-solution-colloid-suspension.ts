@@ -93,7 +93,18 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       component: 'LaserPointer',
       label: 'Laser Pointer (650 nm Red Diode)',
       icon: '🔦',
+      hideWhenInactive: true,
+      activeInSteps: ['test-tyndall'],
       initialProps: { isLit: true, isOn: true, label: '650 nm Red Laser' },
+    },
+    {
+      id: 'filter-funnel',
+      component: 'FilterFunnel',
+      label: 'Filter Funnel & Filter Paper',
+      icon: '🧪',
+      hideWhenInactive: true,
+      activeInSteps: ['test-filtration'],
+      initialProps: { width: 58, height: 78, label: 'Filter Funnel' },
     },
   ],
 
@@ -102,55 +113,55 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     {
       id: 'bench-zone-a',
       label: 'Beaker A (True Solution)',
-      accepts: ['beaker-solution', 'water-bottle', 'salt-bottle', 'glass-rod', 'torch-light'],
+      accepts: ['beaker-solution'],
       position: { x: 25, y: 65 },
       size: { width: 18, height: 26 },
-      rejectMessage: 'Place Beaker A on the left position for True Solution.',
+      rejectMessage: 'Place Beaker A on the left position first.',
       visibleWhen: { type: 'not', condition: { type: 'apparatusPlaced', apparatusId: 'beaker-solution' } },
     },
     {
       id: 'bench-zone-b',
       label: 'Beaker B (Suspension)',
-      accepts: ['beaker-suspension', 'water-bottle', 'soil-bottle', 'glass-rod', 'torch-light'],
+      accepts: ['beaker-suspension'],
       position: { x: 50, y: 65 },
       size: { width: 18, height: 26 },
-      rejectMessage: 'Place Beaker B on the center position for Suspension.',
+      rejectMessage: 'Place Beaker B on the center position first.',
       visibleWhen: { type: 'not', condition: { type: 'apparatusPlaced', apparatusId: 'beaker-suspension' } },
     },
     {
       id: 'bench-zone-c',
       label: 'Beaker C (Colloid)',
-      accepts: ['beaker-colloid', 'water-bottle', 'starch-bottle', 'glass-rod', 'torch-light'],
+      accepts: ['beaker-colloid'],
       position: { x: 75, y: 65 },
       size: { width: 18, height: 26 },
-      rejectMessage: 'Place Beaker C on the right position for Colloid.',
+      rejectMessage: 'Place Beaker C on the right position first.',
       visibleWhen: { type: 'not', condition: { type: 'apparatusPlaced', apparatusId: 'beaker-colloid' } },
     },
     {
       id: 'beaker-a-mouth',
       label: 'Beaker A (True Solution)',
-      accepts: ['water-bottle', 'salt-bottle', 'glass-rod', 'torch-light'],
+      accepts: ['water-bottle', 'salt-bottle', 'glass-rod', 'filter-funnel', 'torch-light'],
       position: { x: 25, y: 62 },
       size: { width: 18, height: 28 },
-      rejectMessage: 'Add reagents or test Beaker A.',
+      rejectMessage: 'Add Distilled Water, Common Salt (NaCl), Stirring Rod, Filter Funnel, or Laser Pointer to Beaker A.',
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'beaker-solution' },
     },
     {
       id: 'beaker-b-mouth',
       label: 'Beaker B (Suspension)',
-      accepts: ['water-bottle', 'soil-bottle', 'glass-rod', 'torch-light'],
+      accepts: ['water-bottle', 'soil-bottle', 'glass-rod', 'filter-funnel', 'torch-light'],
       position: { x: 50, y: 62 },
       size: { width: 18, height: 28 },
-      rejectMessage: 'Add reagents or test Beaker B.',
+      rejectMessage: 'Add Distilled Water, Garden Soil, Stirring Rod, Filter Funnel, or Laser Pointer to Beaker B.',
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'beaker-suspension' },
     },
     {
       id: 'beaker-c-mouth',
       label: 'Beaker C (Colloid)',
-      accepts: ['water-bottle', 'starch-bottle', 'glass-rod', 'torch-light'],
+      accepts: ['water-bottle', 'starch-bottle', 'glass-rod', 'filter-funnel', 'torch-light'],
       position: { x: 75, y: 62 },
       size: { width: 18, height: 28 },
-      rejectMessage: 'Add reagents or test Beaker C.',
+      rejectMessage: 'Add Distilled Water, Starch Paste, Stirring Rod, Filter Funnel, or Laser Pointer to Beaker C.',
       visibleWhen: { type: 'apparatusPlaced', apparatusId: 'beaker-colloid' },
     },
   ],
@@ -166,6 +177,20 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       id: 'setup-beakers',
       label: 'Place Beakers',
       instruction: 'Drag Beakers A, B, and C onto their designated positions on the lab bench: Beaker A (left), Beaker B (center), and Beaker C (right).',
+      dynamicInstructions: [
+        {
+          condition: { type: 'not', condition: { type: 'apparatusPlaced', apparatusId: 'beaker-solution' } },
+          instruction: 'Step 1: Drag Beaker A (True Solution Test) onto the left bench zone.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'apparatusPlaced', apparatusId: 'beaker-suspension' } },
+          instruction: 'Step 2: Drag Beaker B (Suspension Test) onto the center bench zone.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'apparatusPlaced', apparatusId: 'beaker-colloid' } },
+          instruction: 'Step 3: Drag Beaker C (Colloid Test) onto the right bench zone.',
+        },
+      ],
       requiredActions: ['place-beaker-a', 'place-beaker-b', 'place-beaker-c'],
       type: 'lab',
     },
@@ -173,6 +198,20 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       id: 'add-water',
       label: 'Add Distilled Water',
       instruction: 'Pour 50 mL distilled water into each of Beakers A, B, and C.',
+      dynamicInstructions: [
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'hasWaterA', equals: true } },
+          instruction: 'Step 1: Drag the Distilled Water bottle over Beaker A to pour 50 mL water.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'hasWaterB', equals: true } },
+          instruction: 'Step 2: Drag the Distilled Water bottle over Beaker B to pour 50 mL water.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'hasWaterC', equals: true } },
+          instruction: 'Step 3: Drag the Distilled Water bottle over Beaker C to pour 50 mL water.',
+        },
+      ],
       requiredActions: ['water-added-a', 'water-added-b', 'water-added-c'],
       type: 'lab',
     },
@@ -180,21 +219,115 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       id: 'add-solutes',
       label: 'Add Solutes & Stir',
       instruction: 'Add Salt to Beaker A, Soil to Beaker B, and Starch to Beaker C. Then stir each beaker with the glass rod.',
+      dynamicInstructions: [
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'hasSalt', equals: true } },
+          instruction: 'Step 1: Drag Common Salt (NaCl, 1 g) into Beaker A (left).',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'hasSoil', equals: true } },
+          instruction: 'Step 2: Drag Garden Soil Powder (1 g) into Beaker B (center).',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'hasStarch', equals: true } },
+          instruction: 'Step 3: Drag Starch Solution / Paste (1 g) into Beaker C (right).',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'stirredA', equals: true } },
+          instruction: 'Step 4: Drag the Glass Stirring Rod onto Beaker A to dissolve salt completely.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'stirredB', equals: true } },
+          instruction: 'Step 5: Drag the Glass Stirring Rod onto Beaker B to disperse soil particles.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'stirredC', equals: true } },
+          instruction: 'Step 6: Drag the Glass Stirring Rod onto Beaker C to form the milky starch colloid.',
+        },
+      ],
       requiredActions: ['solute-added-a', 'solute-added-b', 'solute-added-c', 'stirred-a', 'stirred-b', 'stirred-c'],
       type: 'lab',
     },
     {
       id: 'observe-stability',
       label: 'Observe Stability & Settling',
-      instruction: 'Observe the three mixtures left undisturbed. Beaker B (soil suspension) gradually settles at the bottom forming mud sediment, while A (true solution) and C (colloid) remain uniform and stable.',
-      requiredActions: [],
+      instruction: 'Observe the three mixtures left undisturbed. Click "Wait 5 Mins (Let Settle)" to see Beaker B settle at the bottom while A and C remain uniform and stable.',
+      dynamicInstructions: [
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'stabilityObserved', equals: true } },
+          instruction: 'Step 1: Click "⏳ Wait 5 Mins (Let Settle)" on the bench (or in instructions) to test gravitational settling.',
+        },
+        {
+          condition: { type: 'flag', key: 'stabilityObserved', equals: true },
+          instruction: '✓ Settling Observed: Coarse soil in Beaker B settled to the bottom (Unstable). Beakers A & C stay uniform (Stable). Click "Filtration Test →" to continue.',
+        },
+      ],
+      requiredActions: ['observed-stability'],
+      advanceMode: 'button',
+      type: 'lab',
+    },
+    {
+      id: 'test-filtration',
+      label: 'Filtration Test',
+      instruction: 'Filter Beakers A, B, and C through filter paper (drag Filter Funnel onto each beaker or use the Filtration Panel buttons) to check whether residue stays on the filter paper.',
+      dynamicInstructions: [
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'filteredA', equals: true },
+              { type: 'flag', key: 'filteredB', equals: true },
+              { type: 'flag', key: 'filteredC', equals: true },
+            ],
+          },
+          instruction: '✓ Filtration Complete: Soil (Beaker B) leaves mud residue on the filter paper; Salt (A) and Starch Colloid (C) pass completely through with no residue. Click "Proceed to Tyndall Test ➔"!',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'filteredA', equals: true } },
+          instruction: 'Step 1: Drag the Filter Funnel & Paper onto Beaker A (or click Filter Beaker A) to test salt filtration.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'filteredB', equals: true } },
+          instruction: 'Step 2: Drag the Filter Funnel & Paper onto Beaker B (or click Filter Beaker B) to check soil residue.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'filteredC', equals: true } },
+          instruction: 'Step 3: Drag the Filter Funnel & Paper onto Beaker C (or click Filter Beaker C) to check colloid filtration.',
+        },
+      ],
+      requiredActions: ['filtered-a', 'filtered-b', 'filtered-c'],
       advanceMode: 'button',
       type: 'lab',
     },
     {
       id: 'test-tyndall',
       label: 'Tyndall Effect Test',
-      instruction: 'Aim the 650 nm laser beam at Beakers A, B, and C to observe the Tyndall Effect. Take your time to compare how light behaves in a True Solution (<1 nm), Suspension (>1000 nm), and Colloid (1–1000 nm). Click "Proceed to Analysis" when you have finished observing.',
+      instruction: 'Aim the 650 nm laser beam at Beakers A, B, and C (or click the optical buttons) to observe light scattering across True Solution (<1 nm), Suspension (>1000 nm), and Colloid (1–1000 nm).',
+      dynamicInstructions: [
+        {
+          condition: {
+            type: 'and',
+            conditions: [
+              { type: 'flag', key: 'tyndallTestedA', equals: true },
+              { type: 'flag', key: 'tyndallTestedB', equals: true },
+              { type: 'flag', key: 'tyndallTestedC', equals: true },
+            ],
+          },
+          instruction: '✓ Optical Test Complete: Only Colloid (Beaker C) shows a bright Tyndall beam cone; True Solution (A) lets light pass unseen, and Suspension (B) blocks the beam. Click "Proceed to Analysis ➔"!',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'tyndallTestedA', equals: true } },
+          instruction: 'Step 1: Drag the 650 nm Laser Pointer onto Beaker A (or click Beaker A button) to observe True Solution.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'tyndallTestedB', equals: true } },
+          instruction: 'Step 2: Drag the 650 nm Laser Pointer onto Beaker B (or click Beaker B button) to observe Suspension.',
+        },
+        {
+          condition: { type: 'not', condition: { type: 'flag', key: 'tyndallTestedC', equals: true } },
+          instruction: 'Step 3: Drag the 650 nm Laser Pointer onto Beaker C (or click Beaker C button) to observe the Tyndall Effect.',
+        },
+      ],
       requiredActions: ['tested-tyndall-a', 'tested-tyndall-b', 'tested-tyndall-c'],
       advanceMode: 'button',
       type: 'lab',
@@ -282,12 +415,16 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       completesAction: 'water-added-c',
     },
 
-    // Solute additions
+    // Solute additions (with duplicate guards)
     {
       id: 'add-salt',
       trigger: { type: 'drop', source: 'salt-bottle', target: 'beaker-a-mouth' },
       conditions: [{ type: 'flag', key: 'hasWaterA', equals: true }],
       blockMessage: 'Add water to Beaker A first.',
+      guard: {
+        condition: { type: 'flag', key: 'hasSalt', equals: true },
+        message: 'Common Salt (NaCl) has already been added to Beaker A.',
+      },
       effects: [
         { type: 'setFlag', key: 'hasSalt', value: true },
         { type: 'setApparatusProp', apparatusId: 'beaker-solution', prop: 'hasSaltCrystals', value: true },
@@ -300,6 +437,10 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       trigger: { type: 'drop', source: 'soil-bottle', target: 'beaker-b-mouth' },
       conditions: [{ type: 'flag', key: 'hasWaterB', equals: true }],
       blockMessage: 'Add water to Beaker B first.',
+      guard: {
+        condition: { type: 'flag', key: 'hasSoil', equals: true },
+        message: 'Garden Soil Powder has already been added to Beaker B.',
+      },
       effects: [
         { type: 'setFlag', key: 'hasSoil', value: true },
         { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'hasSoilGrains', value: true },
@@ -314,6 +455,10 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       trigger: { type: 'drop', source: 'starch-bottle', target: 'beaker-c-mouth' },
       conditions: [{ type: 'flag', key: 'hasWaterC', equals: true }],
       blockMessage: 'Add water to Beaker C first.',
+      guard: {
+        condition: { type: 'flag', key: 'hasStarch', equals: true },
+        message: 'Starch Paste has already been added to Beaker C.',
+      },
       effects: [
         { type: 'setFlag', key: 'hasStarch', value: true },
         { type: 'setApparatusProp', apparatusId: 'beaker-colloid', prop: 'hasStarchPaste', value: true },
@@ -324,12 +469,16 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       completesAction: 'solute-added-c',
     },
 
-    // Stirring (can stir Beaker A, B, or C with the glass rod)
+    // Stirring (can stir Beaker A, B, or C with the glass rod; guarded against redundant post-settling re-stirring)
     {
       id: 'stir-beaker-a',
       trigger: { type: 'drop', source: 'glass-rod', target: 'beaker-a-mouth' },
       conditions: [{ type: 'flag', key: 'hasSalt', equals: true }],
       blockMessage: 'Add salt to Beaker A before stirring.',
+      guard: {
+        condition: { type: 'flag', key: 'stirredA', equals: true },
+        message: 'Beaker A is already stirred into a clear homogeneous solution.',
+      },
       animation: {
         type: 'stir',
         durationMs: 2200,
@@ -349,6 +498,10 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       trigger: { type: 'drop', source: 'glass-rod', target: 'beaker-b-mouth' },
       conditions: [{ type: 'flag', key: 'hasSoil', equals: true }],
       blockMessage: 'Add soil to Beaker B before stirring.',
+      guard: {
+        condition: { type: 'flag', key: 'stirredB', equals: true },
+        message: 'Beaker B has already been stirred into a turbid suspension.',
+      },
       animation: {
         type: 'stir',
         durationMs: 2200,
@@ -369,6 +522,10 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
       trigger: { type: 'drop', source: 'glass-rod', target: 'beaker-c-mouth' },
       conditions: [{ type: 'flag', key: 'hasStarch', equals: true }],
       blockMessage: 'Add starch to Beaker C before stirring.',
+      guard: {
+        condition: { type: 'flag', key: 'stirredC', equals: true },
+        message: 'Beaker C has already been stirred into a uniform starch colloid.',
+      },
       animation: {
         type: 'stir',
         durationMs: 2200,
@@ -389,6 +546,12 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     {
       id: 'observe-stability-settling',
       trigger: { type: 'click', elementId: 'observe-settling' },
+      conditions: [
+        { type: 'flag', key: 'stirredA', equals: true },
+        { type: 'flag', key: 'stirredB', equals: true },
+        { type: 'flag', key: 'stirredC', equals: true },
+      ],
+      blockMessage: 'Add solutes and stir Beakers A, B, and C first before testing stability on standing.',
       effects: [
         { type: 'setFlag', key: 'stabilityObserved', value: true },
         { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'hasSediment', value: true },
@@ -403,37 +566,139 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     {
       id: 'observe-stability-btn',
       trigger: { type: 'click', elementId: 'advance-step' },
-      effects: [
-        { type: 'setFlag', key: 'stabilityObserved', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'hasSediment', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'hasSuspension', value: false },
-        { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'liquidColor', value: 'rgba(180, 145, 80, 0.48)' },
-        { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'label', value: 'Beaker B: Mud Settled at Bottom (Unstable)' },
-        { type: 'setApparatusProp', apparatusId: 'beaker-solution', prop: 'label', value: 'Beaker A: Uniformly Clear (Stable)' },
-        { type: 'setApparatusProp', apparatusId: 'beaker-colloid', prop: 'label', value: 'Beaker C: Uniformly Milky (Stable)' },
+      conditions: [
+        { type: 'flag', key: 'stirredA', equals: true },
+        { type: 'flag', key: 'stirredB', equals: true },
+        { type: 'flag', key: 'stirredC', equals: true },
+        { type: 'flag', key: 'stabilityObserved', equals: true },
       ],
+      blockMessage: 'Click "Wait 5 Mins (Let Settle)" to observe mixture stability first.',
+      effects: [],
       completesAction: 'observed-stability',
     },
 
-    // Tyndall Effect tests
+    // Filtration tests (Filter Funnel & Filter Paper: drag onto beaker OR click banner buttons)
+    {
+      id: 'filter-a',
+      trigger: { type: 'drop', source: 'filter-funnel', target: 'beaker-a-mouth' },
+      conditions: [{ type: 'flag', key: 'stabilityObserved', equals: true }],
+      blockMessage: 'Observe stability and settling first before starting the filtration test.',
+      effects: [
+        { type: 'setFlag', key: 'filteredA', value: true },
+        { type: 'setFlag', key: 'filterTargetA', value: true },
+        { type: 'setFlag', key: 'filterTargetB', value: false },
+        { type: 'setFlag', key: 'filterTargetC', value: false },
+        { type: 'setFlag', key: 'filterTargetAll', value: false },
+        { type: 'setApparatusProp', apparatusId: 'beaker-solution', prop: 'label', value: 'Beaker A Filtered: Clear Filtrate, No Residue' },
+      ],
+      completesAction: 'filtered-a',
+    },
+    {
+      id: 'filter-b',
+      trigger: { type: 'drop', source: 'filter-funnel', target: 'beaker-b-mouth' },
+      conditions: [{ type: 'flag', key: 'stabilityObserved', equals: true }],
+      blockMessage: 'Observe stability and settling first before starting the filtration test.',
+      effects: [
+        { type: 'setFlag', key: 'filteredB', value: true },
+        { type: 'setFlag', key: 'filterTargetA', value: false },
+        { type: 'setFlag', key: 'filterTargetB', value: true },
+        { type: 'setFlag', key: 'filterTargetC', value: false },
+        { type: 'setFlag', key: 'filterTargetAll', value: false },
+        { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'label', value: 'Beaker B Filtered: Mud Residue Left on Filter Paper' },
+      ],
+      completesAction: 'filtered-b',
+    },
+    {
+      id: 'filter-c',
+      trigger: { type: 'drop', source: 'filter-funnel', target: 'beaker-c-mouth' },
+      conditions: [{ type: 'flag', key: 'stabilityObserved', equals: true }],
+      blockMessage: 'Observe stability and settling first before starting the filtration test.',
+      effects: [
+        { type: 'setFlag', key: 'filteredC', value: true },
+        { type: 'setFlag', key: 'filterTargetA', value: false },
+        { type: 'setFlag', key: 'filterTargetB', value: false },
+        { type: 'setFlag', key: 'filterTargetC', value: true },
+        { type: 'setFlag', key: 'filterTargetAll', value: false },
+        { type: 'setApparatusProp', apparatusId: 'beaker-colloid', prop: 'label', value: 'Beaker C Filtered: Translucent Filtrate, No Residue' },
+      ],
+      completesAction: 'filtered-c',
+    },
+    {
+      id: 'click-filter-btn-a',
+      trigger: { type: 'click', elementId: 'btn-filter-a' },
+      conditions: [{ type: 'flag', key: 'stabilityObserved', equals: true }],
+      blockMessage: 'Observe stability and settling first before starting filtration.',
+      effects: [
+        { type: 'setFlag', key: 'filteredA', value: true },
+        { type: 'setFlag', key: 'filterTargetA', value: true },
+        { type: 'setFlag', key: 'filterTargetB', value: false },
+        { type: 'setFlag', key: 'filterTargetC', value: false },
+        { type: 'setFlag', key: 'filterTargetAll', value: false },
+        { type: 'setApparatusProp', apparatusId: 'beaker-solution', prop: 'label', value: 'Beaker A Filtered: Clear Filtrate, No Residue' },
+      ],
+      completesAction: 'filtered-a',
+    },
+    {
+      id: 'click-filter-btn-b',
+      trigger: { type: 'click', elementId: 'btn-filter-b' },
+      conditions: [{ type: 'flag', key: 'stabilityObserved', equals: true }],
+      blockMessage: 'Observe stability and settling first before starting filtration.',
+      effects: [
+        { type: 'setFlag', key: 'filteredB', value: true },
+        { type: 'setFlag', key: 'filterTargetA', value: false },
+        { type: 'setFlag', key: 'filterTargetB', value: true },
+        { type: 'setFlag', key: 'filterTargetC', value: false },
+        { type: 'setFlag', key: 'filterTargetAll', value: false },
+        { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'label', value: 'Beaker B Filtered: Mud Residue Left on Filter Paper' },
+      ],
+      completesAction: 'filtered-b',
+    },
+    {
+      id: 'click-filter-btn-c',
+      trigger: { type: 'click', elementId: 'btn-filter-c' },
+      conditions: [{ type: 'flag', key: 'stabilityObserved', equals: true }],
+      blockMessage: 'Observe stability and settling first before starting filtration.',
+      effects: [
+        { type: 'setFlag', key: 'filteredC', value: true },
+        { type: 'setFlag', key: 'filterTargetA', value: false },
+        { type: 'setFlag', key: 'filterTargetB', value: false },
+        { type: 'setFlag', key: 'filterTargetC', value: true },
+        { type: 'setFlag', key: 'filterTargetAll', value: false },
+        { type: 'setApparatusProp', apparatusId: 'beaker-colloid', prop: 'label', value: 'Beaker C Filtered: Translucent Filtrate, No Residue' },
+      ],
+      completesAction: 'filtered-c',
+    },
+    {
+      id: 'click-filter-btn-all',
+      trigger: { type: 'click', elementId: 'btn-filter-all' },
+      conditions: [{ type: 'flag', key: 'stabilityObserved', equals: true }],
+      blockMessage: 'Observe stability and settling first before comparing filtration results.',
+      effects: [
+        { type: 'setFlag', key: 'filteredA', value: true },
+        { type: 'setFlag', key: 'filteredB', value: true },
+        { type: 'setFlag', key: 'filteredC', value: true },
+        { type: 'setFlag', key: 'filterTargetA', value: false },
+        { type: 'setFlag', key: 'filterTargetB', value: false },
+        { type: 'setFlag', key: 'filterTargetC', value: false },
+        { type: 'setFlag', key: 'filterTargetAll', value: true },
+        { type: 'setApparatusProp', apparatusId: 'beaker-solution', prop: 'label', value: 'Beaker A Filtered: Clear Filtrate, No Residue' },
+        { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'label', value: 'Beaker B Filtered: Mud Residue Left on Filter Paper' },
+        { type: 'setApparatusProp', apparatusId: 'beaker-colloid', prop: 'label', value: 'Beaker C Filtered: Translucent Filtrate, No Residue' },
+      ],
+      completesActions: ['filtered-a', 'filtered-b', 'filtered-c'],
+    },
+
+    // Tyndall Effect tests (requires mixtures prepared, stability observed & filtration completed)
     {
       id: 'tyndall-a',
       trigger: { type: 'drop', source: 'torch-light', target: 'beaker-a-mouth' },
-      effects: [
-        { type: 'setFlag', key: 'tyndallTestedA', value: true },
-        { type: 'setFlag', key: 'tyndallTargetA', value: true },
-        { type: 'setFlag', key: 'tyndallTargetB', value: false },
-        { type: 'setFlag', key: 'tyndallTargetC', value: false },
-        { type: 'setFlag', key: 'tyndallTargetAll', value: false },
-        { type: 'setApparatusProp', apparatusId: 'beaker-solution', prop: 'tyndallBeam', value: false },
-        { type: 'setApparatusProp', apparatusId: 'beaker-solution', prop: 'tyndallPassed', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker-solution', prop: 'label', value: 'Beaker A: Path Invisible (True Solution)' },
+      conditions: [
+        { type: 'flag', key: 'stirredA', equals: true },
+        { type: 'flag', key: 'filteredA', equals: true },
+        { type: 'flag', key: 'filteredB', equals: true },
+        { type: 'flag', key: 'filteredC', equals: true },
       ],
-      completesAction: 'tested-tyndall-a',
-    },
-    {
-      id: 'tyndall-a-fallback',
-      trigger: { type: 'drop', source: 'torch-light', target: 'bench-zone-a' },
+      blockMessage: 'Complete mixture preparation, settling, and filtration tests first before testing the Tyndall Effect.',
       effects: [
         { type: 'setFlag', key: 'tyndallTestedA', value: true },
         { type: 'setFlag', key: 'tyndallTargetA', value: true },
@@ -449,20 +714,13 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     {
       id: 'tyndall-b',
       trigger: { type: 'drop', source: 'torch-light', target: 'beaker-b-mouth' },
-      effects: [
-        { type: 'setFlag', key: 'tyndallTestedB', value: true },
-        { type: 'setFlag', key: 'tyndallTargetA', value: false },
-        { type: 'setFlag', key: 'tyndallTargetB', value: true },
-        { type: 'setFlag', key: 'tyndallTargetC', value: false },
-        { type: 'setFlag', key: 'tyndallTargetAll', value: false },
-        { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'tyndallBlocked', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'label', value: 'Beaker B: Beam Blocked by Coarse Mud (Suspension)' },
+      conditions: [
+        { type: 'flag', key: 'stirredB', equals: true },
+        { type: 'flag', key: 'filteredA', equals: true },
+        { type: 'flag', key: 'filteredB', equals: true },
+        { type: 'flag', key: 'filteredC', equals: true },
       ],
-      completesAction: 'tested-tyndall-b',
-    },
-    {
-      id: 'tyndall-b-fallback',
-      trigger: { type: 'drop', source: 'torch-light', target: 'bench-zone-b' },
+      blockMessage: 'Complete mixture preparation, settling, and filtration tests first before testing the Tyndall Effect.',
       effects: [
         { type: 'setFlag', key: 'tyndallTestedB', value: true },
         { type: 'setFlag', key: 'tyndallTargetA', value: false },
@@ -477,20 +735,13 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     {
       id: 'tyndall-c',
       trigger: { type: 'drop', source: 'torch-light', target: 'beaker-c-mouth' },
-      effects: [
-        { type: 'setFlag', key: 'tyndallTestedC', value: true },
-        { type: 'setFlag', key: 'tyndallTargetA', value: false },
-        { type: 'setFlag', key: 'tyndallTargetB', value: false },
-        { type: 'setFlag', key: 'tyndallTargetC', value: true },
-        { type: 'setFlag', key: 'tyndallTargetAll', value: false },
-        { type: 'setApparatusProp', apparatusId: 'beaker-colloid', prop: 'tyndallBeam', value: true },
-        { type: 'setApparatusProp', apparatusId: 'beaker-colloid', prop: 'label', value: 'Beaker C: ✨ Brilliant Tyndall Beam Scattered (Colloid)' },
+      conditions: [
+        { type: 'flag', key: 'stirredC', equals: true },
+        { type: 'flag', key: 'filteredA', equals: true },
+        { type: 'flag', key: 'filteredB', equals: true },
+        { type: 'flag', key: 'filteredC', equals: true },
       ],
-      completesAction: 'tested-tyndall-c',
-    },
-    {
-      id: 'tyndall-c-fallback',
-      trigger: { type: 'drop', source: 'torch-light', target: 'bench-zone-c' },
+      blockMessage: 'Complete mixture preparation, settling, and filtration tests first before testing the Tyndall Effect.',
       effects: [
         { type: 'setFlag', key: 'tyndallTestedC', value: true },
         { type: 'setFlag', key: 'tyndallTargetA', value: false },
@@ -507,6 +758,12 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     {
       id: 'click-tyndall-btn-a',
       trigger: { type: 'click', elementId: 'btn-tyndall-a' },
+      conditions: [
+        { type: 'flag', key: 'filteredA', equals: true },
+        { type: 'flag', key: 'filteredB', equals: true },
+        { type: 'flag', key: 'filteredC', equals: true },
+      ],
+      blockMessage: 'Complete the filtration test first before observing the Tyndall Effect.',
       effects: [
         { type: 'setFlag', key: 'tyndallTestedA', value: true },
         { type: 'setFlag', key: 'tyndallTargetA', value: true },
@@ -522,6 +779,12 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     {
       id: 'click-tyndall-btn-b',
       trigger: { type: 'click', elementId: 'btn-tyndall-b' },
+      conditions: [
+        { type: 'flag', key: 'filteredA', equals: true },
+        { type: 'flag', key: 'filteredB', equals: true },
+        { type: 'flag', key: 'filteredC', equals: true },
+      ],
+      blockMessage: 'Complete the filtration test first before observing the Tyndall Effect.',
       effects: [
         { type: 'setFlag', key: 'tyndallTestedB', value: true },
         { type: 'setFlag', key: 'tyndallTargetA', value: false },
@@ -536,6 +799,12 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     {
       id: 'click-tyndall-btn-c',
       trigger: { type: 'click', elementId: 'btn-tyndall-c' },
+      conditions: [
+        { type: 'flag', key: 'filteredA', equals: true },
+        { type: 'flag', key: 'filteredB', equals: true },
+        { type: 'flag', key: 'filteredC', equals: true },
+      ],
+      blockMessage: 'Complete the filtration test first before observing the Tyndall Effect.',
       effects: [
         { type: 'setFlag', key: 'tyndallTestedC', value: true },
         { type: 'setFlag', key: 'tyndallTargetA', value: false },
@@ -550,6 +819,12 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     {
       id: 'click-tyndall-btn-all',
       trigger: { type: 'click', elementId: 'btn-tyndall-all' },
+      conditions: [
+        { type: 'flag', key: 'filteredA', equals: true },
+        { type: 'flag', key: 'filteredB', equals: true },
+        { type: 'flag', key: 'filteredC', equals: true },
+      ],
+      blockMessage: 'Complete the filtration test first before comparing all three beams.',
       effects: [
         { type: 'setFlag', key: 'tyndallTestedA', value: true },
         { type: 'setFlag', key: 'tyndallTestedB', value: true },
@@ -563,7 +838,7 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
         { type: 'setApparatusProp', apparatusId: 'beaker-suspension', prop: 'tyndallBlocked', value: true },
         { type: 'setApparatusProp', apparatusId: 'beaker-colloid', prop: 'tyndallBeam', value: true },
       ],
-      completesAction: 'tested-tyndall-a',
+      completesActions: ['tested-tyndall-a', 'tested-tyndall-b', 'tested-tyndall-c'],
     },
   ],
 
@@ -580,35 +855,57 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
   calculation: {
     title: 'Mixture Classification & Observations',
     instruction:
-      'Classify mixtures based on particle size: True solution (<1 nm), Colloid (1-1000 nm), Suspension (>1000 nm).\n' +
-      'Enter 1 for True Solution, 2 for Colloid, 3 for Suspension.',
+      'Classify each prepared mixture based on your observed transparency, stability on standing, filter paper residue, and Tyndall scattering behavior.',
+    recordedValuesTitle: 'Experimental Setup & Observed Mixture Properties',
+    recordedValues: [
+      { label: 'Distilled Water Volume per Beaker (A, B, C)', value: 50, unit: 'mL' },
+      { label: 'Solute Added per Beaker (Salt / Soil / Starch)', value: 1, unit: 'g' },
+      { label: 'Beaker A (Common Salt in Water)', value: 'Clear, stable, no filter residue, invisible laser path' },
+      { label: 'Beaker B (Garden Soil in Water)', value: 'Turbid, settles on standing, mud residue on filter, blocks laser' },
+      { label: 'Beaker C (Starch Paste in Water)', value: 'Translucent milky, stable, no filter residue, bright Tyndall cone' },
+    ],
     fields: [
       {
         id: 'sampleA',
-        label: 'Beaker A (Salt in Water): 1=True Sol, 2=Colloid, 3=Suspension',
+        label: 'Beaker A (Common Salt in Water): Classify the mixture type',
         unit: '',
         expectedValue: 1,
-        tolerance: 0.1,
-        toleranceType: 'absolute',
+        tolerance: 0,
+        options: [
+          '1. True Solution (< 1 nm, Transparent, Stable, No Residue, No Tyndall)',
+          '2. Colloid (1–1000 nm, Translucent, Stable, No Residue, Tyndall Cone)',
+          '3. Suspension (> 1000 nm, Opaque, Settles, Leaves Residue, Blocks Beam)',
+        ],
       },
       {
         id: 'sampleB',
-        label: 'Beaker B (Soil in Water): 1=True Sol, 2=Colloid, 3=Suspension',
+        label: 'Beaker B (Soil in Water): Classify the mixture type',
         unit: '',
         expectedValue: 3,
-        tolerance: 0.1,
-        toleranceType: 'absolute',
+        tolerance: 0,
+        options: [
+          '1. True Solution (< 1 nm, Transparent, Stable, No Residue, No Tyndall)',
+          '2. Colloid (1–1000 nm, Translucent, Stable, No Residue, Tyndall Cone)',
+          '3. Suspension (> 1000 nm, Opaque, Settles, Leaves Residue, Blocks Beam)',
+        ],
       },
       {
         id: 'sampleC',
-        label: 'Beaker C (Starch in Water): 1=True Sol, 2=Colloid, 3=Suspension',
+        label: 'Beaker C (Starch in Water): Classify the mixture type',
         unit: '',
         expectedValue: 2,
-        tolerance: 0.1,
-        toleranceType: 'absolute',
+        tolerance: 0,
+        options: [
+          '1. True Solution (< 1 nm, Transparent, Stable, No Residue, No Tyndall)',
+          '2. Colloid (1–1000 nm, Translucent, Stable, No Residue, Tyndall Cone)',
+          '3. Suspension (> 1000 nm, Opaque, Settles, Leaves Residue, Blocks Beam)',
+        ],
       },
     ],
   },
+
+  conclusion:
+    'Common salt in water (< 1 nm) forms a homogeneous, transparent, stable true solution that leaves no residue on filter paper and does not show the Tyndall effect. Garden soil in water (> 1000 nm) forms a heterogeneous, unstable suspension whose particles settle under gravity and leave mud residue on filter paper. Starch in water (1–1000 nm) forms a stable colloid that passes through ordinary filter paper without residue while visibly scattering light (Tyndall effect).',
 
   // ── Viva ──
   viva: {
@@ -660,41 +957,53 @@ export const trueSolutionColloidSuspension: ExperimentConfig = {
     },
     {
       name: 'Mixture Preparation & Proper Stirring Technique',
-      maxPoints: 30,
+      maxPoints: 25,
       evaluator: {
         type: 'multiCheck',
         checks: [
-          { label: 'Salt added to Beaker A', points: 3, flag: 'hasSalt' },
-          { label: 'Beaker A stirred with glass rod', points: 5, flag: 'stirredA' },
-          { label: 'Soil added to Beaker B', points: 3, flag: 'hasSoil' },
-          { label: 'Beaker B stirred with glass rod', points: 5, flag: 'stirredB' },
-          { label: 'Starch paste added to Beaker C', points: 3, flag: 'hasStarch' },
-          { label: 'Beaker C stirred with glass rod', points: 5, flag: 'stirredC' },
-          { label: 'Stability & sedimentation observed after rest', points: 6, flag: 'stabilityObserved' },
+          { label: 'Salt added to Beaker A', points: 2, flag: 'hasSalt' },
+          { label: 'Beaker A stirred with glass rod', points: 4, flag: 'stirredA' },
+          { label: 'Soil added to Beaker B', points: 2, flag: 'hasSoil' },
+          { label: 'Beaker B stirred with glass rod', points: 4, flag: 'stirredB' },
+          { label: 'Starch paste added to Beaker C', points: 2, flag: 'hasStarch' },
+          { label: 'Beaker C stirred with glass rod', points: 4, flag: 'stirredC' },
+          { label: 'Stability & sedimentation observed after rest', points: 7, flag: 'stabilityObserved' },
+        ],
+      },
+    },
+    {
+      name: 'Filtration Test (Residue vs Filtrate Across All 3 Beakers)',
+      maxPoints: 15,
+      evaluator: {
+        type: 'multiCheck',
+        checks: [
+          { label: 'Beaker A filtered (Clear filtrate, no residue)', points: 5, flag: 'filteredA' },
+          { label: 'Beaker B filtered (Mud residue retained on filter paper)', points: 5, flag: 'filteredB' },
+          { label: 'Beaker C filtered (Translucent filtrate passes through pores)', points: 5, flag: 'filteredC' },
         ],
       },
     },
     {
       name: 'Tyndall Scattering Optical Examination (All 3 Beakers)',
-      maxPoints: 20,
+      maxPoints: 15,
       evaluator: {
         type: 'multiCheck',
         checks: [
-          { label: 'Beaker A optical test (Invisible path / true solution)', points: 6, flag: 'tyndallTestedA' },
-          { label: 'Beaker B optical test (Total beam extinction / coarse suspension)', points: 7, flag: 'tyndallTestedB' },
-          { label: 'Beaker C optical test (Tyndall scattering cone / colloid)', points: 7, flag: 'tyndallTestedC' },
+          { label: 'Beaker A optical test (Invisible path / true solution)', points: 5, flag: 'tyndallTestedA' },
+          { label: 'Beaker B optical test (Total beam extinction / coarse suspension)', points: 5, flag: 'tyndallTestedB' },
+          { label: 'Beaker C optical test (Tyndall scattering cone / colloid)', points: 5, flag: 'tyndallTestedC' },
         ],
       },
     },
     {
       name: 'Mixture Classification & Observation Table',
-      maxPoints: 20,
+      maxPoints: 15,
       evaluator: {
         type: 'multiCheck',
         checks: [
-          { label: 'Sample A classified as True Solution (1)', points: 6, calcFieldId: 'sampleA', expectedValue: 1, tolerance: 0.1 },
-          { label: 'Sample B classified as Suspension (3)', points: 7, calcFieldId: 'sampleB', expectedValue: 3, tolerance: 0.1 },
-          { label: 'Sample C classified as Colloid (2)', points: 7, calcFieldId: 'sampleC', expectedValue: 2, tolerance: 0.1 },
+          { label: 'Sample A classified as True Solution (1)', points: 5, calcFieldId: 'sampleA', expectedValue: 1, tolerance: 0.1 },
+          { label: 'Sample B classified as Suspension (3)', points: 5, calcFieldId: 'sampleB', expectedValue: 3, tolerance: 0.1 },
+          { label: 'Sample C classified as Colloid (2)', points: 5, calcFieldId: 'sampleC', expectedValue: 2, tolerance: 0.1 },
         ],
       },
     },

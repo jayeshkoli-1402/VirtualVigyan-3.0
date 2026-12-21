@@ -70,11 +70,26 @@ function getVesselOpeningAnchor(
     } else if (targetZoneId === 'tube-hard-mouth' || targetZoneId === 'stand-slot-hard') {
       targetVesselId = state.placedApparatus['tube-hard'] ? 'tube-hard' : targetVesselId;
     }
+  } else if (config.id === 'mixture-compound-iron-sulphur') {
+    if (targetZoneId === 'watch-glass-mouth' || targetZoneId === 'watch-glass-zone') {
+      targetVesselId = state.placedApparatus['watch-glass'] ? 'watch-glass' : targetVesselId;
+    } else if (targetZoneId === 'cs2-tube-mouth' || targetZoneId === 'cs2-tube-zone') {
+      targetVesselId = state.placedApparatus['cs2-test-tube'] ? 'cs2-test-tube' : targetVesselId;
+    } else if (targetZoneId === 'tube-mouth' || targetZoneId === 'boiling-tube-zone') {
+      targetVesselId = state.placedApparatus['boiling-tube'] ? 'boiling-tube' : targetVesselId;
+    } else if (targetZoneId === 'mortar-mouth' || targetZoneId === 'mortar-zone') {
+      targetVesselId = state.placedApparatus['mortar'] ? 'mortar' : targetVesselId;
+    }
   }
   if (!targetVesselId) return null;
 
   const placedZoneId = state.placedApparatus[targetVesselId];
   const allowAliasZone =
+    (config.id === 'mixture-compound-iron-sulphur' &&
+      ((targetVesselId === 'watch-glass' && (targetZoneId === 'watch-glass-mouth' || targetZoneId === 'watch-glass-zone')) ||
+        (targetVesselId === 'cs2-test-tube' && (targetZoneId === 'cs2-tube-mouth' || targetZoneId === 'cs2-tube-zone')) ||
+        (targetVesselId === 'boiling-tube' && (targetZoneId === 'tube-mouth' || targetZoneId === 'boiling-tube-zone')) ||
+        (targetVesselId === 'mortar' && (targetZoneId === 'mortar-mouth' || targetZoneId === 'mortar-zone')))) ||
     ((config.id === 'ph-metric-titration' || config.id === 'conductometric-titration' || config.id === 'chloride-mohr-method') &&
       ((targetVesselId === 'burette' && (targetZoneId === 'burette-top-zone' || targetZoneId === 'clamp-zone')) ||
         (targetVesselId === 'beaker' && (targetZoneId === 'beaker-zone' || targetZoneId === 'stirrer-plate-zone' || targetZoneId === 'bath-zone')) ||
@@ -193,6 +208,32 @@ function getVesselOpeningAnchor(
       dropDepth: Math.round((32 / 220) * h),
       isBeaker: false,
       bottomOffY: ((190 / 220) - 0.5) * h,
+    };
+  }
+
+  if (vesselApp.component === 'WatchGlass') {
+    const h = Number(mergedProps.height ?? 44);
+    return {
+      anchorX: placedZone.position.x,
+      anchorY: placedZone.position.y,
+      mouthOffX: 0,
+      mouthOffY: ((14 / 35) - 0.5) * h,
+      dropDepth: Math.round((8 / 35) * h),
+      isBeaker: false,
+      bottomOffY: ((24 / 35) - 0.5) * h,
+    };
+  }
+
+  if (vesselApp.component === 'Mortar') {
+    const h = Number(mergedProps.height ?? 55);
+    return {
+      anchorX: placedZone.position.x,
+      anchorY: placedZone.position.y,
+      mouthOffX: 0,
+      mouthOffY: ((21 / 55) - 0.5) * h,
+      dropDepth: Math.round((6 / 55) * h),
+      isBeaker: false,
+      bottomOffY: ((26 / 55) - 0.5) * h,
     };
   }
 
@@ -1353,6 +1394,7 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                     label={(sourceProps.label as string | undefined) ?? sourceApparatus?.label}
                     solidVariant={solidVariant}
                     {...sourceProps}
+                    clampSupport={sourceApparatus?.component === 'TestTube' ? false : sourceProps.clampSupport}
                   />
                 </div>
               </div>
@@ -1405,19 +1447,34 @@ export const FluidDynamicsLayer: React.FC<FluidDynamicsLayerProps> = ({
                 </g>
               ) : (
                 <g>
-                  {[
-                    { cx: svgOpeningX - 2, begin: '0.12s', r: 2.2 },
-                    { cx: svgOpeningX + 1, begin: '0.22s', r: 2.5 },
-                    { cx: svgOpeningX - 4, begin: '0.32s', r: 1.9 },
-                    { cx: svgOpeningX + 2, begin: '0.42s', r: 2.3 },
-                    { cx: svgOpeningX - 1, begin: '0.52s', r: 2.1 },
-                    { cx: svgOpeningX, begin: '0.62s', r: 2.4 },
-                  ].map((p, idx) => (
-                    <circle key={idx} cx={p.cx} cy={startY} r={p.r} fill={(sourceProps.solidColor as string | undefined) ?? '#f8fafc'} stroke="#cbd5e1" strokeWidth="0.6">
-                      <animate attributeName="cy" values={`${startY};${dropTargetY}`} begin={p.begin} dur="0.58s" fill="freeze" />
-                      <animate attributeName="opacity" values="0;0.98;0.95;0.2" keyTimes="0;0.15;0.85;1" begin={p.begin} dur="0.58s" fill="freeze" />
-                    </circle>
-                  ))}
+                  {(() => {
+                    const powderColor =
+                      (sourceProps.solidColor as string | undefined) ??
+                      (sourceApparatusId === 'iron-bottle'
+                        ? '#334155'
+                        : sourceApparatusId === 'sulphur-bottle'
+                          ? '#facc15'
+                          : sourceApparatusId === 'boiling-tube'
+                            ? '#18181b'
+                            : sourceApparatusId === 'spatula' && config.id === 'mixture-compound-iron-sulphur'
+                              ? (state.flags?.spatulaHasFeSSample || activeFlag === 'isTransferringFeSSample' ? '#18181b' : '#ca8a04')
+                              : '#f8fafc');
+                    const powderStroke =
+                      powderColor === '#f8fafc' ? '#cbd5e1' : 'rgba(15, 23, 42, 0.45)';
+                    return [
+                      { cx: svgOpeningX - 2, begin: '0.12s', r: 2.2 },
+                      { cx: svgOpeningX + 1, begin: '0.22s', r: 2.5 },
+                      { cx: svgOpeningX - 4, begin: '0.32s', r: 1.9 },
+                      { cx: svgOpeningX + 2, begin: '0.42s', r: 2.3 },
+                      { cx: svgOpeningX - 1, begin: '0.52s', r: 2.1 },
+                      { cx: svgOpeningX, begin: '0.62s', r: 2.4 },
+                    ].map((p, idx) => (
+                      <circle key={idx} cx={p.cx} cy={startY} r={p.r} fill={powderColor} stroke={powderStroke} strokeWidth="0.6">
+                        <animate attributeName="cy" values={`${startY};${dropTargetY}`} begin={p.begin} dur="0.58s" fill="freeze" />
+                        <animate attributeName="opacity" values="0;0.98;0.95;0.2" keyTimes="0;0.15;0.85;1" begin={p.begin} dur="0.58s" fill="freeze" />
+                      </circle>
+                    ));
+                  })()}
                 </g>
               )}
 

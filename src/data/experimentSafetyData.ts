@@ -1538,6 +1538,224 @@ export const EXPERIMENT_SAFETY_DATA: ExperimentSafetyRegistry = {
       ],
     },
   },
+
+  // ── 12. Mixture & Compound (Iron and Sulphur) ──
+  'mixture-compound-iron-sulphur': {
+    en: {
+      ppe: ['Safety Goggles', 'Nitrile Protective Gloves', 'Lab Coat / Apron', 'Closed-Toe Shoes'],
+      hazards: [
+        {
+          chemical: 'Carbon Disulphide (CS₂)',
+          hazard: 'Extremely volatile and highly flammable toxic organic solvent. Vapours ignite easily near open flames.',
+          icon: '🔥',
+        },
+        {
+          chemical: 'Bunsen Burner & Heated Boiling Tube (Fe + S → FeS)',
+          hazard: 'Exothermic glowing reaction heats glass above 500 °C; handle only with tongs/holder and allow cooling before crushing.',
+          icon: '♨️',
+        },
+        {
+          chemical: 'Sulphur Powder & Fine Iron Filings',
+          hazard: 'Fine particles irritate eyes and airways; burning sulphur in excess air can emit irritating SO₂ fumes.',
+          icon: '⚠️',
+        },
+      ],
+      precautions: [
+        'Keep Carbon Disulphide (CS₂) completely away from the lit Bunsen burner; perform CS₂ solubility tests at room temperature in a stoppered test tube.',
+        'Always stopper the test tube tightly with the rubber cork before shaking CS₂ mixtures.',
+        'Use the ratio 7 g Iron Filings : 4 g Sulphur Powder (56 : 32 atomic mass ratio) for complete FeS synthesis.',
+        'Wait for the heated hard glass boiling tube to cool completely before transferring solid FeS into the mortar for grinding.',
+        'Do not touch iron filings directly with bare fingers if splinters are present; use the magnet or lab spatula.',
+      ],
+      spillGuidance: [
+        'CS₂ Spill: Extinguish all flames immediately, ventilate the bench, and absorb liquid with dry sand or absorbent pads.',
+        'Hot Glass Contact: Cool minor burns under cold running water for 15 minutes and notify the lab instructor.',
+      ],
+      disposal: [
+        'Dispose of CS₂-sulphur solution in the designated halogenated/organic chemical waste bottle—never pour CS₂ down the sink.',
+        'Place solid iron filings and crushed FeS residue in the dry chemical waste container.',
+      ],
+    },
+    hi: {
+      ppe: ['सुरक्षा चश्मा (Safety Goggles)', 'नाइट्राइल सुरक्षा दस्ताने', 'लैब कोट / एप्रन', 'बंद जूते'],
+      hazards: [
+        {
+          chemical: 'कार्बन डाइसल्फ़ाइड (CS₂)',
+          hazard: 'अत्यंत वाष्पशील एवं ज्वलनशील विषैला विलायक; खुली लौ के पास इसकी वाष्प तुरंत आग पकड़ सकती है।',
+          icon: '🔥',
+        },
+        {
+          chemical: 'बन्सन बर्नर एवं गर्म क्वथन नली (Fe + S → FeS)',
+          hazard: 'ऊष्माक्षेपी अभिक्रिया से कांच अत्यधिक गर्म होता है; पीसने से पहले नली को पूरी तरह ठंडा होने दें।',
+          icon: '♨️',
+        },
+        {
+          chemical: 'गंधक चूर्ण और लोहे का बुरादा',
+          hazard: 'महीन कण आंखों में जलन कर सकते हैं; अधिक हवा में सल्फर जलने पर SO₂ गैस बनती है।',
+          icon: '⚠️',
+        },
+      ],
+      precautions: [
+        'CS₂ को जलते बन्सन बर्नर की लौ से पूरी तरह दूर रखें और कमरे के तापमान पर बंद परखनली में परीक्षण करें।',
+        'CS₂ वाली परखनली को हिलाने से पहले रबर कॉर्क कसकर लगाएं।',
+        'पूर्ण FeS निर्माण के लिए 7 g लोहा : 4 g सल्फर (56 : 32 अनुपात) लें।',
+        'मॉर्टार में FeS डालने और पीसने से पहले गर्म क्वथन नली को अच्छी तरह ठंडा होने दें।',
+        'बुरादा और चूर्ण निकालने के लिए स्पैचुला या चुंबक का उपयोग करें।',
+      ],
+      spillGuidance: [
+        'CS₂ गिरने पर: तुरंत सभी बर्नर बंद करें, हवादार क्षेत्र रखें और सूखी रेत या सोखने वाले पैड से साफ करें।',
+        'गर्म कांच से जलने पर: प्रभावित स्थान को 15 मिनट तक ठंडे बहते पानी से धोएं।',
+      ],
+      disposal: [
+        'CS₂ विलयन को कभी सिंक में न बहाएं; इसे निर्धारित कार्बनिक रासायनिक अपशिष्ट बोतल में डालें।',
+        'ठोस FeS और लौह कणों को सूखे रासायनिक अपशिष्ट पात्र में एकत्र करें।',
+      ],
+    },
+    mr: {
+      ppe: ['सुरक्षा चष्मा (Safety Goggles)', 'नायट्राइल संरक्षक हातमोजे', 'लॅब कोट / अ‍ॅप्रन', 'बंद बूट'],
+      hazards: [
+        {
+          chemical: 'कार्बन डायसल्फाईड (CS₂)',
+          hazard: 'अतिशय बाष्पशील आणि ज्वालाग्राही विषारी द्रावक; उघड्या ज्योतीजवळ याची वाफ लगेच पेट घेऊ शकते.',
+          icon: '🔥',
+        },
+        {
+          chemical: 'बन्सन बर्नर व गरम उकळती नळी (Fe + S → FeS)',
+          hazard: 'उष्मादायी अभिक्रियेमुळे काच अतिशय गरम होते; वाटण्यापूर्वी नळी पूर्णपणे थंड होऊ द्या.',
+          icon: '♨️',
+        },
+        {
+          chemical: 'गंधक भुकटी आणि लोखंडाचा कीस',
+          hazard: 'बारीक कण डोळ्यांना व श्वसनमार्गास त्रास देऊ शकतात; गंधक जळल्यास SO₂ वायू तयार होतो.',
+          icon: '⚠️',
+        },
+      ],
+      precautions: [
+        'CS₂ पेटलेल्या बन्सन बर्नरच्या ज्योतीपासून पूर्णपणे दूर ठेवा आणि बंद परीक्षानळीत खोलीच्या तापमानाला चाचणी घ्या.',
+        'CS₂ द्रावण हलवण्यापूर्वी परीक्षानळीचे रबर बूच घट्ट बसवा.',
+        'संपूर्ण FeS संयुगासाठी 7 g लोह : 4 g गंधक (56 : 32 अणुवस्तुमान गुणोत्तर) वापरा.',
+        'खलबत्त्यात FeS वाटण्यापूर्वी गरम काचेची उकळती नळी पूर्णपणे थंड होऊ द्या.',
+        'लोखंडाचा कीस व सल्फर घेण्यासाठी स्पॅचुला किंवा चुंबकाचा वापर करा.',
+      ],
+      spillGuidance: [
+        'CS₂ सांडल्यास: सर्व ज्योती तात्काळ बंद करा, हवा खेळती ठेवा आणि कोरड्या वाळूने शोषून साफ करा.',
+        'गरम काचेचा चटका बसल्यास: किमान 15 मिनिटे थंड वाहत्या पाण्याखाली धरा.',
+      ],
+      disposal: [
+        'CS₂ युक्त द्रावण सिंकमध्ये ओतू नका; ते रासायनिक सेंद्रिय कचरा बाटलीत जमा करा.',
+        'उरलेला लोखंडाचा कीस व FeS भुकटी कोरड्या रासायनिक कचरा डब्यात टाका.',
+      ],
+    },
+  },
+
+  // ── 13. True Solution, Suspension and Colloid ──
+  'true-solution-colloid-suspension': {
+    en: {
+      ppe: ['Safety Goggles', 'Lab Coat / Apron', 'Closed-Toe Shoes', 'Nitrile Gloves (Soil Handling)'],
+      hazards: [
+        {
+          chemical: 'Class 3R 650 nm Diode Laser Pointer',
+          hazard: 'Direct beam or specular glass reflections can irritate eyes—never shine toward eyes or face.',
+          icon: '🔴',
+        },
+        {
+          chemical: 'Borosilicate Beakers & Glass Stirring Rod',
+          hazard: 'Gentle stirring prevents chipping glass bottoms; broken glass creates sharp cut hazards.',
+          icon: '🧪',
+        },
+        {
+          chemical: 'Garden Soil Sample & Starch Paste',
+          hazard: 'Garden soil contains fine dust and microbes; avoid inhalation and wash hands after handling.',
+          icon: '🪨',
+        },
+      ],
+      precautions: [
+        'Aim the 650 nm laser pointer horizontally through the beaker walls at eye-safe bench height—never aim upwards.',
+        'Keep the three beakers clearly labeled (A: Salt Solution, B: Soil Suspension, C: Starch Colloid) to avoid cross-contamination.',
+        'Do not touch the inside of folded filter paper after filtering Beaker B so mud residue stays intact for inspection.',
+        'Stir gently with the glass rod without striking beaker walls.',
+        'Allow Beaker B to stand completely undisturbed for 5 minutes when observing sedimentation.',
+      ],
+      spillGuidance: [
+        'Aqueous Salt, Starch, or Soil Spills: Wipe bench dry with paper towels and rinse area with clean water.',
+        'Broken Glassware: Do not pick up fragments bare-handed; use a brush and dustpan for sharps disposal.',
+      ],
+      disposal: [
+        'Flush clear salt solution and dilute starch filtrate down the sink with plenty of running water.',
+        'Dispose of soil filter-paper residue and settled mud into solid laboratory waste—do not clog sink drains with soil.',
+      ],
+    },
+    hi: {
+      ppe: ['सुरक्षा चश्मा (Safety Goggles)', 'लैब कोट / एप्रन', 'बंद जूते', 'दस्ताने (मिट्टी के लिए)'],
+      hazards: [
+        {
+          chemical: 'क्लास 3R 650 nm डायोड लेज़र पॉइंटर',
+          hazard: 'लेज़र किरण या कांच से परावर्तन आंखों को नुकसान पहुंचा सकता है—कभी आंखों की ओर न चमकाएं।',
+          icon: '🔴',
+        },
+        {
+          chemical: 'कांच के बीकर एवं विलोडन छड़',
+          hazard: 'तेज हिलाने से कांच टूटने और कटने का खतरा हो सकता है।',
+          icon: '🧪',
+        },
+        {
+          chemical: 'बगीचे की मिट्टी एवं स्टार्च पेस्ट',
+          hazard: 'मिट्टी के महीन कण व सूक्ष्मजीव हो सकते हैं; प्रयोग के बाद हाथ अच्छी तरह धोएं।',
+          icon: '🪨',
+        },
+      ],
+      precautions: [
+        'लेज़र किरण को केवल कार्य-बेंच स्तर पर क्षैतिज रूप से बीकर के पार डालें—आंखों के स्तर पर नहीं।',
+        'क्रॉस-संदूषण रोकने के लिए तीनों बीकर (A: नमक, B: मिट्टी, C: स्टार्च) स्पष्ट रखें।',
+        'फ़िल्टर पेपर पर बचे अवशेष (कीचड़) को छूकर खराब न करें।',
+        'कांच की छड़ से बीकर की दीवार से टकराए बिना धीरे-धीरे हिलाएं।',
+        'अवसादन देखने के लिए बीकरों को बिना हिलाए 5 मिनट शांत रखें।',
+      ],
+      spillGuidance: [
+        'द्रव गिरने पर: टिशू/कपड़े से पोंछकर पानी से साफ करें।',
+        'टूटा कांच: सीधे हाथ से न उठाएं; झाड़ू और डस्टपैन का उपयोग करें।',
+      ],
+      disposal: [
+        'स्वच्छ नमक घोल और स्टार्च निस्यंद को पर्याप्त पानी के साथ सिंक में बहा दें।',
+        'फ़िल्टर पेपर की मिट्टी और तलछट को ठोस अपशिष्ट पात्र में डालें—सिंक जाम न करें।',
+      ],
+    },
+    mr: {
+      ppe: ['सुरक्षा चष्मा (Safety Goggles)', 'लॅब कोट / अ‍ॅप्रन', 'बंद बूट', 'हातमोजे (माती हाताळण्यासाठी)'],
+      hazards: [
+        {
+          chemical: 'क्लास 3R 650 nm लेझर पॉइंटर',
+          hazard: 'थेट लेझर किरण किंवा काचेवरून परावर्तित किरण डोळ्यांना हानी पोहोचवू शकतात—कधीही डोळ्यांकडे धरू नका.',
+          icon: '🔴',
+        },
+        {
+          chemical: 'काचेचे बीकर व काचेची कांडी',
+          hazard: 'जोरदार ढवळल्यास काच फुटून इजा होऊ शकते.',
+          icon: '🧪',
+        },
+        {
+          chemical: 'बागेतील माती व स्टार्च पेस्ट',
+          hazard: 'मातीतील धुळीचे कण व सूक्ष्मजीव त्रासदायक ठरू शकतात; प्रयोगानंतर हात स्वच्छ धुवा.',
+          icon: '🪨',
+        },
+      ],
+      precautions: [
+        '650 nm लेझर किरण केवळ बेंचच्या पातळीवर बीकरमधून आडवा सोडा—डोळ्यांच्या दिशेने धरू नका.',
+        'मिश्रणे एकत्र होऊ नयेत म्हणून तिन्ही बीकर (A: मीठ, B: माती, C: स्टार्च) स्वतंत्र ठेवा.',
+        'बीकर B गाळल्यानंतर गाळण कागदावरील मातीचा अवशेष हाताळू नका.',
+        'काचेच्या कांडीने बीकरच्या तळावर न आपटता हळुवार ढवळा.',
+        'गाळ खाली बसण्याचे निरीक्षण करताना बीकर 5 मिनिटे न हलवता स्थिर ठेवा.',
+      ],
+      spillGuidance: [
+        'मिश्रण सांडल्यास: कागदाने पुसून स्वच्छ पाण्याने धुवा.',
+        'काच फुटल्यास: उघड्या हाताने तुकडे उचलू नका; ब्रश व डस्टपॅन वापरा.',
+      ],
+      disposal: [
+        'मिठाचे द्रावण व स्टार्च गाळण पाण्यासोबत सिंकमध्ये सोडा.',
+        'मातीचा गाळ व गाळण कागद सिंकमध्ये न टाकता घन कचरा डब्यात टाका.',
+      ],
+    },
+  },
 };
 
 /**

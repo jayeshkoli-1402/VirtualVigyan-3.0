@@ -2653,3 +2653,45 @@ export function describeContents(vessel: VesselState): Array<{
     })
     .sort((a, b) => b.amount - a.amount);
 }
+
+const WEAK_ELECTROLYTE_IDS = new Set(['acetic', 'oxalic', 'ammonia', 'h3po4', 'nahco3', 'caoh2']);
+
+/** Estimates electrical conductivity (mS/cm) of a vessel's solution from dissolved ions and H+/OH- mobility. */
+export function computeConductivity(vessel: VesselState): { valueMs: number; label: string } {
+  const waterVol = totalLiquid(vessel);
+  if (waterVol <= 0.05) {
+    return { valueMs: 0, label: totalSolids(vessel) > 0.05 ? 'Dry Solid' : 'Air / Empty' };
+  }
+
+  let aqueousFraction = 0;
+  let ionicScore = 0;
+  for (const [id, amt] of Object.entries(vessel.contents)) {
+    if (amt <= 0.01) continue;
+    const def = CHEMICAL_MAP[id];
+    if (!def) continue;
+    if (def.state === 'liquid' && id !== 'ethanol' && id !== 'acetone' && id !== 'glycerol') {
+      aqueousFraction += amt;
+    }
+    if (id === 'hcl' || id === 'h2so4' || id === 'hno3' || id === 'naoh' || id === 'koh') {
+      ionicScore += amt * 2.2;
+    } else if (WEAK_ELECTROLYTE_IDS.has(id)) {
+      ionicScore += amt * 0.28;
+    } else if (def.category === 'Salt' || def.category === 'Oxidizer' || id === 'naoh_s') {
+      ionicScore += amt * (def.state === 'solid' ? 1.65 : 1.15);
+    }
+  }
+
+  if (aqueousFraction <= 0.05) {
+    return { valueMs: 0.01, label: 'Non-Electrolyte' };
+  }
+
+  const concRatio = ionicScore / Math.max(waterVol, 1);
+  const tempBoost = 1 + Math.max(0, vessel.temperature - 25) * 0.008;
+  const raw = Math.min(85, Math.max(0.05, (0.05 + concRatio * 24) * tempBoost));
+  const valueMs = Math.round(raw * 100) / 100;
+
+  if (valueMs >= 15) return { valueMs, label: 'Strong Electrolyte' };
+  if (valueMs >= 2.5) return { valueMs, label: 'Ionic Solution' };
+  if (valueMs >= 0.35) return { valueMs, label: 'Weak Electrolyte' };
+  return { valueMs, label: 'Pure / Low Ions' };
+}

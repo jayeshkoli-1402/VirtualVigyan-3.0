@@ -324,6 +324,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
   const selectedBurner = selected?.type === 'burner' ? snapshot?.burner ?? null : null;
   const selectedLighter = selected?.type === 'lighter' ? snapshot?.lighter ?? null : null;
   const selectedBalance = selected?.type === 'balance' ? snapshot?.balance ?? null : null;
+  const selectedProbe =
+    snapshot?.probes?.find((p) => selected && p.kind === selected.type && p.id === selected.id) ?? null;
 
   const onBench = useMemo(() => new Set(snapshot?.bottles.map((b) => b.chemicalId) ?? []), [snapshot?.bottles]);
   const apparatusCounts = useMemo(() => {
@@ -356,6 +358,14 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
   const showBurnerResult = !searchTerm || matchesSearch('bunsen burner', 'tripod', 'gas', 'flame');
   const showLighterResult = !searchTerm || matchesSearch('gas lighter', 'ignite', 'flame');
   const showBalanceResult = !searchTerm || matchesSearch('digital balance', 'weigh', 'mass');
+  const digitalProbeMeta = [
+    { kind: 'phmeter' as const, icon: '🧪', name: 'Digital pH Meter', desc: 'Reads live pH (0–14) near any vessel', keys: 'digital ph meter acid base probe' },
+    { kind: 'thermometer' as const, icon: '🌡️', name: 'Digital Thermometer', desc: 'Live temperature probe (°C / K)', keys: 'digital thermometer temperature heat' },
+    { kind: 'conductivity' as const, icon: '⚡', name: 'Digital Conductivity Meter', desc: 'Tests ionic electrolytes (mS/cm)', keys: 'digital conductivity meter ec ions' },
+  ];
+  const matchingDigitalProbes = digitalProbeMeta.filter(
+    (d) => !searchTerm || matchesSearch(d.name, d.desc, d.keys)
+  );
 
   // ── Scene lifecycle (deferred 1 frame so loading screen paints immediately) ──
   useEffect(() => {
@@ -714,6 +724,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
   const addBalance = () => {
     sceneRef.current?.addBalance();
   };
+  const addProbeMeter = (kind: 'phmeter' | 'thermometer' | 'conductivity') => {
+    sceneRef.current?.addProbeMeter(kind);
+  };
   const toggleBurnerGas = () => {
     sceneRef.current?.toggleBurnerGas();
   };
@@ -800,7 +813,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
     </button>
   );
   const apparatusResultCount =
-    matchingApparatusKinds.length + (showBurnerResult ? 1 : 0) + (showLighterResult ? 1 : 0) + (showBalanceResult ? 1 : 0);
+    matchingApparatusKinds.length +
+    matchingDigitalProbes.length +
+    (showBurnerResult ? 1 : 0) +
+    (showLighterResult ? 1 : 0) +
+    (showBalanceResult ? 1 : 0);
   const totalResultCount = apparatusResultCount + filteredChemicals.length;
 
   return (
@@ -1029,6 +1046,23 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 </span>
               </button>
             )}
+            {matchingDigitalProbes.map((dp) => {
+              const active = snapshot?.probes?.some((p) => p.kind === dp.kind);
+              return (
+                <button key={`search-${dp.kind}`} onClick={() => addProbeMeter(dp.kind)} style={itemBtn}>
+                  <span style={{ fontSize: '1.25rem', width: 30, textAlign: 'center' }}>{dp.icon}</span>
+                  <span style={{ flex: 1, textAlign: 'left' }}>
+                    <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
+                      {dp.name}{active ? ' · 1' : ''}
+                    </span>
+                    <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>{dp.desc}</span>
+                  </span>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                    {active ? 'Select' : '+ Add'}
+                  </span>
+                </button>
+              );
+            })}
             {matchingApparatusKinds.map((kind) => {
               const tpl = VESSEL_TEMPLATES[kind];
               const count = apparatusCounts[kind] ?? 0;
@@ -1100,6 +1134,23 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 {snapshot?.balance ? 'Select' : '+ Add'}
               </span>
             </button>
+            {digitalProbeMeta.map((dp) => {
+              const active = snapshot?.probes?.some((p) => p.kind === dp.kind);
+              return (
+                <button key={dp.kind} onClick={() => addProbeMeter(dp.kind)} style={itemBtn}>
+                  <span style={{ fontSize: '1.25rem', width: 30, textAlign: 'center' }}>{dp.icon}</span>
+                  <span style={{ flex: 1, textAlign: 'left' }}>
+                    <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
+                      {dp.name}{active ? ' · 1' : ''}
+                    </span>
+                    <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>{dp.desc}</span>
+                  </span>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                    {active ? 'Select' : '+ Add'}
+                  </span>
+                </button>
+              );
+            })}
             {APPARATUS_ORDER.map((kind) => {
               const tpl = VESSEL_TEMPLATES[kind];
               const count = apparatusCounts[kind] ?? 0;
@@ -1560,6 +1611,63 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
                 Drag a vessel or a bottle onto the balance pan. The reading shows the mass of its contents. Drag it off or
                 pick it up to weigh something else.
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  onClick={removeSelected}
+                  style={{ ...actionBtn, color: '#fca5a5', border: '1px solid rgba(248,113,113,0.4)' }}
+                >
+                  Put away
+                </button>
+              </div>
+            </>
+          ) : selectedProbe ? (
+            <>
+              <div>
+                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                  Digital lab instrument
+                </div>
+                <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>{selectedProbe.name}</div>
+                <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>
+                  {selectedProbe.kind === 'phmeter'
+                    ? 'Glass electrode · 0.00–14.00 pH'
+                    : selectedProbe.kind === 'thermometer'
+                      ? 'Stainless stem sensor · °C / K'
+                      : 'Platinum cell · mS/cm conductivity'}
+                </div>
+              </div>
+              <div
+                style={{
+                  background:
+                    selectedProbe.kind === 'phmeter'
+                      ? 'linear-gradient(180deg, #0b2c44, #071828)'
+                      : selectedProbe.kind === 'thermometer'
+                        ? 'linear-gradient(180deg, #3a1f0a, #1d0e04)'
+                        : 'linear-gradient(180deg, #271a4a, #130b29)',
+                  border: '1px solid rgba(56,189,248,0.35)',
+                  borderRadius: 10,
+                  padding: '10px 12px',
+                  textAlign: 'right',
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: 'Consolas, monospace',
+                    fontSize: '1.45rem',
+                    fontWeight: 800,
+                    color: '#f8fafc',
+                    letterSpacing: '0.02em',
+                  }}
+                >
+                  {selectedProbe.readout}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: '#7dd3fc', marginTop: 2 }}>
+                  <span>{selectedProbe.targetVesselName ? `Sample: ${selectedProbe.targetVesselName}` : 'No vessel nearby'}</span>
+                  <span style={{ fontWeight: 800 }}>{selectedProbe.statusLabel}</span>
+                </div>
+              </div>
+              <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
+                Drag this digital device over or beside any beaker, flask, or test tube—the live LCD screen updates automatically as reactions happen.
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button

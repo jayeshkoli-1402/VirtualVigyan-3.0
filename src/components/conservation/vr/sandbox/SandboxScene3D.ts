@@ -32,13 +32,17 @@ import {
   createChemicalBottle,
   createDigitalBalance,
   createLighter,
+  createProbeMeter,
   createVesselVisual,
+  drawProbeMeterDisplay,
   flameGlowTexture,
   wobbleFlame,
   type BalanceVisual,
   type BottleVisual,
   type BurnerVisual,
   type LighterVisual,
+  type ProbeMeterKind,
+  type ProbeMeterVisual,
   type VesselVisual,
 } from './SandboxApparatus';
 import {
@@ -46,6 +50,7 @@ import {
   VESSEL_TEMPLATES,
   addChemical,
   clearVessel,
+  computeConductivity,
   createVesselState,
   describeContents,
   fillFraction,
@@ -102,7 +107,26 @@ function round1(n: number): number {
   return Math.round(n * 10) / 10;
 }
 
-export type SandboxObjectType = 'vessel' | 'bottle' | 'burner' | 'lighter' | 'balance';
+export type SandboxObjectType = 'vessel' | 'bottle' | 'burner' | 'lighter' | 'balance' | ProbeMeterKind;
+
+export interface SandboxProbeInfo {
+  id: string;
+  kind: ProbeMeterKind;
+  name: string;
+  readout: string;
+  statusLabel: string;
+  targetVesselName: string | null;
+}
+
+const PROBE_NAMES: Record<ProbeMeterKind, string> = {
+  phmeter: 'Digital pH Meter',
+  thermometer: 'Digital Thermometer',
+  conductivity: 'Digital Conductivity Meter',
+};
+
+function isProbeType(type: SandboxObjectType): type is ProbeMeterKind {
+  return type === 'phmeter' || type === 'thermometer' || type === 'conductivity';
+}
 
 export interface SandboxSelection {
   type: SandboxObjectType;
@@ -209,6 +233,7 @@ export interface SandboxSnapshot {
   burner: SandboxBurnerInfo | null;
   lighter: SandboxLighterInfo | null;
   balance: SandboxBalanceInfo | null;
+  probes: SandboxProbeInfo[];
   selected: SandboxSelection | null;
   holding: SandboxSelection | null;
   pourTarget: SandboxPourTarget | null;
@@ -259,6 +284,17 @@ interface BalanceObj {
   visual: BalanceVisual;
   group: THREE.Group;
   displayedMass: number;
+}
+
+interface ProbeObj {
+  id: string;
+  kind: ProbeMeterKind;
+  visual: ProbeMeterVisual;
+  group: THREE.Group;
+  lastDisplayKey: string;
+  readout: string;
+  statusLabel: string;
+  targetVesselName: string | null;
 }
 
 interface DropPlan {
@@ -326,6 +362,7 @@ export class SandboxScene3D {
   private burner: BurnerObj | null = null;
   private lighter: LighterObj | null = null;
   private balance: BalanceObj | null = null;
+  private readonly probes = new Map<ProbeMeterKind, ProbeObj>();
   private balanceObject: SandboxSelection | null = null;
   private readonly pickables: THREE.Object3D[] = [];
 
@@ -341,6 +378,7 @@ export class SandboxScene3D {
   private burnerSeq = 0;
   private lighterSeq = 0;
   private balanceSeq = 0;
+  private probeSeq = 0;
   private readonly counters: Partial<Record<VesselKind, number>> = {};
 
   private pourStream!: THREE.Mesh;
@@ -504,7 +542,12 @@ export class SandboxScene3D {
     if (sel.type === 'bottle') return this.bottles.get(sel.id)?.group ?? null;
     if (sel.type === 'burner') return this.burner && this.burner.id === sel.id ? this.burner.group : null;
     if (sel.type === 'lighter') return this.lighter && this.lighter.id === sel.id ? this.lighter.group : null;
-    return this.balance && this.balance.id === sel.id ? this.balance.group : null;
+    if (sel.type === 'balance') return this.balance && this.balance.id === sel.id ? this.balance.group : null;
+    if (isProbeType(sel.type)) {
+      const p = this.probes.get(sel.type);
+      return p && p.id === sel.id ? p.group : null;
+    }
+    return null;
   }
 
   private footprintOf(sel: SandboxSelection): number {
@@ -512,7 +555,9 @@ export class SandboxScene3D {
     if (sel.type === 'bottle') return this.bottles.get(sel.id)?.visual.footprint ?? 0.065;
     if (sel.type === 'burner') return this.burner?.visual.footprint ?? 0.062;
     if (sel.type === 'lighter') return this.lighter?.visual.footprint ?? 0.072;
-    return this.balance?.visual.footprint ?? 0.15;
+    if (sel.type === 'balance') return this.balance?.visual.footprint ?? 0.15;
+    if (isProbeType(sel.type)) return this.probes.get(sel.type)?.visual.footprint ?? 0.068;
+    return 0.07;
   }
 
   private isOccupied(x: number, z: number, radius: number, self: SandboxSelection): boolean {
@@ -548,6 +593,11 @@ export class SandboxScene3D {
         }
       }
     }
+    for (const p of this.probes.values()) {
+      if (self.type === p.kind && self.id === p.id) continue;
+      if (p.group.position.y > BENCH_TOP_Y + 0.05) continue;
+      if (Math.hypot(x - p.group.position.x, z - p.group.position.z) < radius + p.visual.footprint + 0.012) return true;
+    }
     return false;
   }
 
@@ -566,6 +616,9 @@ export class SandboxScene3D {
     }
     if (this.balance && Math.abs(this.balance.group.position.x - x) < 0.16 && this.balance.group.position.z > z + 0.05) {
       return true;
+    }
+    for (const p of this.probes.values()) {
+      if (Math.abs(p.group.position.x - x) < 0.09 && p.group.position.z > z + 0.05) return true;
     }
     return false;
   }
@@ -669,6 +722,11 @@ export class SandboxScene3D {
     this.addApparatus('beaker', { x: 0.04, z: -0.35, silent: true, select: false });
     this.addBurner({ x: 0.44, z: -0.4, silent: true, select: false });
     this.addLighter({ x: 0.72, z: -0.3, silent: true, select: false });
+
+    // Ready-to-grab digital instruments on the main bench
+    this.addProbeMeter('phmeter', { x: -1.04, z: -0.14, silent: true, select: false });
+    this.addProbeMeter('thermometer', { x: -0.84, z: -0.14, silent: true, select: false });
+    this.addProbeMeter('conductivity', { x: 0.96, z: -0.18, silent: true, select: false });
 
     // 2. Extra glassware on the Rear Station & Partitioned Student Bays
     this.addApparatus('beaker', { x: -0.25, z: -2.62, silent: true, select: false });
@@ -990,6 +1048,62 @@ export class SandboxScene3D {
     return id;
   }
 
+  public addProbeMeter(
+    kind: ProbeMeterKind,
+    opts?: { x?: number; z?: number; silent?: boolean; select?: boolean }
+  ): string {
+    const existing = this.probes.get(kind);
+    if (existing) {
+      if (opts?.select !== false) this.selected = { type: kind, id: existing.id };
+      this.updateRings();
+      if (!opts?.silent) this.pushLog('', `The ${PROBE_NAMES[kind]} is ready on the bench.`, 'message');
+      this.snapshotDirty = true;
+      this.refreshSnapshot(true);
+      return existing.id;
+    }
+
+    const id = `${kind}-${++this.probeSeq}`;
+    const visual = createProbeMeter(kind);
+    const group = visual.group;
+    group.userData.sandboxPick = { type: kind, id };
+    group.userData.home = new THREE.Vector3();
+
+    const activeBench = this.getActiveBench();
+    let x = opts?.x;
+    let z = opts?.z;
+    if (x === undefined || z === undefined) {
+      const spot = this.findFreeSpot(visual.footprint, { type: kind, id });
+      x = spot?.x ?? activeBench.cx;
+      z = spot?.z ?? activeBench.cz;
+    }
+    group.position.set(x, BENCH_TOP_Y, z);
+    group.userData.home.set(x, BENCH_TOP_Y, z);
+
+    const obj: ProbeObj = {
+      id,
+      kind,
+      visual,
+      group,
+      lastDisplayKey: '',
+      readout: kind === 'phmeter' ? 'pH --.--' : kind === 'thermometer' ? '25.0 °C' : '0.00 mS',
+      statusLabel: 'READY',
+      targetVesselName: null,
+    };
+    this.probes.set(kind, obj);
+    this.pickables.push(group);
+    this.dynamicGroup.add(group);
+
+    if (opts?.select !== false) this.selected = { type: kind, id };
+    this.updateRings();
+    if (!opts?.silent) {
+      this.pushLog('', `Added ${PROBE_NAMES[kind]} to ${activeBench.label}.`, 'message');
+      labAudio.playScaleBeep();
+    }
+    this.snapshotDirty = true;
+    this.refreshSnapshot(true);
+    return id;
+  }
+
   public removeSelected(): void {
     const sel = this.selected;
     if (!sel) return;
@@ -1038,7 +1152,7 @@ export class SandboxScene3D {
       if (idx >= 0) this.pickables.splice(idx, 1);
       this.lighter = null;
       this.pushLog('', 'Put away the gas lighter.', 'clear');
-    } else {
+    } else if (sel.type === 'balance') {
       if (!this.balance) return;
       if (this.balanceObject) {
         const weighed = this.getObject(this.balanceObject);
@@ -1054,6 +1168,15 @@ export class SandboxScene3D {
       if (idx >= 0) this.pickables.splice(idx, 1);
       this.balance = null;
       this.pushLog('', 'Put away the digital balance.', 'clear');
+    } else if (isProbeType(sel.type)) {
+      const p = this.probes.get(sel.type);
+      if (!p) return;
+      this.disposeObject(p.group);
+      this.dynamicGroup.remove(p.group);
+      const idx = this.pickables.indexOf(p.group);
+      if (idx >= 0) this.pickables.splice(idx, 1);
+      this.probes.delete(sel.type);
+      this.pushLog('', `Put away the ${PROBE_NAMES[sel.type]}.`, 'clear');
     }
     this.selected = null;
     this.updateRings();
@@ -1171,8 +1294,13 @@ export class SandboxScene3D {
       this.disposeObject(this.balance.group);
       this.dynamicGroup.remove(this.balance.group);
     }
+    for (const p of this.probes.values()) {
+      this.disposeObject(p.group);
+      this.dynamicGroup.remove(p.group);
+    }
     this.vessels.clear();
     this.bottles.clear();
+    this.probes.clear();
     this.burner = null;
     this.lighter = null;
     this.balance = null;
@@ -1182,6 +1310,7 @@ export class SandboxScene3D {
     this.burnerSeq = 0;
     this.lighterSeq = 0;
     this.balanceSeq = 0;
+    this.probeSeq = 0;
     for (const key of Object.keys(this.counters) as VesselKind[]) delete this.counters[key];
     this.log.length = 0;
     for (const fx of this.explosions) this.removeExplosion(fx);
@@ -1538,7 +1667,9 @@ export class SandboxScene3D {
     if (sel.type === 'bottle') return this.bottles.get(sel.id)?.def.name ?? 'bottle';
     if (sel.type === 'burner') return 'Bunsen burner';
     if (sel.type === 'lighter') return 'gas lighter';
-    return 'digital balance';
+    if (sel.type === 'balance') return 'digital balance';
+    if (isProbeType(sel.type)) return PROBE_NAMES[sel.type];
+    return 'apparatus';
   }
 
   /** Ring 1 shows where the held item will land. Ring 2 marks a pour or ignition target. */
@@ -1587,6 +1718,15 @@ export class SandboxScene3D {
         tz = bz;
         tr = 0.05;
         tc = this.burner.gasOn ? MARKER_GREEN : MARKER_CYAN;
+      }
+    } else if (isProbeType(sel.type)) {
+      const target = this.findNearestVesselForProbe(this.heldTargetPos.x, this.heldTargetPos.z, 0.19);
+      if (target) {
+        tx = target.group.position.x;
+        ty = target.group.position.y + target.visual.mouthY + 0.006;
+        tz = target.group.position.z;
+        tr = 0.038;
+        tc = MARKER_GREEN;
       }
     }
     if (tx === null) {
@@ -2111,6 +2251,9 @@ export class SandboxScene3D {
       this.balance.visual.ring.visible =
         this.selected?.type === 'balance' && this.selected.id === this.balance.id && !isHeld('balance', this.balance.id);
     }
+    for (const p of this.probes.values()) {
+      p.visual.ring.visible = this.selected?.type === p.kind && this.selected.id === p.id && !isHeld(p.kind, p.id);
+    }
   }
 
   private buildSnapshot(): SandboxSnapshot {
@@ -2223,6 +2366,14 @@ export class SandboxScene3D {
           objectName: this.balanceObject ? this.nameOf(this.balanceObject) : null,
         }
       : null;
+    const probesInfo: SandboxProbeInfo[] = [...this.probes.values()].map((p) => ({
+      id: p.id,
+      kind: p.kind,
+      name: PROBE_NAMES[p.kind],
+      readout: p.readout,
+      statusLabel: p.statusLabel,
+      targetVesselName: p.targetVesselName,
+    }));
 
     return {
       vessels,
@@ -2231,6 +2382,7 @@ export class SandboxScene3D {
       burner: burnerInfo,
       lighter: lighterInfo,
       balance: balanceInfo,
+      probes: probesInfo,
       selected: this.selected ? { ...this.selected } : null,
       holding: this.holding ? { ...this.holding } : null,
       pourTarget,
@@ -2501,6 +2653,7 @@ export class SandboxScene3D {
     if (this.burner) this.updateBurnerVisuals(this.burner, dt);
     if (this.lighter) this.updateLighterVisuals(this.lighter);
     this.updateBalance();
+    this.updateProbes();
     this.updateLandingMarker();
 
     this.updateExplosions(dt);
@@ -2862,6 +3015,86 @@ export class SandboxScene3D {
     }
   }
 
+  private findNearestVesselForProbe(x: number, z: number, reach: number): VesselObj | null {
+    let nearest: VesselObj | null = null;
+    let bestDist = Infinity;
+    for (const v of this.vessels.values()) {
+      const d = Math.hypot(x - v.group.position.x, z - v.group.position.z);
+      const effReach = reach + v.visual.footprint * 0.35;
+      if (d < effReach && d < bestDist) {
+        bestDist = d;
+        nearest = v;
+      }
+    }
+    return nearest;
+  }
+
+  private updateProbes(): void {
+    for (const p of this.probes.values()) {
+      const held = this.holding?.type === p.kind && this.holding.id === p.id;
+      const reach = held ? 0.19 : 0.17;
+      const target = this.findNearestVesselForProbe(p.group.position.x, p.group.position.z, reach);
+
+      let readout: string;
+      let statusLabel: string;
+      const targetVesselName = target ? target.state.name : null;
+
+      if (p.kind === 'phmeter') {
+        if (target && totalLiquid(target.state) > 0.05) {
+          const ph = Number.isFinite(target.state.pH) ? target.state.pH : 7;
+          readout = `pH ${ph.toFixed(2)}`;
+          statusLabel = ph < 6.4 ? 'ACIDIC' : ph > 7.6 ? 'ALKALINE' : 'NEUTRAL';
+        } else {
+          readout = 'pH --.--';
+          statusLabel = target ? 'DRY' : 'READY';
+        }
+      } else if (p.kind === 'thermometer') {
+        if (target) {
+          const temp = Number.isFinite(target.state.temperature) ? target.state.temperature : 25;
+          readout = `${temp.toFixed(1)} °C`;
+          statusLabel = target.state.boiling
+            ? 'BOILING'
+            : temp >= 60
+              ? 'HOT!'
+              : temp >= 32
+                ? 'WARM'
+                : `${Math.round(temp + 273.15)} K`;
+        } else {
+          readout = '25.0 °C';
+          statusLabel = 'AMBIENT';
+        }
+      } else {
+        if (target) {
+          const ec = computeConductivity(target.state);
+          readout = `${ec.valueMs.toFixed(2)} mS`;
+          statusLabel = ec.label.toUpperCase();
+        } else {
+          readout = '0.00 mS';
+          statusLabel = 'READY';
+        }
+      }
+
+      const key = `${readout}|${statusLabel}|${targetVesselName ?? ''}`;
+      if (key !== p.lastDisplayKey) {
+        p.lastDisplayKey = key;
+        p.readout = readout;
+        p.statusLabel = statusLabel;
+        p.targetVesselName = targetVesselName;
+        drawProbeMeterDisplay(p.visual.canvas, p.kind, readout, statusLabel, targetVesselName);
+        p.visual.texture.needsUpdate = true;
+        this.snapshotDirty = true;
+      }
+
+      const selected = this.selected?.type === p.kind && this.selected.id === p.id;
+      p.visual.ring.visible = selected && !held;
+      if (selected && !held) {
+        const pulse = 1 + Math.sin(this.elapsed * 4.5) * 0.05;
+        p.visual.ring.scale.setScalar(pulse);
+        p.visual.ringMat.opacity = 0.5 + Math.sin(this.elapsed * 4.5) * 0.14;
+      }
+    }
+  }
+
   private updateExplosions(dt: number): void {
     for (let i = this.explosions.length - 1; i >= 0; i--) {
       const fx = this.explosions[i];
@@ -2947,8 +3180,10 @@ export class SandboxScene3D {
     if (this.burner) this.disposeObject(this.burner.group);
     if (this.lighter) this.disposeObject(this.lighter.group);
     if (this.balance) this.disposeObject(this.balance.group);
+    for (const p of this.probes.values()) this.disposeObject(p.group);
     this.vessels.clear();
     this.bottles.clear();
+    this.probes.clear();
     this.burner = null;
     this.lighter = null;
     this.balance = null;

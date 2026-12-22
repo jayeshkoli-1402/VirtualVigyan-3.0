@@ -1580,3 +1580,156 @@ export function createDigitalBalance(): BalanceVisual {
 
   return { group, canvas, texture, ring, ringMat, footprint: 0.15 };
 }
+
+/* ─────────────────────────── HANDHELD DIGITAL PROBE METERS ─────────────────────────── */
+
+export type ProbeMeterKind = 'phmeter' | 'thermometer' | 'conductivity';
+
+export interface ProbeMeterVisual {
+  kind: ProbeMeterKind;
+  group: THREE.Group;
+  canvas: HTMLCanvasElement;
+  texture: THREE.CanvasTexture;
+  ring: THREE.Mesh;
+  ringMat: THREE.MeshBasicMaterial;
+  footprint: number;
+}
+
+const PROBE_THEME: Record<
+  ProbeMeterKind,
+  { title: string; accent: string; screenBg: string; ledHex: number }
+> = {
+  phmeter: { title: 'DIGITAL pH METER', accent: '#38bdf8', screenBg: '#0b2538', ledHex: 0x38bdf8 },
+  thermometer: { title: 'DIGITAL THERMOMETER', accent: '#fb923c', screenBg: '#2b1908', ledHex: 0xfb923c },
+  conductivity: { title: 'EC CONDUCTIVITY', accent: '#a78bfa', screenBg: '#1d1438', ledHex: 0xa78bfa },
+};
+
+export function drawProbeMeterDisplay(
+  canvas: HTMLCanvasElement,
+  kind: ProbeMeterKind,
+  readout: string,
+  statusLabel: string,
+  sampleName: string | null
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const theme = PROBE_THEME[kind];
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.fillStyle = theme.screenBg;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = theme.accent;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(3, 3, w - 6, h - 6);
+
+  ctx.fillStyle = theme.accent;
+  ctx.font = 'bold 17px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText(theme.title, 12, 10);
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 14px Arial, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(statusLabel, w - 12, 11);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 42px Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(readout, w / 2, h / 2 + 4);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 14px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(sampleName ? `Sample: ${sampleName}` : 'Hold near any vessel to read', w / 2, h - 8);
+}
+
+export function createProbeMeter(kind: ProbeMeterKind): ProbeMeterVisual {
+  const theme = PROBE_THEME[kind];
+  const group = new THREE.Group();
+
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.36, metalness: 0.25 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: theme.accent, roughness: 0.3, metalness: 0.2 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.2, metalness: 0.9 });
+  const tipMat = new THREE.MeshStandardMaterial({
+    color: kind === 'phmeter' ? 0x7dd3fc : kind === 'thermometer' ? 0xfdba74 : 0xc4b5fd,
+    roughness: 0.18,
+    metalness: 0.45,
+  });
+
+  // Angled benchtop/handheld meter chassis
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 0.022, 0.01);
+  headGroup.rotation.x = -0.34;
+
+  const chassis = new THREE.Mesh(new RoundedBoxGeometry(0.072, 0.024, 0.114, 3, 0.006), bodyMat);
+  chassis.castShadow = true;
+  chassis.receiveShadow = true;
+  headGroup.add(chassis);
+
+  // Colored collar stripe at probe jack
+  const collar = new THREE.Mesh(new RoundedBoxGeometry(0.068, 0.026, 0.014, 2, 0.004), accentMat);
+  collar.position.set(0, 0, -0.048);
+  headGroup.add(collar);
+
+  // Backlit LCD display screen
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 128;
+  drawProbeMeterDisplay(
+    canvas,
+    kind,
+    kind === 'phmeter' ? 'pH --.--' : kind === 'thermometer' ? '25.0 °C' : '0.00 mS',
+    'READY',
+    null
+  );
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.06, 0.044),
+    new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
+  );
+  screen.rotation.x = -Math.PI / 2;
+  screen.position.set(0, 0.0126, -0.006);
+  headGroup.add(screen);
+
+  // Keypad indicator buttons below LCD
+  for (let i = -1; i <= 1; i++) {
+    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 12), i === 0 ? accentMat : steelMat);
+    btn.position.set(i * 0.018, 0.013, 0.034);
+    headGroup.add(btn);
+  }
+
+  // Power LED
+  const led = new THREE.Mesh(
+    new THREE.SphereGeometry(0.003, 10, 8),
+    new THREE.MeshBasicMaterial({ color: theme.ledHex, toneMapped: false })
+  );
+  led.position.set(0.026, 0.013, -0.036);
+  headGroup.add(led);
+
+  // Stainless steel sensor stem extending forward-downward for easy dipping
+  const probeRod = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0028, 0.092, 12), steelMat);
+  probeRod.rotation.x = Math.PI / 2 + 0.12;
+  probeRod.position.set(0, -0.006, -0.096);
+  probeRod.castShadow = true;
+  headGroup.add(probeRod);
+
+  const sensorTip = new THREE.Mesh(new THREE.SphereGeometry(0.0052, 12, 10), tipMat);
+  sensorTip.position.set(0, -0.011, -0.142);
+  headGroup.add(sensorTip);
+
+  group.add(headGroup);
+
+  const { ring, ringMat } = createSelectionRing(0.088);
+  ring.position.y = 0.004;
+  group.add(ring);
+
+  return { kind, group, canvas, texture, ring, ringMat, footprint: 0.068 };
+}

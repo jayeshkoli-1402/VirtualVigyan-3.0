@@ -147,10 +147,16 @@ const ResultsScreen: React.FC<ResultsScreenProps> = ({ state, dispatch, privateL
           calculationAnswers: state.studentConcentration
             ? { studentConcentration: state.studentConcentration }
             : undefined,
+          categoryScores: [
+            { name: 'Endpoint Accuracy', points: endpointScore, maxPoints: 30 },
+            { name: 'Technique & Indicator Control', points: techniqueScore, maxPoints: 10 },
+            { name: 'Stoichiometric Calculation', points: calculationScore, maxPoints: 35 },
+            { name: 'Viva Voce', points: vivaScore, maxPoints: 25 },
+          ],
         });
       }
     }
-  }, [user, privateLabContext, totalScore, state, eqMl, titreVol]);
+  }, [user, privateLabContext, totalScore, endpointScore, techniqueScore, calculationScore, vivaScore, state, eqMl, titreVol]);
 
   return (
     <div className="animate-slide-in-up" style={{ maxWidth: 640, margin: '0 auto', paddingBottom: 32 }}>

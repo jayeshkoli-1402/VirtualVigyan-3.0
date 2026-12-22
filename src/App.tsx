@@ -221,6 +221,21 @@ const AppContent: React.FC = () => {
     }
   }, [user?.role, activeTab]);
 
+  // Restrict Progress, Skill Tree & Badges exclusively to student accounts
+  useEffect(() => {
+    if (authLoading) return;
+    if (activeTab === 'progress' && user?.role !== 'student') {
+      shouldReplaceUrlRef.current = true;
+      if (user?.role === 'teacher') {
+        setActiveTab('teacher');
+        setActiveExperiment('teacher');
+      } else {
+        setActiveTab('experiments');
+        setActiveExperiment('select');
+      }
+    }
+  }, [authLoading, user?.role, activeTab]);
+
   // SECURITY: Wait for auth initialization before redirecting unauthorized role routes on reload
   useEffect(() => {
     if (authLoading) return;
@@ -851,6 +866,7 @@ const AppContent: React.FC = () => {
             ) : activeTab === 'progress' ? (
               <ProgressView
                 onBackToHome={() => setActiveTab('experiments')}
+                onNavigateToAuth={() => handleNavigateToAuth('student')}
                 onLaunchExperiment={(id) => {
                   if (id === 'titration') handleSelectExperiment('titration');
                   else if (id === 'conservation' || id === 'conservation-of-mass') setActiveExperiment('conservation-of-mass');

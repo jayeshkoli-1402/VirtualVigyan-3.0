@@ -5,6 +5,12 @@
  * ═══════════════════════════════════════════════════════════════════
  */
 
+export interface StudentCategoryScore {
+  name: string;
+  points: number;
+  maxPoints: number;
+}
+
 export interface StudentPerformanceRecord {
   id: string;
   studentId: string;
@@ -25,6 +31,8 @@ export interface StudentPerformanceRecord {
   timeSpentSeconds: number;
   mistakes: string[];
   calculationAnswers?: Record<string, number>;
+  /** Optional category score breakdown captured at completion */
+  categoryScores?: StudentCategoryScore[];
   completedAt: string; // ISO string
 }
 
@@ -228,12 +236,26 @@ export function recordStudentPerformance(
       Math.abs(Date.now() - new Date(r.completedAt).getTime()) < 90000
   );
 
+  let resolvedAttemptNumber = entry.attemptNumber;
+  if (recentIdx >= 0) {
+    resolvedAttemptNumber = records[recentIdx].attemptNumber;
+  } else if (entry.type === 'practice') {
+    const priorPracticeCount = records.filter(
+      (r) =>
+        (r.studentEmail || '').trim().toLowerCase() === normEmail &&
+        r.experimentId === entry.experimentId &&
+        r.type === 'practice'
+    ).length;
+    resolvedAttemptNumber = Math.max(entry.attemptNumber || 1, priorPracticeCount + 1);
+  }
+
   const newRecord: StudentPerformanceRecord = {
     ...entry,
     studentEmail: entry.studentEmail || 'student@virtualvigyan.in',
     studentName: entry.studentName || 'Student Learner',
     avatar: entry.avatar || '🎓',
     id: recentIdx >= 0 ? records[recentIdx].id : `hist_${crypto.randomUUID()}`,
+    attemptNumber: resolvedAttemptNumber,
     percentage,
     completedAt: new Date().toISOString(),
   };

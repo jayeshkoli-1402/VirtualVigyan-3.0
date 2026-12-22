@@ -111,10 +111,22 @@ const ConservationResults: React.FC<ConservationResultsProps> = ({
             deltaM: state.studentDeltaM ?? 0,
             deviationPercent: state.studentDeviationPercent ?? 0,
           },
+          categoryScores: [
+            {
+              name: 'Observation & Mass Balance',
+              points: Math.max(0, Math.round(score * 0.65)),
+              maxPoints: 65,
+            },
+            {
+              name: 'Stoichiometric Calculation',
+              points: calcEval.allCorrect ? 35 : calcEval.deltaMCorrect || calcEval.deviationCorrect ? 20 : 5,
+              maxPoints: 35,
+            },
+          ],
         });
       }
     }
-  }, [user, privateLabContext, score, state, expectedDeviation, startedAtMs]);
+  }, [user, privateLabContext, score, calcEval, state, expectedDeviation, startedAtMs]);
 
   // Score count-up animation
   useEffect(() => {

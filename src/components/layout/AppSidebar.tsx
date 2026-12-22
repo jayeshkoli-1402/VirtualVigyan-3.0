@@ -49,7 +49,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       ? [{ id: 'classes' as NavItem, label: t('nav.classes', 'My Classes'), icon: '📚' }]
       : []),
     { id: 'theory-notes', label: t('nav.theoryNotes', 'Theory & Notes'), icon: '📖' },
-    { id: 'progress', label: t('nav.progress', 'Progress & Analytics'), icon: '📊' },
+    // Progress, Skill Tree & Badges are exclusively for authenticated student accounts
+    ...(user?.role === 'student'
+      ? [{ id: 'progress' as NavItem, label: t('nav.progress', 'Progress & Skills'), icon: '📊' }]
+      : []),
   ];
 
   const navLinks: Array<{ id: NavItem; label: string; icon: string }> = [

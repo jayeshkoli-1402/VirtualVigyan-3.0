@@ -93,6 +93,11 @@ const GenericResults: React.FC<GenericResultsProps> = ({
           timeSpentSeconds: elapsedSeconds,
           mistakes: state.mistakes,
           calculationAnswers: state.studentAnswers,
+          categoryScores: scoreResult.breakdown.map((b) => ({
+            name: b.name,
+            points: b.points,
+            maxPoints: b.maxPoints,
+          })),
         });
       }
     }

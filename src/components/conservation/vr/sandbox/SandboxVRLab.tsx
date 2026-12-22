@@ -15,6 +15,8 @@ import {
   type ChemicalDef,
   type VesselKind,
 } from './sandboxChemistry';
+import { PERIODIC_ELEMENT_MAP } from './periodicElementsData';
+import { PeriodicElementInspector } from './PeriodicElementInspector';
 
 interface SandboxVRLabProps {
   onBack: () => void;
@@ -271,6 +273,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const dragModeRef = useRef<'none' | 'carry' | 'look' | 'draw'>('none');
   const dragStartRef = useRef({ x: 0, y: 0, moved: false });
+  const pendingElementRef = useRef<number | null>(null);
   const lastBoardUVRef = useRef<{ u: number; v: number } | null>(null);
   const boardBrushRef = useRef({ color: '#111827', size: 6 });
   const rightPourRef = useRef(false);
@@ -290,6 +293,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
   const [boardColor, setBoardColor] = useState('#111827');
   const [boardEraser, setBoardEraser] = useState(false);
   const [query, setQuery] = useState('');
+  const [hoveredElementNum, setHoveredElementNum] = useState<number | null>(null);
+  const [selectedElementNum, setSelectedElementNum] = useState<number | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [flash, setFlash] = useState(0);
   const [zoomPct, setZoomPct] = useState(100);
@@ -458,8 +463,10 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           setBoardBarOpen(true);
           canvas.style.cursor = 'crosshair';
         } else {
+          pendingElementRef.current = scene3D.pickPeriodicElement(ndcRef.current);
           dragModeRef.current = 'look';
-          canvas.style.cursor = 'move';
+          dragStartRef.current = { x: e.clientX, y: e.clientY, moved: false };
+          canvas.style.cursor = pendingElementRef.current !== null ? 'pointer' : 'move';
           lastPointerRef.current = { x: e.clientX, y: e.clientY };
         }
       }
@@ -494,6 +501,13 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           lastBoardUVRef.current = null;
         }
       } else if (dragModeRef.current === 'look') {
+        if (!dragStartRef.current.moved) {
+          const movedDist = Math.hypot(e.clientX - dragStartRef.current.x, e.clientY - dragStartRef.current.y);
+          if (movedDist >= 5) {
+            dragStartRef.current.moved = true;
+            pendingElementRef.current = null;
+          }
+        }
         const dx = e.clientX - lastPointerRef.current.x;
         const dy = e.clientY - lastPointerRef.current.y;
         lastPointerRef.current = { x: e.clientX, y: e.clientY };
@@ -505,13 +519,22 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         updateNdc(e.clientX, e.clientY);
         const hit = scene3D.pick(ndcRef.current);
         if (hit) {
+          scene3D.setHoveredPeriodicElement(null);
+          setHoveredElementNum(null);
           canvas.style.cursor = 'grab';
         } else if (scene3D.pickLightSwitch(ndcRef.current)) {
+          scene3D.setHoveredPeriodicElement(null);
+          setHoveredElementNum(null);
           canvas.style.cursor = 'pointer';
         } else if (scene3D.pickWhiteboardUV(ndcRef.current)) {
+          scene3D.setHoveredPeriodicElement(null);
+          setHoveredElementNum(null);
           canvas.style.cursor = 'crosshair';
         } else {
-          canvas.style.cursor = 'default';
+          const elNum = scene3D.pickPeriodicElement(ndcRef.current);
+          scene3D.setHoveredPeriodicElement(elNum);
+          setHoveredElementNum(elNum);
+          canvas.style.cursor = elNum !== null ? 'pointer' : 'default';
         }
       }
     };
@@ -521,7 +544,10 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         scene3D.tiltHeld(false);
         rightPourRef.current = false;
         scene3D.dropHeld(!dragStartRef.current.moved);
+      } else if (dragModeRef.current === 'look' && !dragStartRef.current.moved && pendingElementRef.current !== null) {
+        setSelectedElementNum(pendingElementRef.current);
       }
+      pendingElementRef.current = null;
       lastBoardUVRef.current = null;
       dragModeRef.current = 'none';
       canvas.style.cursor = 'default';
@@ -733,6 +759,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
     setZoomPct(100);
     setBoardBarOpen(true);
   };
+  const openPeriodicTableFocus = () => {
+    sceneRef.current?.focusPeriodicTable();
+    setZoomPct(100);
+    showToast('Right Wall: 3D Periodic Table Display Box — click any element specimen to inspect!');
+  };
   const clearWhiteboard = () => {
     sceneRef.current?.clearWhiteboard();
   };
@@ -848,6 +879,18 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             title="Focus and write on the lab whiteboard (works with mouse or touch)"
           >
             ✏️ Whiteboard
+          </button>
+          <button
+            onClick={openPeriodicTableFocus}
+            style={{
+              ...topBtn,
+              background: selectedElementNum !== null ? 'rgba(56,189,248,0.24)' : 'rgba(15,23,42,0.85)',
+              border: `1px solid ${selectedElementNum !== null ? 'rgba(56,189,248,0.55)' : 'rgba(255,255,255,0.16)'}`,
+              color: '#e0f2fe',
+            }}
+            title="Walk to the 3D Periodic Table Display Box on the right wall"
+          >
+            ⚛️ Periodic Table
           </button>
           <div
             style={{
@@ -1796,6 +1839,54 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           transition: 'opacity 0.4s ease',
         }}
       />
+
+      {/* 3D Periodic Table Hover Tooltip */}
+      {hoveredElementNum !== null && selectedElementNum === null && PERIODIC_ELEMENT_MAP[hoveredElementNum] && (() => {
+        const el = PERIODIC_ELEMENT_MAP[hoveredElementNum];
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 52,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              background: 'rgba(15, 23, 42, 0.94)',
+              border: '1px solid rgba(56, 189, 248, 0.55)',
+              borderRadius: 12,
+              padding: '7px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              fontSize: '0.76rem',
+              color: '#f8fafc',
+              pointerEvents: 'none',
+              zIndex: 34,
+              boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
+            }}
+          >
+            <span style={{ fontWeight: 900, color: '#38bdf8' }}>#{el.number} {el.symbol}</span>
+            <span style={{ fontWeight: 700 }}>{el.name}</span>
+            <span style={{ color: '#94a3b8' }}>· {el.phase}</span>
+            {el.flameTest && (
+              <span style={{ color: el.flameTest.hex, fontWeight: 700 }}>· 🔥 {el.flameTest.label}</span>
+            )}
+            <span style={{ color: '#7dd3fc', fontWeight: 700 }}>· Click to inspect</span>
+          </div>
+        );
+      })()}
+
+      {/* 3D Periodic Table Specimen Inspector Modal */}
+      {selectedElementNum !== null && PERIODIC_ELEMENT_MAP[selectedElementNum] && (
+        <PeriodicElementInspector
+          element={PERIODIC_ELEMENT_MAP[selectedElementNum]}
+          onClose={() => setSelectedElementNum(null)}
+          onSelectElement={(num) => setSelectedElementNum(num)}
+          onAddToBench={(chemId, elName) => {
+            addChemical(chemId);
+            showToast(`Added ${elName} (${chemId}) specimen reagent to your active bench!`);
+          }}
+        />
+      )}
 
       {/* Loading overlay */}
       {loading && (

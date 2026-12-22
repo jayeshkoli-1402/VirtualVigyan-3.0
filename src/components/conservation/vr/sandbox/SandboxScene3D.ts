@@ -1963,6 +1963,28 @@ export class SandboxScene3D {
     this.resetZoom();
   }
 
+  public focusPeriodicTable(): void {
+    this.camera.position.set(3.52, 1.62, 3.72);
+    this.cameraLookAt.set(SANDBOX_ROOM.halfW - 0.05, 1.62, 3.72);
+    this.camera.lookAt(this.cameraLookAt);
+    this.resetZoom();
+  }
+
+  public pickPeriodicElement(ndc: THREE.Vector2): number | null {
+    const pt = this.roomHandles?.periodicTable;
+    if (!pt || pt.hitMeshes.length === 0) return null;
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const hits = this.raycaster.intersectObjects(pt.hitMeshes, false);
+    const hit = hits[0];
+    if (!hit) return null;
+    const num = hit.object.userData.periodicElementNumber as number | undefined;
+    return typeof num === 'number' ? num : null;
+  }
+
+  public setHoveredPeriodicElement(atomicNumber: number | null): void {
+    this.roomHandles?.periodicTable.setHoveredElement(atomicNumber);
+  }
+
   // ═══════════════════════════════════════════════════════════════════
   //  LIGHTS & INTERACTIVE WHITEBOARD
   // ═══════════════════════════════════════════════════════════════════

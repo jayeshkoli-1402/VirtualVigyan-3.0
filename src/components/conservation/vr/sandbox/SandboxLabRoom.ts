@@ -34,6 +34,7 @@ import {
   tileMaterial,
   woodTexture,
 } from '../LabVisuals';
+import { CATEGORY_META, PERIODIC_ELEMENTS, PERIODIC_ELEMENT_MAP } from './periodicElementsData';
 
 export const SANDBOX_ROOM = {
   halfW: 5.0,
@@ -1084,15 +1085,15 @@ function buildLabStool(scene: THREE.Object3D, x: number, z: number, steelMat: TH
 function buildWallClock(scene: THREE.Object3D): void {
   const { halfW } = SANDBOX_ROOM;
   const group = new THREE.Group();
-  group.position.set(halfW - 0.022, 2.48, 2.65);
+  group.position.set(halfW - 0.022, 2.6, 3.72);
   group.rotation.y = -Math.PI / 2;
 
   const rimMat = new THREE.MeshStandardMaterial({ color: 0x2b3137, roughness: 0.35, metalness: 0.7, envMapIntensity: 0.9 });
-  const rim = addMesh(group, new THREE.TorusGeometry(0.2, 0.018, 16, 48), rimMat, 0, 0, 0.012);
+  const rim = addMesh(group, new THREE.TorusGeometry(0.18, 0.016, 16, 48), rimMat, 0, 0, 0.012);
   rim.castShadow = true;
   const face = addMesh(
     group,
-    new THREE.CircleGeometry(0.195, 48),
+    new THREE.CircleGeometry(0.175, 48),
     new THREE.MeshStandardMaterial({ map: clockFaceTexture(), roughness: 0.55 }),
     0,
     0,
@@ -1107,7 +1108,7 @@ function buildWallClock(scene: THREE.Object3D): void {
 function buildFirstAid(scene: THREE.Object3D): void {
   const { halfW } = SANDBOX_ROOM;
   const group = new THREE.Group();
-  group.position.set(halfW - 0.04, 1.85, 4.15);
+  group.position.set(halfW - 0.04, 1.72, 5.14);
   group.rotation.y = -Math.PI / 2;
 
   const boxMat = new THREE.MeshStandardMaterial({ color: 0xebe8df, roughness: 0.45, metalness: 0.1 });
@@ -1239,9 +1240,324 @@ function buildSandboxPosters(scene: THREE.Object3D): Promise<void> {
 
 /* ─────────────────────────── ENTRY POINT ─────────────────────────── */
 
+/* ─────────────────────────── 3D INTERACTIVE PERIODIC TABLE BOX ─────────────────────────── */
+
+export interface SandboxPeriodicRig {
+  hitMeshes: THREE.Object3D[];
+  setHoveredElement: (atomicNumber: number | null) => void;
+}
+
+function buildPeriodicAtlasTexture(): THREE.CanvasTexture {
+  return canvasTexture(2048, 1024, (ctx, w, h) => {
+    ctx.fillStyle = '#0c1322';
+    ctx.fillRect(0, 0, w, h);
+
+    const cellW = w / 18;
+    const cellH = h / 9;
+
+    for (const el of PERIODIC_ELEMENTS) {
+      const x = (el.col - 1) * cellW;
+      const y = (el.row - 1) * cellH;
+      const pad = 4;
+      const cw = cellW - pad * 2;
+      const ch = cellH - pad * 2;
+      const cat = CATEGORY_META[el.category];
+
+      // Dark upper showcase recess behind the 3D physical specimen
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(x + pad, y + pad, cw, ch);
+
+      // Coloured category header strip & lower nameplate band
+      ctx.fillStyle = cat.bg;
+      ctx.fillRect(x + pad, y + pad + ch * 0.54, cw, ch * 0.46);
+      ctx.fillStyle = cat.color;
+      ctx.fillRect(x + pad, y + pad, cw, 4);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + pad, y + pad, cw, ch);
+
+      // Atomic number (top-left)
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 17px Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(String(el.number), x + pad + 6, y + pad + 6);
+
+      // Phase / Flame / Hazard indicator dot (top-right)
+      if (el.flameTest) {
+        ctx.fillStyle = el.flameTest.hex;
+        ctx.beginPath();
+        ctx.arc(x + pad + cw - 11, y + pad + 13, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (el.phase === 'Gas') {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(x + pad + cw - 11, y + pad + 13, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (el.hazards.includes('radioactive')) {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(x + pad + cw - 11, y + pad + 13, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Bold Element Symbol & Name on lower band
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(el.symbol, x + pad + cw / 2, y + pad + ch * 0.71);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 11px Arial, sans-serif';
+      const shortName = el.name.length > 12 ? `${el.name.slice(0, 11)}…` : el.name;
+      ctx.fillText(shortName, x + pad + cw / 2, y + pad + ch * 0.9);
+    }
+  });
+}
+
+function buildPeriodicTableCabinet(
+  scene: THREE.Object3D,
+  woodMat: THREE.Material,
+  steelMat: THREE.Material,
+  lighting: SandboxLightingRig
+): SandboxPeriodicRig {
+  const { halfW } = SANDBOX_ROOM;
+  const cabinet = new THREE.Group();
+  cabinet.position.set(halfW - 0.06, 1.62, 3.72);
+  cabinet.rotation.y = -Math.PI / 2;
+
+  const cabW = 2.12;
+  const cabH = 1.24;
+  const cabD = 0.12;
+
+  // Outer walnut-slate shadow-box cabinet frame & backing
+  const darkSlateMat = new THREE.MeshStandardMaterial({ color: 0x101726, roughness: 0.55, metalness: 0.15 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x2a3342, roughness: 0.35, metalness: 0.72 });
+  addMesh(cabinet, new THREE.BoxGeometry(cabW, cabH, 0.024), darkSlateMat, 0, 0, -cabD / 2 + 0.012, true, true);
+
+  // Outer frame walls (top, bottom, left, right)
+  addMesh(cabinet, new RoundedBoxGeometry(cabW + 0.06, 0.055, cabD + 0.02, 2, 0.008), woodMat, 0, cabH / 2 + 0.018, 0, true, true);
+  addMesh(cabinet, new RoundedBoxGeometry(cabW + 0.06, 0.055, cabD + 0.02, 2, 0.008), woodMat, 0, -cabH / 2 - 0.018, 0, true, true);
+  addMesh(cabinet, new RoundedBoxGeometry(0.055, cabH + 0.04, cabD + 0.02, 2, 0.008), woodMat, -cabW / 2 - 0.018, 0, 0, true, true);
+  addMesh(cabinet, new RoundedBoxGeometry(0.055, cabH + 0.04, cabD + 0.02, 2, 0.008), woodMat, cabW / 2 + 0.018, 0, 0, true, true);
+  addMesh(cabinet, new THREE.BoxGeometry(cabW + 0.02, 0.016, cabD + 0.026), trimMat, 0, cabH / 2 - 0.008, 0.002, false, false);
+  addMesh(cabinet, new THREE.BoxGeometry(cabW + 0.02, 0.016, cabD + 0.026), trimMat, 0, -cabH / 2 + 0.008, 0.002, false, false);
+
+  // Top warm LED gallery bar inside cabinet
+  const ledStripMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0xe0f2fe,
+    emissiveIntensity: 1.25,
+    roughness: 0.2,
+  });
+  lighting.registerPanelMaterial(ledStripMat);
+  addMesh(cabinet, new THREE.BoxGeometry(cabW - 0.08, 0.014, 0.022), ledStripMat, 0, cabH / 2 - 0.026, 0.022, false, false);
+
+  // Top header plaque inside the showcase
+  const headerTex = canvasTexture(1024, 96, (ctx, w, h) => {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(0, h - 8, w, 8);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 34px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('3D PERIODIC TABLE OF THE ELEMENTS  ·  CLICK ANY SPECIMEN', w / 2, h / 2 - 3);
+  });
+  addMesh(
+    cabinet,
+    new THREE.PlaneGeometry(1.76, 0.095),
+    new THREE.MeshBasicMaterial({ map: headerTex }),
+    0,
+    cabH / 2 - 0.09,
+    -cabD / 2 + 0.028,
+    false,
+    false
+  );
+
+  // Shared geometries & materials for 118 3D shadow-box compartments + specimens
+  const atlasTex = buildPeriodicAtlasTexture();
+  atlasTex.anisotropy = 4;
+  const faceMat = new THREE.MeshStandardMaterial({ map: atlasTex, roughness: 0.42, metalness: 0.08 });
+  const cubbyShellGeo = new THREE.BoxGeometry(0.096, 0.096, 0.024);
+  const cubbyShellMat = new THREE.MeshStandardMaterial({ color: 0x1a2334, roughness: 0.45, metalness: 0.3 });
+  const ingotGeo = new THREE.BoxGeometry(0.028, 0.018, 0.022);
+  const crystalGeo = new THREE.OctahedronGeometry(0.014, 0);
+  const ampouleGlassGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 0.032, 12);
+  const ampouleCoreGeo = new THREE.CylinderGeometry(0.0055, 0.0055, 0.025, 10);
+  const ampouleCapGeo = new THREE.CylinderGeometry(0.009, 0.009, 0.004, 12);
+  const vialLiquidGeo = new THREE.CylinderGeometry(0.0068, 0.0068, 0.018, 12);
+  const glassTubeMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe6f4fa,
+    transparent: true,
+    opacity: 0.42,
+    roughness: 0.08,
+    metalness: 0,
+  });
+
+  const colorMatCache = new Map<string, THREE.MeshStandardMaterial>();
+  const getSpecimenMat = (hex: string, opts: { metal?: boolean; glow?: boolean }) => {
+    const key = `${hex}|${opts.metal ? 'm' : 's'}|${opts.glow ? 'g' : 'n'}`;
+    let mat = colorMatCache.get(key);
+    if (!mat) {
+      mat = new THREE.MeshStandardMaterial({
+        color: hex,
+        roughness: opts.metal ? 0.22 : opts.glow ? 0.25 : 0.42,
+        metalness: opts.metal ? 0.86 : 0.08,
+        emissive: opts.glow ? new THREE.Color(hex) : new THREE.Color(0x000000),
+        emissiveIntensity: opts.glow ? 0.65 : 0,
+      });
+      colorMatCache.set(key, mat);
+    }
+    return mat;
+  };
+
+  const stepX = 0.106;
+  const stepY = 0.104;
+  const originX = -8.5 * stepX;
+  const originY = 3.85 * stepY;
+
+  const hitMeshes: THREE.Object3D[] = [];
+  const elementCenters = new Map<number, THREE.Vector3>();
+
+  for (const el of PERIODIC_ELEMENTS) {
+    const px = originX + (el.col - 1) * stepX;
+    const fBlockOffset = el.row >= 8 ? 0.036 : 0;
+    const py = originY - (el.row - 1) * stepY - fBlockOffset;
+
+    // Shadow-box 3D compartment base
+    const cubby = addMesh(cabinet, cubbyShellGeo, cubbyShellMat, px, py, -cabD / 2 + 0.034, false, true);
+    cubby.userData.periodicElementNumber = el.number;
+    hitMeshes.push(cubby);
+    elementCenters.set(el.number, new THREE.Vector3(px, py, -cabD / 2 + 0.048));
+
+    // UV-mapped crisp element faceplate from shared atlas
+    const u0 = (el.col - 1) / 18;
+    const u1 = el.col / 18;
+    const v0 = 1 - el.row / 9;
+    const v1 = 1 - (el.row - 1) / 9;
+    const plateGeo = new THREE.PlaneGeometry(0.092, 0.092);
+    const uvAttr = plateGeo.attributes.uv;
+    uvAttr.setXY(0, u0, v1);
+    uvAttr.setXY(1, u1, v1);
+    uvAttr.setXY(2, u0, v0);
+    uvAttr.setXY(3, u1, v0);
+    uvAttr.needsUpdate = true;
+
+    const plate = addMesh(cabinet, plateGeo, faceMat, px, py, -cabD / 2 + 0.047, false, false);
+    plate.userData.periodicElementNumber = el.number;
+    hitMeshes.push(plate);
+
+    // Physical 3D mini specimen protruding in upper pocket of cubby
+    const specX = px;
+    const specY = py + 0.012;
+    const specZ = -cabD / 2 + 0.062;
+
+    if (el.phase === 'Gas') {
+      const glowHex = el.gasInfo?.tubeGlowHex ?? el.color;
+      const ampGroup = new THREE.Group();
+      ampGroup.position.set(specX, specY, specZ);
+      ampGroup.rotation.z = Math.PI / 2;
+      const core = addMesh(ampGroup, ampouleCoreGeo, getSpecimenMat(glowHex, { glow: true }), 0, 0, 0, false, false);
+      const glass = addMesh(ampGroup, ampouleGlassGeo, glassTubeMat, 0, 0, 0, false, false);
+      addMesh(ampGroup, ampouleCapGeo, steelMat, 0, 0.016, 0, false, false);
+      addMesh(ampGroup, ampouleCapGeo, steelMat, 0, -0.016, 0, false, false);
+      core.userData.periodicElementNumber = el.number;
+      glass.userData.periodicElementNumber = el.number;
+      hitMeshes.push(core, glass);
+      cabinet.add(ampGroup);
+    } else if (el.phase === 'Liquid') {
+      const vialGroup = new THREE.Group();
+      vialGroup.position.set(specX, specY, specZ);
+      const liq = addMesh(
+        vialGroup,
+        vialLiquidGeo,
+        getSpecimenMat(el.color, { metal: el.number === 80 }),
+        0,
+        -0.004,
+        0,
+        false,
+        false
+      );
+      const glass = addMesh(vialGroup, ampouleGlassGeo, glassTubeMat, 0, 0, 0, false, false);
+      addMesh(vialGroup, ampouleCapGeo, steelMat, 0, 0.016, 0, false, false);
+      liq.userData.periodicElementNumber = el.number;
+      glass.userData.periodicElementNumber = el.number;
+      hitMeshes.push(liq, glass);
+      cabinet.add(vialGroup);
+    } else if (el.category === 'nonmetal' || el.category === 'halogen' || el.category === 'metalloid') {
+      const crystal = addMesh(
+        cabinet,
+        crystalGeo,
+        getSpecimenMat(el.color, { metal: el.category === 'metalloid' }),
+        specX,
+        specY,
+        specZ,
+        false,
+        false
+      );
+      crystal.rotation.set(0.45, 0.6, 0.2);
+      crystal.userData.periodicElementNumber = el.number;
+      hitMeshes.push(crystal);
+    } else {
+      const ingot = addMesh(
+        cabinet,
+        ingotGeo,
+        getSpecimenMat(el.color, { metal: true }),
+        specX,
+        specY,
+        specZ,
+        false,
+        false
+      );
+      ingot.rotation.set(0.18, -0.32, 0.08);
+      ingot.userData.periodicElementNumber = el.number;
+      hitMeshes.push(ingot);
+    }
+  }
+
+  // Interactive 3D hover highlight ring that snaps onto aimed element
+  const highlightGroup = new THREE.Group();
+  highlightGroup.visible = false;
+  const hlMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
+  const barHGeo = new THREE.BoxGeometry(0.104, 0.007, 0.016);
+  const barVGeo = new THREE.BoxGeometry(0.007, 0.104, 0.016);
+  addMesh(highlightGroup, barHGeo, hlMat, 0, 0.049, 0.01, false, false);
+  addMesh(highlightGroup, barHGeo, hlMat, 0, -0.049, 0.01, false, false);
+  addMesh(highlightGroup, barVGeo, hlMat, -0.049, 0, 0.01, false, false);
+  addMesh(highlightGroup, barVGeo, hlMat, 0.049, 0, 0.01, false, false);
+  highlightGroup.traverse((o) => {
+    o.raycast = () => {};
+  });
+  cabinet.add(highlightGroup);
+
+  scene.add(cabinet);
+
+  return {
+    hitMeshes,
+    setHoveredElement(atomicNumber: number | null) {
+      if (atomicNumber === null || !PERIODIC_ELEMENT_MAP[atomicNumber]) {
+        highlightGroup.visible = false;
+        return;
+      }
+      const center = elementCenters.get(atomicNumber);
+      if (!center) {
+        highlightGroup.visible = false;
+        return;
+      }
+      highlightGroup.position.copy(center);
+      highlightGroup.visible = true;
+    },
+  };
+}
+
 export interface SandboxRoomHandles {
   whiteboard: SandboxWhiteboardRig;
   lightSwitchMesh: THREE.Mesh;
+  periodicTable: SandboxPeriodicRig;
   postersReady: Promise<void>;
 }
 
@@ -1317,7 +1633,8 @@ export function buildFullSandboxRoom(
 
   const whiteboard = buildWhiteboard(scene, steelMat);
   const lightSwitchMesh = buildPhysicalSwitchboard(scene, lighting, steelMat);
+  const periodicTable = buildPeriodicTableCabinet(scene, woodMat, steelMat, lighting);
   const postersReady = buildSandboxPosters(posterScene);
 
-  return { whiteboard, lightSwitchMesh, postersReady };
+  return { whiteboard, lightSwitchMesh, periodicTable, postersReady };
 }

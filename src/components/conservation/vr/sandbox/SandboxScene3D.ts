@@ -43,7 +43,6 @@ import {
 } from './SandboxApparatus';
 import {
   CHEMICAL_MAP,
-  PALETTE_CHEMICALS,
   VESSEL_TEMPLATES,
   addChemical,
   clearVessel,
@@ -319,7 +318,6 @@ export class SandboxScene3D {
 
   private renderer: THREE.WebGLRenderer | null = null;
   private staticCubeTarget: THREE.WebGLCubeRenderTarget | null = null;
-  private cubeCamera: THREE.CubeCamera | null = null;
   private readonly tmpColor = new THREE.Color();
   private explosionRingGeo: THREE.RingGeometry | null = null;
 

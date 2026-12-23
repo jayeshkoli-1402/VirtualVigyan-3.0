@@ -119,7 +119,7 @@ const ConservationResults: React.FC<ConservationResultsProps> = ({
             },
             {
               name: 'Stoichiometric Calculation',
-              points: calcEval.allCorrect ? 35 : calcEval.deltaMCorrect || calcEval.deviationCorrect ? 20 : 5,
+              points: calcEval.accuracy === 'excellent' ? 35 : calcEval.accuracy === 'good' ? 20 : 5,
               maxPoints: 35,
             },
           ],

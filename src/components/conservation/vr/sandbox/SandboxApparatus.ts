@@ -1080,21 +1080,27 @@ export function createChemicalBottle(def: ChemicalDef, capacity: number): Bottle
     ];
     const amber = AMBER_LIQUIDS.has(def.id);
     const bodyMat = amber
-      ? glassMaterial({
-          tint: 0xe8a35d,
-          attenuation: 0x8a3e0b,
-          attenuationDistance: 0.035,
-          thickness: 0.02,
-          roughness: 0.055,
-          transmission: 0.94,
-        })
-      : glassMaterial({
-          tint: 0xffffff,
-          attenuation: 0xdaf0ec,
-          attenuationDistance: 0.4,
-          thickness: 0.008,
-          roughness: 0.04,
-        });
+      ? applyGlassLook(
+          glassMaterial({
+            tint: 0xe8a35d,
+            attenuation: 0x8a3e0b,
+            attenuationDistance: 0.035,
+            thickness: 0.02,
+            roughness: 0.055,
+            transmission: 0.94,
+          }),
+          0.28
+        )
+      : applyGlassLook(
+          glassMaterial({
+            tint: 0xffffff,
+            attenuation: 0xdaf0ec,
+            attenuationDistance: 0.4,
+            thickness: 0.008,
+            roughness: 0.04,
+          }),
+          0.1
+        );
     const bodyGeo = new THREE.LatheGeometry(profile, 48);
     bodyGeo.computeVertexNormals();
     const body = new THREE.Mesh(bodyGeo, bodyMat);
@@ -1145,21 +1151,27 @@ export function createChemicalBottle(def: ChemicalDef, capacity: number): Bottle
     ];
     const amber = AMBER_SOLIDS.has(def.id);
     const bodyMat = amber
-      ? glassMaterial({
-          tint: 0xe8a35d,
-          attenuation: 0x8a3e0b,
-          attenuationDistance: 0.035,
-          thickness: 0.02,
-          roughness: 0.055,
-          transmission: 0.94,
-        })
-      : glassMaterial({
-          tint: 0xffffff,
-          attenuation: 0xdaf0ec,
-          attenuationDistance: 0.4,
-          thickness: 0.008,
-          roughness: 0.04,
-        });
+      ? applyGlassLook(
+          glassMaterial({
+            tint: 0xe8a35d,
+            attenuation: 0x8a3e0b,
+            attenuationDistance: 0.035,
+            thickness: 0.02,
+            roughness: 0.055,
+            transmission: 0.94,
+          }),
+          0.28
+        )
+      : applyGlassLook(
+          glassMaterial({
+            tint: 0xffffff,
+            attenuation: 0xdaf0ec,
+            attenuationDistance: 0.4,
+            thickness: 0.008,
+            roughness: 0.04,
+          }),
+          0.1
+        );
     const bodyGeo = new THREE.LatheGeometry(profile, 48);
     bodyGeo.computeVertexNormals();
     const body = new THREE.Mesh(bodyGeo, bodyMat);

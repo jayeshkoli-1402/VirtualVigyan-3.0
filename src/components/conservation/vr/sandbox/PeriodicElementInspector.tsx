@@ -119,7 +119,7 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
   const prevExists = Boolean(PERIODIC_ELEMENT_MAP[element.number - 1]);
   const nextExists = Boolean(PERIODIC_ELEMENT_MAP[element.number + 1]);
 
-  const flameHex = element.flameTest?.hex ?? '#38bdf8';
+  const flameHex = element.flameTest?.hex ?? '#0891b2';
   const isGas = element.phase === 'Gas';
   const isLiquid = element.phase === 'Liquid';
 
@@ -131,8 +131,7 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
       style={{
         position: 'absolute',
         inset: 0,
-        background: 'rgba(2, 6, 23, 0.72)',
-        backdropFilter: 'blur(8px)',
+        background: 'rgba(15, 23, 42, 0.45)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -146,11 +145,11 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
           maxWidth: 780,
           maxHeight: '90vh',
           overflowY: 'auto',
-          background: 'linear-gradient(165deg, rgba(15, 23, 42, 0.98), rgba(10, 16, 30, 0.98))',
-          border: `1.5px solid ${cat.color}66`,
-          borderRadius: 20,
-          color: '#f8fafc',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-xl)',
+          color: 'var(--text-primary)',
+          boxShadow: 'var(--shadow-overlay)',
           padding: 22,
           display: 'flex',
           flexDirection: 'column',
@@ -165,7 +164,7 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                 width: 64,
                 height: 64,
                 borderRadius: 14,
-                background: `linear-gradient(145deg, ${cat.bg}, rgba(15,23,42,0.95))`,
+                background: 'var(--bg-secondary)',
                 border: `2px solid ${cat.color}`,
                 display: 'flex',
                 flexDirection: 'column',
@@ -174,26 +173,26 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                 flexShrink: 0,
               }}
             >
-              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#cbd5e1', lineHeight: 1 }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--text-muted)', lineHeight: 1 }}>
                 #{element.number}
               </span>
-              <span style={{ fontSize: '1.55rem', fontWeight: 900, color: '#ffffff', lineHeight: 1.15 }}>
+              <span style={{ fontSize: '1.55rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1.15 }}>
                 {element.symbol}
               </span>
             </div>
 
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900 }}>{element.name}</h2>
+                <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900, fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}>{element.name}</h2>
                 <span
                   style={{
                     fontSize: '0.68rem',
                     fontWeight: 800,
                     padding: '3px 9px',
                     borderRadius: 999,
-                    background: `${cat.color}22`,
+                    background: `color-mix(in srgb, ${cat.color} 14%, transparent)`,
                     border: `1px solid ${cat.color}66`,
-                    color: cat.color,
+                    color: 'var(--text-primary)',
                   }}
                 >
                   {cat.label}
@@ -206,18 +205,18 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                     borderRadius: 999,
                     background:
                       isGas
-                        ? 'rgba(56, 189, 248, 0.16)'
+                        ? 'var(--accent-subtle)'
                         : isLiquid
-                          ? 'rgba(249, 115, 22, 0.16)'
-                          : 'rgba(148, 163, 184, 0.16)',
-                    border: '1px solid rgba(255,255,255,0.16)',
-                    color: isGas ? '#7dd3fc' : isLiquid ? '#fdba74' : '#e2e8f0',
+                          ? 'rgba(217, 119, 6, 0.1)'
+                          : 'var(--bg-secondary)',
+                    border: '1px solid var(--border)',
+                    color: isGas ? 'var(--accent)' : isLiquid ? 'var(--accent-amber)' : 'var(--text-secondary)',
                   }}
                 >
                   {isGas ? '💨 Gas at 25 °C' : isLiquid ? '💧 Liquid at 25 °C' : '🧱 Solid at 25 °C'}
                 </span>
               </div>
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: 4 }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 4 }}>
                 {element.appearance}
               </div>
             </div>
@@ -230,9 +229,9 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
               style={{
                 padding: '6px 10px',
                 borderRadius: 8,
-                border: '1px solid rgba(255,255,255,0.14)',
-                background: 'rgba(255,255,255,0.06)',
-                color: prevExists ? '#e2e8f0' : '#475569',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-secondary)',
+                color: prevExists ? 'var(--text-primary)' : 'var(--text-muted)',
                 fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: prevExists ? 'pointer' : 'not-allowed',
@@ -246,9 +245,9 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
               style={{
                 padding: '6px 10px',
                 borderRadius: 8,
-                border: '1px solid rgba(255,255,255,0.14)',
-                background: 'rgba(255,255,255,0.06)',
-                color: nextExists ? '#e2e8f0' : '#475569',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-secondary)',
+                color: nextExists ? 'var(--text-primary)' : 'var(--text-muted)',
                 fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: nextExists ? 'pointer' : 'not-allowed',
@@ -261,9 +260,9 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
               style={{
                 padding: '6px 12px',
                 borderRadius: 8,
-                border: '1px solid rgba(248, 113, 113, 0.45)',
-                background: 'rgba(239, 68, 68, 0.16)',
-                color: '#fecaca',
+                border: '1px solid color-mix(in srgb, var(--accent-red) 45%, transparent)',
+                background: 'color-mix(in srgb, var(--accent-red) 10%, transparent)',
+                color: 'var(--accent-red)',
                 fontSize: '0.76rem',
                 fontWeight: 800,
                 cursor: 'pointer',
@@ -287,8 +286,8 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
             <div
               style={{
                 borderRadius: 14,
-                background: 'radial-gradient(circle at 50% 38%, rgba(30, 41, 59, 0.95), rgba(2, 6, 23, 0.95))',
-                border: '1px solid rgba(255,255,255,0.12)',
+                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border)',
                 padding: 16,
                 display: 'flex',
                 flexDirection: 'column',
@@ -296,7 +295,7 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                 gap: 12,
               }}
             >
-              <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+              <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
                 3D Specimen & Flame Emission Chamber
               </div>
 
@@ -306,9 +305,9 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                   height: 158,
                   borderRadius: 12,
                   background: testingFlame
-                    ? `radial-gradient(circle at 50% 62%, ${flameHex}38, rgba(2, 6, 23, 0.96) 72%)`
-                    : 'radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.12), rgba(2, 6, 23, 0.96) 75%)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                    ? `radial-gradient(circle at 50% 62%, ${flameHex}38, var(--bg-inset) 72%)`
+                    : 'radial-gradient(circle at 50% 45%, var(--accent-subtle), var(--bg-inset) 75%)',
+                  border: '1px solid var(--border)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -325,7 +324,7 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                         width: 44,
                         height: 102,
                         borderRadius: 22,
-                        border: '2px solid rgba(226, 232, 240, 0.55)',
+                        border: '2px solid var(--border-hover)',
                         background: `linear-gradient(135deg, ${element.gasInfo?.tubeGlowHex ?? element.color}99, rgba(255,255,255,0.15) 45%, ${element.gasInfo?.tubeGlowHex ?? element.color}66)`,
                         boxShadow: `0 0 24px ${element.gasInfo?.tubeGlowHex ?? element.color}88, inset 0 0 14px rgba(255,255,255,0.45)`,
                         position: 'relative',
@@ -343,7 +342,7 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                         }}
                       />
                     </div>
-                    <span style={{ fontSize: '0.64rem', color: '#94a3b8', fontWeight: 700 }}>Sealed Gas Ampoule</span>
+                    <span style={{ fontSize: '0.64rem', color: 'var(--text-muted)', fontWeight: 700 }}>Sealed Gas Ampoule</span>
                   </div>
                 ) : isLiquid ? (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -352,11 +351,11 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                         width: 50,
                         height: 98,
                         borderRadius: '10px 10px 16px 16px',
-                        border: '2px solid rgba(226, 232, 240, 0.5)',
-                        background: 'rgba(255,255,255,0.06)',
+                        border: '2px solid var(--border-hover)',
+                        background: 'var(--bg-card)',
                         position: 'relative',
                         overflow: 'hidden',
-                        boxShadow: '0 8px 20px rgba(0,0,0,0.45)',
+                        boxShadow: 'var(--shadow-sm)',
                       }}
                     >
                       <div
@@ -371,7 +370,7 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                         }}
                       />
                     </div>
-                    <span style={{ fontSize: '0.64rem', color: '#94a3b8', fontWeight: 700 }}>Liquid Vial</span>
+                    <span style={{ fontSize: '0.64rem', color: 'var(--text-muted)', fontWeight: 700 }}>Liquid Vial</span>
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -395,7 +394,7 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                     >
                       {element.symbol}
                     </div>
-                    <span style={{ fontSize: '0.64rem', color: '#94a3b8', fontWeight: 700 }}>3D Solid Specimen</span>
+                    <span style={{ fontSize: '0.64rem', color: 'var(--text-muted)', fontWeight: 700 }}>3D Solid Specimen</span>
                   </div>
                 )}
 
@@ -426,12 +425,12 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
 
               <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                 <div style={{ fontSize: '0.73rem' }}>
-                  <span style={{ color: '#94a3b8', fontWeight: 700 }}>Flame Test: </span>
-                  <strong style={{ color: element.flameTest ? flameHex : '#cbd5e1' }}>
+                  <span style={{ color: 'var(--text-muted)', fontWeight: 700 }}>Flame Test: </span>
+                  <strong style={{ color: element.flameTest ? flameHex : 'var(--text-secondary)' }}>
                     {element.flameTest ? element.flameTest.label : 'No characteristic colour'}
                   </strong>
                   {element.flameTest?.wavelengthNm && (
-                    <span style={{ color: '#94a3b8' }}> ({element.flameTest.wavelengthNm})</span>
+                    <span style={{ color: 'var(--text-muted)' }}> ({element.flameTest.wavelengthNm})</span>
                   )}
                 </div>
                 <button
@@ -439,9 +438,9 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                   style={{
                     padding: '5px 11px',
                     borderRadius: 8,
-                    border: `1px solid ${testingFlame ? flameHex : 'rgba(255,255,255,0.18)'}`,
-                    background: testingFlame ? `${flameHex}22` : 'rgba(255,255,255,0.06)',
-                    color: '#f8fafc',
+                    border: `1px solid ${testingFlame ? flameHex : 'var(--border)'}`,
+                    background: testingFlame ? `color-mix(in srgb, ${flameHex} 14%, transparent)` : 'var(--bg-card)',
+                    color: 'var(--text-primary)',
                     fontSize: '0.7rem',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -452,7 +451,7 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                 </button>
               </div>
               {element.flameTest && (
-                <div style={{ width: '100%', fontSize: '0.71rem', color: '#cbd5e1', lineHeight: 1.4 }}>
+                <div style={{ width: '100%', fontSize: '0.71rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
                   {element.flameTest.note}
                 </div>
               )}
@@ -463,14 +462,14 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
               <div
                 style={{
                   borderRadius: 12,
-                  background: 'rgba(14, 165, 233, 0.09)',
-                  border: '1px solid rgba(56, 189, 248, 0.3)',
+                  background: 'var(--accent-subtle)',
+                  border: '1px solid var(--border)',
                   padding: '12px 14px',
                   fontSize: '0.74rem',
                   lineHeight: 1.45,
                 }}
               >
-                <div style={{ fontWeight: 800, color: '#7dd3fc', marginBottom: 4 }}>
+                <div style={{ fontWeight: 800, color: 'var(--accent)', marginBottom: 4 }}>
                   💨 Gas Properties & Lab Identification
                 </div>
                 <div><strong>Colour:</strong> {element.gasInfo.colorDesc}</div>
@@ -484,12 +483,12 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
             <div
               style={{
                 borderRadius: 12,
-                background: 'rgba(239, 68, 68, 0.07)',
-                border: '1px solid rgba(248, 113, 113, 0.28)',
+                background: 'rgba(220, 38, 38, 0.05)',
+                border: '1px solid rgba(220, 38, 38, 0.22)',
                 padding: '12px 14px',
               }}
             >
-              <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#fca5a5', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--accent-red)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
                 GHS Hazard Pictograms & Safety
               </div>
               {element.hazards.length > 0 ? (
@@ -506,25 +505,25 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                           gap: 8,
                           padding: '5px 10px',
                           borderRadius: 10,
-                          background: 'rgba(15, 23, 42, 0.72)',
-                          border: '1px solid rgba(255,255,255,0.12)',
+                          background: 'var(--bg-card)',
+                          border: '1px solid var(--border)',
                         }}
                       >
                         <GhsDiamondSvg hazard={hz} />
                         <div>
-                          <div style={{ fontSize: '0.73rem', fontWeight: 800, color: '#f8fafc' }}>{meta.label}</div>
-                          <div style={{ fontSize: '0.62rem', color: '#94a3b8' }}>{meta.code}</div>
+                          <div style={{ fontSize: '0.73rem', fontWeight: 800, color: 'var(--text-primary)' }}>{meta.label}</div>
+                          <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{meta.code}</div>
                         </div>
                       </div>
                     );
                   })}
                 </div>
               ) : (
-                <div style={{ fontSize: '0.74rem', color: '#86efac', fontWeight: 700, marginBottom: 6 }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--accent-green)', fontWeight: 700, marginBottom: 6 }}>
                   ✅ No severe GHS hazard pictogram (non-hazardous bulk solid)
                 </div>
               )}
-              <div style={{ fontSize: '0.72rem', color: '#e2e8f0', lineHeight: 1.4 }}>{element.hazardSummary}</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>{element.hazardSummary}</div>
             </div>
           </div>
 
@@ -533,12 +532,12 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
             <div
               style={{
                 borderRadius: 14,
-                background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.1)',
+                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border)',
                 padding: 14,
               }}
             >
-              <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>
+              <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>
                 Atomic & Physical Data
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -557,12 +556,12 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                     style={{
                       padding: '8px 10px',
                       borderRadius: 9,
-                      background: 'rgba(2, 6, 23, 0.5)',
-                      border: '1px solid rgba(255,255,255,0.07)',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border)',
                     }}
                   >
-                    <div style={{ fontSize: '0.62rem', color: '#94a3b8', fontWeight: 700 }}>{stat.label}</div>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#f1f5f9', marginTop: 2 }}>{stat.value}</div>
+                    <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontWeight: 700 }}>{stat.label}</div>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 2 }}>{stat.value}</div>
                   </div>
                 ))}
               </div>
@@ -571,12 +570,12 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
             <div
               style={{
                 borderRadius: 14,
-                background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.1)',
+                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border)',
                 padding: 14,
               }}
             >
-              <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>
+              <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>
                 Key Chemical Reactions & Lab Notes
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
@@ -586,18 +585,18 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                     style={{
                       padding: '6px 10px',
                       borderRadius: 8,
-                      background: 'rgba(2, 6, 23, 0.55)',
+                      background: 'var(--bg-card)',
                       borderLeft: `3px solid ${cat.color}`,
                       fontSize: '0.75rem',
-                      fontFamily: 'Consolas, monospace',
-                      color: '#bae6fd',
+                      fontFamily: 'var(--font-mono)',
+                      color: 'var(--text-primary)',
                     }}
                   >
                     {rxn}
                   </div>
                 ))}
               </div>
-              <div style={{ fontSize: '0.74rem', color: '#cbd5e1', lineHeight: 1.48 }}>{element.labNote}</div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>{element.labNote}</div>
             </div>
 
             {element.sandboxChemicalId && onAddToBench && (
@@ -609,9 +608,9 @@ export const PeriodicElementInspector: React.FC<PeriodicElementInspectorProps> =
                 style={{
                   padding: '11px 16px',
                   borderRadius: 12,
-                  border: '1px solid rgba(52, 211, 153, 0.6)',
-                  background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(14, 165, 233, 0.35))',
-                  color: '#ecfdf5',
+                  border: '1px solid var(--accent)',
+                  background: 'var(--accent)',
+                  color: '#ffffff',
                   fontSize: '0.84rem',
                   fontWeight: 800,
                   cursor: 'pointer',

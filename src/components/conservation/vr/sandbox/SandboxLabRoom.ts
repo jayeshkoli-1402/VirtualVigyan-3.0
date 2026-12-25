@@ -17,7 +17,6 @@
 
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import {
   addMesh,
   addPoster,
@@ -340,9 +339,7 @@ export interface SandboxLightingRig {
 }
 
 export function setupSandboxLighting(scene: THREE.Scene): SandboxLightingRig {
-  RectAreaLightUniformsLib.init();
-
-  const hemi = new THREE.HemisphereLight(0xfff7ec, 0x5c4f41, 0.48);
+  const hemi = new THREE.HemisphereLight(0xfff7ec, 0x5c4f41, 0.78);
   scene.add(hemi);
 
   // Window daylight entering through the left windows
@@ -350,7 +347,7 @@ export function setupSandboxLighting(scene: THREE.Scene): SandboxLightingRig {
   sun.position.set(-6.0, 4.3, 0.4);
   sun.target.position.set(0.2, 0.9, 0.2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 0.5;
   sun.shadow.camera.far = 16;
   sun.shadow.camera.left = -5.6;
@@ -362,31 +359,16 @@ export function setupSandboxLighting(scene: THREE.Scene): SandboxLightingRig {
   sun.shadow.radius = 3.0;
   scene.add(sun, sun.target);
 
-  const overhead = new THREE.DirectionalLight(0xf3f7ff, 0.58);
+  // Soft ceiling light pool. One directional light is much cheaper on the GPU than
+  // six RectAreaLights, which are evaluated per pixel on every lit material.
+  const overhead = new THREE.DirectionalLight(0xfff6ea, 0.92);
   overhead.position.set(0.6, 4.5, 2.6);
   overhead.target.position.set(0, 0.9, 0.4);
   scene.add(overhead, overhead.target);
 
-  const fill = new THREE.DirectionalLight(0xdce9ff, 0.34);
+  const fill = new THREE.DirectionalLight(0xdce9ff, 0.46);
   fill.position.set(4.5, 2.5, 2.4);
   scene.add(fill);
-
-  const areaLights: THREE.RectAreaLight[] = [];
-  const panelCoords: Array<[number, number]> = [
-    [-2.2, -1.2],
-    [2.2, -1.2],
-    [0, -0.35],
-    [-2.2, 2.2],
-    [2.2, 2.2],
-    [0, 3.6],
-  ];
-  for (const [px, pz] of panelCoords) {
-    const panel = new THREE.RectAreaLight(0xfff6ea, 3.2, 1.25, 0.34);
-    panel.position.set(px, SANDBOX_ROOM.height - 0.04, pz);
-    panel.lookAt(px, 0.85, pz);
-    scene.add(panel);
-    areaLights.push(panel);
-  }
 
   const panelMaterials: THREE.MeshStandardMaterial[] = [];
   let switchRocker: THREE.Mesh | null = null;
@@ -394,14 +376,13 @@ export function setupSandboxLighting(scene: THREE.Scene): SandboxLightingRig {
   let lightsOn = true;
 
   const applyState = () => {
-    for (const l of areaLights) l.intensity = lightsOn ? 3.2 : 0;
     for (const m of panelMaterials) {
       m.emissiveIntensity = lightsOn ? 1.5 : 0.02;
       m.color.setHex(lightsOn ? 0xffffff : 0x5d646e);
     }
-    overhead.intensity = lightsOn ? 0.58 : 0.06;
-    fill.intensity = lightsOn ? 0.34 : 0.08;
-    hemi.intensity = lightsOn ? 0.48 : 0.16;
+    overhead.intensity = lightsOn ? 0.92 : 0.08;
+    fill.intensity = lightsOn ? 0.46 : 0.1;
+    hemi.intensity = lightsOn ? 0.78 : 0.2;
     sun.intensity = lightsOn ? 2.65 : 0.85;
     sun.color.setHex(lightsOn ? 0xfff1d8 : 0xb8cff0);
     scene.environmentIntensity = lightsOn ? 0.85 : 0.35;
@@ -711,7 +692,7 @@ function buildTablePartition(
   g.position.set(x, 0, z);
   g.rotation.y = rotY;
 
-  const panelGlass = glassMaterial({ tint: 0xdff2fa, roughness: 0.14, transmission: 0.72, thickness: 0.008 });
+  const panelGlass = glassMaterial({ tint: 0xdff2fa, roughness: 0.14, transmission: 0, opacity: 0.16, thickness: 0.008 });
   // Lower solid walnut modesty panel (0..0.90m)
   addMesh(g, new RoundedBoxGeometry(length, 0.9, 0.055, 2, 0.006), woodMat, 0, 0.45, 0);
   // End posts rising to 1.56m
@@ -1015,7 +996,7 @@ function buildFumeHood(scene: THREE.Object3D, topMat: THREE.Material, steelMat: 
     false
   );
 
-  const sashGlass = glassMaterial({ tint: 0xf4fbff, roughness: 0.04, transmission: 0.85, thickness: 0.006 });
+  const sashGlass = glassMaterial({ tint: 0xf4fbff, roughness: 0.04, transmission: 0, opacity: 0.18, thickness: 0.006 });
   addMesh(g, new THREE.BoxGeometry(1.18, 0.68, 0.01), sashGlass, 0, 1.72, 0.43, false, false);
   addMesh(g, new RoundedBoxGeometry(1.22, 0.036, 0.036, 2, 0.006), darkTrim, 0, 1.38, 0.435);
   addMesh(g, new RoundedBoxGeometry(0.28, 0.018, 0.04, 2, 0.005), steelMat, 0, 1.38, 0.46);
@@ -1042,13 +1023,13 @@ function buildStorageCabinet(scene: THREE.Object3D, woodMat: THREE.Material, ste
     for (let bi = 0; bi < 5; bi++) {
       const bx = -0.46 + bi * 0.23;
       const col = bottleColors[(si * 5 + bi) % bottleColors.length];
-      const bMat = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.16, transmission: 0.45, thickness: 0.04 });
+      const bMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.16, transparent: true, opacity: 0.82 });
       addMesh(g, new THREE.CylinderGeometry(0.036, 0.038, 0.15, 16), bMat, bx, sy + 0.09, 0.02, false, true);
       addMesh(g, new THREE.CylinderGeometry(0.018, 0.018, 0.028, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }), bx, sy + 0.18, 0.02, false, false);
     }
   }
 
-  const doorGlass = glassMaterial({ tint: 0xf0f9ff, roughness: 0.05, transmission: 0.88, thickness: 0.005 });
+  const doorGlass = glassMaterial({ tint: 0xf0f9ff, roughness: 0.05, transmission: 0, opacity: 0.14, thickness: 0.005 });
   for (const side of [-1, 1]) {
     const dx = side * 0.34;
     addMesh(g, new THREE.BoxGeometry(0.58, 1.98, 0.012), doorGlass, dx, 1.12, 0.28, false, false);

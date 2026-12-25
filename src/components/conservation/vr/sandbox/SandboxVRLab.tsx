@@ -58,16 +58,16 @@ const KIND_ICON: Record<string, string> = {
 };
 
 const KIND_COLOR: Record<string, string> = {
-  reaction: '#38bdf8',
+  reaction: 'var(--accent)',
   explosion: '#f97316',
   fire: '#ef4444',
   gas: '#a3e635',
   precipitate: '#eab308',
   boil: '#fb923c',
-  extinguish: '#94a3b8',
-  pour: '#38bdf8',
-  clear: '#94a3b8',
-  message: '#64748b',
+  extinguish: 'var(--text-muted)',
+  pour: 'var(--accent)',
+  clear: 'var(--text-muted)',
+  message: 'var(--text-muted)',
 };
 
 function iconFor(kind: string): string {
@@ -75,17 +75,16 @@ function iconFor(kind: string): string {
 }
 
 function borderFor(kind: string): string {
-  return KIND_COLOR[kind] ?? '#64748b';
+  return KIND_COLOR[kind] ?? 'var(--text-muted)';
 }
 
 const panelStyle: CSSProperties = {
   position: 'absolute',
-  background: 'rgba(15, 23, 42, 0.9)',
-  border: '1px solid rgba(255, 255, 255, 0.12)',
-  borderRadius: 16,
-  color: '#f8fafc',
-  backdropFilter: 'blur(12px)',
-  boxShadow: '0 12px 32px rgba(0, 0, 0, 0.4)',
+  background: 'var(--bg-card)',
+  border: '1px solid var(--border)',
+  borderRadius: 'var(--radius-lg)',
+  color: 'var(--text-primary)',
+  boxShadow: 'var(--shadow-lg)',
   zIndex: 25,
 };
 
@@ -93,9 +92,9 @@ const iconBtn: CSSProperties = {
   width: 26,
   height: 26,
   borderRadius: 7,
-  border: 'none',
-  background: 'rgba(255, 255, 255, 0.08)',
-  color: '#e0f2fe',
+  border: '1px solid var(--border)',
+  background: 'var(--bg-secondary)',
+  color: 'var(--text-primary)',
   fontSize: '0.95rem',
   fontWeight: 800,
   cursor: 'pointer',
@@ -105,10 +104,10 @@ const iconBtn: CSSProperties = {
 const topBtn: CSSProperties = {
   height: 32,
   padding: '0 12px',
-  borderRadius: 9,
-  border: '1px solid rgba(255, 255, 255, 0.14)',
-  background: 'rgba(15, 23, 42, 0.8)',
-  color: '#e2e8f0',
+  borderRadius: 8,
+  border: '1px solid var(--border)',
+  background: 'var(--bg-card)',
+  color: 'var(--text-primary)',
   fontSize: '0.72rem',
   fontWeight: 700,
   cursor: 'pointer',
@@ -120,16 +119,16 @@ const tabBtn: CSSProperties = {
   borderRadius: 9,
   border: '1px solid transparent',
   background: 'transparent',
-  color: '#94a3b8',
+  color: 'var(--text-muted)',
   fontSize: '0.78rem',
   fontWeight: 800,
   cursor: 'pointer',
 };
 
 const tabActive: CSSProperties = {
-  background: 'rgba(14, 165, 233, 0.18)',
-  border: '1px solid rgba(56, 189, 248, 0.45)',
-  color: '#e0f2fe',
+  background: 'var(--accent-subtle)',
+  border: '1px solid var(--accent)',
+  color: 'var(--accent)',
 };
 
 const itemBtn: CSSProperties = {
@@ -138,10 +137,10 @@ const itemBtn: CSSProperties = {
   gap: 9,
   width: '100%',
   padding: '8px 9px',
-  borderRadius: 10,
-  border: '1px solid rgba(255, 255, 255, 0.08)',
-  background: 'rgba(255, 255, 255, 0.03)',
-  color: '#f1f5f9',
+  borderRadius: 8,
+  border: '1px solid var(--border)',
+  background: 'var(--bg-secondary)',
+  color: 'var(--text-primary)',
   cursor: 'pointer',
   textAlign: 'left',
 };
@@ -149,18 +148,18 @@ const itemBtn: CSSProperties = {
 const chipBtn: CSSProperties = {
   padding: '4px 8px',
   borderRadius: 999,
-  border: '1px solid rgba(255, 255, 255, 0.1)',
-  background: 'rgba(255, 255, 255, 0.04)',
-  color: '#94a3b8',
+  border: '1px solid var(--border)',
+  background: 'var(--bg-secondary)',
+  color: 'var(--text-secondary)',
   fontSize: '0.62rem',
   fontWeight: 700,
   cursor: 'pointer',
 };
 
 const chipActive: CSSProperties = {
-  background: 'rgba(14, 165, 233, 0.2)',
-  border: '1px solid rgba(56, 189, 248, 0.5)',
-  color: '#e0f2fe',
+  background: 'var(--accent-subtle)',
+  border: '1px solid var(--accent)',
+  color: 'var(--accent)',
 };
 
 const actionBtn: CSSProperties = {
@@ -168,9 +167,9 @@ const actionBtn: CSSProperties = {
   minWidth: 72,
   height: 32,
   borderRadius: 8,
-  border: '1px solid rgba(255, 255, 255, 0.14)',
-  background: 'rgba(255, 255, 255, 0.06)',
-  color: '#e2e8f0',
+  border: '1px solid var(--border)',
+  background: 'var(--bg-secondary)',
+  color: 'var(--text-primary)',
   fontSize: '0.7rem',
   fontWeight: 700,
   cursor: 'pointer',
@@ -178,16 +177,16 @@ const actionBtn: CSSProperties = {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 8, padding: '6px 8px' }}>
-      <div style={{ fontSize: '0.58rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</div>
-      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#e0f2fe', marginTop: 1 }}>{value}</div>
+    <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 8px' }}>
+      <div style={{ fontSize: '0.58rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</div>
+      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: 1 }}>{value}</div>
     </div>
   );
 }
 
 function Badge({ color, children }: { color: string; children: ReactNode }) {
   return (
-    <span style={{ fontSize: '0.62rem', fontWeight: 700, color, border: `1px solid ${color}55`, background: `${color}18`, borderRadius: 999, padding: '3px 8px' }}>
+    <span style={{ fontSize: '0.62rem', fontWeight: 700, color, border: `1px solid color-mix(in srgb, ${color} 45%, var(--border))`, background: `color-mix(in srgb, ${color} 12%, transparent)`, borderRadius: 999, padding: '3px 8px' }}>
       {children}
     </span>
   );
@@ -210,18 +209,17 @@ function PourGauge({ target, leftOffset = 324 }: { target: SandboxPourTarget; le
         left: leftOffset,
         bottom: 58,
         width: 214,
-        background: 'rgba(15, 23, 42, 0.88)',
-        border: '1px solid rgba(255, 255, 255, 0.16)',
-        borderRadius: 14,
+        background: 'var(--bg-card)',
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-lg)',
         padding: '10px 12px',
         zIndex: 80,
         pointerEvents: 'none',
-        color: '#f8fafc',
-        backdropFilter: 'blur(10px)',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+        color: 'var(--text-primary)',
+        boxShadow: 'var(--shadow-lg)',
       }}
     >
-      <div style={{ fontSize: '0.66rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+      <div style={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
         Live Fill Gauge
       </div>
       <div style={{ fontSize: '0.82rem', fontWeight: 700, marginTop: 2 }}>{target.vesselName}</div>
@@ -231,7 +229,7 @@ function PourGauge({ target, leftOffset = 324 }: { target: SandboxPourTarget; le
             <path d={vessel} />
           </clipPath>
         </defs>
-        <path d={vessel} fill="rgba(148, 163, 184, 0.10)" stroke="#94a3b8" strokeWidth="2" />
+        <path d={vessel} fill="var(--bg-secondary)" stroke="var(--text-muted)" strokeWidth="2" />
         <rect
           x="40"
           y={bottom - fill}
@@ -245,8 +243,8 @@ function PourGauge({ target, leftOffset = 324 }: { target: SandboxPourTarget; le
           const y = bottom - m * inner;
           return (
             <g key={m}>
-              <line x1="64" y1={y} x2="126" y2={y} stroke="rgba(226, 232, 240, 0.45)" strokeWidth="1" />
-              <text x="132" y={y + 3} fill="#cbd5e1" fontSize="9">
+              <line x1="64" y1={y} x2="126" y2={y} stroke="var(--border-hover)" strokeWidth="1" />
+              <text x="132" y={y + 3} fill="var(--text-muted)" fontSize="9">
                 {Math.round(m * capacity)}
               </text>
             </g>
@@ -254,13 +252,13 @@ function PourGauge({ target, leftOffset = 324 }: { target: SandboxPourTarget; le
         })}
       </svg>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 2 }}>
-        <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#e0f2fe' }}>{volume.toFixed(1)} mL</span>
-        <span style={{ fontSize: '0.68rem', color: '#94a3b8' }}>of {capacity} mL</span>
+        <span style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>{volume.toFixed(1)} mL</span>
+        <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>of {capacity} mL</span>
       </div>
-      <div style={{ fontSize: '0.68rem', color: '#bae6fd', marginTop: 2 }}>
+      <div style={{ fontSize: '0.68rem', color: 'var(--accent)', marginTop: 2 }}>
         {target.sourceName}: {target.sourceAmount.toFixed(1)} {target.sourceUnit} left
       </div>
-      <div style={{ fontSize: '0.68rem', fontWeight: 700, marginTop: 2, color: target.pouring ? '#34d399' : '#fbbf24' }}>
+      <div style={{ fontSize: '0.68rem', fontWeight: 700, marginTop: 2, color: target.pouring ? 'var(--accent-green)' : 'var(--accent-amber)' }}>
         {target.pouring ? 'Pouring…' : 'Hold right-click or Space to pour'}
       </div>
     </div>
@@ -387,10 +385,10 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         alpha: false,
         powerPreference: 'high-performance',
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
       renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.96;
       rendererRef.current = renderer;
@@ -787,8 +785,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
       onClick={() => addChemical(c.id)}
       style={{
         ...itemBtn,
-        border: `1px solid ${on ? 'rgba(56,189,248,0.55)' : 'rgba(255,255,255,0.08)'}`,
-        background: on ? 'rgba(14,165,233,0.12)' : 'rgba(255,255,255,0.03)',
+        border: `1px solid ${on ? 'var(--accent)' : 'var(--border)'}`,
+        background: on ? 'var(--accent-subtle)' : 'var(--bg-secondary)',
       }}
     >
       <span
@@ -797,17 +795,17 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           height: 18,
           borderRadius: '50%',
           background: c.color,
-          border: '1px solid rgba(255,255,255,0.35)',
+          border: '1px solid var(--border-hover)',
           flexShrink: 0,
         }}
       />
       <span style={{ flex: 1, textAlign: 'left' }}>
         <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700 }}>{c.name}</span>
-        <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
+        <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>
           {c.formula} · {c.appearance ?? (c.state === 'liquid' ? 'solution' : 'solid')}
         </span>
       </span>
-      <span style={{ fontSize: '0.62rem', fontWeight: 800, color: on ? '#7dd3fc' : '#38bdf8' }}>
+      <span style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--accent)' }}>
         {on ? 'Bring' : '+ Add'}
       </span>
     </button>
@@ -829,8 +827,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         background: '#0b1220',
         overflow: 'hidden',
         userSelect: 'none',
-        fontFamily: 'Inter, system-ui, -apple-system, Segoe UI, sans-serif',
-        color: '#f8fafc',
+        fontFamily: 'var(--font-sans)',
+        color: 'var(--text-primary)',
       }}
     >
       <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
@@ -847,7 +845,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '0 16px',
-          background: 'linear-gradient(180deg, rgba(2,6,23,0.92), rgba(2,6,23,0.55) 70%, transparent)',
+          background: 'var(--bg-card)',
+          borderBottom: '1px solid var(--border)',
           zIndex: 30,
           pointerEvents: 'none',
         }}
@@ -858,7 +857,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               width: 36,
               height: 36,
               borderRadius: 10,
-              background: 'linear-gradient(135deg, #0ea5e9, #14b8a6)',
+              background: 'var(--accent)',
+              color: '#ffffff',
+              fontFamily: 'var(--font-heading)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -868,8 +869,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             ⚗️
           </div>
           <div>
-            <div style={{ fontSize: '1rem', fontWeight: 800, letterSpacing: '0.01em' }}>3D Chemistry Sandbox</div>
-            <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>VirtualVigyan Lab · Realistic apparatus · Mix anything</div>
+            <div style={{ fontSize: '1rem', fontWeight: 800, letterSpacing: '0.01em', fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}>3D Chemistry Sandbox</div>
+            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>VirtualVigyan Lab · Realistic apparatus · Mix anything</div>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -877,9 +878,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             onClick={() => setShowApparatusBar((prev) => !prev)}
             style={{
               ...topBtn,
-              background: showApparatusBar ? 'rgba(14,165,233,0.22)' : 'rgba(15,23,42,0.88)',
-              border: `1px solid ${showApparatusBar ? 'rgba(56,189,248,0.55)' : 'rgba(255,255,255,0.2)'}`,
-              color: '#e0f2fe',
+              background: showApparatusBar ? 'var(--accent-subtle)' : 'var(--bg-card)',
+              border: `1px solid ${showApparatusBar ? 'var(--accent)' : 'var(--border)'}`,
+              color: showApparatusBar ? 'var(--accent)' : 'var(--text-primary)',
             }}
             title="Show or hide the apparatus & chemicals bar"
           >
@@ -889,9 +890,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             onClick={openWhiteboardFocus}
             style={{
               ...topBtn,
-              background: boardBarOpen ? 'rgba(16,185,129,0.22)' : 'rgba(15,23,42,0.85)',
-              border: `1px solid ${boardBarOpen ? 'rgba(52,211,153,0.55)' : 'rgba(255,255,255,0.16)'}`,
-              color: '#e2e8f0',
+              background: boardBarOpen ? 'var(--accent-subtle)' : 'var(--bg-card)',
+              border: `1px solid ${boardBarOpen ? 'var(--accent)' : 'var(--border)'}`,
+              color: boardBarOpen ? 'var(--accent)' : 'var(--text-primary)',
             }}
             title="Focus and write on the lab whiteboard (works with mouse or touch)"
           >
@@ -901,9 +902,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             onClick={openPeriodicTableFocus}
             style={{
               ...topBtn,
-              background: selectedElementNum !== null ? 'rgba(56,189,248,0.24)' : 'rgba(15,23,42,0.85)',
-              border: `1px solid ${selectedElementNum !== null ? 'rgba(56,189,248,0.55)' : 'rgba(255,255,255,0.16)'}`,
-              color: '#e0f2fe',
+              background: selectedElementNum !== null ? 'var(--accent-subtle)' : 'var(--bg-card)',
+              border: `1px solid ${selectedElementNum !== null ? 'var(--accent)' : 'var(--border)'}`,
+              color: selectedElementNum !== null ? 'var(--accent)' : 'var(--text-primary)',
             }}
             title="Walk to the 3D Periodic Table Display Box on the right wall"
           >
@@ -914,16 +915,16 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               display: 'flex',
               alignItems: 'center',
               gap: 4,
-              background: 'rgba(15,23,42,0.8)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              borderRadius: 10,
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-md)',
               padding: '3px 6px',
             }}
           >
             <button onClick={zoomOut} style={iconBtn} title="Zoom out (-)">
               −
             </button>
-            <span style={{ minWidth: 46, textAlign: 'center', fontSize: '0.75rem', fontWeight: 700, color: '#bae6fd' }}>
+            <span style={{ minWidth: 46, textAlign: 'center', fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent)' }}>
               {zoomPct}%
             </span>
             <button onClick={zoomIn} style={iconBtn} title="Zoom in (+)">
@@ -938,7 +939,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           </button>
           <button
             onClick={onBack}
-            style={{ ...topBtn, background: 'rgba(14,165,233,0.2)', border: '1px solid rgba(56,189,248,0.5)', color: '#e0f2fe' }}
+            style={{ ...topBtn, background: 'var(--accent)', border: '1px solid var(--accent)', color: '#ffffff' }}
           >
             ← Back
           </button>
@@ -971,15 +972,15 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 boxSizing: 'border-box',
                 padding: '8px 10px',
                 borderRadius: 9,
-                border: '1px solid rgba(255,255,255,0.14)',
-                background: 'rgba(2,6,23,0.6)',
-                color: '#f1f5f9',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-secondary)',
+                color: 'var(--text-primary)',
                 fontSize: '0.74rem',
                 outline: 'none',
               }}
             />
           </div>
-        <div style={{ display: 'flex', padding: 8, gap: 6, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <div style={{ display: 'flex', padding: 8, gap: 6, borderBottom: '1px solid var(--border)' }}>
           <button onClick={() => setTab('apparatus')} style={{ ...tabBtn, ...(tab === 'apparatus' ? tabActive : {}) }}>
             Apparatus
           </button>
@@ -990,11 +991,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
 
         {searchTerm ? (
           <div style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>
+            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
               {totalResultCount} result{totalResultCount === 1 ? '' : 's'} for “{query.trim()}”
             </div>
             {apparatusResultCount > 0 && (
-              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                 Apparatus
               </div>
             )}
@@ -1005,11 +1006,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                   <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
                     Bunsen Burner{snapshot?.hasBurner ? ' · 1' : ''}
                   </span>
-                  <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
+                  <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>
                     Tripod burner · gas switch · flame control
                   </span>
                 </span>
-                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>
                   {snapshot?.hasBurner ? 'Select' : '+ Add'}
                 </span>
               </button>
@@ -1021,11 +1022,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                   <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
                     Gas Lighter{snapshot?.lighter ? ' · 1' : ''}
                   </span>
-                  <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
+                  <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>
                     Lights the burner and warms samples
                   </span>
                 </span>
-                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>
                   {snapshot?.lighter ? 'Select' : '+ Add'}
                 </span>
               </button>
@@ -1037,11 +1038,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                   <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
                     Digital Balance{snapshot?.balance ? ' · 1' : ''}
                   </span>
-                  <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
+                  <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>
                     Weighs vessels and bottles (±0.01 g)
                   </span>
                 </span>
-                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>
                   {snapshot?.balance ? 'Select' : '+ Add'}
                 </span>
               </button>
@@ -1055,9 +1056,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                     <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
                       {dp.name}{active ? ' · 1' : ''}
                     </span>
-                    <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>{dp.desc}</span>
+                    <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>{dp.desc}</span>
                   </span>
-                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>
                     {active ? 'Select' : '+ Add'}
                   </span>
                 </button>
@@ -1074,27 +1075,27 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                       {tpl.name}
                       {count > 0 ? ` · ${count}` : ''}
                     </span>
-                    <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>{tpl.description}</span>
+                    <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>{tpl.description}</span>
                   </span>
-                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>+ Add</span>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>+ Add</span>
                 </button>
               );
             })}
             {filteredChemicals.length > 0 && (
-              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 4 }}>
+              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 4 }}>
                 Chemicals
               </div>
             )}
             {filteredChemicals.map((c) => chemicalRow(c, onBench.has(c.id)))}
             {totalResultCount === 0 && (
-              <div style={{ fontSize: '0.7rem', color: '#94a3b8', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
                 No chemical or apparatus matches “{query.trim()}”. Try another name or formula.
               </div>
             )}
           </div>
         ) : tab === 'apparatus' ? (
           <div style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
+            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
               Click to add apparatus to the bench. Drag it to move. The ring shows where it will land. Switch the burner gas
               ON, then light it with the lighter.
             </div>
@@ -1104,9 +1105,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
                   Bunsen Burner{snapshot?.hasBurner ? ' · 1' : ''}
                 </span>
-                <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>Tripod burner · gas switch · flame control</span>
+                <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>Tripod burner · gas switch · flame control</span>
               </span>
-              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>
                 {snapshot?.hasBurner ? 'Select' : '+ Add'}
               </span>
             </button>
@@ -1116,9 +1117,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
                   Gas Lighter{snapshot?.lighter ? ' · 1' : ''}
                 </span>
-                <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>Lights the burner and warms samples</span>
+                <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>Lights the burner and warms samples</span>
               </span>
-              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>
                 {snapshot?.lighter ? 'Select' : '+ Add'}
               </span>
             </button>
@@ -1128,9 +1129,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
                   Digital Balance{snapshot?.balance ? ' · 1' : ''}
                 </span>
-                <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>Weighs vessels and bottles (±0.01 g)</span>
+                <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>Weighs vessels and bottles (±0.01 g)</span>
               </span>
-              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>
                 {snapshot?.balance ? 'Select' : '+ Add'}
               </span>
             </button>
@@ -1143,9 +1144,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                     <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700 }}>
                       {dp.name}{active ? ' · 1' : ''}
                     </span>
-                    <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>{dp.desc}</span>
+                    <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>{dp.desc}</span>
                   </span>
-                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>
                     {active ? 'Select' : '+ Add'}
                   </span>
                 </button>
@@ -1162,9 +1163,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                       {tpl.name}
                       {count > 0 ? ` · ${count}` : ''}
                     </span>
-                    <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>{tpl.description}</span>
+                    <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>{tpl.description}</span>
                   </span>
-                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#38bdf8' }}>+ Add</span>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)' }}>+ Add</span>
                 </button>
               );
             })}
@@ -1177,7 +1178,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 flexWrap: 'wrap',
                 gap: 4,
                 padding: '8px 10px',
-                borderBottom: '1px solid rgba(255,255,255,0.08)',
+                borderBottom: '1px solid var(--border)',
               }}
             >
               {(['All', ...CHEMICAL_CATEGORIES] as const).map((c) => (
@@ -1191,7 +1192,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               ))}
             </div>
             <div style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
                 All chemicals are arranged on the side Reagent Tables—walk over with WASD to pick them up, or click a
                 chemical below to bring it to your bench.
               </div>
@@ -1203,8 +1204,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                     onClick={() => addChemical(c.id)}
                     style={{
                       ...itemBtn,
-                      border: `1px solid ${on ? 'rgba(56,189,248,0.55)' : 'rgba(255,255,255,0.08)'}`,
-                      background: on ? 'rgba(14,165,233,0.12)' : 'rgba(255,255,255,0.03)',
+                      border: `1px solid ${on ? 'var(--accent)' : 'var(--border)'}`,
+                      background: on ? 'var(--accent-subtle)' : 'var(--bg-secondary)',
                     }}
                   >
                     <span
@@ -1213,17 +1214,17 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                         height: 18,
                         borderRadius: '50%',
                         background: c.color,
-                        border: '1px solid rgba(255,255,255,0.35)',
+                        border: '1px solid var(--border-hover)',
                         flexShrink: 0,
                       }}
                     />
                     <span style={{ flex: 1, textAlign: 'left' }}>
                       <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700 }}>{c.name}</span>
-                      <span style={{ display: 'block', fontSize: '0.66rem', color: '#94a3b8' }}>
+                      <span style={{ display: 'block', fontSize: '0.66rem', color: 'var(--text-muted)' }}>
                         {c.formula} · {c.appearance ?? (c.state === 'liquid' ? 'solution' : 'solid')}
                       </span>
                     </span>
-                    <span style={{ fontSize: '0.62rem', fontWeight: 800, color: on ? '#7dd3fc' : '#38bdf8' }}>
+                    <span style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--accent)' }}>
                       {on ? 'Bring' : '+ Add'}
                     </span>
                   </button>
@@ -1260,9 +1261,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             width: 28,
             height: 28,
             borderRadius: 8,
-            border: '1px solid rgba(255,255,255,0.14)',
-            background: 'rgba(255,255,255,0.06)',
-            color: '#cbd5e1',
+            border: '1px solid var(--border)',
+            background: 'var(--bg-secondary)',
+            color: 'var(--text-secondary)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1277,11 +1278,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           {selectedVessel ? (
             <>
               <div>
-                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                   Selected vessel
                 </div>
                 <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>{selectedVessel.name}</div>
-                <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
                   {selectedVessel.capacityMl} mL · {selectedVessel.kind === 'flask' ? 'conical flask' : selectedVessel.kind}
                 </div>
               </div>
@@ -1312,7 +1313,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                     style={{
                       fontSize: '0.66rem',
                       fontWeight: 800,
-                      color: '#94a3b8',
+                      color: 'var(--text-muted)',
                       letterSpacing: '0.06em',
                       textTransform: 'uppercase',
                       marginBottom: 4,
@@ -1328,11 +1329,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                           height: 10,
                           borderRadius: '50%',
                           background: c.color,
-                          border: '1px solid rgba(255,255,255,0.3)',
+                          border: '1px solid var(--border-hover)',
                         }}
                       />
                       <span style={{ flex: 1 }}>{c.name}</span>
-                      <span style={{ color: '#bae6fd', fontWeight: 700 }}>
+                      <span style={{ color: 'var(--accent)', fontWeight: 700 }}>
                         {c.amount.toFixed(1)} {c.unit}
                       </span>
                     </div>
@@ -1341,17 +1342,17 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               )}
               {(selectedVessel.precipitate || selectedVessel.gas || selectedVessel.flame !== 'none' || selectedVessel.boiling) && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                  {selectedVessel.precipitate && <Badge color="#eab308">Precipitate: {selectedVessel.precipitate}</Badge>}
-                  {selectedVessel.gas && <Badge color="#a3e635">Gas: {selectedVessel.gas}</Badge>}
+                  {selectedVessel.precipitate && <Badge color="#b45309">Precipitate: {selectedVessel.precipitate}</Badge>}
+                  {selectedVessel.gas && <Badge color="#4d7f0b">Gas: {selectedVessel.gas}</Badge>}
                   {selectedVessel.boiling && (
-                    <Badge color="#38bdf8">Boiling: {selectedVessel.boilingLiquid ?? 'liquid'}</Badge>
+                    <Badge color="#0891b2">Boiling: {selectedVessel.boilingLiquid ?? 'liquid'}</Badge>
                   )}
                   {selectedVessel.flame !== 'none' && (
                     <Badge color={selectedVessel.flameColor ?? '#f97316'}>Flame: {selectedVessel.flame}</Badge>
                   )}
                 </div>
               )}
-              <div style={{ fontSize: '0.68rem', color: selectedVessel.heatOn ? '#fbbf24' : '#94a3b8', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.68rem', color: selectedVessel.heatOn ? 'var(--accent-amber)' : 'var(--text-muted)', lineHeight: 1.45 }}>
                 {selectedVessel.heatOn
                   ? `Heating on the Bunsen burner at ${Math.round(selectedVessel.heatPower * 100)}% flame (up to about ${Math.round(maxHeatTemp(selectedVessel.heatPower))} °C).`
                   : selectedVessel.onBurner
@@ -1367,7 +1368,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 </button>
                 <button
                   onClick={removeSelected}
-                  style={{ ...actionBtn, color: '#fca5a5', border: '1px solid rgba(248,113,113,0.4)' }}
+                  style={{ ...actionBtn, color: 'var(--accent-red)', border: '1px solid color-mix(in srgb, var(--accent-red) 45%, transparent)' }}
                 >
                   Put away
                 </button>
@@ -1376,52 +1377,52 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           ) : selectedBottle ? (
             <>
               <div>
-                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                   Selected chemical
                 </div>
                 <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>{selectedBottle.name}</div>
-                <div style={{ fontSize: '0.72rem', color: '#bae6fd' }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--accent)' }}>
                   {selectedBottle.formula} · {selectedBottle.appearance}
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
-                  <Badge color="#94a3b8">Density {selectedBottle.density.toFixed(2)} g/cm³</Badge>
+                  <Badge color="#6b7280">Density {selectedBottle.density.toFixed(2)} g/cm³</Badge>
                   {selectedBottle.boilingPoint !== null && (
-                    <Badge color="#38bdf8">Boils at {selectedBottle.boilingPoint} °C</Badge>
+                    <Badge color="#0891b2">Boils at {selectedBottle.boilingPoint} °C</Badge>
                   )}
                   {selectedBottle.meltingPoint !== null && (
-                    <Badge color="#38bdf8">Melts at {selectedBottle.meltingPoint} °C</Badge>
+                    <Badge color="#0891b2">Melts at {selectedBottle.meltingPoint} °C</Badge>
                   )}
                   {selectedBottle.volatility !== null && selectedBottle.state === 'liquid' && (
-                    <Badge color="#a78bfa">Evaporation ×{selectedBottle.volatility}</Badge>
+                    <Badge color="#7c3aed">Evaporation ×{selectedBottle.volatility}</Badge>
                   )}
                 </div>
               </div>
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#cbd5e1', marginBottom: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-secondary)', marginBottom: 4 }}>
                   <span>Stock</span>
-                  <span style={{ fontWeight: 800, color: '#e0f2fe' }}>
+                  <span style={{ fontWeight: 800, color: 'var(--text-primary)' }}>
                     {selectedBottle.stock.toFixed(1)} / {selectedBottle.capacity} {selectedBottle.unit}
                   </span>
                 </div>
-                <div style={{ height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+                <div style={{ height: 8, borderRadius: 999, background: 'var(--border)', overflow: 'hidden' }}>
                   <div
                     style={{
                       height: '100%',
                       width: `${Math.max(0, Math.min(100, (selectedBottle.stock / selectedBottle.capacity) * 100))}%`,
-                      background: 'linear-gradient(90deg, #0ea5e9, #34d399)',
+                      background: 'var(--accent)',
                     }}
                   />
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                <Badge color={selectedBottle.capOpen ? '#34d399' : '#94a3b8'}>
+                <Badge color={selectedBottle.capOpen ? 'var(--accent-green)' : 'var(--text-muted)'}>
                   Cap {selectedBottle.capOpen ? 'open' : 'closed'}
                 </Badge>
-                {selectedBottle.hazard && <Badge color="#f87171">{selectedBottle.hazard}</Badge>}
+                {selectedBottle.hazard && <Badge color="#dc2626">{selectedBottle.hazard}</Badge>}
               </div>
-              <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
-                Hold the bottle, press <b style={{ color: '#e0f2fe' }}>E</b> to open the cap, then hold{' '}
-                <b style={{ color: '#e0f2fe' }}>right-click</b> or <b style={{ color: '#e0f2fe' }}>Space</b> over a vessel
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                Hold the bottle, press <b style={{ color: 'var(--text-primary)' }}>E</b> to open the cap, then hold{' '}
+                <b style={{ color: 'var(--text-primary)' }}>right-click</b> or <b style={{ color: 'var(--text-primary)' }}>Space</b> over a vessel
                 to pour.
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -1433,7 +1434,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 </button>
                 <button
                   onClick={removeSelected}
-                  style={{ ...actionBtn, color: '#fca5a5', border: '1px solid rgba(248,113,113,0.4)' }}
+                  style={{ ...actionBtn, color: 'var(--accent-red)', border: '1px solid color-mix(in srgb, var(--accent-red) 45%, transparent)' }}
                 >
                   Put away
                 </button>
@@ -1442,15 +1443,15 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           ) : selectedBurner ? (
             <>
               <div>
-                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                   Selected apparatus
                 </div>
                 <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>Bunsen Burner</div>
-                <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>Tripod burner · gas switch · flame control</div>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Tripod burner · gas switch · flame control</div>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                <Badge color={selectedBurner.gasOn ? '#34d399' : '#94a3b8'}>Gas {selectedBurner.gasOn ? 'ON' : 'OFF'}</Badge>
-                <Badge color={selectedBurner.lit ? '#fb923c' : '#94a3b8'}>
+                <Badge color={selectedBurner.gasOn ? 'var(--accent-green)' : 'var(--text-muted)'}>Gas {selectedBurner.gasOn ? 'ON' : 'OFF'}</Badge>
+                <Badge color={selectedBurner.lit ? '#c2410c' : 'var(--text-muted)'}>
                   {selectedBurner.lit ? 'Flame lit' : 'Not lit'}
                 </Badge>
               </div>
@@ -1460,15 +1461,15 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 10,
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  background: 'var(--bg-secondary)',
+                  border: '1px solid var(--border)',
                   borderRadius: 10,
                   padding: '8px 10px',
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#e0f2fe' }}>Gas ON / OFF</div>
-                  <div style={{ fontSize: '0.62rem', color: '#94a3b8' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-primary)' }}>Gas ON / OFF</div>
+                  <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
                     {selectedBurner.gasOn ? 'Gas is flowing' : 'Gas is closed'}
                   </div>
                 </div>
@@ -1483,8 +1484,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                     width: 58,
                     height: 28,
                     borderRadius: 999,
-                    border: `1px solid ${selectedBurner.gasOn ? 'rgba(52,211,153,0.7)' : 'rgba(148,163,184,0.45)'}`,
-                    background: selectedBurner.gasOn ? 'rgba(16,185,129,0.35)' : 'rgba(100,116,139,0.3)',
+                    border: `1px solid ${selectedBurner.gasOn ? 'var(--accent-green)' : 'var(--border-hover)'}`,
+                    background: selectedBurner.gasOn ? 'var(--accent-green)' : 'var(--bg-inset)',
                     cursor: 'pointer',
                     flexShrink: 0,
                     padding: 0,
@@ -1498,9 +1499,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                       width: 20,
                       height: 20,
                       borderRadius: '50%',
-                      background: selectedBurner.gasOn ? '#34d399' : '#cbd5e1',
+                      background: selectedBurner.gasOn ? '#ffffff' : 'var(--text-muted)',
                       transition: 'left 0.15s ease',
-                      boxShadow: '0 1px 4px rgba(0,0,0,0.4)',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
                     }}
                   />
                   <span
@@ -1513,7 +1514,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                       padding: '0 8px',
                       fontSize: '0.58rem',
                       fontWeight: 800,
-                      color: '#f8fafc',
+                      color: selectedBurner.gasOn ? '#ffffff' : 'var(--text-secondary)',
                       pointerEvents: 'none',
                     }}
                   >
@@ -1522,9 +1523,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 </button>
               </div>
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#cbd5e1', marginBottom: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-secondary)', marginBottom: 4 }}>
                   <span>Flame control</span>
-                  <span style={{ fontWeight: 800, color: '#e0f2fe' }}>{Math.round(selectedBurner.power * 100)}%</span>
+                  <span style={{ fontWeight: 800, color: 'var(--text-primary)' }}>{Math.round(selectedBurner.power * 100)}%</span>
                 </div>
                 <input
                   type="range"
@@ -1534,17 +1535,17 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                   value={Math.round(selectedBurner.power * 100)}
                   aria-label="Flame control"
                   onChange={(e) => setBurnerPower(Number(e.target.value) / 100)}
-                  style={{ width: '100%', accentColor: '#38bdf8', cursor: 'pointer' }}
+                  style={{ width: '100%', accentColor: 'var(--accent)', cursor: 'pointer' }}
                 />
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.58rem', color: '#64748b' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.58rem', color: 'var(--text-muted)' }}>
                   <span>Low</span>
                   <span>High</span>
                 </div>
-                <div style={{ fontSize: '0.6rem', color: '#94a3b8', marginTop: 4 }}>
+                <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', marginTop: 4 }}>
                   Max temperature at this setting: about {Math.round(maxHeatTemp(selectedBurner.power))} °C
                 </div>
               </div>
-              <div style={{ fontSize: '0.68rem', color: selectedBurner.lit ? '#fbbf24' : '#94a3b8', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.68rem', color: selectedBurner.lit ? 'var(--accent-amber)' : 'var(--text-muted)', lineHeight: 1.45 }}>
                 {!selectedBurner.gasOn
                   ? 'Switch the gas ON, then light the burner with the gas lighter.'
                   : selectedBurner.lit
@@ -1554,7 +1555,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
                   onClick={removeSelected}
-                  style={{ ...actionBtn, color: '#fca5a5', border: '1px solid rgba(248,113,113,0.4)' }}
+                  style={{ ...actionBtn, color: 'var(--accent-red)', border: '1px solid color-mix(in srgb, var(--accent-red) 45%, transparent)' }}
                 >
                   Put away
                 </button>
@@ -1563,21 +1564,21 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           ) : selectedLighter ? (
             <>
               <div>
-                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                   Selected apparatus
                 </div>
                 <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>Gas Lighter</div>
-                <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>Long-reach lab gas lighter</div>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Long-reach lab gas lighter</div>
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                 Pick up the lighter and hold it near the burner with the gas ON. Hold{' '}
-                <b style={{ color: '#e0f2fe' }}>right-click</b> or <b style={{ color: '#e0f2fe' }}>Space</b> to make a flame and
+                <b style={{ color: 'var(--text-primary)' }}>right-click</b> or <b style={{ color: 'var(--text-primary)' }}>Space</b> to make a flame and
                 light the burner. You can also hold it under a vessel to warm it.
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
                   onClick={removeSelected}
-                  style={{ ...actionBtn, color: '#fca5a5', border: '1px solid rgba(248,113,113,0.4)' }}
+                  style={{ ...actionBtn, color: 'var(--accent-red)', border: '1px solid color-mix(in srgb, var(--accent-red) 45%, transparent)' }}
                 >
                   Put away
                 </button>
@@ -1586,36 +1587,36 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           ) : selectedBalance ? (
             <>
               <div>
-                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                   Selected apparatus
                 </div>
                 <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>Digital Balance</div>
-                <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>Precision balance · ±0.01 g</div>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Precision balance · ±0.01 g</div>
               </div>
               <div
                 style={{
-                  background: 'linear-gradient(180deg, #123f2e, #08231a)',
-                  border: '1px solid rgba(52,211,153,0.3)',
+                  background: 'var(--bg-inset)',
+                  border: '1px solid var(--border)',
                   borderRadius: 10,
                   padding: '10px 12px',
                   textAlign: 'right',
                 }}
               >
-                <div style={{ fontFamily: 'Consolas, monospace', fontSize: '1.5rem', fontWeight: 800, color: '#7df0c4', letterSpacing: '0.02em' }}>
+                <div style={{ fontFamily: 'Consolas, monospace', fontSize: '1.5rem', fontWeight: 800, color: 'var(--accent-green)', letterSpacing: '0.02em' }}>
                   {selectedBalance.readingG.toFixed(2)} g
                 </div>
-                <div style={{ fontSize: '0.62rem', color: '#8fe3c4', textAlign: 'left' }}>
+                <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)', textAlign: 'left' }}>
                   {selectedBalance.objectName ? `Weighing: ${selectedBalance.objectName}` : 'Pan is empty'}
                 </div>
               </div>
-              <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
                 Drag a vessel or a bottle onto the balance pan. The reading shows the mass of its contents. Drag it off or
                 pick it up to weigh something else.
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
                   onClick={removeSelected}
-                  style={{ ...actionBtn, color: '#fca5a5', border: '1px solid rgba(248,113,113,0.4)' }}
+                  style={{ ...actionBtn, color: 'var(--accent-red)', border: '1px solid color-mix(in srgb, var(--accent-red) 45%, transparent)' }}
                 >
                   Put away
                 </button>
@@ -1624,11 +1625,11 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           ) : selectedProbe ? (
             <>
               <div>
-                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                   Digital lab instrument
                 </div>
                 <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>{selectedProbe.name}</div>
-                <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
                   {selectedProbe.kind === 'phmeter'
                     ? 'Glass electrode · 0.00–14.00 pH'
                     : selectedProbe.kind === 'thermometer'
@@ -1638,13 +1639,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               </div>
               <div
                 style={{
-                  background:
-                    selectedProbe.kind === 'phmeter'
-                      ? 'linear-gradient(180deg, #0b2c44, #071828)'
-                      : selectedProbe.kind === 'thermometer'
-                        ? 'linear-gradient(180deg, #3a1f0a, #1d0e04)'
-                        : 'linear-gradient(180deg, #271a4a, #130b29)',
-                  border: '1px solid rgba(56,189,248,0.35)',
+                  background: 'var(--bg-inset)',
+                  border: '1px solid var(--border)',
                   borderRadius: 10,
                   padding: '10px 12px',
                   textAlign: 'right',
@@ -1655,24 +1651,24 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                     fontFamily: 'Consolas, monospace',
                     fontSize: '1.45rem',
                     fontWeight: 800,
-                    color: '#f8fafc',
+                    color: 'var(--text-primary)',
                     letterSpacing: '0.02em',
                   }}
                 >
                   {selectedProbe.readout}
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: '#7dd3fc', marginTop: 2 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: 'var(--accent)', marginTop: 2 }}>
                   <span>{selectedProbe.targetVesselName ? `Sample: ${selectedProbe.targetVesselName}` : 'No vessel nearby'}</span>
                   <span style={{ fontWeight: 800 }}>{selectedProbe.statusLabel}</span>
                 </div>
               </div>
-              <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
                 Drag this digital device over or beside any beaker, flask, or test tube—the live LCD screen updates automatically as reactions happen.
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
                   onClick={removeSelected}
-                  style={{ ...actionBtn, color: '#fca5a5', border: '1px solid rgba(248,113,113,0.4)' }}
+                  style={{ ...actionBtn, color: 'var(--accent-red)', border: '1px solid color-mix(in srgb, var(--accent-red) 45%, transparent)' }}
                 >
                   Put away
                 </button>
@@ -1680,30 +1676,30 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             </>
           ) : (
             <>
-              <div style={{ fontSize: '0.66rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                 How to use the sandbox
               </div>
-              <div style={{ fontSize: '0.74rem', color: '#cbd5e1', lineHeight: 1.55 }}>
-                <b style={{ color: '#e0f2fe' }}>1.</b> Walk around the laboratory with <b style={{ color: '#e0f2fe' }}>WASD</b>{' '}
-                (or Arrow keys; hold <b style={{ color: '#e0f2fe' }}>Shift</b> to move faster) and drag empty space to look.
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                <b style={{ color: 'var(--text-primary)' }}>1.</b> Walk around the laboratory with <b style={{ color: 'var(--text-primary)' }}>WASD</b>{' '}
+                (or Arrow keys; hold <b style={{ color: 'var(--text-primary)' }}>Shift</b> to move faster) and drag empty space to look.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>2.</b> Pick up chemicals from the side Reagent Tables (or add from the left
+                <b style={{ color: 'var(--text-primary)' }}>2.</b> Pick up chemicals from the side Reagent Tables (or add from the left
                 panel) and carry them while walking to any experiment table.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>3.</b> Hold a bottle, press <b style={{ color: '#e0f2fe' }}>E</b> to open the cap.
+                <b style={{ color: 'var(--text-primary)' }}>3.</b> Hold a bottle, press <b style={{ color: 'var(--text-primary)' }}>E</b> to open the cap.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>4.</b> Hold it over a vessel and hold{' '}
-                <b style={{ color: '#e0f2fe' }}>right-click</b> or <b style={{ color: '#e0f2fe' }}>Space</b> to pour.
+                <b style={{ color: 'var(--text-primary)' }}>4.</b> Hold it over a vessel and hold{' '}
+                <b style={{ color: 'var(--text-primary)' }}>right-click</b> or <b style={{ color: 'var(--text-primary)' }}>Space</b> to pour.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>5.</b> Select the burner, switch the gas{' '}
-                <b style={{ color: '#e0f2fe' }}>ON</b>, then hold the lighter over it and hold right-click or Space to light it.
+                <b style={{ color: 'var(--text-primary)' }}>5.</b> Select the burner, switch the gas{' '}
+                <b style={{ color: 'var(--text-primary)' }}>ON</b>, then hold the lighter over it and hold right-click or Space to light it.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>6.</b> Drag a vessel onto the tripod to heat it, or onto the balance pan to weigh it.
+                <b style={{ color: 'var(--text-primary)' }}>6.</b> Drag a vessel onto the tripod to heat it, or onto the balance pan to weigh it.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>7.</b> Click the <b style={{ color: '#e0f2fe' }}>LIGHTS</b> switch on the
+                <b style={{ color: 'var(--text-primary)' }}>7.</b> Click the <b style={{ color: 'var(--text-primary)' }}>LIGHTS</b> switch on the
                 physical switchboard (right corner of the Main Desk) to turn lab lights ON/OFF.
                 <br />
-                <b style={{ color: '#e0f2fe' }}>8.</b> Use the mouse wheel to zoom, and press <b style={{ color: '#e0f2fe' }}>R</b>{' '}
+                <b style={{ color: 'var(--text-primary)' }}>8.</b> Use the mouse wheel to zoom, and press <b style={{ color: 'var(--text-primary)' }}>R</b>{' '}
                 to reset your view.
               </div>
             </>
@@ -1713,18 +1709,18 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
         {/* Reaction log */}
         <div
           style={{
-            borderTop: '1px solid rgba(255,255,255,0.08)',
+            borderTop: '1px solid var(--border)',
             padding: '10px 14px',
             maxHeight: 190,
             overflowY: 'auto',
-            background: 'rgba(2,6,23,0.35)',
+            background: 'var(--bg-secondary)',
           }}
         >
           <div
             style={{
               fontSize: '0.62rem',
               fontWeight: 800,
-              color: '#94a3b8',
+              color: 'var(--text-muted)',
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
               marginBottom: 6,
@@ -1745,7 +1741,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                     fontSize: '0.68rem',
                     lineHeight: 1.4,
                     padding: '3px 0',
-                    color: '#cbd5e1',
+                    color: 'var(--text-secondary)',
                     borderLeft: `3px solid ${borderFor(entry.kind)}`,
                     paddingLeft: 7,
                     marginBottom: 3,
@@ -1756,7 +1752,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                 </div>
               ))
           ) : (
-            <div style={{ fontSize: '0.68rem', color: '#64748b' }}>No reactions yet. Add chemicals and start mixing.</div>
+            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>No reactions yet. Add chemicals and start mixing.</div>
           )}
         </div>
       </div>
@@ -1772,17 +1768,16 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             height: 36,
             padding: '0 12px',
             borderRadius: 12,
-            border: '1px solid rgba(56,189,248,0.45)',
-            background: 'rgba(15, 23, 42, 0.9)',
-            color: '#e0f2fe',
+            border: '1px solid var(--border)',
+            background: 'var(--bg-card)',
+            color: 'var(--text-primary)',
             display: 'flex',
             alignItems: 'center',
             gap: 6,
             fontSize: '0.78rem',
             fontWeight: 700,
             cursor: 'pointer',
-            backdropFilter: 'blur(10px)',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+            boxShadow: 'var(--shadow-md)',
             zIndex: 25,
           }}
         >
@@ -1805,16 +1800,15 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            background: 'rgba(15, 23, 42, 0.94)',
-            border: '1px solid rgba(56, 189, 248, 0.45)',
-            borderRadius: 14,
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-lg)',
             padding: '7px 12px',
             zIndex: 35,
-            backdropFilter: 'blur(10px)',
-            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.45)',
+            boxShadow: 'var(--shadow-lg)',
           }}
         >
-          <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#7dd3fc', marginRight: 2 }}>
+          <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--accent)', marginRight: 2 }}>
             ✏️ Whiteboard:
           </span>
           {[
@@ -1837,9 +1831,9 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
                   height: 22,
                   borderRadius: '50%',
                   background: m.hex,
-                  border: active ? '2.5px solid #38bdf8' : '2px solid rgba(255,255,255,0.45)',
+                  border: active ? '2.5px solid var(--accent)' : '2px solid var(--border-hover)',
                   cursor: 'pointer',
-                  boxShadow: active ? '0 0 0 2px rgba(56,189,248,0.35)' : 'none',
+                  boxShadow: active ? '0 0 0 2px var(--accent-subtle)' : 'none',
                 }}
               />
             );
@@ -1851,8 +1845,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               height: 26,
               padding: '0 9px',
               fontSize: '0.66rem',
-              background: boardEraser ? 'rgba(56,189,248,0.25)' : 'rgba(255,255,255,0.06)',
-              border: `1px solid ${boardEraser ? 'rgba(56,189,248,0.6)' : 'rgba(255,255,255,0.14)'}`,
+              background: boardEraser ? 'var(--accent-subtle)' : 'var(--bg-secondary)',
+              border: `1px solid ${boardEraser ? 'var(--accent)' : 'var(--border)'}`,
             }}
           >
             🧽 Eraser
@@ -1864,8 +1858,8 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               height: 26,
               padding: '0 9px',
               fontSize: '0.66rem',
-              color: '#fca5a5',
-              border: '1px solid rgba(248,113,113,0.4)',
+              color: 'var(--accent-red)',
+              border: '1px solid color-mix(in srgb, var(--accent-red) 45%, transparent)',
             }}
           >
             Clear
@@ -1880,7 +1874,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               height: 26,
               padding: '0 9px',
               fontSize: '0.66rem',
-              color: '#cbd5e1',
+              color: 'var(--text-secondary)',
             }}
           >
             Done
@@ -1895,16 +1889,16 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           bottom: 14,
           left: '50%',
           transform: 'translateX(-50%)',
-          background: 'rgba(2,6,23,0.78)',
-          border: '1px solid rgba(255,255,255,0.1)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border)',
           borderRadius: 999,
           padding: '7px 16px',
           fontSize: '0.68rem',
-          color: '#cbd5e1',
+          color: 'var(--text-secondary)',
           zIndex: 24,
           pointerEvents: 'none',
           whiteSpace: 'nowrap',
-          backdropFilter: 'blur(8px)',
+          boxShadow: 'var(--shadow-sm)',
         }}
       >
         WASD / Arrows to walk · Touch/drag Whiteboard to write · Click LIGHTS on the desk switchboard · Drag items to move · E cap · Space/Right-click pour
@@ -1918,16 +1912,16 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
             top: 70,
             left: '50%',
             transform: 'translateX(-50%)',
-            background: 'rgba(15,23,42,0.96)',
-            border: '1px solid rgba(255,255,255,0.14)',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
             borderLeft: `4px solid ${borderFor(toast.kind)}`,
-            borderRadius: 10,
+            borderRadius: 'var(--radius-md)',
             padding: '10px 16px',
             zIndex: 60,
             maxWidth: 520,
             fontSize: '0.8rem',
-            color: '#f1f5f9',
-            boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
+            color: 'var(--text-primary)',
+            boxShadow: 'var(--shadow-lg)',
           }}
         >
           {toast.text}
@@ -1958,27 +1952,27 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               bottom: 52,
               left: '50%',
               transform: 'translateX(-50%)',
-              background: 'rgba(15, 23, 42, 0.94)',
-              border: '1px solid rgba(56, 189, 248, 0.55)',
-              borderRadius: 12,
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-md)',
               padding: '7px 14px',
               display: 'flex',
               alignItems: 'center',
               gap: 10,
               fontSize: '0.76rem',
-              color: '#f8fafc',
+              color: 'var(--text-primary)',
               pointerEvents: 'none',
               zIndex: 34,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
+              boxShadow: 'var(--shadow-md)',
             }}
           >
-            <span style={{ fontWeight: 900, color: '#38bdf8' }}>#{el.number} {el.symbol}</span>
+            <span style={{ fontWeight: 900, color: 'var(--accent)' }}>#{el.number} {el.symbol}</span>
             <span style={{ fontWeight: 700 }}>{el.name}</span>
-            <span style={{ color: '#94a3b8' }}>· {el.phase}</span>
+            <span style={{ color: 'var(--text-muted)' }}>· {el.phase}</span>
             {el.flameTest && (
               <span style={{ color: el.flameTest.hex, fontWeight: 700 }}>· 🔥 {el.flameTest.label}</span>
             )}
-            <span style={{ color: '#7dd3fc', fontWeight: 700 }}>· Click to inspect</span>
+            <span style={{ color: 'var(--accent)', fontWeight: 700 }}>· Click to inspect</span>
           </div>
         );
       })()}
@@ -2002,7 +1996,7 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
           style={{
             position: 'absolute',
             inset: 0,
-            background: '#0b1220',
+            background: 'var(--bg-primary)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -2016,13 +2010,13 @@ export default function SandboxVRLab({ onBack }: SandboxVRLabProps) {
               width: 42,
               height: 42,
               borderRadius: '50%',
-              border: '4px solid rgba(56,189,248,0.25)',
-              borderTopColor: '#38bdf8',
+              border: '4px solid var(--border)',
+              borderTopColor: 'var(--accent)',
               animation: 'spin 1s linear infinite',
             }}
           />
-          <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#e0f2fe' }}>Building the laboratory…</div>
-          <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Loading apparatus, posters and lighting</div>
+          <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>Building the laboratory…</div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Loading apparatus, posters and lighting</div>
           <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
       )}
